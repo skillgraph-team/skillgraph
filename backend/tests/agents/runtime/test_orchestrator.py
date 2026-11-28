@@ -2,6 +2,7 @@
 or an error to raise), so each test says exactly what happens at each attempt. Waits are
 recorded instead of slept."""
 
+import uuid
 from collections.abc import Sequence
 
 import pytest
@@ -475,3 +476,30 @@ def test_usage_is_recorded_per_attempt_and_for_the_run() -> None:
     assert result.usage.llm_calls == 2
     assert result.usage.tokens_in == 10
     assert result.usage.tokens_out == 5
+
+
+# --- progress (M5.7) -------------------------------------------------------------------
+
+
+def test_on_step_reports_each_step_as_it_ends_and_the_run_id_is_used() -> None:
+    seen: list[tuple[str, str, int]] = []
+    budget = RunBudget()
+    llm = budget.client(ScriptedProvider([final("o1"), final("o2")]))
+    run_id = uuid.uuid4()
+
+    result = run_plan(
+        Plan(steps=(step("matches", "matching"), step("advice", "development"))),
+        context={},
+        language="en",
+        runners={"matching": matcher("matching", llm), "development": matcher("development", llm)},
+        sleep=Waits(),
+        budget=budget,
+        run_id=run_id,
+        on_step=lambda outcome, usage: seen.append(
+            (outcome.step_id, outcome.status, usage.llm_calls)
+        ),
+    )
+
+    assert seen == [("matches", "succeeded", 1), ("advice", "succeeded", 2)]
+    assert result.run_id == run_id
+    assert all(m.parent_task_id == run_id for s in result.steps for m in s.messages)

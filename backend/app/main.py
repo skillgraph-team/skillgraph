@@ -1,7 +1,15 @@
 """Entry point of the backend: creates the FastAPI app and registers its endpoints.
 
-Run it with `uv run uvicorn app.main:app --reload` from the `backend/` folder.
+Run it with `uv run uvicorn app.main:app --reload` from the `backend/` folder, as one
+process (D-035: background runs live in this process's threads).
+
+At startup, runs left `running` by a previous process are marked `failed` /
+`interrupted` (M5.7): their threads died with it.
 """
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -21,9 +29,22 @@ from app.api import (
     skills,
     sources,
 )
-from app.db.session import DbSession
+from app.db.session import DbSession, SessionLocal
+from app.services.background_runs import end_interrupted_runs
 
-app = FastAPI(title="SkillGraph API")
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    try:
+        end_interrupted_runs(SessionLocal)
+    except OperationalError:
+        logger.warning("database unreachable at startup: interrupted runs not checked")
+    yield
+
+
+app = FastAPI(title="SkillGraph API", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(education.router)

@@ -1,8 +1,13 @@
-"""Tests for GET /runs/{id} (M5.4): the caller's own run with its timeline. Needs the test
+"""Tests for GET /runs/{id} (M5.4): the caller's own run with its timeline; and POST /runs
+(M5.7): start a workflow in the background. Needs the test
 database. The run is made with a fake agent on a scripted LLM."""
 
 import uuid
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -11,10 +16,15 @@ from sqlalchemy.orm import Session
 from app.agents.runtime.definition import AgentDefinition
 from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.orchestrator import Plan, PlanStep, agent_runner, run_plan
+from app.api.runs import get_background_runs
 from app.db.models import AgentRun, User
+from app.main import app
 from app.services import run_log
+from app.services.background_runs import BackgroundRuns
+from app.services.workflows import WORKFLOWS
 from tests.api.test_profile import error_code, log_in, sign_up
 from tests.llm.fakes import ScriptedProvider
+from tests.services.test_background_runs import WAIT, PausingWorkflow
 
 
 class Best(BaseModel):
@@ -112,3 +122,73 @@ def test_unknown_run_is_not_found(client: TestClient) -> None:
 
 def test_needs_a_login(client: TestClient) -> None:
     assert client.get(f"/runs/{uuid.uuid4()}").status_code == 401
+
+
+# --- POST /runs (M5.7) -----------------------------------------------------------------
+
+
+@dataclass
+class Background:
+    fake: PausingWorkflow
+    runner: BackgroundRuns
+
+
+@pytest.fixture
+def background(db_session: Session, monkeypatch: pytest.MonkeyPatch) -> Iterator[Background]:
+    """POST /runs on a test runner (threads on the test connection) with one workflow,
+    `test_workflow`, that pauses in its second step."""
+    connection = db_session.connection()
+    executor = ThreadPoolExecutor(max_workers=2)
+    runner = BackgroundRuns(
+        lambda: Session(bind=connection, join_transaction_mode="create_savepoint"), executor
+    )
+    fake = PausingWorkflow()
+    monkeypatch.setitem(WORKFLOWS, "test_workflow", fake.workflow())
+    app.dependency_overrides[get_background_runs] = lambda: runner
+    yield Background(fake, runner)
+    fake.release.set()
+    executor.shutdown(wait=True)
+
+
+def test_post_starts_the_run_in_the_background_and_get_follows_it(
+    client: TestClient, background: Background
+) -> None:
+    sign_up(client, "owner@example.com")
+
+    response = client.post("/runs", json={"workflow": "test_workflow"})
+    assert response.status_code == 202, response.text
+    run_id = response.json()["id"]
+
+    assert background.fake.reached.wait(WAIT)
+    during = client.get(f"/runs/{run_id}").json()
+    assert during["status"] == "running"
+    assert len(during["timeline"]) == 3  # the first step
+
+    background.fake.release.set()
+    background.runner.futures[uuid.UUID(run_id)].result(timeout=WAIT)
+    after = client.get(f"/runs/{run_id}").json()
+    assert after["status"] == "succeeded"
+    assert len(after["timeline"]) == 6
+
+
+def test_post_while_a_run_is_active_answers_409(client: TestClient, background: Background) -> None:
+    sign_up(client, "owner@example.com")
+    assert client.post("/runs", json={"workflow": "test_workflow"}).status_code == 202
+    assert background.fake.reached.wait(WAIT)
+
+    response = client.post("/runs", json={"workflow": "test_workflow"})
+    assert response.status_code == 409
+    assert error_code(response) == "run_already_active"
+
+
+def test_post_with_an_unknown_workflow_answers_404(
+    client: TestClient, background: Background
+) -> None:
+    sign_up(client, "owner@example.com")
+    response = client.post("/runs", json={"workflow": "make_coffee"})
+    assert response.status_code == 404
+    assert error_code(response) == "unknown_workflow"
+
+
+def test_post_needs_a_login(client: TestClient, background: Background) -> None:
+    assert client.post("/runs", json={"workflow": "test_workflow"}).status_code == 401

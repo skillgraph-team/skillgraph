@@ -7,6 +7,11 @@ timeline. Agents never write; the workflow that runs a plan calls these.
     run_log.finish_run(session, run, result)
     run_log.get_run(session, user, run.id)      # RunView, for GET /runs/{id}
 
+A background run (M5.7, app/services/background_runs.py) also calls `record_step` after
+each step, so its progress can be read while it runs; `finish_run` then saves only the
+steps not saved yet. `fail_run` ends a run whose workflow crashed, and
+`mark_interrupted` ends the runs a server restart cut off.
+
 How a `PlanResult` is saved:
 - The `agent_runs` row gets the status, the totals (LLM calls, tokens), `finished_at`,
   and why it ended:
@@ -22,6 +27,10 @@ How a `PlanResult` is saved:
   duration. `created_at` is when the copy was made, so the timeline shows real times.
 
 Like the other services this flushes but never commits.
+
+Run-level codes (in `error.code`, translated by the frontend):
+- `run_crashed`: the workflow itself raised (a bug), outside any step;
+- `run_interrupted` (stop_reason `interrupted`): the server stopped while it ran.
 """
 
 import uuid
@@ -29,11 +38,11 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.agents.runtime.messages import AgentMessage
-from app.agents.runtime.orchestrator import AttemptUsage, PlanResult
+from app.agents.runtime.orchestrator import AttemptUsage, PlanResult, RunUsage, StepOutcome
 from app.db.models import AgentMessage as AgentMessageRow
 from app.db.models import AgentRun, User
 from app.db.values import Language, System
@@ -108,21 +117,57 @@ def start_run(
     return run
 
 
-def finish_run(session: Session, run: AgentRun, result: PlanResult) -> None:
-    """Save how the run ended and every message copy (see the list above)."""
-    run.status, run.stop_reason, run.error = _ending(result)
-    run.llm_calls = result.usage.llm_calls
-    run.tokens_in = result.usage.tokens_in
-    run.tokens_out = result.usage.tokens_out
-    run.finished_at = datetime.now(UTC)
-
-    sequence = 0
-    for outcome in result.steps:
-        usage = {u.attempt: u for u in outcome.usage}
-        for message in outcome.messages:
-            sequence += 1
-            session.add(_message_row(run.id, sequence, message, usage))
+def record_step(session: Session, run: AgentRun, outcome: StepOutcome, usage: RunUsage) -> None:
+    """Progress: save one finished step's messages and the run's counters so far."""
+    _set_usage(run, usage)
+    _add_messages(session, run, [outcome], _saved_task_ids(session, run))
     session.flush()
+
+
+def finish_run(session: Session, run: AgentRun, result: PlanResult) -> None:
+    """Save how the run ended and every message copy not saved yet (see the list above)."""
+    run.status, run.stop_reason, run.error = _ending(result)
+    _set_usage(run, result.usage)
+    run.finished_at = datetime.now(UTC)
+    _add_messages(session, run, result.steps, _saved_task_ids(session, run))
+    session.flush()
+
+
+def fail_run(session: Session, run: AgentRun, code: str) -> None:
+    """End a run that didn't produce a plan result (e.g. `run_crashed`). Steps already
+    recorded stay in the log."""
+    run.status = "failed"
+    run.stop_reason = code
+    run.error = {"code": code}
+    run.finished_at = datetime.now(UTC)
+    session.flush()
+
+
+INTERRUPTED = "interrupted"
+
+
+def mark_interrupted(session: Session) -> int:
+    """At server start: every run still `running` was cut off (D-035). Mark it `failed`,
+    stop reason `interrupted`. Returns how many were marked."""
+    result = session.execute(
+        update(AgentRun)
+        .where(AgentRun.status == "running")
+        .values(
+            status="failed",
+            stop_reason=INTERRUPTED,
+            error={"code": "run_interrupted"},
+            finished_at=func.now(),
+        )
+    )
+    session.flush()
+    return int(result.rowcount)  # type: ignore[attr-defined]
+
+
+def has_running_run(session: Session, user_id: uuid.UUID) -> bool:
+    found = session.scalar(
+        select(AgentRun.id).where(AgentRun.user_id == user_id, AgentRun.status == "running")
+    )
+    return found is not None
 
 
 def get_run(session: Session, user: User, run_id: uuid.UUID) -> RunView:
@@ -149,6 +194,38 @@ def get_run(session: Session, user: User, run_id: uuid.UUID) -> RunView:
         finished_at=run.finished_at,
         timeline=[_entry(row) for row in rows],
     )
+
+
+def _set_usage(run: AgentRun, usage: RunUsage) -> None:
+    run.llm_calls = usage.llm_calls
+    run.tokens_in = usage.tokens_in
+    run.tokens_out = usage.tokens_out
+
+
+def _saved_task_ids(session: Session, run: AgentRun) -> set[uuid.UUID | None]:
+    return set(
+        session.scalars(
+            select(AgentMessageRow.task_id).where(AgentMessageRow.run_id == run.id).distinct()
+        )
+    )
+
+
+def _add_messages(
+    session: Session, run: AgentRun, outcomes: list[StepOutcome], saved: set[uuid.UUID | None]
+) -> None:
+    """Append the messages of the steps whose task isn't saved yet, numbered after the
+    last saved row."""
+    last = session.scalar(
+        select(func.max(AgentMessageRow.sequence)).where(AgentMessageRow.run_id == run.id)
+    )
+    sequence = last or 0
+    for outcome in outcomes:
+        if not outcome.messages or outcome.messages[0].task_id in saved:
+            continue
+        usage = {u.attempt: u for u in outcome.usage}
+        for message in outcome.messages:
+            sequence += 1
+            session.add(_message_row(run.id, sequence, message, usage))
 
 
 def _ending(result: PlanResult) -> tuple[str, str | None, dict[str, Any] | None]:

@@ -166,6 +166,10 @@ class StepOutcome(BaseModel):
     """One entry per attempt, in order."""
 
 
+StepCallback = Callable[[StepOutcome, RunUsage], None]
+"""Called after each step: its outcome, and what the run has used so far."""
+
+
 class PlanResult(BaseModel):
     run_id: UUID
     status: RunStatus
@@ -191,15 +195,22 @@ def run_plan(
     retry: RetryPolicy | None = None,
     sleep: Callable[[float], None] = time.sleep,
     budget: RunBudget | None = None,
+    run_id: UUID | None = None,
+    on_step: StepCallback | None = None,
 ) -> PlanResult:
     """Run `plan`. Without a `budget`, the default limits apply. Calls and tokens are only
-    counted if the runners' LLM client comes from `budget.client()`."""
+    counted if the runners' LLM client comes from `budget.client()`.
+
+    `run_id` (default: a new id) is every message's `parent_task_id`; pass the
+    `agent_runs` id to tie them to the saved run. `on_step` is called after each step
+    with its outcome and the run's usage so far, so a background run can save its
+    progress (M5.7). An error it raises stops the run (it isn't caught here)."""
     missing = sorted({s.agent for s in plan.steps} - set(runners))
     if missing:
         raise ValueError(f"no runner for: {', '.join(missing)}")
     policy = retry or RetryPolicy()
     budget = budget or RunBudget()
-    run_id = uuid4()
+    run_id = run_id or uuid4()
     results: dict[str, dict[str, JsonValue]] = {}
     unusable: set[str] = set()  # steps that failed or were skipped
     outcomes: list[StepOutcome] = []
@@ -225,6 +236,8 @@ def run_plan(
             )
             outcome, stop_reason = _run_step(s, message, runners[s.agent], policy, sleep, budget)
         outcomes.append(outcome)
+        if on_step is not None:
+            on_step(outcome, _run_usage(budget))
         if outcome.status == "succeeded" and outcome.result is not None:
             results[s.id] = outcome.result
         else:
@@ -240,7 +253,6 @@ def run_plan(
         status = "failed"
     elif failed_optional:
         status = "partial"
-    used = budget.used
     return PlanResult(
         run_id=run_id,
         status=status,
@@ -249,12 +261,17 @@ def run_plan(
         failed_step=failed_step,
         stop_reason=stop_reason,
         failed_optional=failed_optional,
-        usage=RunUsage(
-            llm_calls=used.llm_calls,
-            tokens_in=used.tokens_in,
-            tokens_out=used.tokens_out,
-            seconds=budget.elapsed(),
-        ),
+        usage=_run_usage(budget),
+    )
+
+
+def _run_usage(budget: RunBudget) -> RunUsage:
+    used = budget.used
+    return RunUsage(
+        llm_calls=used.llm_calls,
+        tokens_in=used.tokens_in,
+        tokens_out=used.tokens_out,
+        seconds=budget.elapsed(),
     )
 
 

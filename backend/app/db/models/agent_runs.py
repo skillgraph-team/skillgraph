@@ -12,7 +12,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,6 +29,13 @@ class AgentRun(Base):
         one_of("system", System),
         one_of("status", RunStatus),
         one_of("language", Language),
+        # M5.7 (D-035): at most one running run per user; evaluation runs aren't limited.
+        Index(
+            "uq_agent_runs_one_running_per_user",
+            "user_id",
+            unique=True,
+            postgresql_where=text("status = 'running' AND user_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid_pk]

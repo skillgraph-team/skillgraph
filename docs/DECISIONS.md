@@ -40,6 +40,7 @@ Two kinds of entry:
 | D-030 | CVs and postings: English and French only; Arabic is interface-only (narrows D-012) | Decided | — |
 | D-033 | Typed education and experience: education counts only through a certificate; experience counts like CV experience | Decided (contract) | M4.11, M12.2 |
 | D-034 | LLM providers: Gemini first, Ollama as fallback (supersedes D-005's choice) | Decided | M2.2 |
+| D-035 | Background runs: a thread pool inside the API process, not a separate worker | Decided | M5.7 |
 
 ---
 
@@ -248,6 +249,14 @@ Two kinds of entry:
   2. **Typed experience counts exactly like CV experience** (option B, chosen 2026-11-27 over "not evidence" and "claim only"). It uses the same evidence type, `cv_experience`, with a location saying it was typed in the app. A concrete description ("built a REST API with FastAPI") is work evidence; a vague one ("familiar with Docker") is a claim. One entry gives at most medium confidence, like one CV entry. An internship or work certificate (*attestation de stage*), once certificate upload exists, is `certificate` evidence and raises confidence.
 - **Why:** education: anyone can type a degree, so a certificate is what can be checked. Experience: code written for an employer is almost never public (the company owns it, private repos, confidentiality agreements), so asking for repos would leave most real work experience unbacked. A CV's experience section already counts as work (D-006, choice 3); the same words typed into the app shouldn't count for less. The first proposal, "experience is backed only by repos and projects", was dropped for these reasons.
 - **Consequences:** M4.11 reads typed experience as evidence, like M4.10 did for projects. It needs a source kind for a typed experience entry, which is a schema change for that slice to propose. M12.2 accepts certificates for education entries and for experience entries. CV sections are unchanged.
+
+### D-035 · Background runs: a thread pool inside the API process
+- **Status:** Decided (2026-11-28, in M5.7, by recommendation under Rasen's autonomous mode; Rasen can reverse it).
+- **Question:** a workflow can take minutes with a free LLM. Where does it run while the request that started it returns at once?
+- **Choice:** a small pool of worker threads (`concurrent.futures.ThreadPoolExecutor`, Python's standard library) inside the FastAPI process. Starting a run saves an `agent_runs` row (`running`) and hands the work to the pool; each finished step is saved as it happens, so `GET /runs/{id}` shows progress. At most one running run per user, enforced by the database.
+- **Why:** $0, no new library and no extra process to deploy or explain. The agent runtime is synchronous, so threads fit it as is, and waiting on the LLM leaves the CPU free. With one run per user and a demo-sized user base, a few threads are plenty.
+- **Options considered:** a separate worker process with a job queue (e.g. RQ on Redis, or a Postgres-backed queue): survives API restarts and scales to several servers, but adds a library, a process (and for RQ a Redis service) to run and explain, for load we won't have. FastAPI's `BackgroundTasks`: same process, but tied to the request lifecycle and no shared way to track or limit runs.
+- **Consequences:** a run dies if the API process restarts (deploy, crash, `--reload` in dev); on startup, runs still marked `running` are marked `failed` with stop reason `interrupted`, so nothing stays "running" forever. Run the API as **one process** (one uvicorn worker): with several, one process starting up would mark another's live runs as interrupted. Revisit if the app ever needs several servers.
 
 ### D-034 · LLM providers: Gemini first, Ollama as fallback
 - **Status:** Decided (Rasen, 2026-11-28). Supersedes the choice in D-005; D-005's measurements and model-agnostic rule still apply.
@@ -1480,6 +1489,30 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `frontend/src/pages/RunPage.tsx`, `frontend/src/components/RunTimeline.tsx`, `frontend/src/api/runs.ts`, `codeKey` in `frontend/src/api/errors.ts`.
 - **Also:** task codes and unknown workflow codes stay as they are, in `<code dir="ltr">`. Known workflows (`build_profile`, `find_internships`) and all agent, system and status names are translated in `runs.*` (en / fr / ar). Times are written in seconds with `Intl` (`1.5s`, Western digits in Arabic too, D-012). No wireframe existed (`docs/design/wireframes/` is missing), so the layout follows the existing pages.
 - **Watch out:** nothing links to the screen yet and there's no list of runs; workflows (M6.4, M8.3) will link to it with the run id they start.
+
+### M5.7 · Background runs
+
+#### T-207 · One running run per user, checked in code and guaranteed by a partial unique index
+- **What:** `BackgroundRuns.start` first checks for a `running` run (→ 409 `run_already_active`). The new index `uq_agent_runs_one_running_per_user` (unique on `user_id` where `status = 'running'` and there is a user) makes the database refuse a second one too; that `IntegrityError` also becomes `run_already_active`. Evaluation runs (no user) aren't limited.
+- **Why:** the check alone has a gap: two requests at the same moment can both pass it. The index closes it at no cost.
+- **Where:** migration `2026_11_28-e4b7c2d9f810_one_running_run_per_user.py`, `app/db/models/agent_runs.py`, `app/services/background_runs.py`.
+
+#### T-208 · Progress is saved step by step through an `on_step` hook
+- **What:** `run_plan(..., run_id=, on_step=)`. After each step, the orchestrator calls `on_step(outcome, usage)`; the background runner saves that step's messages and the run's counters (`run_log.record_step`) and commits. `finish_run` then adds only the steps not saved yet (by task id). `run_id` makes the messages' `parent_task_id` the saved run's id.
+- **Why:** "follow its progress" needs the steps in the database while the run goes on; `GET /runs/{id}` then shows them with no new endpoint. Step granularity is enough for the timeline and costs one commit per step.
+- **Where:** `app/agents/runtime/orchestrator.py`, `app/services/run_log.py`, `app/services/background_runs.py`.
+
+#### T-209 · `POST /runs {"workflow": name}` starts any registered workflow; the registry is empty for now
+- **What:** `app/services/workflows.py` holds `WORKFLOWS: dict[str, Workflow]`. A `Workflow` has a name, a system and `run(ctx) -> PlanResult`; `ctx` gives the user id, language (the user's preferred language), the run id and the `on_step` hook. Unknown name → 404 `unknown_workflow`. 202 answers `{"id": ...}`.
+- **Why:** one shared way to start any workflow (M6.4 "build_profile", M8.3 "find_internships" just register). The workflow builds its own agents, read-only session and budget, so this code knows nothing about agents.
+- **Where:** `app/api/runs.py`, `app/services/workflows.py`, `app/services/background_runs.py`.
+
+#### T-210 · 4 worker threads; a crash or a restart always ends the run
+- **What:** `ThreadPoolExecutor(max_workers=4)`, created on first use (`get_background_runs`, cached). A workflow that raises is logged with its traceback and ends `failed` / `run_crashed` (steps already saved stay). At startup (`lifespan` in `app/main.py`), runs still `running` become `failed`, stop reason `interrupted`, error `run_interrupted`; if the database is unreachable then, it's logged and skipped.
+- **Why:** with one run per user, 4 threads serve 4 users at once; the LLM is the bottleneck, not the CPU. No run may stay "running" forever (D-035).
+- **Where:** `app/api/runs.py`, `app/services/background_runs.py`, `app/main.py`, `run_log.fail_run` / `mark_interrupted`.
+- **Watch out:** run the API as one process (D-035). With `--reload`, every code change restarts the server and ends running runs as interrupted; that's expected in dev. A 5th run waits in the pool's queue while showing `running`.
+- **Tests:** the background tests share the test database connection between threads, so the fake workflow pauses and the tests take turns using it; never let two workers run at the same time in a test.
 
 ### Repo setup script (no slice)
 

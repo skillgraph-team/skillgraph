@@ -64,6 +64,7 @@ erDiagram
 - An evidence quote is at most 300 characters. Evidence has a source unless it is `user_added`.
 - A `sources` row has `manual_project_id` exactly when its kind is `manual_project`. Deleting the project deletes its source and evidence.
 - Skill ids are lowercase slugs; aliases are lowercase; a skill can't be its own parent; `score` is between 0 and 1.
+- A user has at most one `running` agent run (partial unique index, M5.7 / D-035); evaluation runs have no user and aren't limited.
 - Deleting a skill that a profile or posting uses is refused (RESTRICT). Deleting a run keeps the skills and matches it computed (their `agent_run_id` becomes empty).
 
 ## Rules left to the code (services and the M4.4 / M6.3 validator)
