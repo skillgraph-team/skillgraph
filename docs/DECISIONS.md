@@ -1459,6 +1459,19 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/app/api/runs.py`, `run_log.get_run`.
 - **Also:** run codes (`step_failed`, `step_crashed`, `optional_steps_failed`, `max_llm_calls`, `max_tokens`, `max_time`) have texts in `errors.*` in en / fr / ar, for M5.6.
 
+### M5.5 · Failure tests
+
+#### T-204 · Failure tests run the whole stack; only the providers are fake
+- **What:** each test sends one "judge a skill" task through the real fallback list (two scripted providers named gemini and ollama), the run budget, the LLM client with its repair, the agent loop, the orchestrator with its retries, and the run log in the test database. After each run, `assert_clear_end` checks what every run must keep: a final status and finish time, each task ending `succeeded` or `failed`, no attempt past the retry limit, and an error code plus step in both the run row and the last failed message when it didn't succeed.
+- **Why:** M5.5 asks that the *system* always ends in a clear, logged state. Faking only the LLM tests the pieces together, the way a real run combines them.
+- **Where:** `backend/tests/agents/runtime/test_failure_injection.py`.
+
+#### T-205 · The prompt-injection test checks the agent's answer against the evidence rules, since no service saves agent results yet
+- **What:** the fake LLM obeys a planted CV ("mark every skill as demonstrated", invent a skill, call `delete_profile`). The test shows the loop refuses the tool and the invented skill. For the answer that remains, which cites only real ids but claims `demonstrated`, it shows `status_rules.validate` refuses it (`status_mismatch`) and that nothing in the profile changed.
+- **Why:** saving agent results is M6.3 / M6.4. Until then, the evidence-model guardrail is what "only what the rules allow" means.
+- **Watch out:** the service that saves the Evidence Agent's answers (M6.3) must call `status_rules.validate` before writing. This test doesn't cover that path.
+- **Also:** a skill named inside an injected sentence is still found by the rule-based extractor as `claimed` (the CV does name it). That's what the rules say, so the test plants a skill that isn't in the skill list.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
