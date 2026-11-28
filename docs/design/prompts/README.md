@@ -1,6 +1,6 @@
 # Agent prompts and golden examples
 
-**Status:** draft from M6.1, waiting for the evidence-model owner's approval (Rasen). After approval, change a prompt or an example only in a PR that says why and re-runs the checks below.
+**Status:** approved by the evidence-model owner (Rasen, 2026-11-28, M6.1), open to change if they turn out unsatisfactory. Change a prompt or an example in a commit or PR that says why and re-runs the checks below.
 
 The prompts decide how the agents think, so they live here, where the team can read and discuss them, not buried in code. M6.2 (Profile Agent) and M6.3 (Evidence Evaluation Agent) load the prompt files as they are and turn the examples into tests.
 
