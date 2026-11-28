@@ -189,6 +189,67 @@
       "other": "لغة أخرى"
     }
   },
+  "runs": {
+    "title": "تشغيل الوكلاء",
+    "loading": "جارٍ تحميل التشغيل…",
+    "summary": {
+      "title": "ملخص",
+      "workflow": "المهمة",
+      "system": "النظام",
+      "status": "الحالة",
+      "why": "سبب الانتهاء",
+      "started": "البداية",
+      "finished": "النهاية",
+      "not_finished": "ما زال قيد التشغيل",
+      "llm_calls": "طلبات الذكاء الاصطناعي",
+      "tokens": "الرموز (الداخلة / الخارجة)"
+    },
+    "failed_step": "الخطوة: {{step}}",
+    "optional_failed": "خطوات لم تُنفَّذ: {{steps}}",
+    "timeline": {
+      "title": "التسلسل الزمني",
+      "empty": "لا توجد خطوات بعد.",
+      "sequence": "#",
+      "agent": "الوكيل",
+      "task": "المهمة",
+      "status": "الحالة",
+      "attempt": "المحاولة",
+      "duration": "المدة",
+      "tokens": "الرموز (الداخلة / الخارجة)",
+      "error": "الخطأ"
+    },
+    "status": {
+      "running": "قيد التشغيل",
+      "succeeded": "نجح",
+      "failed": "فشل",
+      "stopped": "أُوقف"
+    },
+    "message_status": {
+      "pending": "في الانتظار",
+      "running": "قيد العمل",
+      "succeeded": "تم",
+      "failed": "فشل",
+      "retrying": "ستُعاد المحاولة"
+    },
+    "agent": {
+      "orchestrator": "المنسّق",
+      "profile": "وكيل الملف الشخصي",
+      "evidence": "وكيل الأدلة",
+      "opportunity": "وكيل الفرص",
+      "matching": "وكيل المطابقة",
+      "development": "وكيل التطوير",
+      "single_agent": "وكيل واحد"
+    },
+    "system": {
+      "rules": "القواعد فقط",
+      "single_agent": "وكيل واحد",
+      "multi_agent": "عدة وكلاء"
+    },
+    "workflow": {
+      "build_profile": "بناء الملف الشخصي",
+      "find_internships": "البحث عن تدريب"
+    }
+  },
   "dashboard": {
     "title": "لوحة المتابعة",
     "skills": {

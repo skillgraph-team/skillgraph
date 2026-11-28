@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-11-26, after M3.8 (dashboard)._
+_Last updated: 2026-11-28, after M5.6 (run timeline screen)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -106,7 +106,16 @@ Open **http://localhost:5173/health** to see whether SkillGraph's parts are runn
 | The backend is running, but it can't reach the database. | The database isn't running. | Run `docker compose up -d db` (step 1 above), then reload. |
 | The backend can't be reached. Is it running? | The backend isn't running. | Start it (step 2 above), then reload. |
 
-## 8. Coming later
+## 8. Following an AI analysis step by step
+
+When SkillGraph's AI agents analyse something for you, each analysis is a **run**. The run screen shows what happened, step by step.
+
+- **For now** there's no button that starts a run or lists your runs. The screen opens from a run's own address, `/runs/<run id>`, and later features ("Build profile", "Find internships") will link to it.
+- **Summary**: the task, the system that did it ("Several agents", "One agent" or "Rules only"), the status ("Running", "Succeeded", "Failed" or "Stopped"), and, if it didn't simply succeed, **Why it ended**. For example: "The AI analysis reached its limit of requests and was stopped.", with the step where it happened. Then the start and finish times, how many **AI requests** it made, and its **Tokens (in / out)** (how much text the AI read and wrote).
+- **Timeline**: one row for each change in each step: which agent, the task, its status ("Waiting", "Working", "Done", "Failed", "Will retry"), the attempt number, and on the row that ends an attempt, its time, tokens and any error. "Will retry" means the AI service was busy or answered badly, and SkillGraph tries again after a short wait (at most 3 attempts).
+- You can only open your own runs. Any other address shows "This item no longer exists."
+
+## 9. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 

@@ -148,3 +148,37 @@ main {
   margin-block: 0.5rem;
   font-size: 1.125rem;
 }
+
+.run-page {
+  max-inline-size: 64rem;
+}
+
+.run-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.run-summary dd {
+  margin: 0;
+}
+
+.run-status.failed,
+.run-status.stopped,
+.run-timeline tr.failed {
+  color: #a40000;
+}
+
+.run-timeline {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.run-timeline th,
+.run-timeline td {
+  padding-block: 0.25rem;
+  padding-inline: 0.5rem;
+  border-block-end: 1px solid #ddd;
+  text-align: start;
+}

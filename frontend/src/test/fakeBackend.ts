@@ -14,6 +14,7 @@ import { vi } from "vitest";
 
 import type { User } from "../api/auth";
 import type { Entry, EntryKind } from "../api/profile";
+import type { Run } from "../api/runs";
 import type { SourceSummary } from "../api/sources";
 import type { Language } from "../i18n/languages";
 
@@ -26,6 +27,7 @@ interface Account {
   sources: SourceSummary[];
   consentedAt: string | null;
   githubUsername: string | null;
+  runs: Run[];
 }
 
 /** The fields the endpoints read (each call sends only some of them). */
@@ -76,6 +78,7 @@ export function fakeBackend() {
       sources: [],
       consentedAt: null,
       githubUsername: null,
+      runs: [],
     });
     return user;
   }
@@ -100,6 +103,13 @@ export function fakeBackend() {
       loggedIn.sources = loggedIn.sources.filter((source) => source.id !== sourcePath[1]);
       if (loggedIn.sources.length === before) return error(404, "not_found");
       return new Response(null, { status: 204 });
+    }
+
+    const runPath = /^\/runs\/([^/]+)$/.exec(path);
+    if (runPath && method === "GET") {
+      if (!loggedIn) return error(401, "not_authenticated");
+      const run = loggedIn.runs.find((r) => r.id === decodeURIComponent(runPath[1] ?? ""));
+      return run ? json(run) : error(404, "not_found");
     }
 
     const entryPath = ENTRY_PATH.exec(path);
@@ -242,6 +252,10 @@ export function fakeBackend() {
     /** Adds a source to the account, as an upload would. */
     addSource(email: string, source: SourceSummary) {
       accounts.get(email)?.sources.unshift(source);
+    },
+    /** Adds an agent run to the account (only its owner can open it). */
+    addRun(email: string, run: Run) {
+      accounts.get(email)?.runs.push(run);
     },
     sources(email: string) {
       return accounts.get(email)?.sources ?? [];

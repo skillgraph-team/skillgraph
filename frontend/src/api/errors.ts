@@ -18,3 +18,8 @@ export function errorKey(error: unknown): ErrorKey {
   if (error instanceof ApiError && isKnown(error.code)) return `errors.${error.code}`;
   return "errors.unknown";
 }
+
+/** The translation key for a code the backend sent as data (e.g. a run's error code). */
+export function codeKey(code: string): ErrorKey {
+  return isKnown(code) ? `errors.${code}` : "errors.unknown";
+}

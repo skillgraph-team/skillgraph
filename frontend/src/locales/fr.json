@@ -189,6 +189,67 @@
       "other": "autre langue"
     }
   },
+  "runs": {
+    "title": "Exécution des agents",
+    "loading": "Chargement de l'exécution…",
+    "summary": {
+      "title": "Résumé",
+      "workflow": "Tâche",
+      "system": "Système",
+      "status": "État",
+      "why": "Raison de la fin",
+      "started": "Début",
+      "finished": "Fin",
+      "not_finished": "En cours",
+      "llm_calls": "Requêtes à l'IA",
+      "tokens": "Jetons (entrée / sortie)"
+    },
+    "failed_step": "Étape : {{step}}",
+    "optional_failed": "Étapes non faites : {{steps}}",
+    "timeline": {
+      "title": "Chronologie",
+      "empty": "Aucune étape pour l'instant.",
+      "sequence": "N°",
+      "agent": "Agent",
+      "task": "Tâche",
+      "status": "État",
+      "attempt": "Tentative",
+      "duration": "Durée",
+      "tokens": "Jetons (entrée / sortie)",
+      "error": "Erreur"
+    },
+    "status": {
+      "running": "En cours",
+      "succeeded": "Réussie",
+      "failed": "Échouée",
+      "stopped": "Arrêtée"
+    },
+    "message_status": {
+      "pending": "En attente",
+      "running": "En cours",
+      "succeeded": "Fait",
+      "failed": "Échoué",
+      "retrying": "Nouvel essai prévu"
+    },
+    "agent": {
+      "orchestrator": "Orchestrateur",
+      "profile": "Agent profil",
+      "evidence": "Agent preuves",
+      "opportunity": "Agent offres",
+      "matching": "Agent correspondance",
+      "development": "Agent progression",
+      "single_agent": "Agent unique"
+    },
+    "system": {
+      "rules": "Règles seules",
+      "single_agent": "Un seul agent",
+      "multi_agent": "Plusieurs agents"
+    },
+    "workflow": {
+      "build_profile": "Construire le profil",
+      "find_internships": "Trouver des stages"
+    }
+  },
   "dashboard": {
     "title": "Tableau de bord",
     "skills": {

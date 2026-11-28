@@ -189,6 +189,67 @@
       "other": "other language"
     }
   },
+  "runs": {
+    "title": "Agent run",
+    "loading": "Loading the run…",
+    "summary": {
+      "title": "Summary",
+      "workflow": "Task",
+      "system": "System",
+      "status": "Status",
+      "why": "Why it ended",
+      "started": "Started",
+      "finished": "Finished",
+      "not_finished": "Still running",
+      "llm_calls": "AI requests",
+      "tokens": "Tokens (in / out)"
+    },
+    "failed_step": "Step: {{step}}",
+    "optional_failed": "Steps not done: {{steps}}",
+    "timeline": {
+      "title": "Timeline",
+      "empty": "No steps yet.",
+      "sequence": "#",
+      "agent": "Agent",
+      "task": "Task",
+      "status": "Status",
+      "attempt": "Attempt",
+      "duration": "Time",
+      "tokens": "Tokens (in / out)",
+      "error": "Error"
+    },
+    "status": {
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    },
+    "message_status": {
+      "pending": "Waiting",
+      "running": "Working",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "retrying": "Will retry"
+    },
+    "agent": {
+      "orchestrator": "Orchestrator",
+      "profile": "Profile agent",
+      "evidence": "Evidence agent",
+      "opportunity": "Opportunity agent",
+      "matching": "Matching agent",
+      "development": "Development agent",
+      "single_agent": "Single agent"
+    },
+    "system": {
+      "rules": "Rules only",
+      "single_agent": "One agent",
+      "multi_agent": "Several agents"
+    },
+    "workflow": {
+      "build_profile": "Build profile",
+      "find_internships": "Find internships"
+    }
+  },
   "dashboard": {
     "title": "Dashboard",
     "skills": {

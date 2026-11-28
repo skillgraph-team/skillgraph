@@ -1472,6 +1472,15 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Watch out:** the service that saves the Evidence Agent's answers (M6.3) must call `status_rules.validate` before writing. This test doesn't cover that path.
 - **Also:** a skill named inside an injected sentence is still found by the rule-based extractor as `claimed` (the CV does name it). That's what the rules say, so the test plants a skill that isn't in the skill list.
 
+### M5.6 · Run timeline screen
+
+#### T-206 · The run screen is a summary plus a table, one row per message copy
+- **What:** `/runs/:runId` (login required) shows a summary (`<dl>`: task, system, status, why it ended, times, AI requests, tokens) and a `<table>` with one row per timeline entry: number, agent (the recipient), task code, status, attempt, time, tokens in / out, error. Time and tokens appear only on the row that ends an attempt (`duration_ms` not empty), matching T-202. Error and stop codes go through `codeKey()` to `errors.<code>`; unknown codes show `errors.unknown`.
+- **Why:** a table reads best for many steps with the same columns and mirrors by itself in Arabic (`text-align: start`). Showing every copy (not one row per task) makes retries visible, which is what the demo should show.
+- **Where:** `frontend/src/pages/RunPage.tsx`, `frontend/src/components/RunTimeline.tsx`, `frontend/src/api/runs.ts`, `codeKey` in `frontend/src/api/errors.ts`.
+- **Also:** task codes and unknown workflow codes stay as they are, in `<code dir="ltr">`. Known workflows (`build_profile`, `find_internships`) and all agent, system and status names are translated in `runs.*` (en / fr / ar). Times are written in seconds with `Intl` (`1.5s`, Western digits in Arabic too, D-012). No wireframe existed (`docs/design/wireframes/` is missing), so the layout follows the existing pages.
+- **Watch out:** nothing links to the screen yet and there's no list of runs; workflows (M6.4, M8.3) will link to it with the run id they start.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

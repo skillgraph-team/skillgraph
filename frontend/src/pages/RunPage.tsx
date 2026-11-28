@@ -1,0 +1,107 @@
+/**
+ * Run screen (/runs/:runId, logged-in users only): one agent run step by step. The
+ * summary says how it ended and why, with its counters; the timeline lists every step
+ * (components/RunTimeline.tsx). Another user's run, or an unknown id, shows "not found".
+ * Workflows (M6.4, M8.3) will link here; there is no list of runs yet.
+ */
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useParams } from "react-router";
+
+import { codeKey, type ErrorKey, errorKey } from "../api/errors";
+import { getRun, type Run } from "../api/runs";
+import { RunTimeline } from "../components/RunTimeline";
+import { formatDate, formatNumber } from "../i18n/format";
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
+
+const WORKFLOWS = ["build_profile", "find_internships"] as const;
+type KnownWorkflow = (typeof WORKFLOWS)[number];
+
+interface Loaded {
+  id: string;
+  run?: Run;
+  failure?: ErrorKey;
+}
+
+function isKnownWorkflow(workflow: string): workflow is KnownWorkflow {
+  return (WORKFLOWS as readonly string[]).includes(workflow);
+}
+
+export function RunPage() {
+  const { t, i18n } = useTranslation();
+  const { runId = "" } = useParams();
+  // What was loaded, and for which id: after a move to another run, the old one isn't shown.
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const current = loaded?.id === runId ? loaded : null;
+  const run = current?.run ?? null;
+  const failure = current?.failure ?? null;
+  const language =
+    LANGUAGE_CODES.find((code) => code === i18n.resolvedLanguage) ?? DEFAULT_LANGUAGE;
+
+  useEffect(() => {
+    getRun(runId)
+      .then((answer) => setLoaded({ id: runId, run: answer }))
+      .catch((error: unknown) => setLoaded({ id: runId, failure: errorKey(error) }));
+  }, [runId]);
+
+  const when = (iso: string) =>
+    formatDate(new Date(iso), language, { dateStyle: "medium", timeStyle: "medium" });
+  const number = (value: number) => formatNumber(value, language);
+
+  return (
+    <main className="run-page">
+      <h1>{t("runs.title")}</h1>
+      {failure && (
+        <p className="form-error" role="alert">
+          {t(failure)}
+        </p>
+      )}
+      {!run && !failure && <p role="status">{t("runs.loading")}</p>}
+      {run && (
+        <>
+          <section className="entry-section" aria-labelledby="section-summary">
+            <h2 id="section-summary">{t("runs.summary.title")}</h2>
+            <dl className="run-summary">
+              <dt>{t("runs.summary.workflow")}</dt>
+              <dd>
+                {isKnownWorkflow(run.workflow) ? (
+                  t(`runs.workflow.${run.workflow}`)
+                ) : (
+                  <code dir="ltr">{run.workflow}</code>
+                )}
+              </dd>
+              <dt>{t("runs.summary.system")}</dt>
+              <dd>{t(`runs.system.${run.system}`)}</dd>
+              <dt>{t("runs.summary.status")}</dt>
+              <dd className={`run-status ${run.status}`}>{t(`runs.status.${run.status}`)}</dd>
+              {run.error && (
+                <>
+                  <dt>{t("runs.summary.why")}</dt>
+                  <dd>
+                    <div>{t(codeKey(run.error.code))}</div>
+                    {run.error.step && <div>{t("runs.failed_step", { step: run.error.step })}</div>}
+                    {run.error.steps.length > 0 && (
+                      <div>{t("runs.optional_failed", { steps: run.error.steps.join(", ") })}</div>
+                    )}
+                  </dd>
+                </>
+              )}
+              <dt>{t("runs.summary.started")}</dt>
+              <dd>{when(run.started_at)}</dd>
+              <dt>{t("runs.summary.finished")}</dt>
+              <dd>{run.finished_at ? when(run.finished_at) : t("runs.summary.not_finished")}</dd>
+              <dt>{t("runs.summary.llm_calls")}</dt>
+              <dd>{number(run.llm_calls)}</dd>
+              <dt>{t("runs.summary.tokens")}</dt>
+              <dd>{`${number(run.tokens_in)} / ${number(run.tokens_out)}`}</dd>
+            </dl>
+          </section>
+          <section className="entry-section" aria-labelledby="section-timeline">
+            <h2 id="section-timeline">{t("runs.timeline.title")}</h2>
+            <RunTimeline entries={run.timeline} language={language} />
+          </section>
+        </>
+      )}
+    </main>
+  );
+}
