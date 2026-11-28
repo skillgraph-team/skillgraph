@@ -12,6 +12,7 @@ from app.agents.runtime.errors import (
     AgentInvalidAnswerError,
     AgentToolError,
 )
+from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.messages import AgentMessage, AgentName
 from app.agents.runtime.orchestrator import (
     Plan,
@@ -369,3 +370,108 @@ def test_agent_runner_runs_the_agent_loop_with_the_message() -> None:
     prompt = provider.requests[0]
     assert "Task: do_matches" in prompt[1].content
     assert "Arabic" in prompt[0].content
+
+
+# --- run limits (M5.4) -----------------------------------------------------------------
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def final(best: str) -> str:
+    return '{"action": "final_answer", "answer": {"best": "' + best + '"}}'
+
+
+def matcher(name: AgentName, llm: LLMClient):  # type: ignore[no-untyped-def]
+    return agent_runner(
+        AgentDefinition(name=name, instructions="Pick one.", answer_model=Best), llm
+    )
+
+
+def test_a_run_that_reaches_its_call_limit_stops_with_the_reason() -> None:
+    budget = RunBudget(RunLimits(max_llm_calls=1))
+    llm = budget.client(ScriptedProvider([final("o1"), final("o2")]))
+    plan = Plan(steps=(step("matches", "matching"), step("advice", "development", optional=True)))
+    waits = Waits()
+
+    result = run_plan(
+        plan,
+        context={},
+        language="en",
+        runners={"matching": matcher("matching", llm), "development": matcher("development", llm)},
+        sleep=waits,
+        budget=budget,
+    )
+
+    # Even an optional step hitting the limit stops the run: the limit is for the run.
+    assert result.status == "stopped"
+    assert result.stop_reason == "max_llm_calls"
+    assert result.failed_step == "advice"
+    assert result.results == {"matches": {"best": "o1"}}
+    advice = result.steps[1]
+    assert advice.status == "failed"
+    assert advice.attempts == 1  # never retried
+    assert advice.error is not None
+    assert advice.error.code == "max_llm_calls"
+    assert advice.error.retryable is False
+    assert waits.seconds == []
+    assert result.usage.llm_calls == 1
+
+
+def test_the_time_limit_is_checked_before_every_attempt() -> None:
+    clock = Clock()
+    budget = RunBudget(RunLimits(max_seconds=10), clock=clock)
+
+    class Slow(FakeAgent):
+        def __call__(self, message: AgentMessage) -> dict[str, JsonValue]:
+            clock.now += 11
+            return super().__call__(message)
+
+    runners: dict[AgentName, FakeAgent] = {
+        "opportunity": Slow({"ids": []}),
+        "matching": FakeAgent({"best": "o1"}),
+    }
+    plan = Plan(steps=(step("opportunities", "opportunity"), step("matches", "matching")))
+    result = run_plan(
+        plan, context={}, language="en", runners=runners, sleep=Waits(), budget=budget
+    )
+
+    assert result.status == "stopped"
+    assert result.stop_reason == "max_time"
+    assert result.failed_step == "matches"
+    assert runners["matching"].received == []  # it never got the task
+    assert result.steps[1].messages[-1].status == "failed"
+
+
+def test_usage_is_recorded_per_attempt_and_for_the_run() -> None:
+    clock = Clock()
+    budget = RunBudget(clock=clock)
+    provider = ScriptedProvider([ProviderUnavailableError("gemini", "timeout"), final("o1")])
+    llm = budget.client(provider)
+
+    def timed(message: AgentMessage) -> dict[str, JsonValue]:
+        clock.now += 0.25
+        return matcher("matching", llm)(message)  # type: ignore[no-any-return]
+
+    result = run_plan(
+        Plan(steps=(step("matches", "matching"),)),
+        context={},
+        language="en",
+        runners={"matching": timed},
+        sleep=Waits(),
+        budget=budget,
+    )
+
+    usage = result.steps[0].usage
+    assert [u.attempt for u in usage] == [1, 2]
+    assert [u.llm_calls for u in usage] == [1, 1]
+    assert [(u.tokens_in, u.tokens_out) for u in usage] == [(0, 0), (10, 5)]
+    assert [u.duration_ms for u in usage] == [250, 250]
+    assert result.usage.llm_calls == 2
+    assert result.usage.tokens_in == 10
+    assert result.usage.tokens_out == 5

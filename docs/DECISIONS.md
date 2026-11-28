@@ -1430,6 +1430,35 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** an optional step with a bug mustn't take the whole run down, but the bug mustn't be silent either (CLAUDE.md: never swallow exceptions).
 - **Where:** `orchestrator.py` (`_task_error`).
 
+### M5.4 · Run log and limits
+
+#### T-199 · One `RunBudget` per run; the provider wrapper and the orchestrator both check it
+- **What:** `RunLimits` defaults: 30 LLM calls, 200 000 tokens, 300 s. `budget.client(provider)` wraps the provider (usually the Gemini-then-Ollama list) in a `LimitedProvider` that checks the budget before each call and counts it (a failed call counts too; a fallback to Ollama inside one call counts once). The orchestrator also checks before every attempt. A reached limit raises `RunLimitError` (`max_llm_calls`, `max_tokens`, `max_time`).
+- **Why:** counting at the provider sees every request, repairs included, without changing the agent loop. Checking in the orchestrator too makes the time limit hold for steps that don't call the LLM. 30 calls is about 6 agents × 5 steps; 300 s fits a background run (M5.7).
+- **Where:** `backend/app/agents/runtime/limits.py`; `orchestrator.py` (`budget=`).
+- **Watch out:** checks happen between calls. A call already running isn't cut off (the providers' timeouts bound it), and the last call can take the tokens past the limit. Runners whose LLM client isn't made with `budget.client()` aren't counted.
+
+#### T-200 · A reached limit stops the whole run, even in an optional step, without retries
+- **What:** the step fails with the limit as its error code (not retryable); the run gets status `stopped` and `stop_reason` = the limit; later steps are `not_run`. `PlanResult.status` gained `stopped`.
+- **Why:** the limit is for the run: going on with the next step would just hit it again, and retrying is what burns quota.
+- **Where:** `orchestrator.py` (`_run_step`, `run_plan`).
+
+#### T-201 · How a plan result maps onto `agent_runs`
+- **What:** succeeded → `succeeded`; partial → `succeeded` with error `{"code": "optional_steps_failed", "steps": [...]}`; failed → `failed`, `stop_reason` `step_failed`, error `{"code": <step's code>, "step": id}`; stopped → `stopped`, `stop_reason` and error code = the limit, plus the step.
+- **Why:** the run status list (`running / succeeded / failed / stopped`) has no "partial", and adding one needs a migration and a CHECK change for little gain: the error field already says which optional steps failed.
+- **Where:** `backend/app/services/run_log.py` (`_ending`).
+
+#### T-202 · One `agent_messages` row per message copy; the copy that closes an attempt carries its usage
+- **What:** every copy (pending, running, retrying, succeeded, failed) is a row, numbered by `sequence`. The `retrying`/`succeeded`/`failed` copy gets that attempt's tokens and `duration_ms`; the others 0 and empty. `created_at` is set to the copy's own time, not the save time.
+- **Why:** the timeline then shows every state change at its real time, and summing the rows' tokens gives the run's total.
+- **Where:** `run_log.py` (`finish_run`, `_message_row`).
+
+#### T-203 · `GET /runs/{id}` returns the timeline without message contents
+- **What:** run fields, `error` (`code`, `step`, `steps`, always all three keys) and one timeline entry per row (agent, task, status, attempt, tokens, duration, `error_code`, time). The envelope's `context` and `result` aren't sent. Another user's run, an evaluation run (no user) or an unknown id answers 404 `not_found`.
+- **Why:** contents can quote the CV and the timeline screen (M5.6) doesn't need them; same 404 for "not yours" and "doesn't exist" so ids can't be probed.
+- **Where:** `backend/app/api/runs.py`, `run_log.get_run`.
+- **Also:** run codes (`step_failed`, `step_crashed`, `optional_steps_failed`, `max_llm_calls`, `max_tokens`, `max_time`) have texts in `errors.*` in en / fr / ar, for M5.6.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

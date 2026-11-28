@@ -32,9 +32,14 @@ How it works, step by step:
    An optional step that fails is listed in `failed_optional`, and the run goes on with
    status `partial`. A step that needs a failed or skipped step is `skipped`, not run
    (and if it's required, the run fails).
+6. Run limits (M5.4, `limits.py`): the `RunBudget` is checked before every attempt, and
+   by the LLM client before every call. Once a limit is reached (`RunLimitError`), the
+   step fails with the reason as its code, nothing is retried, and the run is `stopped`
+   with that `stop_reason`, whether the step was optional or not.
 
-Nothing here writes to the database: the caller saves what it wants (the run log is M5.4,
-and every message copy is kept in `StepOutcome.messages` for it).
+Each attempt's LLM calls, tokens and time are kept in `StepOutcome.usage`, and the run's
+totals in `PlanResult.usage`. Nothing here writes to the database: the run log service
+(`app/services/run_log.py`, M5.4) saves the result, every message copy included.
 """
 
 import logging
@@ -51,6 +56,7 @@ from app.agents.runtime.errors import (
     AgentInvalidAnswerError,
     AgentStepLimitError,
 )
+from app.agents.runtime.limits import RunBudget, RunLimitError, StopReason, Usage
 from app.agents.runtime.loop import run_agent
 from app.agents.runtime.messages import AgentMessage, AgentName, TaskError
 from app.db.values import Language
@@ -67,7 +73,7 @@ Runner = Callable[[AgentMessage], dict[str, JsonValue]]
 """Does one task: gets the running message, returns the result as JSON, or raises."""
 
 StepStatus = Literal["succeeded", "failed", "skipped", "not_run"]
-RunStatus = Literal["succeeded", "partial", "failed"]
+RunStatus = Literal["succeeded", "partial", "failed", "stopped"]
 
 # Errors a new attempt may fix: the provider was busy, or the LLM answered badly this
 # time. A tool crash or the token limit would just happen again.
@@ -127,6 +133,23 @@ class RetryPolicy(BaseModel):
         return min(self.first_wait * self.factor ** (retry_number - 1), self.max_wait)
 
 
+class AttemptUsage(BaseModel):
+    """What one attempt used. LLM calls and tokens are counted by the run's budget."""
+
+    attempt: int
+    llm_calls: int
+    tokens_in: int
+    tokens_out: int
+    duration_ms: int
+
+
+class RunUsage(BaseModel):
+    llm_calls: int = 0
+    tokens_in: int = 0
+    tokens_out: int = 0
+    seconds: float = 0.0
+
+
 class StepOutcome(BaseModel):
     step_id: str
     agent: AgentName
@@ -139,6 +162,8 @@ class StepOutcome(BaseModel):
     """For `skipped`: the steps it needed that failed or were skipped."""
     messages: list[AgentMessage] = []
     """Every copy of the step's message, in order (for the run log, M5.4)."""
+    usage: list[AttemptUsage] = []
+    """One entry per attempt, in order."""
 
 
 class PlanResult(BaseModel):
@@ -148,9 +173,13 @@ class PlanResult(BaseModel):
     results: dict[str, dict[str, JsonValue]]
     """The result of every step that succeeded, by step id."""
     failed_step: str | None = None
-    """The required step that stopped the run (status `failed`)."""
+    """The step that ended the run: a required step that failed (status `failed`), or
+    the step that reached a run limit (status `stopped`)."""
+    stop_reason: StopReason | None = None
+    """For `stopped`: which run limit was reached."""
     failed_optional: list[str] = []
     """Optional steps that failed or were skipped, in plan order."""
+    usage: RunUsage = RunUsage()
 
 
 def run_plan(
@@ -161,16 +190,21 @@ def run_plan(
     runners: Mapping[AgentName, Runner],
     retry: RetryPolicy | None = None,
     sleep: Callable[[float], None] = time.sleep,
+    budget: RunBudget | None = None,
 ) -> PlanResult:
+    """Run `plan`. Without a `budget`, the default limits apply. Calls and tokens are only
+    counted if the runners' LLM client comes from `budget.client()`."""
     missing = sorted({s.agent for s in plan.steps} - set(runners))
     if missing:
         raise ValueError(f"no runner for: {', '.join(missing)}")
     policy = retry or RetryPolicy()
+    budget = budget or RunBudget()
     run_id = uuid4()
     results: dict[str, dict[str, JsonValue]] = {}
     unusable: set[str] = set()  # steps that failed or were skipped
     outcomes: list[StepOutcome] = []
     failed_step: str | None = None
+    stop_reason: StopReason | None = None
 
     for s in plan.steps:
         if failed_step is not None:
@@ -189,24 +223,38 @@ def run_plan(
                 context=_context(context, s, results),
                 language=language,
             )
-            outcome = _run_step(s, message, runners[s.agent], policy, sleep)
+            outcome, stop_reason = _run_step(s, message, runners[s.agent], policy, sleep, budget)
         outcomes.append(outcome)
         if outcome.status == "succeeded" and outcome.result is not None:
             results[s.id] = outcome.result
         else:
             unusable.add(s.id)
-            if not s.optional:
+            if not s.optional or stop_reason is not None:
                 failed_step = s.id
 
     failed_optional = [o.step_id for o in outcomes if o.optional and o.step_id in unusable]
-    status: RunStatus = "failed" if failed_step else "partial" if failed_optional else "succeeded"
+    status: RunStatus = "succeeded"
+    if stop_reason is not None:
+        status = "stopped"
+    elif failed_step is not None:
+        status = "failed"
+    elif failed_optional:
+        status = "partial"
+    used = budget.used
     return PlanResult(
         run_id=run_id,
         status=status,
         steps=outcomes,
         results=results,
         failed_step=failed_step,
+        stop_reason=stop_reason,
         failed_optional=failed_optional,
+        usage=RunUsage(
+            llm_calls=used.llm_calls,
+            tokens_in=used.tokens_in,
+            tokens_out=used.tokens_out,
+            seconds=budget.elapsed(),
+        ),
     )
 
 
@@ -233,14 +281,20 @@ def _run_step(
     runner: Runner,
     policy: RetryPolicy,
     sleep: Callable[[float], None],
-) -> StepOutcome:
+    budget: RunBudget,
+) -> tuple[StepOutcome, StopReason | None]:
+    """Run one step with retries. Also returns the stop reason if a run limit was hit."""
     history = [message]
+    usage: list[AttemptUsage] = []
     while True:
         message = message.start()
         history.append(message)
+        used_before, started = budget.used, budget.clock()
         try:
+            budget.check()
             result = runner(message)
         except Exception as err:  # noqa: BLE001 - every failure is recorded, see _task_error
+            usage.append(_attempt_usage(message.attempt, budget, used_before, started))
             error = _task_error(s, err)
             if error.retryable and message.attempt < policy.max_attempts:
                 message = message.retry(error)
@@ -249,16 +303,38 @@ def _run_step(
                 continue
             message = message.fail(error)
             history.append(message)
-            return _outcome(s, "failed", attempts=message.attempt, error=error, messages=history)
+            outcome = _outcome(
+                s, "failed", attempts=message.attempt, error=error, messages=history, usage=usage
+            )
+            return outcome, err.reason if isinstance(err, RunLimitError) else None
+        usage.append(_attempt_usage(message.attempt, budget, used_before, started))
         message = message.succeed(result)
         history.append(message)
-        return _outcome(s, "succeeded", attempts=message.attempt, result=result, messages=history)
+        outcome = _outcome(
+            s, "succeeded", attempts=message.attempt, result=result, messages=history, usage=usage
+        )
+        return outcome, None
+
+
+def _attempt_usage(
+    attempt: int, budget: RunBudget, used_before: Usage, started: float
+) -> AttemptUsage:
+    delta = budget.used - used_before
+    return AttemptUsage(
+        attempt=attempt,
+        llm_calls=delta.llm_calls,
+        tokens_in=delta.tokens_in,
+        tokens_out=delta.tokens_out,
+        duration_ms=round((budget.clock() - started) * 1000),
+    )
 
 
 def _task_error(s: PlanStep, err: Exception) -> TaskError:
     """The envelope's error for an exception. Agent and LLM errors keep their code. Any
     other exception is a bug: it's logged with its traceback and recorded as `step_crashed`
     instead of crashing the whole run (an optional step must not take the run down)."""
+    if isinstance(err, RunLimitError):
+        return TaskError(code=err.code, detail=str(err), retryable=False)
     retryable = isinstance(err, _RETRYABLE)
     if isinstance(err, AgentError | ProviderUnavailableError | AllProvidersUnavailableError):
         return TaskError(code=err.code, detail=str(err)[:2000], retryable=retryable)

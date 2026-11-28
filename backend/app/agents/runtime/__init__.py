@@ -8,6 +8,7 @@
 - read_tools.py, read_only.py: the read-only tools and the session they read through
 - data_blocks.py, refs.py: untrusted text in data blocks; ids an answer may cite
 - orchestrator.py: runs a plan of agent tasks, with retries (M5.3)
+- limits.py: the per-run limits on LLM calls, tokens and time (M5.4)
 - errors.py: why a run stopped
-Later: run log (M5.4).
+The run log is saved by app/services/run_log.py (M5.4).
 """
