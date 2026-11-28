@@ -1332,6 +1332,38 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** the slice's "a live call saves a new recording" needs a way to try the real setup without personal data and without the rest of the app.
 - **Where:** `backend/app/llm/smoke.py`.
 
+### M5.1 · Agent loop
+
+#### T-182 · Tool calls are a JSON step protocol, not a provider's "function calling"
+- **What:** each turn the LLM answers with one JSON object: `{"action": "call_tool", "tool": ..., "arguments": {...}}` or `{"action": "final_answer", "answer": {...}}`. The loop reads it like any other checked answer from `LLMClient`.
+- **Why:** model-agnostic (D-005): Gemini's and Ollama's native tool-calling formats differ, and small local models follow them unreliably. A JSON step goes through the same checking and one repair as every other answer, and record/replay works unchanged. Tried live on `qwen2.5:7b`: it called the tool and answered in French in 2 steps.
+- **Where:** `backend/app/agents/runtime/steps.py`, `backend/app/agents/runtime/loop.py`.
+
+#### T-183 · Each agent's step shape only allows its own tool names and its own answer model
+- **What:** `step_model(definition)` builds a pydantic union where `tool` is a `Literal` of the agent's tool names and `answer` is its answer model. An agent without tools can only give a final answer. Naming any other tool is an invalid step: the client repairs once, then `agent_invalid_answer`.
+- **Why:** a step naming a tool the agent wasn't given never reaches the loop, so it can't run by accident. M5.2 adds the registry and its own clear error on top.
+- **Where:** `backend/app/agents/runtime/steps.py`.
+
+#### T-184 · Bad tool arguments go back to the LLM; a failing tool stops the run
+- **What:** arguments are checked against the tool's `input_model`. If they're invalid, the tool doesn't run and the LLM is told what's wrong (this uses up a step). If the tool itself raises, the run stops with `AgentToolError` (`agent_tool_failed`), and the original error is kept as the cause.
+- **Why:** wrong arguments are the model's mistake and it can fix them. A crashing tool is our bug or an outage, and hiding it from the LLM would be "swallowing" it (CLAUDE.md).
+- **Where:** `_run_tool` in `backend/app/agents/runtime/loop.py`.
+
+#### T-185 · Limits: 5 steps and 40,000 tokens per run by default
+- **What:** a step is one LLM turn (with its repair, if any). After `max_steps` turns without a final answer the run stops with `agent_step_limit`, and a tool asked for on the last turn isn't run. Tokens (prompt + answer, all calls) are checked before each new turn: over `max_tokens` → `agent_token_limit`. A final answer that crosses the limit is still kept. Each agent can set its own limits.
+- **Why:** CLAUDE.md asks for explicit limits. 5 turns is enough for a few tool calls plus the answer. Every turn resends the whole conversation, so a run with a CV in the context (a few thousand tokens) can reach tens of thousands of tokens within 5 turns.
+- **Where:** `DEFAULT_MAX_STEPS`, `DEFAULT_MAX_TOKENS` in `backend/app/agents/runtime/definition.py`.
+
+#### T-186 · Provider outages pass through the loop unchanged
+- **What:** `ProviderUnavailableError` / `AllProvidersUnavailableError` / `ProviderConfigError` from `app/llm` are not wrapped in agent errors. Only an invalid step becomes `AgentInvalidAnswerError`.
+- **Why:** the orchestrator (M5.3) needs to tell "the LLM is down, retry later" apart from "this agent misbehaved".
+- **Where:** `backend/app/agents/runtime/errors.py`.
+
+#### T-187 · Task and context go in the first user message as plain JSON (for now)
+- **What:** the user message is `Task: <code>` plus the context dumped as JSON. The system message holds the agent's instructions, the step protocol, each tool's description and argument schema, and "write text for people in <language>; keep quotes as they are".
+- **Why:** the smallest thing that works. M5.2 replaces it with clearly marked data blocks for untrusted text (CVs, READMEs, postings).
+- **Where:** `_first_messages` in `backend/app/agents/runtime/loop.py`.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
