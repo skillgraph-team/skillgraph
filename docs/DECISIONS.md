@@ -39,6 +39,7 @@ Two kinds of entry:
 | D-029 | MVP plus full product: M11–M16 are full milestones | Decided | — |
 | D-030 | CVs and postings: English and French only; Arabic is interface-only (narrows D-012) | Decided | — |
 | D-033 | Typed education and experience: education counts only through a certificate; experience counts like CV experience | Decided (contract) | M4.11, M12.2 |
+| D-034 | LLM providers: Gemini first, Ollama as fallback (supersedes D-005's choice) | Decided | M2.2 |
 
 ---
 
@@ -69,7 +70,7 @@ Two kinds of entry:
 - **Why:** matches the project report, all free, and agents + API live in one Python codebase.
 
 ### D-005 · LLM provider
-- **Status:** Decided (2026-11-27, by Claude Code on the M2.1 spike's measured results, under Rasen's instruction to finish the milestone; **Rasen to confirm or overturn**).
+- **Status:** Decided (2026-11-27, by Claude Code on the M2.1 spike's measured results). **The choice below is superseded by D-034** (Rasen, 2026-11-28): Gemini first, Ollama as fallback. The measurements and the model-agnostic rule still apply.
 - **Choice:** **a local model through Ollama, `qwen2.5:7b`**, behind M2.2's provider interface. Groq's free tier (`llama-3.3-70b-versatile`) is the first upgrade to try once someone has a key.
 - **Why:** measured on 5 test profiles × 3 answer languages (`docs/spikes/llm.md`): 100% valid JSON, 79% of statuses right, 97% of quotes word for word, 98% precision. `gemma3:4b` found more skills (83% vs 65%) but judged worse (71%), invented skill ids and got stuck in repeat loops in Arabic. Local costs nothing, has no rate limits for the eval, and keeps real CVs on the machine. The Gemini free tier allows human review of prompts and says not to send personal data, so it's out for real CVs.
 - **Trade-offs accepted:** qwen misses about a third of the skills and judges French CVs worse (48–71% status ok vs 85–100% for English). M6 should make up for that with changes that help any model (clearer rules with French examples, "list every skill", judging the rule-based finders' candidates), not qwen-specific tricks. System C needs Ollama plus ~5 GB on whatever machine runs it (affects D-008). Tests never need it (record/replay).
@@ -247,6 +248,16 @@ Two kinds of entry:
   2. **Typed experience counts exactly like CV experience** (option B, chosen 2026-11-27 over "not evidence" and "claim only"). It uses the same evidence type, `cv_experience`, with a location saying it was typed in the app. A concrete description ("built a REST API with FastAPI") is work evidence; a vague one ("familiar with Docker") is a claim. One entry gives at most medium confidence, like one CV entry. An internship or work certificate (*attestation de stage*), once certificate upload exists, is `certificate` evidence and raises confidence.
 - **Why:** education: anyone can type a degree, so a certificate is what can be checked. Experience: code written for an employer is almost never public (the company owns it, private repos, confidentiality agreements), so asking for repos would leave most real work experience unbacked. A CV's experience section already counts as work (D-006, choice 3); the same words typed into the app shouldn't count for less. The first proposal, "experience is backed only by repos and projects", was dropped for these reasons.
 - **Consequences:** M4.11 reads typed experience as evidence, like M4.10 did for projects. It needs a source kind for a typed experience entry, which is a schema change for that slice to propose. M12.2 accepts certificates for education entries and for experience entries. CV sections are unchanged.
+
+### D-034 · LLM providers: Gemini first, Ollama as fallback
+- **Status:** Decided (Rasen, 2026-11-28). Supersedes the choice in D-005; D-005's measurements and model-agnostic rule still apply.
+- **Choice:** the app calls **Google's Gemini API** (free tier, `gemini-3.8-flash` today) first. When Gemini fails (daily quota used up, rate limit, "high demand", timeout), the same request goes to **a local model through Ollama** (`qwen2.5:7b` today). Provider order and models come from config, so either can be swapped without code changes.
+- **Why:** Gemini judged evidence best in the M2.1 spike (100% on the calls it answered, vs 79% for qwen), but its free tier allows about 20 requests a day and is often busy. Ollama never runs out, so the app keeps working when Gemini doesn't. Rasen accepts the Gemini free tier's terms for this project.
+- **Options considered:** Ollama only (D-005's first choice: always available, but judges worse); Groq (no key yet; can be added to the list later); Anthropic API (no free tier, only a small one-time credit); a Claude subscription through `claude -p` (Anthropic's terms allow it only for personal use on one's own machine, it uses up the same limits as Claude Code, and it can't run from a server, so not feasible).
+- **Consequences:**
+  - **M2.2** builds a fallback list behind the provider interface: an ordered list of providers, each with its own key, timeout and retries; the switch to the next one happens only on errors that mean "this provider can't answer now", never on a bad answer. Every call records which provider and model answered. Cassettes include provider and model in their key.
+  - **Eval runs never fall back.** Each run names one provider and model and stops if it fails, so results stay comparable. With Gemini's ~20 requests a day, full eval runs use Ollama unless Gemini runs are spread over several days with record/replay.
+  - **Data:** with Gemini first, CV text leaves the machine. The sign-up privacy notice (T-125) must name Google as the AI service.
 
 ---
 
