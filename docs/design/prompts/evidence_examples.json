@@ -347,12 +347,11 @@
       }
     },
     {
-      "id": "e8_en_fork_arabic_answer",
-      "about": "Evidence model 9.4 with the CV listing the skill, answered in Arabic for an Arabic interface (inputs stay English, D-030). The fork adds nothing; the list makes it claimed. Names stay in Latin letters. Arabic wording to be checked by a fluent member.",
-      "input_language": "en",
-      "answer_language": "ar",
+      "id": "e8_fr_fork_and_list",
+      "about": "Evidence model 9.4 with the CV listing the skill, in French. The fork adds nothing; the list makes it claimed.",
+      "input_language": "fr",
+      "answer_language": "fr",
       "tags": [
-        "arabic_answer",
         "fork"
       ],
       "skill_id": "javascript",
@@ -375,10 +374,10 @@
           "evidence_id": "e2",
           "source_id": "cv1",
           "type": "cv_skills_list",
-          "quote": "JavaScript, HTML, CSS",
-          "language": "en",
+          "quote": "Langages : JavaScript, HTML, CSS",
+          "language": "fr",
           "location": {
-            "section": "Skills",
+            "section": "Compétences",
             "line": 2
           }
         }
@@ -390,13 +389,13 @@
             "evidence_id": "e1",
             "judgement": "weak",
             "reason_code": "forked_repo",
-            "explanation": "المستودع نسخة (fork) من مشروع شخص آخر، لذلك لا يُثبت عمل الشخص بـ JavaScript."
+            "explanation": "Le dépôt est une copie (fork) du projet de quelqu'un d'autre : il ne montre pas le travail de la personne en JavaScript."
           },
           {
             "evidence_id": "e2",
             "judgement": "supports",
             "reason_code": "named_in_list",
-            "explanation": "تذكر السيرة الذاتية JavaScript ضمن المهارات."
+            "explanation": "Le CV cite JavaScript parmi les langages de la personne."
           }
         ],
         "status": "claimed",

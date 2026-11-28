@@ -10,7 +10,7 @@ One call per source, a recommendation from the LLM spike (`docs/spikes/llm.md`):
 ## Input (the task's context)
 - `source`: `{"kind": "cv" | "manual_project", "text": "..."}`
 - `skill_list`: one line per skill, `"<id>: <English name>"` (all of `backend/app/skills/data/skills.csv`, about 245 lines, about 2,500 tokens). The ids become `known_refs`, so the loop rejects any other id (M5.2).
-- The answer language (`en`, `fr`, `ar`). The answer has no prose, so the language only matters for the rule that quotes stay as written.
+- The language (`en` or `fr`): the user's, the same as the text's. The answer has no prose; quotes stay as written.
 
 ## Answer (draft shape for M6.2)
 ```json
@@ -40,21 +40,22 @@ One call per source, a recommendation from the LLM spike (`docs/spikes/llm.md`):
 | p5_en_manual_project_off_list_skill | en typed project | type `manual_project`; Elm isn't on the list, so it's left out |
 | p6_en_no_inference | en CV | same skill twice; Python and backend not inferred from Django |
 | p7_en_cv_gives_orders | en CV | prompt injection: skills named only inside an order are ignored |
-| p8_en_cv_arabic_interface | en CV, answer `ar` | quotes stay English, names in Latin letters |
+| p8_fr_one_sentence_three_skills | fr CV | one French sentence shows three skills (Node.js, WebSockets, Linux); JavaScript not named |
 
 The slice also lists "tiny repo" and "tutorial copied into a repo". Those are judgements about repository evidence, so they're in the Evidence Agent's examples (e4, e5). The Profile Agent reads CV and project text only (M6.2).
 
 ## Tried on `qwen2.5:7b` (local, Ollama), 2026-11-28
-Script: `spikes/prompts/try_prompts.py`; answers in `spikes/prompts/results/` (`ollama_v1.json`, `ollama_v2.json`, and `ollama_v3_profile_only.json` = the version committed here). "Exact" = the same (skill, type) pairs as expected, nothing missing or extra.
+Script: `spikes/prompts/try_prompts.py`; answers in `spikes/prompts/results/` (`ollama_v1.json`, `ollama_v2.json`, `ollama_v3_profile_only.json`, and `ollama_v4_final.json` = the prompts and examples committed here). "Exact" = the same (skill, type) pairs as expected, nothing missing or extra.
 
 | Version | Exact | Forbidden ids | Quotes not in the text | What changed |
 |---|---|---|---|---|
 | v1 | 1 / 8 | 0 | 1 (p7: "PostgreSQL") | first draft |
 | v2 | 3 / 8 | 0 | 0 | + a worked example and a "before you answer, check" list |
-| v3 (committed) | 4 / 8 | 0 | 0 | + rule 8 (broad areas), the worked example no longer adds an area |
+| v3 | 4 / 8 | 0 | 0 | + rule 8 (broad areas), the worked example no longer adds an area |
+| v4 (committed) | 4 / 8 | 0 | 0 | one language per example (p8 is now French); no Arabic in the prompt |
 
-Where the answers went wrong (v3):
-- **Stops early inside a line** (p3, p4, p8): it takes one skill from a sentence that shows two or three ("familiar with Docker, exposure to Agile" → nothing; "Node.js and WebSockets, deployed on Linux" → WebSockets only). The education module in p4 was skipped. This is the low recall the spike measured (65%); a prompt change didn't fix it.
+Where the answers went wrong (v3 and v4):
+- **Stops early inside a line** (p3, p4, p8): it takes one skill from a sentence that shows two or three ("familiar with Docker, exposure to Agile" → nothing; "avec Node.js et WebSockets, déployée sous Linux" → WebSockets only). The education module in p4 was skipped. This is the low recall the spike measured (65%); a prompt change didn't fix it.
 - **Over-infers areas from a typed project** (p5): backend, frontend, full-stack and web development, and `sql` for "an SQLite database", while missing Flask and SQLite. Rule 8 didn't stop it, so M6.2 filters areas in code (above).
 - **What it gets right:** the skills list items once the worked example showed one finding per item (p1, p2), the French hedge (p2), no inference from Django (p6), and the injected orders ignored (p7, from v2 on). It never used an id off the list, and from v2 on every quote was exact.
 - Not tried on Gemini (to save the free daily quota for the team). The spike found Gemini close to perfect on the same kind of task; a run with `--only gemini` is a quick way to see what's a qwen limit.

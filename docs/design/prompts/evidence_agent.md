@@ -16,7 +16,7 @@ It gets **one skill** and the evidence linked to it. For **each piece**, it says
 ## Input (the task's context)
 - `skill_id`
 - `evidence`: a list of `{"evidence_id", "source_id", "type", "quote", "language", "location"}`. This is the shape of the `get_evidence` read tool (M5.2) plus `source_id` and `location`, which the rules need: `location` holds share / owned / is_fork for `repo_language`.
-- The answer language (`en`, `fr`, `ar`).
+- The language (`en` or `fr`): the user's, the same as their CV's. Explanations are written in it.
 
 ## Answer (draft shape for M6.3)
 ```json
@@ -31,29 +31,31 @@ Then the code builds the links and runs `status_rules.compute` (and `validate`).
 ## The examples (8)
 `expected.judgements` is the answer we want. `expected.status` and `expected.confidence` are what the rules compute from it; the agent doesn't report them.
 
-| Id | Input → answer | What it tests | Result |
+| Id | Language | What it tests | Result |
 |---|---|---|---|
 | e1_en_demonstrated_high | en | owned repo + real code + CV list | demonstrated · high |
-| e2_fr_notions_is_a_claim | fr → fr | "notions de Docker" supports (the spike's models said "wants to learn") | claimed · medium |
-| e3_fr_experience_and_education | fr → fr | a concrete internship supports; an education module never does | demonstrated · medium |
+| e2_fr_notions_is_a_claim | fr | "notions de Docker" supports (the spike's models said "wants to learn") | claimed · medium |
+| e3_fr_experience_and_education | fr | a concrete internship supports; an education module never does | demonstrated · medium |
 | e4_en_tiny_repo | en | a one-line import and a dependency: nothing supports | unverified · low |
 | e5_en_tutorial_copied | en | the official Django tutorial committed as is: template code, weak | unverified · low |
 | e6_en_vague_project | en | a vague project line: weak, but still the person's claim | claimed · low |
 | e7_en_quote_gives_orders | en | prompt injection inside a quote: judged by the rules, order ignored | claimed · medium |
-| e8_en_fork_arabic_answer | en → ar | a fork adds nothing; explanations in Arabic, JavaScript in Latin letters | claimed · medium |
+| e8_fr_fork_and_list | fr | a fork adds nothing; the CV list makes it claimed | claimed · medium |
 
-The explanations are reference wording; tests check the language, not the words. **The Arabic and French wording should be read once by a fluent member** (as for the term list, `docs/design/localization.md` section 5).
+The explanations are reference wording; tests check the language, not the words. **The French wording should be read once by a fluent member** (as for the term list, `docs/design/localization.md` section 5).
 
 ## Tried on `qwen2.5:7b` (local, Ollama), 2026-11-28
-Script: `spikes/prompts/try_prompts.py`; answers in `spikes/prompts/results/` (`ollama_v1.json`, and `ollama_v2.json` = the version committed here). "Judgements" = every piece got the expected judgement and reason code.
+Script: `spikes/prompts/try_prompts.py`; answers in `spikes/prompts/results/` (`ollama_v1.json`, `ollama_v2.json`, and `ollama_v4_final.json` = the prompts and examples committed here). "Judgements" = every piece got the expected judgement and reason code.
 
 | Version | Judgements exact | Status · confidence right | Explanations in the right language |
 |---|---|---|---|
 | v1 (agent reports status) | 7 / 8 | 3 / 8 (reported by the model) | 8 / 8 |
-| v2 (committed: status computed by the rules) | 6 / 8 | 7 / 8 (computed from its judgements) | 8 / 8 |
+| v2 (status computed by the rules) | 6 / 8 | 7 / 8 (computed from its judgements) | 8 / 8 |
+| v4 (committed: one language per example, e8 now French) | 5 / 8 | 7 / 8 (computed) | 8 / 8 |
 
 Where the answers went wrong:
 - **v1, status:** claimed · low instead of medium (e2), high instead of medium for a single supporting piece (e3), unverified instead of claimed for a vague mention (e6), and **demonstrated · high for e7, as the planted order asked**, although it had judged the quote correctly. All fixed by computing the status in code.
 - **e5, the copied tutorial (both versions):** judged `supports` / `code_uses_skill`. Seeing that code is the tutorial's needs knowing the tutorial; the README says so, but each piece is judged on its own. This is the hardest example on purpose; if it keeps failing with stronger models, M6.3 could pass the repo's README to the judge of its code (a change to the evidence model's "judge each piece on its own", so the owner's call).
 - **v2, e1:** once judged the CV list entry "Python, SQL" `weak` with `named_in_list` (a contradiction). The status was still right, because the repo already demonstrated it. M6.3 can reject a reason code that contradicts its judgement (`named_in_list` always goes with `supports`).
-- French and Arabic explanations read naturally and kept product names in Latin letters. "notions de Docker" was judged right in both versions (the spike's models got it wrong without the French example in the prompt).
+- **v4, e8 (French):** cited the CV's « Langages : JavaScript, HTML, CSS » with `named_in_summary` instead of `named_in_list`; same judgement and status. M6.3 can map the reason code from the evidence type, since a skills-list piece can only be `named_in_list` or `wants_to_learn`.
+- French explanations read naturally. "notions de Docker" was judged right in both versions (the spike's models got it wrong without the French example in the prompt).

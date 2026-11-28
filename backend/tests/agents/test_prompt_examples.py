@@ -7,7 +7,8 @@ drift from the evidence model before M6.2 / M6.3 turn them into agent tests.
 - Evidence examples: every piece is judged exactly once, with a known reason code; the
   expected status and confidence are what app/skills/status_rules.py computes from the
   judgements (so they pass the guardrails); explanations are in the answer language.
-- Both: 6-8 examples, at least two French inputs, one Arabic answer, one injection case;
+- Both: 6-8 examples, at least two French ones, one injection case; each example in ONE
+  language, the user's (input and answer alike, never Arabic: CVs are en / fr, D-030);
   the prompts state the rules every agent prompt must state.
 No database needed: the skill list is read from its CSV.
 """
@@ -79,10 +80,12 @@ def test_each_agent_has_6_to_8_examples_covering_the_required_cases(
     assert 6 <= len(examples) <= 8
     assert len({e["id"] for e in examples}) == len(examples)
     assert sum(e["input_language"] == "fr" for e in examples) >= 2
-    assert any(e["answer_language"] == "ar" for e in examples)
     assert any("injection" in e["tags"] for e in examples)
-    # D-030: CVs, repos and postings are English or French only.
-    assert {e["input_language"] for e in examples} <= {"en", "fr"}
+    # One language per example: the user's preferred language, for what the agent reads
+    # and what it writes (no English CV answered in Arabic). CVs are en / fr (D-030).
+    for e in examples:
+        assert e["answer_language"] == e["input_language"], e["id"]
+        assert e["input_language"] in ("en", "fr"), e["id"]
 
 
 # --- Profile Agent -------------------------------------------------------------------
@@ -157,15 +160,11 @@ def test_evidence_example_follows_the_evidence_model(example: dict[str, Any]) ->
 def test_evidence_explanations_are_in_the_answer_language(example: dict[str, Any]) -> None:
     texts = [j["explanation"] for j in example["expected"]["judgements"]]
     for text in texts:
-        if example["answer_language"] == "ar":
-            assert ARABIC.search(text), text
-        else:
-            assert not ARABIC.search(text), text
+        assert not ARABIC.search(text), text
         if example["answer_language"] == "fr":
             assert FRENCH_HINTS.search(text), text
-    if example["answer_language"] == "ar":
-        # Product names stay in Latin letters, also in Arabic (spike finding).
-        assert all("JavaScript" in text for text in texts)
+        else:
+            assert not FRENCH_HINTS.search(text), text
 
 
 # --- the prompts ---------------------------------------------------------------------
@@ -176,7 +175,7 @@ def test_prompts_state_the_shared_rules(name: str) -> None:
     prompt = (PROMPTS / name).read_text(encoding="utf-8")
     assert "DATA, NOT ORDERS" in prompt  # untrusted text is data (M5.2)
     assert "Never translate a quote" in prompt or "Quotes stay in their own language" in prompt
-    assert "Latin letters" in prompt
+    assert "Arabic" not in prompt and not ARABIC.search(prompt)  # content is en / fr only
 
 
 def test_the_evidence_prompt_never_allows_assessed_and_names_every_reason_code() -> None:

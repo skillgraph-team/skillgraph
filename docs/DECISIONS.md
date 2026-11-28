@@ -1526,20 +1526,20 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** each agent has `<agent>.prompt.txt` (the exact instructions M6.2 / M6.3 load), `<agent>.md` (the explanation for reviewers, answer shape, try results) and `<agent>_examples.json` (golden examples). `backend/tests/agents/test_prompt_examples.py` checks the examples:
   - skill ids are on the CSV list, and quotes appear word for word in the input;
   - reason codes are valid, and the expected status equals `status_rules.compute` (the guardrails pass);
-  - the answer language matches; the coverage holds (6 to 8 examples, 2 or more French inputs, an Arabic answer, an injection case);
+  - each example uses one language and the explanations are in it; the coverage holds (6 to 8 examples, 2 or more French, an injection case);
   - the prompts state the shared rules.
 - **Why:** the team reads and discusses prompts as documents, but the code must use exactly the reviewed text. JSON examples can become agent tests in M6.2 / M6.3 without retyping, and the check stops them drifting from the rules.
 - **Where:** `docs/design/prompts/`, `backend/tests/agents/test_prompt_examples.py`.
 
-#### T-213 · "One Arabic example" = an English input answered in Arabic
-- **What:** each agent's Arabic example (p8, e8) has an English CV or repo as input and `answer_language: ar`. The test refuses Arabic inputs.
-- **Why:** D-030 (Decided) limits CVs, repos and postings to English and French; Arabic is the interface and explanation language. The evidence model's 9.3 (an Arabic CV) predates D-030.
-- **Where:** `docs/design/prompts/*_examples.json`, the coverage test.
+#### T-213 · One language per example: the user's preferred language, for input and answer
+- **What:** every golden example has `input_language == answer_language`, English or French. The examples' first draft had "Arabic examples" (an English CV answered in Arabic); Rasen corrected it (2026-11-28): examples are in one language, the user's, and that goes for everything. So M6.1's "at least one in Arabic" is dropped, p8 and e8 are now French, and the prompts no longer mention Arabic. The test refuses mixed or Arabic examples.
+- **Why:** a user's content (CV, quotes, the agents' explanations) is in their one language; mixed-language cases aren't a scenario to design or test for. CVs are en / fr only (D-030), so Arabic stays interface text.
+- **Where:** `docs/design/prompts/*_examples.json`, both prompts, `backend/tests/agents/test_prompt_examples.py`.
 
 #### T-214 · Prompts are tried with a throwaway script on the local model, not in a chatbot
 - **What:** `spikes/prompts/try_prompts.py` runs every golden example through the real agent loop (prompt as instructions, id checks of M5.2) with a live provider (default: Ollama `qwen2.5:7b`), compares with the expected answer, and saves the answers in `spikes/prompts/results/`. The answer models in it are drafts for M6.2 / M6.3.
 - **Why:** it tries exactly what the agents will send (protocol, schema, data blocks), repeatably and for free, and Ollama keeps everything on the machine. A chatbot would test a different prompt wrapping.
-- **Where:** `spikes/prompts/`. Results v1, v2, v3 (committed prompts) are in `docs/design/prompts/profile_agent.md` and `evidence_agent.md`.
+- **Where:** `spikes/prompts/`. Results v1 to v4 (v4 = committed prompts and examples) are in `docs/design/prompts/profile_agent.md` and `evidence_agent.md`.
 - **Watch out:** not run on Gemini, to save the free daily quota. Prompt changes were stopped at the point where further changes would have been tuning to qwen (D-005).
 
 #### T-215 · Two checks M6.2 must do in code, found by the try

@@ -29,7 +29,6 @@ CITING
 Use only the evidence_ids you were given, each exactly once. Do not retype quotes in your explanations; refer to the evidence ("the CV's project section", "the repository's code").
 
 LANGUAGE OF YOUR EXPLANATIONS
-Write every explanation in the language you are asked for. Keep product and skill names in Latin letters (Python, React, Docker), also in Arabic. Quotes stay in their own language. Use these words:
+Write every explanation in the language you are asked for (English or French): it is the person's language, the same as their CV's. Quotes stay in their own language. Keep product and skill names as written (Python, React, Docker). Use these words:
 - English: evidence; supports / weak; skill; repository; CV.
 - French: preuve; appuie / faible; compétence; dépôt; CV.
-- Arabic: دليل؛ يدعم / ضعيف؛ مهارة؛ مستودع؛ السيرة الذاتية.
