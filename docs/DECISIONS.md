@@ -1283,6 +1283,55 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** Gemini's free tier often answered "model is experiencing high demand", and one dropped connection stopped the whole first run. `score.py` shows 429s and 503s as separate columns so busy-provider errors aren't mistaken for our own rate limit. M2.2 will need the same retry rules.
 - **Where:** `call` and `main` in `spikes/llm/run_spike.py`; `table` in `spikes/llm/score.py`.
 
+### M2.2 · LLM client with record/replay
+
+#### T-173 · The LLM package is layers that all share one tiny `Provider` interface
+- **What:** a `Provider` has a `name`, a `model` and `complete(messages) -> Reply` (raw text + token counts). Gemini, Ollama, the fallback list, the cassette wrapper and test fakes all implement it, and they nest: `LLMClient` → `FallbackProvider` → `CassetteProvider` (one per provider) → `GeminiProvider` / `OllamaProvider`. Only `LLMClient` knows about answer shapes; providers return plain text.
+- **Why:** each layer does one job and can be tested alone with a fake underneath. Adding a provider (Groq, a paid API) is one new file plus one branch in the factory.
+- **Where:** `backend/app/llm/` (`types.py` has the interface; the package docstring shows the layers).
+
+#### T-174 · The expected shape goes in the prompt as a JSON Schema; providers only switch on JSON mode
+- **What:** the client adds "answer with one JSON object matching this JSON Schema: …" (from `OutputModel.model_json_schema()`) to the system message (or adds a system message if there is none). Gemini gets `response_format: json_object`, Ollama `format: "json"`. Neither gets the schema through its own structured-output feature.
+- **Why:** model-agnostic (D-005): every provider reads a prompt the same way, while each provider's schema feature accepts a different subset of JSON Schema (nested `$defs` from pydantic models often fail). The answer is checked by pydantic anyway.
+- **Where:** `_with_schema` in `backend/app/llm/client.py`.
+- **Watch out:** the schema is part of the prompt, so changing an output model changes the cassette name: record again.
+
+#### T-175 · One repair attempt shows the model its answer and the problems, without the CV text
+- **What:** if `model_validate_json` fails (broken JSON or wrong shape), the client sends the same conversation plus the bad answer (as `assistant`) and a `user` message listing up to 10 problems (`field: message`, without the input values). A second failure raises `InvalidOutputError` (code `llm_invalid_output`). So at most 2 calls per request. Unavailable providers are not "bad answers" and are never repaired.
+- **Why:** the slice asks for exactly one repair. Listing what's wrong helps small models fix it; leaving out input values keeps CV quotes out of error lists and logs.
+- **Where:** `LLMClient.complete`, `_problems` in `backend/app/llm/client.py`.
+
+#### T-176 · Which errors fall back: 429, 5xx, timeouts and no connection only
+- **What:** `ProviderUnavailableError` (reason `rate_limited`, `server_error`, `timeout` or `connection`) moves the fallback list to the next provider. Any other 4xx (bad key, unknown model, bad request) is a `ProviderConfigError`: no retry, no fallback. Bad answers don't fall back either (D-034). Ollama's 404 adds "run `ollama pull <model>`" to the message.
+- **Why:** D-034 says to switch only when a provider "can't answer now". A wrong key or a typo in the model name has to be fixed, and silently switching to Ollama would hide it.
+- **Where:** `backend/app/llm/providers/http.py`, `backend/app/llm/fallback.py`, `backend/app/llm/errors.py`.
+
+#### T-177 · Each provider retries "can't answer now" a set number of times, waiting at most 30 s
+- **What:** `post_json` retries unavailable answers up to `GEMINI_RETRIES` / `OLLAMA_RETRIES` times (default 1), waiting the provider's `Retry-After` if given, otherwise 2, 4, 8 s, never more than 30 s. Then the fallback list takes over.
+- **Why:** the M2.1 spike saw Gemini's "high demand" 503s pass after a short wait, and one Ollama GPU start-up error (HTTP 500) pass on a re-run. Gemini's daily quota can say "retry in hours", so the wait is capped and the request moves on to Ollama instead.
+- **Where:** `backend/app/llm/providers/http.py`; settings in `backend/app/config.py`.
+
+#### T-178 · Cassettes: `<provider>__<model>__<hash>.json`; record mode only fills in the missing ones
+- **What:** the file name holds provider, model and the first 16 hex digits of a SHA-256 over provider, model and the exact messages. The file also holds the request in readable form. `replay` answers only from files (missing → `CassetteMissingError`). `record` reuses a file if there is one and calls the provider only for missing ones; to re-record, delete the file. "Can't answer now" is saved too, so a replay goes down the same fallback path as the live run did; `record` mode ignores those files and asks again. In replay, a provider with no cassette for the request is skipped (so answers recorded while Gemini had no key replay fine with Gemini first in the list); `CassetteMissingError` comes only when no provider has one.
+- **Why:** provider and model in the key (D-034) keep answers from different models apart. Filling in only missing answers lets a 20-requests-a-day Gemini quota build up an eval set over several days.
+- **Where:** `backend/app/llm/cassettes.py`.
+- **Watch out:** cassettes about real CVs hold personal data. The default folder `backend/storage/llm_cassettes` is git-ignored; only made-up data goes in `backend/tests/fixtures/llm/cassettes`.
+
+#### T-179 · LLM settings: an ordered `LLM_PROVIDERS` list plus `GEMINI_*` and `OLLAMA_*`
+- **What:** `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` (planned before D-034) are replaced by `LLM_PROVIDERS=gemini,ollama`, `LLM_MODE`, `LLM_CASSETTE_DIR`, `LLM_MAX_OUTPUT_TOKENS`, and per provider a model, timeout and retries (plus `GEMINI_API_KEY`, `OLLAMA_URL`). Defaults: `gemini-3.8-flash` (180 s timeout), `qwen2.5:7b` (300 s), 4000 output tokens, mode `replay`. Gemini without a key is left out of the list with a warning, except when asked for alone (`only="gemini"`), which is an error. Replay needs no key.
+- **Why:** with a fallback list (D-034) each provider needs its own key, model and timeout, so one `LLM_MODEL` no longer fits. The timeouts come from the spike (Gemini answered in 55–170 s; Ollama's first call after loading takes about a minute). Defaulting to `replay` means a missing `.env` never sends anything over the network.
+- **Where:** `backend/app/config.py`, `.env.example`, `backend/app/llm/factory.py`.
+
+#### T-180 · The eval asks for one provider with `build_client(only=...)`
+- **What:** `build_client(only="ollama")` builds a list with just that provider, so an unavailable answer ends the run with `llm_unavailable` instead of switching models.
+- **Why:** D-034: eval runs never fall back, so results stay comparable.
+- **Where:** `backend/app/llm/factory.py`.
+
+#### T-181 · `python -m app.llm.smoke` makes one tiny live call for manual checks
+- **What:** sends a made-up request ("name three programming languages"), prints which provider and model answered, tokens and seconds, and in `record` mode (the default) saves a cassette. Options: `--only gemini|ollama`, `--mode live|record|replay`.
+- **Why:** the slice's "a live call saves a new recording" needs a way to try the real setup without personal data and without the rest of the app.
+- **Where:** `backend/app/llm/smoke.py`.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

@@ -59,6 +59,30 @@ class Settings(BaseSettings):
     # fits in the 60 an hour allowed without a token; raise it when GITHUB_TOKEN is set.
     github_max_repos: int = Field(default=10, ge=1, le=100)
 
+    # LLM (M2.2, D-034): providers asked in this order, comma-separated. The next one is
+    # used only when the current one can't answer now (quota, busy, timeout, offline).
+    llm_providers: str = "gemini,ollama"
+    # live: call providers. record: replay saved answers, call and save the missing ones.
+    # replay: saved answers only, never the network (tests and CI).
+    llm_mode: Literal["live", "record", "replay"] = "replay"
+    # Saved answers. Git-ignored by default: answers about real CVs are personal data.
+    llm_cassette_dir: Path = BACKEND_DIR / "storage" / "llm_cassettes"
+    # Longest answer per call, in tokens (bounds every call, CLAUDE.md "Agent limits").
+    llm_max_output_tokens: int = Field(default=4000, ge=1)
+    # Gemini free tier. Without a key, Gemini is left out of the list (in live/record mode).
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    # The M2.1 spike saw 55-170 s per answer (the model "thinks" first).
+    gemini_timeout_seconds: float = Field(default=180, gt=0)
+    gemini_retries: int = Field(default=1, ge=0, le=5)
+    # Local model through Ollama.
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:7b"
+    # The first call after loading a model takes about a minute on a laptop GPU.
+    ollama_timeout_seconds: float = Field(default=300, gt=0)
+    ollama_retries: int = Field(default=1, ge=0, le=5)
+
     @model_validator(mode="after")
     def _test_database_is_separate(self) -> "Settings":
         if self.test_database_url == self.database_url:

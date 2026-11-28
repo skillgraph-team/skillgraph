@@ -1,0 +1,191 @@
+"""Tests for the Gemini and Ollama providers (M2.2, D-034). httpx's fake transport plays
+the server, so nothing reaches the network."""
+
+import json
+from collections.abc import Callable
+
+import httpx
+import pytest
+
+from app.llm.errors import ProviderConfigError, ProviderUnavailableError
+from app.llm.providers.gemini import GeminiProvider
+from app.llm.providers.ollama import OllamaProvider
+from app.llm.types import ChatMessage
+
+ASK = [ChatMessage(role="user", content="hi")]
+KEY = "test-key-not-real"
+
+Handler = Callable[[httpx.Request], httpx.Response]
+
+
+def gemini_ok(text: str = '{"ok": true}') -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "choices": [{"message": {"role": "assistant", "content": text}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 7, "total_tokens": 19},
+        },
+    )
+
+
+class Server:
+    """Answers requests with the given responses (or errors) in order."""
+
+    def __init__(self, *steps: httpx.Response | Exception) -> None:
+        self.steps = list(steps)
+        self.requests: list[httpx.Request] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        step = self.steps.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return step
+
+
+def gemini(server: Server, retries: int = 1, sleeps: list[float] | None = None) -> GeminiProvider:
+    waits = sleeps if sleeps is not None else []
+    return GeminiProvider(
+        httpx.Client(transport=httpx.MockTransport(server)),
+        model="gemini-x",
+        api_key=KEY,
+        timeout_seconds=30,
+        retries=retries,
+        max_output_tokens=500,
+        sleep=waits.append,
+    )
+
+
+def ollama(server: Server, retries: int = 0) -> OllamaProvider:
+    return OllamaProvider(
+        httpx.Client(transport=httpx.MockTransport(server)),
+        model="qwen2.5:7b",
+        url="http://ollama.test",
+        timeout_seconds=30,
+        retries=retries,
+        max_output_tokens=500,
+        sleep=lambda s: None,
+    )
+
+
+def test_gemini_sends_json_mode_with_the_key_and_reads_tokens() -> None:
+    server = Server(gemini_ok())
+
+    reply = gemini(server).complete(ASK)
+
+    request = server.requests[0]
+    body = json.loads(request.content)
+    assert request.headers["Authorization"] == f"Bearer {KEY}"
+    assert body["model"] == "gemini-x"
+    assert body["messages"] == [{"role": "user", "content": "hi"}]
+    assert body["response_format"] == {"type": "json_object"}
+    assert body["temperature"] == 0 and body["max_tokens"] == 500
+    assert (reply.provider, reply.model, reply.text) == ("gemini", "gemini-x", '{"ok": true}')
+    assert (reply.prompt_tokens, reply.completion_tokens) == (12, 7)
+
+
+def test_gemini_retries_a_busy_answer_then_succeeds() -> None:
+    sleeps: list[float] = []
+    server = Server(httpx.Response(503, json={"error": "high demand"}), gemini_ok())
+
+    reply = gemini(server, retries=1, sleeps=sleeps).complete(ASK)
+
+    assert reply.text == '{"ok": true}'
+    assert len(server.requests) == 2
+    assert len(sleeps) == 1
+
+
+def test_retry_after_header_sets_the_wait_but_is_capped() -> None:
+    sleeps: list[float] = []
+    server = Server(httpx.Response(429, headers={"Retry-After": "3600"}), gemini_ok())
+
+    gemini(server, retries=1, sleeps=sleeps).complete(ASK)
+
+    assert sleeps == [30.0]
+
+
+@pytest.mark.parametrize(
+    ("step", "reason"),
+    [
+        (httpx.Response(429, json={"error": "quota"}), "rate_limited"),
+        (httpx.Response(500), "server_error"),
+        (httpx.Response(503), "server_error"),
+        (httpx.ReadTimeout("slow"), "timeout"),
+        (httpx.ConnectError("refused"), "connection"),
+    ],
+)
+def test_gemini_cant_answer_now_is_unavailable_after_its_retries(
+    step: httpx.Response | Exception, reason: str
+) -> None:
+    server = Server(step, step)
+
+    with pytest.raises(ProviderUnavailableError) as caught:
+        gemini(server, retries=1).complete(ASK)
+
+    assert (caught.value.provider, caught.value.reason) == ("gemini", reason)
+    assert len(server.requests) == 2
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_gemini_setup_problems_are_config_errors_without_retry(status: int) -> None:
+    server = Server(httpx.Response(status, json={"error": {"message": "bad"}}))
+
+    with pytest.raises(ProviderConfigError) as caught:
+        gemini(server, retries=3).complete(ASK)
+
+    assert len(server.requests) == 1
+    assert str(status) in str(caught.value)
+    assert KEY not in str(caught.value)
+
+
+def test_gemini_empty_content_is_an_empty_answer_not_a_crash() -> None:
+    server = Server(httpx.Response(200, json={"choices": [{"message": {"content": None}}]}))
+
+    reply = gemini(server).complete(ASK)
+
+    assert reply.text == ""
+    assert reply.prompt_tokens is None
+
+
+def test_ollama_uses_its_own_api_with_json_format_and_reads_tokens() -> None:
+    server = Server(
+        httpx.Response(
+            200,
+            json={
+                "message": {"role": "assistant", "content": '{"ok": true}'},
+                "prompt_eval_count": 40,
+                "eval_count": 9,
+            },
+        )
+    )
+
+    reply = ollama(server).complete(ASK)
+
+    request = server.requests[0]
+    body = json.loads(request.content)
+    assert str(request.url) == "http://ollama.test/api/chat"
+    assert "Authorization" not in request.headers
+    assert body["format"] == "json" and body["stream"] is False
+    assert body["options"]["temperature"] == 0
+    assert body["options"]["num_predict"] == 500
+    assert body["options"]["num_ctx"] >= 8192
+    assert (reply.provider, reply.model) == ("ollama", "qwen2.5:7b")
+    assert (reply.prompt_tokens, reply.completion_tokens) == (40, 9)
+
+
+def test_ollama_not_running_is_unavailable() -> None:
+    server = Server(httpx.ConnectError("refused"))
+
+    with pytest.raises(ProviderUnavailableError) as caught:
+        ollama(server).complete(ASK)
+
+    assert caught.value.reason == "connection"
+
+
+def test_ollama_model_not_downloaded_is_a_config_error() -> None:
+    server = Server(httpx.Response(404, json={"error": "model 'qwen2.5:7b' not found"}))
+
+    with pytest.raises(ProviderConfigError) as caught:
+        ollama(server).complete(ASK)
+
+    assert "ollama pull" in str(caught.value)

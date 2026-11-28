@@ -1,0 +1,21 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5:7b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You list skills.\n\nAnswer with one JSON object and nothing else (no text around it, no code fences). It must match this JSON Schema:\n{\"properties\": {\"skills\": {\"items\": {\"type\": \"string\"}, \"title\": \"Skills\", \"type\": \"array\"}}, \"required\": [\"skills\"], \"title\": \"Skills\", \"type\": \"object\"}"
+    },
+    {
+      "role": "user",
+      "content": "CV: Python, SQL"
+    }
+  ],
+  "reply": {
+    "provider": "ollama",
+    "model": "qwen2.5:7b",
+    "text": "{\"skills\": [\"python\", \"sql\"]}",
+    "prompt_tokens": 10,
+    "completion_tokens": 5
+  }
+}
