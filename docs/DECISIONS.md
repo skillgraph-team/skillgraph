@@ -1401,6 +1401,35 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** an agent can't ask for someone else's data if it can't name a user. Leaving out names and emails keeps personal data out of prompts the agents don't need.
 - **Where:** `backend/app/agents/runtime/read_tools.py`.
 
+### M5.3 · Orchestrator
+
+#### T-194 · A plan is a fixed, checked list of steps; agents plug in as "runners"
+- **What:** `Plan` is an ordered tuple of `PlanStep`s (id, agent, task, expected schema, `needs`, `optional`), at most 20. It's checked when made: unique ids, a step only needs earlier steps, no step sent to the orchestrator. Each agent is called through a *runner*, a function that gets the running `AgentMessage` and returns the result JSON; `agent_runner(definition, llm)` makes one from the M5.1 agent loop.
+- **Why:** a plan written in code (not made up by an LLM) is predictable, testable and easy to explain at the presentation. Runners let the tests use fake agents, and let the real agents (M6) plug in without the orchestrator knowing about LLMs.
+- **Where:** `backend/app/agents/runtime/orchestrator.py`.
+- **Watch out:** this slice gives the plan shape and the runner; the real plans (e.g. "find internships") are built with the agents in M6.
+
+#### T-195 · A step gets the request context plus `from_steps`: only the results it needs
+- **What:** a step's message context is the request context, plus `from_steps: {step_id: result}` for the steps in its `needs` (no key when it needs nothing). Every message of a run has the run's id as `parent_task_id`.
+- **Why:** agents only see what they're given (D-007). A separate key avoids clashes with request fields. The run id ties a run's messages together for the run log (M5.4).
+- **Where:** `orchestrator.py` (`_context`, `run_plan`).
+
+#### T-196 · Up to 3 attempts per step, waiting 1 s, 2 s, ... (doubling, at most 8 s)
+- **What:** `RetryPolicy(max_attempts=3, first_wait=1.0, factor=2.0, max_wait=8.0)`. Retried: LLM unavailable (`llm_unavailable`), invalid answer (`agent_invalid_answer`), no answer within the step limit (`agent_step_limit`). Not retried: tool crash (`agent_tool_failed`), token limit, anything else. The wait function is passed in (`sleep=`), so tests record waits instead of sleeping.
+- **Why:** a busy provider or an unlucky LLM answer can go away on a new try; a broken tool or a too-long run would just fail again and cost more. Short waits keep a user request responsive; the LLM client already falls back from Gemini to Ollama (D-034) within one attempt.
+- **Where:** `orchestrator.py` (`RetryPolicy`, `_RETRYABLE`, `_run_step`).
+- **Watch out:** waits block the request thread (the runtime is synchronous). Fine for the demo; M5.4 sets the run-wide limits.
+
+#### T-197 · A required failure stops the run; an optional one gives `partial`; dependents are skipped
+- **What:** the run's status is `succeeded`, `partial` (some optional step failed or was skipped, listed in `failed_optional`) or `failed` (`failed_step` names the required step). After a required failure, later steps are `not_run`. A step that needs a failed or skipped step is `skipped` (`skipped_because`), and if it's required the run fails. Results of steps that did succeed are always returned.
+- **Why:** M5.3 "Done when": an optional failure must show in the result instead of crashing the run. Running a step without the input it needs would make the agent guess.
+- **Where:** `orchestrator.py` (`run_plan`, `PlanResult`, `StepOutcome`).
+
+#### T-198 · An unexpected exception in a step is logged and recorded as `step_crashed`
+- **What:** an exception that isn't an agent or LLM error (a bug) is logged with its traceback (`logger.exception`) and becomes a failed step with code `step_crashed` (not retried). Agent and LLM errors keep their own code.
+- **Why:** an optional step with a bug mustn't take the whole run down, but the bug mustn't be silent either (CLAUDE.md: never swallow exceptions).
+- **Where:** `orchestrator.py` (`_task_error`).
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

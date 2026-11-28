@@ -1,0 +1,279 @@
+"""The orchestrator (M5.3): run a plan of agent tasks in order, pass results along, retry
+failures a limited number of times, and combine everything into one result.
+
+    plan = Plan(steps=(
+        PlanStep(id="opportunities", agent="opportunity", task="list_opportunities",
+                 expected_schema="opportunities_v1"),
+        PlanStep(id="matches", agent="matching", task="match_profile",
+                 expected_schema="matches_v1", needs=("opportunities",)),
+        PlanStep(id="advice", agent="development", task="suggest_next_steps",
+                 expected_schema="advice_v1", needs=("matches",), optional=True),
+    ))
+    result = run_plan(plan, context={...}, language="fr", runners={"matching": ..., ...})
+    result.status        # "succeeded", "partial" (an optional step failed) or "failed"
+    result.results       # {"opportunities": {...}, "matches": {...}, ...}
+
+How it works, step by step:
+1. A `Plan` is an ordered list of `PlanStep`s. Each says which agent does which task, and
+   which earlier steps' results it `needs`. The plan is checked when it's made: ids are
+   unique, a step only needs steps before it, and no step goes to the orchestrator.
+2. For each step, the orchestrator makes an `AgentMessage` (D-007): sender `orchestrator`,
+   the step's agent, task and expected schema, the run's language, and as context the
+   request context plus `from_steps`: the results of the steps it needs, by step id.
+   Every message of the run has the run's id as `parent_task_id`.
+3. The agent's *runner* gets the running message and returns its result as JSON. A
+   runner is any function; `agent_runner()` turns an `AgentDefinition` into one that
+   runs the agent loop (M5.1). Tests use fake runners.
+4. If the runner raises, the error becomes a `TaskError` (`_task_error`). Retryable
+   (the LLM was unavailable, or gave an invalid answer or no answer in time) and attempts
+   left: the message goes to `retrying`, the orchestrator waits (1 s, then 2 s, doubling,
+   at most 8 s by default; `RetryPolicy`), and tries again. Otherwise the step `failed`.
+5. A required step that fails stops the run: status `failed`, later steps `not_run`.
+   An optional step that fails is listed in `failed_optional`, and the run goes on with
+   status `partial`. A step that needs a failed or skipped step is `skipped`, not run
+   (and if it's required, the run fails).
+
+Nothing here writes to the database: the caller saves what it wants (the run log is M5.4,
+and every message copy is kept in `StepOutcome.messages` for it).
+"""
+
+import logging
+import time
+from collections.abc import Callable, Mapping
+from typing import Any, Literal, Self
+from uuid import UUID, uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+
+from app.agents.runtime.definition import AgentDefinition
+from app.agents.runtime.errors import (
+    AgentError,
+    AgentInvalidAnswerError,
+    AgentStepLimitError,
+)
+from app.agents.runtime.loop import run_agent
+from app.agents.runtime.messages import AgentMessage, AgentName, TaskError
+from app.db.values import Language
+from app.llm.client import LLMClient
+from app.llm.errors import AllProvidersUnavailableError, ProviderUnavailableError
+
+logger = logging.getLogger(__name__)
+
+_CODE = r"^[a-z][a-z0-9_]*$"
+MAX_PLAN_STEPS = 20
+"""A plan longer than this is a bug: our longest real plan has about five steps."""
+
+Runner = Callable[[AgentMessage], dict[str, JsonValue]]
+"""Does one task: gets the running message, returns the result as JSON, or raises."""
+
+StepStatus = Literal["succeeded", "failed", "skipped", "not_run"]
+RunStatus = Literal["succeeded", "partial", "failed"]
+
+# Errors a new attempt may fix: the provider was busy, or the LLM answered badly this
+# time. A tool crash or the token limit would just happen again.
+_RETRYABLE: tuple[type[Exception], ...] = (
+    ProviderUnavailableError,
+    AllProvidersUnavailableError,
+    AgentInvalidAnswerError,
+    AgentStepLimitError,
+)
+
+
+class PlanStep(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: str = Field(pattern=_CODE, max_length=64)
+    agent: AgentName
+    task: str = Field(pattern=_CODE, max_length=100)
+    expected_schema: str = Field(pattern=_CODE, max_length=100)
+    needs: tuple[str, ...] = ()
+    """Ids of earlier steps whose results this step gets in `context["from_steps"]`."""
+    optional: bool = False
+    """If it fails, the run goes on (status `partial`) instead of stopping."""
+
+
+class Plan(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    steps: tuple[PlanStep, ...] = Field(min_length=1, max_length=MAX_PLAN_STEPS)
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        seen: set[str] = set()
+        for s in self.steps:
+            if s.agent == "orchestrator":
+                raise ValueError(f"step {s.id}: the orchestrator can't send a task to itself")
+            if s.id in seen:
+                raise ValueError(f"step ids must be unique: {s.id}")
+            later = [n for n in s.needs if n not in seen]
+            if later:
+                raise ValueError(f"step {s.id} may only need earlier steps, not {later}")
+            seen.add(s.id)
+        return self
+
+
+class RetryPolicy(BaseModel):
+    """Attempts per step, and the wait before each new attempt:
+    `first_wait * factor ** (n - 1)` seconds before retry n, at most `max_wait`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    max_attempts: int = Field(default=3, ge=1, le=10)
+    first_wait: float = Field(default=1.0, ge=0)
+    factor: float = Field(default=2.0, ge=1)
+    max_wait: float = Field(default=8.0, ge=0)
+
+    def wait_before(self, retry_number: int) -> float:
+        return min(self.first_wait * self.factor ** (retry_number - 1), self.max_wait)
+
+
+class StepOutcome(BaseModel):
+    step_id: str
+    agent: AgentName
+    optional: bool
+    status: StepStatus
+    attempts: int = 0
+    result: dict[str, JsonValue] | None = None
+    error: TaskError | None = None
+    skipped_because: list[str] = []
+    """For `skipped`: the steps it needed that failed or were skipped."""
+    messages: list[AgentMessage] = []
+    """Every copy of the step's message, in order (for the run log, M5.4)."""
+
+
+class PlanResult(BaseModel):
+    run_id: UUID
+    status: RunStatus
+    steps: list[StepOutcome]
+    results: dict[str, dict[str, JsonValue]]
+    """The result of every step that succeeded, by step id."""
+    failed_step: str | None = None
+    """The required step that stopped the run (status `failed`)."""
+    failed_optional: list[str] = []
+    """Optional steps that failed or were skipped, in plan order."""
+
+
+def run_plan(
+    plan: Plan,
+    *,
+    context: Mapping[str, JsonValue],
+    language: Language,
+    runners: Mapping[AgentName, Runner],
+    retry: RetryPolicy | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> PlanResult:
+    missing = sorted({s.agent for s in plan.steps} - set(runners))
+    if missing:
+        raise ValueError(f"no runner for: {', '.join(missing)}")
+    policy = retry or RetryPolicy()
+    run_id = uuid4()
+    results: dict[str, dict[str, JsonValue]] = {}
+    unusable: set[str] = set()  # steps that failed or were skipped
+    outcomes: list[StepOutcome] = []
+    failed_step: str | None = None
+
+    for s in plan.steps:
+        if failed_step is not None:
+            outcomes.append(_outcome(s, "not_run"))
+            continue
+        blocked = [n for n in s.needs if n in unusable]
+        if blocked:
+            outcome = _outcome(s, "skipped", skipped_because=blocked)
+        else:
+            message = AgentMessage(
+                parent_task_id=run_id,
+                sender="orchestrator",
+                recipient=s.agent,
+                task=s.task,
+                expected_schema=s.expected_schema,
+                context=_context(context, s, results),
+                language=language,
+            )
+            outcome = _run_step(s, message, runners[s.agent], policy, sleep)
+        outcomes.append(outcome)
+        if outcome.status == "succeeded" and outcome.result is not None:
+            results[s.id] = outcome.result
+        else:
+            unusable.add(s.id)
+            if not s.optional:
+                failed_step = s.id
+
+    failed_optional = [o.step_id for o in outcomes if o.optional and o.step_id in unusable]
+    status: RunStatus = "failed" if failed_step else "partial" if failed_optional else "succeeded"
+    return PlanResult(
+        run_id=run_id,
+        status=status,
+        steps=outcomes,
+        results=results,
+        failed_step=failed_step,
+        failed_optional=failed_optional,
+    )
+
+
+def agent_runner(definition: AgentDefinition[Any], llm: LLMClient) -> Runner:
+    """A runner that does the task with the agent loop (M5.1) and returns its answer."""
+
+    def run(message: AgentMessage) -> dict[str, JsonValue]:
+        result = run_agent(
+            definition,
+            task=message.task,
+            context=message.context,
+            language=message.language,
+            llm=llm,
+        )
+        answer: dict[str, JsonValue] = result.answer.model_dump(mode="json")
+        return answer
+
+    return run
+
+
+def _run_step(
+    s: PlanStep,
+    message: AgentMessage,
+    runner: Runner,
+    policy: RetryPolicy,
+    sleep: Callable[[float], None],
+) -> StepOutcome:
+    history = [message]
+    while True:
+        message = message.start()
+        history.append(message)
+        try:
+            result = runner(message)
+        except Exception as err:  # noqa: BLE001 - every failure is recorded, see _task_error
+            error = _task_error(s, err)
+            if error.retryable and message.attempt < policy.max_attempts:
+                message = message.retry(error)
+                history.append(message)
+                sleep(policy.wait_before(message.attempt))
+                continue
+            message = message.fail(error)
+            history.append(message)
+            return _outcome(s, "failed", attempts=message.attempt, error=error, messages=history)
+        message = message.succeed(result)
+        history.append(message)
+        return _outcome(s, "succeeded", attempts=message.attempt, result=result, messages=history)
+
+
+def _task_error(s: PlanStep, err: Exception) -> TaskError:
+    """The envelope's error for an exception. Agent and LLM errors keep their code. Any
+    other exception is a bug: it's logged with its traceback and recorded as `step_crashed`
+    instead of crashing the whole run (an optional step must not take the run down)."""
+    retryable = isinstance(err, _RETRYABLE)
+    if isinstance(err, AgentError | ProviderUnavailableError | AllProvidersUnavailableError):
+        return TaskError(code=err.code, detail=str(err)[:2000], retryable=retryable)
+    logger.exception("step %s (agent %s) crashed", s.id, s.agent)
+    return TaskError(code="step_crashed", detail=f"{type(err).__name__}: {err}"[:2000])
+
+
+def _context(
+    request: Mapping[str, JsonValue], s: PlanStep, results: Mapping[str, dict[str, JsonValue]]
+) -> dict[str, JsonValue]:
+    context = dict(request)
+    if s.needs:
+        context["from_steps"] = {n: results[n] for n in s.needs}
+    return context
+
+
+def _outcome(s: PlanStep, status: StepStatus, **fields: Any) -> StepOutcome:
+    return StepOutcome(step_id=s.id, agent=s.agent, optional=s.optional, status=status, **fields)
