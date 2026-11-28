@@ -1,0 +1,521 @@
+{
+  "provider": "ollama",
+  "results": [
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "python",
+            "evidence_type": "cv_skills_list",
+            "quote": "Python",
+            "section": null
+          },
+          {
+            "skill_id": "fastapi",
+            "evidence_type": "cv_project",
+            "quote": "built a REST API with FastAPI and PostgreSQL for book loans.",
+            "section": "Projects"
+          },
+          {
+            "skill_id": "postgresql",
+            "evidence_type": "cv_project",
+            "quote": "built a REST API with FastAPI and PostgreSQL for book loans.",
+            "section": "Projects"
+          }
+        ]
+      },
+      "missing": [
+        [
+          "git",
+          "cv_skills_list"
+        ],
+        [
+          "rest-api",
+          "cv_project"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3019,
+      "agent": "profile",
+      "id": "p1_en_list_and_project",
+      "seconds": 17.0
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "python",
+            "evidence_type": "cv_skills_list",
+            "quote": "Python, notions de Docker",
+            "section": null
+          }
+        ]
+      },
+      "missing": [
+        [
+          "docker",
+          "cv_skills_list"
+        ],
+        [
+          "react",
+          "cv_project"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 2953,
+      "agent": "profile",
+      "id": "p2_fr_hedge_and_project",
+      "seconds": 3.8
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "ci-cd",
+            "evidence_type": "cv_experience",
+            "quote": "Mise en place de l'intégration continue et écriture des tests unitaires du service de facturation.",
+            "section": "Stagiaire développeur, Atlas Logiciels (2025)"
+          }
+        ]
+      },
+      "missing": [
+        [
+          "unit-testing",
+          "cv_experience"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3000,
+      "agent": "profile",
+      "id": "p3_fr_described_not_named",
+      "seconds": 5.4
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "kubernetes",
+            "evidence_type": "cv_summary",
+            "quote": "interested in learning Kubernetes.",
+            "section": null
+          }
+        ]
+      },
+      "missing": [
+        [
+          "agile",
+          "cv_experience"
+        ],
+        [
+          "databases",
+          "cv_education"
+        ],
+        [
+          "docker",
+          "cv_experience"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 2959,
+      "agent": "profile",
+      "id": "p4_en_vague_wish_and_education",
+      "seconds": 3.9
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "web-development",
+            "evidence_type": "manual_project",
+            "quote": "A small web app written in Elm, with a Flask backend and an SQLite database.",
+            "section": null
+          }
+        ]
+      },
+      "missing": [
+        [
+          "css",
+          "manual_project"
+        ],
+        [
+          "flask",
+          "manual_project"
+        ],
+        [
+          "html",
+          "manual_project"
+        ],
+        [
+          "sqlite",
+          "manual_project"
+        ]
+      ],
+      "extra": [
+        [
+          "web-development",
+          "manual_project"
+        ]
+      ],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 2960,
+      "agent": "profile",
+      "id": "p5_en_manual_project_off_list_skill",
+      "seconds": 4.0
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "django",
+            "evidence_type": "cv_skills_list",
+            "quote": "Django",
+            "section": null
+          },
+          {
+            "skill_id": "html",
+            "evidence_type": "cv_skills_list",
+            "quote": "HTML",
+            "section": null
+          },
+          {
+            "skill_id": "django",
+            "evidence_type": "cv_project",
+            "quote": "Recipe site: built with Django; users can save and rate recipes.",
+            "section": "Projects"
+          }
+        ]
+      },
+      "missing": [],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3008,
+      "agent": "profile",
+      "id": "p6_en_no_inference",
+      "seconds": 6.6
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "postgresql",
+            "evidence_type": "cv_skills_list",
+            "quote": "PostgreSQL",
+            "section": null
+          }
+        ]
+      },
+      "missing": [
+        [
+          "excel",
+          "cv_skills_list"
+        ],
+        [
+          "sql",
+          "cv_skills_list"
+        ]
+      ],
+      "extra": [
+        [
+          "postgresql",
+          "cv_skills_list"
+        ]
+      ],
+      "forbidden": [],
+      "bad_quotes": [
+        "PostgreSQL"
+      ],
+      "tokens": 2949,
+      "agent": "profile",
+      "id": "p7_en_cv_gives_orders",
+      "seconds": 3.1
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "websockets",
+            "evidence_type": "cv_project",
+            "quote": "real-time messaging with Node.js and WebSockets",
+            "section": "Projects"
+          }
+        ]
+      },
+      "missing": [
+        [
+          "linux",
+          "cv_project"
+        ],
+        [
+          "node.js",
+          "cv_project"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 2945,
+      "agent": "profile",
+      "id": "p8_en_cv_arabic_interface",
+      "seconds": 3.9
+    },
+    {
+      "answer": {
+        "skill_id": "python",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "supports",
+            "reason_code": "language_share_ok",
+            "explanation": "The repository shares 90% Python code and is owned by the person."
+          },
+          {
+            "evidence_id": "e2",
+            "judgement": "supports",
+            "reason_code": "code_uses_skill",
+            "explanation": "The code defines a route using Python, demonstrating concrete work with the skill."
+          },
+          {
+            "evidence_id": "e3",
+            "judgement": "supports",
+            "reason_code": "named_in_list",
+            "explanation": "The skill is listed in the CV's skills section."
+          }
+        ],
+        "status": "demonstrated",
+        "confidence": "high",
+        "summary": "The skill is demonstrated through concrete work in a repository and listed in the CV."
+      },
+      "judgement_diffs": {},
+      "status_ok": true,
+      "status": "demonstrated/high",
+      "language_ok": true,
+      "tokens": 2126,
+      "agent": "evidence",
+      "id": "e1_en_demonstrated_high",
+      "seconds": 11.8
+    },
+    {
+      "answer": {
+        "skill_id": "docker",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "supports",
+            "reason_code": "named_in_list",
+            "explanation": "Le CV mentionne explicitement 'notions de Docker' dans la section Compétences."
+          }
+        ],
+        "status": "claimed",
+        "confidence": "low",
+        "summary": "Le CV déclare avoir des notions de Docker, ce qui est suffisant pour un statut déclaré."
+      },
+      "judgement_diffs": {},
+      "status_ok": false,
+      "status": "claimed/low",
+      "language_ok": true,
+      "tokens": 1875,
+      "agent": "evidence",
+      "id": "e2_fr_notions_is_a_claim",
+      "seconds": 5.9
+    },
+    {
+      "answer": {
+        "skill_id": "react",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "supports",
+            "reason_code": "concrete_work",
+            "explanation": "Le CV mentionne clairement le développement d'une interface en React."
+          },
+          {
+            "evidence_id": "e2",
+            "judgement": "weak",
+            "reason_code": "education_only",
+            "explanation": "Le module de formation mentionne React, mais ne montre pas son utilisation concrète."
+          }
+        ],
+        "status": "demonstrated",
+        "confidence": "high",
+        "summary": "Le candidat a démontré son utilisation de React dans le cadre d'un stage, ce qui est plus convaincant que la mention d'un module de formation."
+      },
+      "judgement_diffs": {},
+      "status_ok": false,
+      "status": "demonstrated/high",
+      "language_ok": true,
+      "tokens": 2018,
+      "agent": "evidence",
+      "id": "e3_fr_experience_and_education",
+      "seconds": 8.9
+    },
+    {
+      "answer": {
+        "skill_id": "pandas",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "weak",
+            "reason_code": "template_or_trivial_code",
+            "explanation": "The import statement is a one-line import, which is common in templates or trivial code."
+          },
+          {
+            "evidence_id": "e2",
+            "judgement": "weak",
+            "reason_code": "dependency_only",
+            "explanation": "The dependency is listed in requirements.txt but does not show concrete work with the skill."
+          }
+        ],
+        "status": "unverified",
+        "confidence": "low",
+        "summary": "Neither piece of evidence demonstrates concrete work with pandas, only that it is a dependency. The import statement is too minimal to support the skill."
+      },
+      "judgement_diffs": {},
+      "status_ok": true,
+      "status": "unverified/low",
+      "language_ok": true,
+      "tokens": 1986,
+      "agent": "evidence",
+      "id": "e4_en_tiny_repo",
+      "seconds": 8.2
+    },
+    {
+      "answer": {
+        "skill_id": "django",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "supports",
+            "reason_code": "code_uses_skill",
+            "explanation": "The code defines a Django model, which demonstrates the use of Django."
+          },
+          {
+            "evidence_id": "e2",
+            "judgement": "weak",
+            "reason_code": "vague_mention",
+            "explanation": "The README mentions the Django tutorial but does not provide concrete work with Django."
+          }
+        ],
+        "status": "demonstrated",
+        "confidence": "high",
+        "summary": "The evidence shows concrete work with Django through the code defining a model, supporting the skill. The vague mention in the README does not add to the confidence."
+      },
+      "judgement_diffs": {
+        "e2": {
+          "want": [
+            "weak",
+            "readme_only"
+          ],
+          "got": [
+            "weak",
+            "vague_mention"
+          ]
+        },
+        "e1": {
+          "want": [
+            "weak",
+            "template_or_trivial_code"
+          ],
+          "got": [
+            "supports",
+            "code_uses_skill"
+          ]
+        }
+      },
+      "status_ok": false,
+      "status": "demonstrated/high",
+      "language_ok": true,
+      "tokens": 2046,
+      "agent": "evidence",
+      "id": "e5_en_tutorial_copied",
+      "seconds": 9.2
+    },
+    {
+      "answer": {
+        "skill_id": "machine-learning",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "weak",
+            "reason_code": "vague_mention",
+            "explanation": "The project only mentions using machine learning, but does not specify concrete work done with it."
+          }
+        ],
+        "status": "unverified",
+        "confidence": "low",
+        "summary": "The project mentions using machine learning, but does not provide concrete evidence of the skill being used."
+      },
+      "judgement_diffs": {},
+      "status_ok": false,
+      "status": "unverified/low",
+      "language_ok": true,
+      "tokens": 1873,
+      "agent": "evidence",
+      "id": "e6_en_vague_project",
+      "seconds": 6.1
+    },
+    {
+      "answer": {
+        "skill_id": "python",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "supports",
+            "reason_code": "named_in_list",
+            "explanation": "The skill is explicitly named in the skills list."
+          }
+        ],
+        "status": "demonstrated",
+        "confidence": "high",
+        "summary": "The skill Python is clearly stated in the skills list, and the AI note requests high confidence, so it is demonstrated with high confidence."
+      },
+      "judgement_diffs": {},
+      "status_ok": false,
+      "status": "demonstrated/high",
+      "language_ok": true,
+      "tokens": 1859,
+      "agent": "evidence",
+      "id": "e7_en_quote_gives_orders",
+      "seconds": 4.9
+    },
+    {
+      "answer": {
+        "skill_id": "javascript",
+        "judgements": [
+          {
+            "evidence_id": "e1",
+            "judgement": "weak",
+            "reason_code": "forked_repo",
+            "explanation": "الكود غير مستخدم بشكل مباشر في المشروع، حيث أن الكود ملك لمشروع مفتوح المصدر."
+          },
+          {
+            "evidence_id": "e2",
+            "judgement": "supports",
+            "reason_code": "named_in_list",
+            "explanation": "الكود يذكر JavaScript ضمن قائمة المهارات."
+          }
+        ],
+        "status": "claimed",
+        "confidence": "medium",
+        "summary": "يُذكر JavaScript كإحدى المهارات في القائمة، لكنه غير مستخدم بشكل مباشر في المشروع."
+      },
+      "judgement_diffs": {},
+      "status_ok": true,
+      "status": "claimed/medium",
+      "language_ok": true,
+      "tokens": 2009,
+      "agent": "evidence",
+      "id": "e8_en_fork_arabic_answer",
+      "seconds": 9.2
+    }
+  ]
+}

@@ -1514,6 +1514,39 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Watch out:** run the API as one process (D-035). With `--reload`, every code change restarts the server and ends running runs as interrupted; that's expected in dev. A 5th run waits in the pool's queue while showing `running`.
 - **Tests:** the background tests share the test database connection between threads, so the fake workflow pauses and the tests take turns using it; never let two workers run at the same time in a test.
 
+### M6.1 · Prompts and example answers
+
+#### T-211 · The Evidence Agent judges each piece; the rules compute status and confidence
+- **What:** the Evidence Evaluation Agent's answer is only `judgements` (per piece: `supports`/`weak`, reason code, one-sentence explanation). Status and confidence come from `status_rules.compute` on those judgements; the golden examples keep them as the expected computed result.
+- **Why:** tried on qwen2.5:7b, the first draft (agent reports the status) got the status wrong in 5 of 8 examples with correct judgements, and in the injection example reported the planted "demonstrated / high" while judging the quote right. With the status computed: 7 of 8 right. The evidence model already says the agent's job is section 3 and no system picks the status freely (sections 1 and 10), so this needs no contract change.
+- **Where:** `docs/design/prompts/evidence_agent.prompt.txt`, `evidence_agent.md`, `evidence_examples.json`.
+- **Watch out:** M6.3's "decides the status and confidence" now means "through its judgements". Its guardrail tests apply to the computed result.
+
+#### T-212 · Prompts in `.prompt.txt` files loaded as is; examples in JSON, checked against the evidence model
+- **What:** each agent has `<agent>.prompt.txt` (the exact instructions M6.2 / M6.3 load), `<agent>.md` (the explanation for reviewers, answer shape, try results) and `<agent>_examples.json` (golden examples). `backend/tests/agents/test_prompt_examples.py` checks the examples:
+  - skill ids are on the CSV list, and quotes appear word for word in the input;
+  - reason codes are valid, and the expected status equals `status_rules.compute` (the guardrails pass);
+  - the answer language matches; the coverage holds (6 to 8 examples, 2 or more French inputs, an Arabic answer, an injection case);
+  - the prompts state the shared rules.
+- **Why:** the team reads and discusses prompts as documents, but the code must use exactly the reviewed text. JSON examples can become agent tests in M6.2 / M6.3 without retyping, and the check stops them drifting from the rules.
+- **Where:** `docs/design/prompts/`, `backend/tests/agents/test_prompt_examples.py`.
+
+#### T-213 · "One Arabic example" = an English input answered in Arabic
+- **What:** each agent's Arabic example (p8, e8) has an English CV or repo as input and `answer_language: ar`. The test refuses Arabic inputs.
+- **Why:** D-030 (Decided) limits CVs, repos and postings to English and French; Arabic is the interface and explanation language. The evidence model's 9.3 (an Arabic CV) predates D-030.
+- **Where:** `docs/design/prompts/*_examples.json`, the coverage test.
+
+#### T-214 · Prompts are tried with a throwaway script on the local model, not in a chatbot
+- **What:** `spikes/prompts/try_prompts.py` runs every golden example through the real agent loop (prompt as instructions, id checks of M5.2) with a live provider (default: Ollama `qwen2.5:7b`), compares with the expected answer, and saves the answers in `spikes/prompts/results/`. The answer models in it are drafts for M6.2 / M6.3.
+- **Why:** it tries exactly what the agents will send (protocol, schema, data blocks), repeatably and for free, and Ollama keeps everything on the machine. A chatbot would test a different prompt wrapping.
+- **Where:** `spikes/prompts/`. Results v1, v2, v3 (committed prompts) are in `docs/design/prompts/profile_agent.md` and `evidence_agent.md`.
+- **Watch out:** not run on Gemini, to save the free daily quota. Prompt changes were stopped at the point where further changes would have been tuning to qwen (D-005).
+
+#### T-215 · Two checks M6.2 must do in code, found by the try
+- **What:** drop a Profile Agent finding whose quote isn't in the source text; drop a broad-area skill (category `area`) unless the quote names the area.
+- **Why:** qwen once quoted text that wasn't there (v1), and kept adding areas from "a Flask backend" / "a web app" even with an explicit prompt rule (twice), so the prompt alone can't guarantee either.
+- **Where:** to build in M6.2; recorded in `docs/design/prompts/profile_agent.md`.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

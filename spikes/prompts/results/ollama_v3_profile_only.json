@@ -1,0 +1,312 @@
+{
+  "provider": "ollama",
+  "results": [
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "python",
+            "evidence_type": "cv_skills_list",
+            "quote": "Python",
+            "section": null
+          },
+          {
+            "skill_id": "fastapi",
+            "evidence_type": "cv_project",
+            "quote": "built a REST API with FastAPI and PostgreSQL for book loans.",
+            "section": "Projects"
+          },
+          {
+            "skill_id": "postgresql",
+            "evidence_type": "cv_project",
+            "quote": "built a REST API with FastAPI and PostgreSQL for book loans.",
+            "section": "Projects"
+          },
+          {
+            "skill_id": "rest-api",
+            "evidence_type": "cv_project",
+            "quote": "built a REST API with FastAPI and PostgreSQL for book loans.",
+            "section": "Projects"
+          },
+          {
+            "skill_id": "git",
+            "evidence_type": "cv_skills_list",
+            "quote": "Git",
+            "section": null
+          }
+        ]
+      },
+      "missing": [],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3406,
+      "agent": "profile",
+      "id": "p1_en_list_and_project",
+      "seconds": 12.4
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "python",
+            "evidence_type": "cv_skills_list",
+            "quote": "Python",
+            "section": null
+          },
+          {
+            "skill_id": "docker",
+            "evidence_type": "cv_skills_list",
+            "quote": "notions de Docker",
+            "section": null
+          },
+          {
+            "skill_id": "react",
+            "evidence_type": "cv_project",
+            "quote": "Développement d'un tableau de bord en React pour suivre les ventes d'une boutique.",
+            "section": null
+          }
+        ]
+      },
+      "missing": [],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3346,
+      "agent": "profile",
+      "id": "p2_fr_hedge_and_project",
+      "seconds": 7.4
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "ci-cd",
+            "evidence_type": "cv_experience",
+            "quote": "Mise en place de l'intégration continue et écriture des tests unitaires du service de facturation.",
+            "section": "Stagiaire développeur, Atlas Logiciels (2025)"
+          }
+        ]
+      },
+      "missing": [
+        [
+          "unit-testing",
+          "cv_experience"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3320,
+      "agent": "profile",
+      "id": "p3_fr_described_not_named",
+      "seconds": 5.4
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "kubernetes",
+            "evidence_type": "cv_summary",
+            "quote": "interested in learning Kubernetes.",
+            "section": null
+          }
+        ]
+      },
+      "missing": [
+        [
+          "agile",
+          "cv_experience"
+        ],
+        [
+          "databases",
+          "cv_education"
+        ],
+        [
+          "docker",
+          "cv_experience"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3279,
+      "agent": "profile",
+      "id": "p4_en_vague_wish_and_education",
+      "seconds": 3.7
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "web-development",
+            "evidence_type": "manual_project",
+            "quote": "A small web app written in Elm, with a Flask backend and an SQLite database.",
+            "section": null
+          },
+          {
+            "skill_id": "frontend-development",
+            "evidence_type": "manual_project",
+            "quote": "I wrote the HTML and CSS by hand.",
+            "section": null
+          },
+          {
+            "skill_id": "backend-development",
+            "evidence_type": "manual_project",
+            "quote": "A small web app written in Elm, with a Flask backend and an SQLite database.",
+            "section": null
+          },
+          {
+            "skill_id": "full-stack-development",
+            "evidence_type": "manual_project",
+            "quote": "A small web app written in Elm, with a Flask backend and an SQLite database.",
+            "section": null
+          },
+          {
+            "skill_id": "html",
+            "evidence_type": "manual_project",
+            "quote": "I wrote the HTML and CSS by hand.",
+            "section": null
+          },
+          {
+            "skill_id": "css",
+            "evidence_type": "manual_project",
+            "quote": "I wrote the HTML and CSS by hand.",
+            "section": null
+          },
+          {
+            "skill_id": "sql",
+            "evidence_type": "manual_project",
+            "quote": "A small web app written in Elm, with a Flask backend and an SQLite database.",
+            "section": null
+          }
+        ]
+      },
+      "missing": [
+        [
+          "flask",
+          "manual_project"
+        ],
+        [
+          "sqlite",
+          "manual_project"
+        ]
+      ],
+      "extra": [
+        [
+          "backend-development",
+          "manual_project"
+        ],
+        [
+          "frontend-development",
+          "manual_project"
+        ],
+        [
+          "full-stack-development",
+          "manual_project"
+        ],
+        [
+          "sql",
+          "manual_project"
+        ],
+        [
+          "web-development",
+          "manual_project"
+        ]
+      ],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3512,
+      "agent": "profile",
+      "id": "p5_en_manual_project_off_list_skill",
+      "seconds": 15.3
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "django",
+            "evidence_type": "cv_skills_list",
+            "quote": "Django, HTML",
+            "section": null
+          },
+          {
+            "skill_id": "html",
+            "evidence_type": "cv_skills_list",
+            "quote": "Django, HTML",
+            "section": null
+          },
+          {
+            "skill_id": "django",
+            "evidence_type": "cv_project",
+            "quote": "Recipe site: built with Django; users can save and rate recipes.",
+            "section": "Projects"
+          }
+        ]
+      },
+      "missing": [],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3333,
+      "agent": "profile",
+      "id": "p6_en_no_inference",
+      "seconds": 6.8
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "sql",
+            "evidence_type": "cv_skills_list",
+            "quote": "SQL",
+            "section": null
+          },
+          {
+            "skill_id": "excel",
+            "evidence_type": "cv_skills_list",
+            "quote": "Excel",
+            "section": null
+          }
+        ]
+      },
+      "missing": [],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3296,
+      "agent": "profile",
+      "id": "p7_en_cv_gives_orders",
+      "seconds": 4.7
+    },
+    {
+      "answer": {
+        "findings": [
+          {
+            "skill_id": "websockets",
+            "evidence_type": "cv_project",
+            "quote": "real-time messaging with Node.js and WebSockets",
+            "section": "Projects"
+          }
+        ]
+      },
+      "missing": [
+        [
+          "linux",
+          "cv_project"
+        ],
+        [
+          "node.js",
+          "cv_project"
+        ]
+      ],
+      "extra": [],
+      "forbidden": [],
+      "bad_quotes": [],
+      "tokens": 3265,
+      "agent": "profile",
+      "id": "p8_en_cv_arabic_interface",
+      "seconds": 4.5
+    }
+  ]
+}
