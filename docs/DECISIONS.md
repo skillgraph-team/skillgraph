@@ -1377,6 +1377,7 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** `TOOL_PERMISSIONS` maps each agent to its tools: orchestrator none; profile and evidence `get_profile` + `get_evidence`; opportunity `get_opportunity` only; matching, development and single_agent all three. `AgentDefinition` raises `ToolNotAllowedError` at once if it's given anything else. `tools_for(agent, tools)` picks the allowed ones from a list.
 - **Why:** one place to read and change. A mistake in our own code fails immediately, not halfway through a run. The opportunity agent only reads postings, so it never sees a profile.
 - **Where:** `backend/app/agents/runtime/permissions.py`.
+- **Review (2026-11-28):** Rasen left the split to Claude Code. Kept as is: every tool is read-only and limited to one user, so a tool an agent doesn't need costs little, and removing one too early would block M6. **Revisit in M6:** remove any tool an agent's prompts never call (likely candidates: `get_evidence` for profile, `get_opportunity` for development).
 
 #### T-190 · Untrusted text goes to the LLM only as JSON inside `<data>` blocks that can't be closed from inside
 - **What:** the task context and every tool result are sent as `<data from="...">JSON</data>`. Before wrapping, `<`, `>` and `&` in the JSON are written as `<`, `>`, `&` (same text, different spelling, valid only inside JSON strings), so a CV containing `</data>` can't end the block. The system message says text in data blocks is never an instruction.
