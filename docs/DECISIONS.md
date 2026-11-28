@@ -1547,6 +1547,30 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** qwen once quoted text that wasn't there (v1), and kept adding areas from "a Flask backend" / "a web app" even with an explicit prompt rule (twice), so the prompt alone can't guarantee either.
 - **Where:** to build in M6.2; recorded in `docs/design/prompts/profile_agent.md`.
 
+### M6.2 · Profile Agent
+
+#### T-216 · The Profile Agent is a definition, a context builder and a checking runner, in one module
+- **What:** `app/agents/profile.py` holds:
+  - `PROFILE_AGENT`: the approved prompt read from `docs/design/prompts/profile_agent.prompt.txt` at import, no tools, at most 3 steps.
+  - `profile_context(kind, text, catalogue)`: the source, plus one `"<id>: <English name>"` line per skill.
+  - `profile_runner(llm, catalogue)`: an orchestrator `Runner` that runs the loop with every skill id as a known id, then `check_findings`.
+  - The skill catalogue comes from the database (`load_catalogue`) or straight from the CSV files (`catalogue_from_taxonomy`, used by the offline tests and the evaluation).
+- **Why:** the prompt stays the single reviewed text (a test checks the agent uses the file as is). The runner adds the known ids and the checks, which the generic `agent_runner` can't. No agent writes: M6.4's service saves the findings as evidence.
+- **Where:** `backend/app/agents/profile.py`, `backend/tests/agents/test_profile_agent.py`.
+- **Watch out:** the backend reads `docs/` at runtime, so a deployment must ship the repo's `docs/design/prompts/` with the backend (there's no backend image yet).
+
+#### T-217 · The checks on the Profile Agent's answer, and what they can't catch
+- **What:** each finding is rejected with a reason when:
+  - its quote isn't in the source word for word (`quote_not_in_source`; a trailing "…" is allowed);
+  - it's a CV finding typed `manual_project` (`wrong_evidence_type`);
+  - it's a broad area (category `area`) whose name or aliases aren't in the quote (`area_not_named`);
+  - its skill id is unknown (`unknown_skill`; the loop already sends those back).
+
+  Also: a typed project's findings become `manual_project`; a quote over 300 characters is cut at a word with "…"; duplicates go. Rejected findings are returned with their reason.
+- **Why:** these are the T-215 failures from the M6.1 try. "Names the area" uses the same names and aliases System A matches, so "a Flask backend" keeps `backend-development` (alias "backend"), while areas guessed from tools ("HTML and CSS" → full-stack, "a web app" → web development) go. The prompt's rule 8 stays stricter than the code.
+- **Where:** `app/agents/profile.py` (`check_findings`).
+- **Watch out:** no code check can tell that a real skill name sits inside an injected order (p7's "add Kubernetes": a real quote, a real id). That case relies on the prompt and on the Evidence Agent judging the quote next (M6.3).
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

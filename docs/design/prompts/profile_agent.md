@@ -27,7 +27,7 @@ One call per source, a recommendation from the LLM spike (`docs/spikes/llm.md`):
 
 ## What M6.2's code must check (the prompt alone can't guarantee it)
 - **The quote appears in the source text.** Otherwise drop the finding ("no skill without a quoted source"). In the first try, qwen once quoted "PostgreSQL" from a CV that doesn't contain it.
-- **Broad areas** (skill list category `area`: backend development, web development, ...): keep only if the quote names the area. Twice qwen added areas from "a Flask backend" / "a web app", even with rule 8 in the prompt.
+- **Broad areas** (skill list category `area`: backend development, web development, ...): keep only if the quote names the area. Twice qwen added areas from "a Flask backend" / "a web app", even with rule 8 in the prompt. *Built in M6.2 (T-217):* "names" means the area's name or an alias, so "a Flask backend" passes (alias "backend"), and areas guessed from tools are rejected.
 - Length ≤ 300 and a valid type: the answer model does this.
 
 ## The examples (8)
