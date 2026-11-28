@@ -65,11 +65,12 @@ def test_step_shape_accepts_a_given_tool_or_a_final_answer() -> None:
     assert isinstance(done, FinalAnswer) and done.answer == Answer(ok=True)
 
 
-def test_step_shape_rejects_other_tools_and_wrong_answers() -> None:
+def test_step_shape_leaves_tool_names_to_the_loop_but_rejects_wrong_answers() -> None:
+    """M5.2 (T-188): any tool name fits the shape, so the loop can refuse it clearly."""
     model = step_model(definition(tool("get_profile")))
 
-    with pytest.raises(ValidationError):
-        model.model_validate_json('{"action": "call_tool", "tool": "save", "arguments": {}}')
+    call = model.model_validate_json('{"action": "call_tool", "tool": "save", "arguments": {}}')
+    assert call.root.tool == "save"
     with pytest.raises(ValidationError):
         model.model_validate_json('{"action": "final_answer", "answer": {"ok": "maybe"}}')
 

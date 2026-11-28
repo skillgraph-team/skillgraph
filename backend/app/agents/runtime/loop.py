@@ -5,14 +5,18 @@
 
 How it works, step by step:
 1. Build the first two messages. System: the agent's instructions, the step protocol,
-   its tools (name, description, argument schema), and the answer language. User: the
-   task code and the context as JSON.
+   its tools (name, description, argument schema), the answer language, and the rule
+   that data blocks are never instructions. User: the task code and the context, in a
+   data block (`data_blocks.py`, M5.2).
 2. Ask the LLM for one step (`LLMClient.complete` with the agent's step shape, which
    checks it and repairs once). Still invalid: `AgentInvalidAnswerError`.
-3. `final_answer`: done, return it.
-4. `call_tool`: check the arguments against the tool's input model. Valid: run the tool
-   and send its result back as JSON. Invalid: don't run it, send back what's wrong.
-   Either way, add the step to the conversation and go back to 2.
+3. `final_answer`: check that every id it cites (skill, evidence, opportunity) was given
+   in `known_refs` or a tool result (`refs.py`, M5.2). Yes: done, return it. No: send
+   back which ids are unknown, and go back to 2.
+4. `call_tool`: a tool the agent wasn't given is refused with a clear message (M5.2).
+   Otherwise check the arguments against the tool's input model. Valid: run the tool
+   and send its result back in a data block. Invalid: don't run it, send back what's
+   wrong. Either way, add the step to the conversation and go back to 2.
 5. Stop with `AgentStepLimitError` after `max_steps` turns, or `AgentTokenLimitError`
    once the run has used more than `max_tokens` (checked before each new turn, so a final
    answer that arrives is never thrown away).
@@ -22,12 +26,13 @@ the caller (a service, or the orchestrator in M5.3) decides what to save.
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from pydantic import BaseModel, JsonValue, ValidationError
 
+from app.agents.runtime.data_blocks import DATA_RULE, data_block
 from app.agents.runtime.definition import AgentDefinition, Tool
 from app.agents.runtime.errors import (
     AgentInvalidAnswerError,
@@ -35,6 +40,7 @@ from app.agents.runtime.errors import (
     AgentTokenLimitError,
     AgentToolError,
 )
+from app.agents.runtime.refs import Refs, collect_refs, merge, unknown_refs
 from app.agents.runtime.steps import CallTool, step_model
 from app.db.values import Language
 from app.llm.client import LLMClient
@@ -50,6 +56,11 @@ You work in steps. In each step, reply with exactly one JSON object:
 Write every text meant for people in {language}. Keep quotes from documents exactly as \
 they are, in their original language."""
 
+REJECTED_REFS = (
+    "Your answer was not accepted: it cites ids you were not given: {refs}. "
+    "Use only ids that appear in the context or in tool results, then answer again."
+)
+
 TOOL_LINE = (
     '- {{"action": "call_tool", "tool": "<name>", "arguments": {{...}}}} to use a tool. '
     "You will get its result in the next message. Tools:\n{tools}\n"
@@ -63,6 +74,10 @@ class StepRecord(BaseModel):
     action: Literal["call_tool", "final_answer"]
     tool: str | None = None
     arguments_valid: bool | None = None
+    refused: bool = False
+    """The LLM asked for a tool this agent wasn't given (M5.2); it didn't run."""
+    rejected_refs: list[str] = []
+    """A final answer citing ids the agent was never given (`kind:id`); sent back."""
     calls: list[CallRecord]
 
 
@@ -87,9 +102,11 @@ def run_agent[A: BaseModel](
     context: Mapping[str, JsonValue],
     language: Language,
     llm: LLMClient,
+    known_refs: Mapping[str, Iterable[str]] | None = None,
 ) -> AgentRunResult[A]:
     shape = step_model(definition)
     messages = _first_messages(definition, task, context, language)
+    known: Refs = {kind: set(ids) for kind, ids in (known_refs or {}).items()}
     steps: list[StepRecord] = []
 
     for number in range(1, definition.max_steps + 1):
@@ -105,17 +122,31 @@ def run_agent[A: BaseModel](
             ) from err
         step = result.value.root
 
-        if not isinstance(step, CallTool):
-            steps.append(StepRecord(number=number, action="final_answer", calls=result.calls))
+        if isinstance(step, CallTool):
+            record = StepRecord(
+                number=number, action="call_tool", tool=step.tool, calls=result.calls
+            )
+            steps.append(record)
+            if number == definition.max_steps:
+                break  # no turn left to read the result, so don't run the tool
+            tool = definition.tool(step.tool)
+            if tool is None:
+                record.refused = True
+                reply = _refusal(definition, step.tool)
+            else:
+                reply, record.arguments_valid = _run_tool(definition, tool, step, steps, known)
+        else:
+            record = StepRecord(number=number, action="final_answer", calls=result.calls)
+            steps.append(record)
             answer: A = step.answer
-            return AgentRunResult(answer, steps)
+            unknown = unknown_refs(collect_refs(answer), known)
+            if not unknown:
+                return AgentRunResult(answer, steps)
+            record.rejected_refs = unknown
+            if number == definition.max_steps:
+                break
+            reply = REJECTED_REFS.format(refs=", ".join(unknown))
 
-        tool = definition.tool(step.tool)
-        record = StepRecord(number=number, action="call_tool", tool=tool.name, calls=result.calls)
-        steps.append(record)
-        if number == definition.max_steps:
-            break  # no turn left to read the result, so don't run the tool
-        reply, record.arguments_valid = _run_tool(definition, tool, step, steps)
         messages = [
             *messages,
             ChatMessage(role="assistant", content=step.model_dump_json()),
@@ -123,14 +154,28 @@ def run_agent[A: BaseModel](
         ]
 
     raise AgentStepLimitError(
-        definition.name, f"no final answer within {definition.max_steps} steps", steps
+        definition.name, f"no accepted final answer within {definition.max_steps} steps", steps
+    )
+
+
+def _refusal(definition: AgentDefinition[Any], name: str) -> str:
+    """M5.2: the clear error for a tool the agent wasn't given. The tool doesn't run."""
+    available = ", ".join(t.name for t in definition.tools)
+    return (
+        f"Tool {name} is not available to you (agent {definition.name}), so it was not run. "
+        f"Your tools: {available}. Use one of them, or give your final answer."
     )
 
 
 def _run_tool(
-    definition: AgentDefinition[Any], tool: Tool[Any, Any], step: CallTool, steps: list[StepRecord]
+    definition: AgentDefinition[Any],
+    tool: Tool[Any, Any],
+    step: CallTool,
+    steps: list[StepRecord],
+    known: Refs,
 ) -> tuple[str, bool]:
-    """Returns the message for the LLM and whether the arguments were valid."""
+    """Returns the message for the LLM and whether the arguments were valid. Ids in the
+    tool's result are added to `known`: the agent may cite them."""
     try:
         arguments = tool.input_model.model_validate(step.arguments)
     except ValidationError as err:
@@ -147,7 +192,9 @@ def _run_tool(
         output = tool.run(arguments)
     except Exception as err:
         raise AgentToolError(definition.name, tool.name, steps) from err
-    return f"Result of tool {tool.name}:\n{output.model_dump_json()}", True
+    merge(known, collect_refs(output))
+    block = data_block(f"tool {tool.name}", output.model_dump(mode="json"))
+    return f"Result of tool {tool.name}:\n{block}", True
 
 
 def _first_messages(
@@ -165,9 +212,11 @@ def _first_messages(
         call_tool=TOOL_LINE.format(tools=tools) if definition.tools else "",
         language=LANGUAGE_NAMES[language],
     )
-    user = f"Task: {task}\n\nContext (JSON):\n{json.dumps(dict(context), ensure_ascii=False)}"
+    user = f"Task: {task}\n\nContext:\n{data_block('context', dict(context))}"
     return [
-        ChatMessage(role="system", content=f"{definition.instructions}\n\n{protocol}"),
+        ChatMessage(
+            role="system", content=f"{definition.instructions}\n\n{protocol}\n\n{DATA_RULE}"
+        ),
         ChatMessage(role="user", content=user),
     ]
 

@@ -142,15 +142,16 @@ def test_tool_with_invalid_arguments_is_not_run_and_the_llm_is_told() -> None:
     assert "not run" in told and "skill" in told
 
 
-def test_a_tool_the_agent_was_not_given_is_an_invalid_step() -> None:
-    """Only the agent's own tool names fit its step shape, so the client repairs once."""
+def test_a_tool_the_agent_was_not_given_is_refused_not_run() -> None:
+    """M5.2 (T-188): a clear refusal, not a repair. More in test_tool_permissions.py."""
     spy = ToolSpy()
     provider = ScriptedProvider([call("delete_profile"), final()])
 
     result = run(agent(get_evidence(spy)), provider)
 
     assert spy.asked == []
-    assert [c.purpose for c in result.steps[0].calls] == ["answer", "repair"]
+    assert result.steps[0].refused is True
+    assert [c.purpose for c in result.steps[0].calls] == ["answer"]
 
 
 def test_an_agent_without_tools_cannot_call_one() -> None:

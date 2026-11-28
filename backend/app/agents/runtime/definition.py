@@ -11,7 +11,7 @@ final answer, and its limits. Plain data: the loop (`loop.py`) runs it.
 
 A `Tool` is a typed function: its input is checked against `input_model` before it runs,
 and it returns a pydantic object, which is sent back to the LLM as JSON. Tools only
-read (CLAUDE.md "Architecture"); the registry and permission rules come in M5.2.
+read (CLAUDE.md "Architecture"). Which agent may have which tool: `permissions.py`.
 """
 
 import re
@@ -22,6 +22,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.agents.runtime.messages import AgentName
+from app.agents.runtime.permissions import check_allowed
 
 _CODE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -59,6 +60,7 @@ class AgentDefinition[A: BaseModel]:
         duplicates = sorted({n for n in names if names.count(n) > 1})
         if duplicates:
             raise ValueError(f"tool names must be unique: {', '.join(duplicates)}")
+        check_allowed(self.name, names)  # M5.2: only tools TOOL_PERMISSIONS allows
 
-    def tool(self, name: str) -> Tool[Any, Any]:
-        return next(t for t in self.tools if t.name == name)
+    def tool(self, name: str) -> Tool[Any, Any] | None:
+        return next((t for t in self.tools if t.name == name), None)

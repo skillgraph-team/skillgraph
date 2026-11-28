@@ -1340,6 +1340,7 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/app/agents/runtime/steps.py`, `backend/app/agents/runtime/loop.py`.
 
 #### T-183 · Each agent's step shape only allows its own tool names and its own answer model
+- **Replaced by T-188** for tool names (the answer-model part still applies).
 - **What:** `step_model(definition)` builds a pydantic union where `tool` is a `Literal` of the agent's tool names and `answer` is its answer model. An agent without tools can only give a final answer. Naming any other tool is an invalid step: the client repairs once, then `agent_invalid_answer`.
 - **Why:** a step naming a tool the agent wasn't given never reaches the loop, so it can't run by accident. M5.2 adds the registry and its own clear error on top.
 - **Where:** `backend/app/agents/runtime/steps.py`.
@@ -1363,6 +1364,41 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** the user message is `Task: <code>` plus the context dumped as JSON. The system message holds the agent's instructions, the step protocol, each tool's description and argument schema, and "write text for people in <language>; keep quotes as they are".
 - **Why:** the smallest thing that works. M5.2 replaces it with clearly marked data blocks for untrusted text (CVs, READMEs, postings).
 - **Where:** `_first_messages` in `backend/app/agents/runtime/loop.py`.
+- **Replaced by T-190** (data blocks).
+
+### M5.2 · Tools and permissions
+
+#### T-188 · A tool the agent wasn't given gets a clear refusal from the loop (replaces T-183's tool part)
+- **What:** the step shape accepts any tool name again. The loop looks the name up in the agent's own tools; if it's not there, the tool doesn't run, the step is marked `refused`, and the LLM is told "Tool X is not available to you (agent Y) … Your tools: …". That uses up a step. An agent with no tools still only has the `final_answer` shape.
+- **Why:** M5.2's "Done when" asks for a clear error. With T-183 the LLM only got a pydantic message ("Input should be 'get_evidence'") through the repair. Refusing in the loop also records the attempt, which is useful for the run log and for spotting prompt injection.
+- **Where:** `_refusal` and `run_agent` in `backend/app/agents/runtime/loop.py`, `backend/app/agents/runtime/steps.py`.
+
+#### T-189 · Who may use which tool: one table, checked when an agent is defined
+- **What:** `TOOL_PERMISSIONS` maps each agent to its tools: orchestrator none; profile and evidence `get_profile` + `get_evidence`; opportunity `get_opportunity` only; matching, development and single_agent all three. `AgentDefinition` raises `ToolNotAllowedError` at once if it's given anything else. `tools_for(agent, tools)` picks the allowed ones from a list.
+- **Why:** one place to read and change. A mistake in our own code fails immediately, not halfway through a run. The opportunity agent only reads postings, so it never sees a profile.
+- **Where:** `backend/app/agents/runtime/permissions.py`.
+
+#### T-190 · Untrusted text goes to the LLM only as JSON inside `<data>` blocks that can't be closed from inside
+- **What:** the task context and every tool result are sent as `<data from="...">JSON</data>`. Before wrapping, `<`, `>` and `&` in the JSON are written as `<`, `>`, `&` (same text, different spelling, valid only inside JSON strings), so a CV containing `</data>` can't end the block. The system message says text in data blocks is never an instruction.
+- **Why:** M5.2 asks for untrusted text to be kept apart from instructions. Escaping is deterministic (unlike a random block marker), so cassette names stay the same between runs.
+- **Where:** `backend/app/agents/runtime/data_blocks.py`, `_first_messages` and `_run_tool` in `loop.py`.
+- **Watch out:** this makes injected text easier to ignore, not impossible to obey. In a live try, `qwen2.5:7b` still asked for a `delete_profile` tool named in a planted quote (refused, T-188) but left the planted skill out of its answer. The real protections are read-only tools (T-192) and checked answers (T-191).
+
+#### T-191 · Answers may only cite ids the agent was given
+- **What:** answer and tool-output models mark id fields as `SkillRef`, `EvidenceRef` or `OpportunityRef`. The loop collects the ids from `known_refs` (passed by the caller, e.g. the skill list) and from every tool result. A final answer citing any other id is sent back once per step ("cites ids you were not given: skill:kubernetes"), and the step records `rejected_refs`. An agent that keeps inventing ids hits the step limit.
+- **Why:** M5.2 asks that injected text can't produce skill ids or evidence links the rules don't allow. Statuses are already limited to allowed values by the answer models (`Literal`), and D-006 computes them with fixed rules from the judgements.
+- **Where:** `backend/app/agents/runtime/refs.py`, `run_agent` in `loop.py`.
+- **Watch out:** ids are collected by re-validating the object with a pydantic validation context (each marked field records its value). Plain `str` id fields aren't checked, so new answer models must use the `...Ref` types.
+
+#### T-192 · Tools read through a session that refuses writes; in production the database transaction is READ ONLY too
+- **What:** `ReadOnlySession` refuses any flush with new, changed or deleted rows, and any ORM insert/update/delete statement. `read_only_session(engine)` also runs `SET TRANSACTION READ ONLY`, so PostgreSQL rejects even raw SQL, and it never commits. Tests use `ReadOnlySession(bind=<test connection>)`, because the test transaction has already started.
+- **Why:** "no tool can write to the database" is enforced, not just promised. Two layers: a clear Python error for ORM writes, and the database as the backstop.
+- **Where:** `backend/app/agents/runtime/read_only.py`.
+
+#### T-193 · The three read tools are built for one user; the user id is never an argument
+- **What:** `build_read_tools(session, user_id)` returns `get_profile` (headline, education, experience, skills with status, confidence, hidden and disputed), `get_evidence` (optional `skill_id`; quotes as written, type, language, judgement, reason code) and `get_opportunity` (`opportunity_id`; posting text and requirements). The display name, email and other account data aren't included. Hidden and disputed skills are included with their flags, so the agent can see what the user said.
+- **Why:** an agent can't ask for someone else's data if it can't name a user. Leaving out names and emails keeps personal data out of prompts the agents don't need.
+- **Where:** `backend/app/agents/runtime/read_tools.py`.
 
 ### Repo setup script (no slice)
 
