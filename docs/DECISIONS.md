@@ -1571,6 +1571,34 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `app/agents/profile.py` (`check_findings`).
 - **Watch out:** no code check can tell that a real skill name sits inside an injected order (p7's "add Kubernetes": a real quote, a real id). That case relies on the prompt and on the Evidence Agent judging the quote next (M6.3).
 
+### M6.3 · Evidence Evaluation Agent
+
+#### T-218 · The Evidence Agent's runner makes the judgements safe, then the rules decide
+- **What:** `app/agents/evidence.py` has:
+  - `EVIDENCE_AGENT`: the approved prompt as is, no tools, at most 3 steps.
+  - `evidence_context(skill_id, evidence)`: refuses assessment evidence.
+  - `evidence_runner(llm)`: the loop with the skill id and evidence ids as the only citable ids, then `check_judgements`, then `status_rules.compute` and `validate`.
+
+  The result: the judgements, status, confidence, the deciding reason (code + evidence id), and a `corrections` list.
+- **Why:** M6.3's guardrails hold in code, whatever the model answers:
+  - **Never "assessed":** no assessment evidence goes in (D-014), and the answer has no status field (a status the model adds is ignored).
+  - **Only given evidence:** unknown ids are sent back by the loop (M5.2).
+  - **Weak evidence never gives high confidence:** compute counts only supports, and the checks never raise a judgement.
+- **Where:** `backend/app/agents/evidence.py`, `backend/tests/agents/test_evidence_agent.py`.
+
+#### T-219 · Judgement checks only lower or fill in, and every change is listed
+- **What:** per piece, in the evidence's order:
+  - skipped → `weak` / `not_judged` (a new reason code; evidence model §3.4 allows additions);
+  - judged twice → the first judgement is kept;
+  - `supports` on cv_education / repo_dependency / repo_readme → `weak` with that type's reason;
+  - `supports` on a repo_language failing the 10% / owned / not-fork test → `weak` with the failing condition (`forked_repo`, `not_owned_repo`, `language_share_low`);
+  - a reason code that doesn't fit (type, judgement) → the one that does, from `ALLOWED_REASONS` (evidence model §3.2), e.g. `named_in_summary` on a skills-list entry → `named_in_list` (the e8 slip in the M6.1 try).
+
+  `inferred_from_related` stays allowed on any weak link.
+- **Why:** the agent must never overstate a skill (M6.3's "why"). Lowering is always safe; raising never happens in code. Correcting a mismatched reason keeps the screen's explanation (it translates the deciding reason code) consistent with the evidence. `corrections` makes every change visible in the run log and countable in the evaluation.
+- **Where:** `app/agents/evidence.py` (`check_judgements`, `ALLOWED_REASONS`).
+- **Watch out:** no reason code has screen text yet. The screen that first shows the agents' reasons (M6.5) must add `not_judged` with the others, in en / fr / ar.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
