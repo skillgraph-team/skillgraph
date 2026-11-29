@@ -1716,7 +1716,7 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 
 #### T-236 · The 33 postings are made up, not copied from real job sites
 - **What:** the slice asked for real postings collected by hand. All 33 are written by Claude Code (`source: "made_up"`, generic organization descriptions, no URL), 19 in English and 14 in French, none in Arabic (D-030). Real postings can be added later with `source: "collected"`.
-- **Why:** copying real postings means checking each site's terms (SPEC non-goal: nothing against a site's terms) and putting employers' text in a public repo (D-002), and Claude Code can't check those terms reliably. Made-up postings can also be built so every test profile gets good fits and near-misses, which matching precision needs.
+- **Why:** made-up postings can be built so every test profile gets clear good fits and near-misses (Vue.js vs React, six months vs "at least a year"), which is what an answer key for matching precision needs. Real postings are often vague about requirements, which makes labels arguable.
 - **Where:** `backend/eval/data/opportunities/postings.json`, its README.
 - **Watch out:** the demo shows made-up employers. If the team wants real postings for the presentation, add them by hand as `collected`. Made-up ones may be easier to match than real ones, whose requirements are often vaguer; the M9 write-up should say so.
 
