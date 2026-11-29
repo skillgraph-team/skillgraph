@@ -1670,6 +1670,19 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `frontend/src/pages/SkillsPage.tsx`, `components/SkillCard.tsx`, `pages/RunPage.tsx`, `api/runs.ts`.
 - **Tried for real:** on a throwaway account with the test CV, the local qwen2.5:7b, and the dev database, the run took 9 LLM calls, saved 8 skills built by the agents with their explanations, and reported them as added. The account was deleted afterwards.
 
+### M1.1 · Interview guide and consent text
+
+#### T-229 · The consent text exists in English and French; the guide is in English, and interviews use the participant's language
+- **What:** `docs/research/consent.md` has the same text in English and French, so it can be handed to the participant as is. The interview guide is in English; the interviewer asks in English or French and writes notes in either, quotes kept in the language they were said in.
+- **Why:** participants read the consent themselves, and the CVs and postings we work with are in English or French (D-030). The guide is read by the team, who all work in English.
+- **Where:** `docs/research/consent.md`, `docs/research/interview-guide.md`.
+
+#### T-230 · The consent names the AI services and says only scores are published
+- **What:** the consent says the CV text may be sent to Google's Gemini API or a local model (D-034), that it lives only in the private folder (D-013), that only scores are published, and that withdrawing deletes the CV, the username and the profile's labels.
+- **Why:** a participant should know every place their CV goes. D-034 notes that with Gemini first, CV text leaves the machine.
+- **Where:** `docs/research/consent.md`.
+- **Watch out:** if the provider list in D-034 changes, update the consent before collecting more CVs.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
