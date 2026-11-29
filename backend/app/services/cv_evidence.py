@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Source
 from app.services.evidence_records import FoundEvidence, replace_source_evidence
 from app.skills.cv_finder import find_in_cv
+from app.skills.findings import Finding
 from app.skills.index import SkillIndex
 
 
@@ -19,8 +20,12 @@ class NotACvError(Exception):
     no API error code."""
 
 
+def cv_findings(source: Source, index: SkillIndex) -> list[Finding]:
+    """What the rules find in the CV, without saving anything (also used by M6.4)."""
+    return find_in_cv(source.text or "", index, cv_language=source.language)
+
+
 def save_cv_evidence(session: Session, source: Source, index: SkillIndex) -> list[FoundEvidence]:
     if source.kind != "cv":
         raise NotACvError
-    findings = find_in_cv(source.text or "", index, cv_language=source.language)
-    return replace_source_evidence(session, source, findings)
+    return replace_source_evidence(session, source, cv_findings(source, index))

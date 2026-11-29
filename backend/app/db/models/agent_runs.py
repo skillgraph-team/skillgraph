@@ -49,6 +49,8 @@ class AgentRun(Base):
     tokens_in: Mapped[int] = mapped_column(server_default="0")
     tokens_out: Mapped[int] = mapped_column(server_default="0")
     error: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    """What the run produced, e.g. build_profile's changes since the last build (M6.4)."""
     started_at: Mapped[created_at]
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

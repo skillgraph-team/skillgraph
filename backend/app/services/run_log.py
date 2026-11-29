@@ -84,6 +84,8 @@ class RunView(BaseModel):
     status: str
     stop_reason: str | None
     error: RunError | None
+    result: dict[str, Any] | None
+    """What the run produced, e.g. build_profile's changes (M6.4); None until it ends."""
     language: str
     llm_calls: int
     tokens_in: int
@@ -131,6 +133,14 @@ def finish_run(session: Session, run: AgentRun, result: PlanResult) -> None:
     run.finished_at = datetime.now(UTC)
     _add_messages(session, run, result.steps, _saved_task_ids(session, run))
     session.flush()
+
+
+def set_result(session: Session, run_id: uuid.UUID, result: dict[str, Any]) -> None:
+    """Keep what a run produced (e.g. build_profile's changes, M6.4)."""
+    run = session.get(AgentRun, run_id)
+    if run is not None:
+        run.result = result
+        session.flush()
 
 
 def fail_run(session: Session, run: AgentRun, code: str) -> None:
@@ -186,6 +196,7 @@ def get_run(session: Session, user: User, run_id: uuid.UUID) -> RunView:
         status=run.status,
         stop_reason=run.stop_reason,
         error=RunError.model_validate(run.error) if run.error else None,
+        result=run.result,
         language=run.language,
         llm_calls=run.llm_calls,
         tokens_in=run.tokens_in,

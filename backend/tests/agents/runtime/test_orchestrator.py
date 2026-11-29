@@ -503,3 +503,26 @@ def test_on_step_reports_each_step_as_it_ends_and_the_run_id_is_used() -> None:
     assert seen == [("matches", "succeeded", 1), ("advice", "succeeded", 2)]
     assert result.run_id == run_id
     assert all(m.parent_task_id == run_id for s in result.steps for m in s.messages)
+
+
+def test_a_step_can_carry_its_own_context() -> None:
+    runners: dict[AgentName, FakeAgent] = {"profile": FakeAgent({"n": 1}, {"n": 2})}
+    plan = Plan(
+        steps=(
+            PlanStep(
+                id="cv", agent="profile", task="find", expected_schema="f_v1", context={"text": "A"}
+            ),
+            PlanStep(
+                id="project",
+                agent="profile",
+                task="find",
+                expected_schema="f_v1",
+                context={"text": "B"},
+            ),
+        )
+    )
+    run(plan, runners)
+    assert [m.context for m in runners["profile"].received] == [
+        {"user_language": "fr", "text": "A"},
+        {"user_language": "fr", "text": "B"},
+    ]

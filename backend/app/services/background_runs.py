@@ -51,13 +51,16 @@ class RunAlreadyActiveError(Exception):
 
 @dataclass(frozen=True)
 class WorkflowContext:
-    """What a workflow gets: who it's for, the language to write in, and the saved run's
-    id (pass it to `run_plan(run_id=...)`) and progress hook (`run_plan(on_step=...)`)."""
+    """What a workflow gets: who it's for, the language to write in, the saved run's id
+    (pass it to `run_plan(run_id=...)`) and progress hook (`run_plan(on_step=...)`), and
+    a way to open its own database sessions (to read its inputs and, through a service,
+    save what it produced; M6.4)."""
 
     user_id: uuid.UUID
     language: Language
     run_id: uuid.UUID
     on_step: Callable[[StepOutcome, RunUsage], None]
+    session_factory: SessionFactory
 
 
 @dataclass(frozen=True)
@@ -114,7 +117,11 @@ class BackgroundRuns:
             try:
                 result = workflow.run(
                     WorkflowContext(
-                        user_id=user_id, language=language, run_id=run_id, on_step=on_step
+                        user_id=user_id,
+                        language=language,
+                        run_id=run_id,
+                        on_step=on_step,
+                        session_factory=self._session_factory,
                     )
                 )
             except Exception:

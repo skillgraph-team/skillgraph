@@ -45,14 +45,14 @@ erDiagram
 | Evidence | **sources** | one thing we read: CV, repo, certificate, manual project | `language` = detected language; `details` (JSON) = e.g. repo owner, fork flag, language shares; `storage_path` = uploaded file to delete with the account, relative to `UPLOAD_DIR`; `text` = plain text read from an uploaded CV (M3.5) or a repo's README (M3.6) |
 | | **evidence** | one exact quote that mentions or shows a skill | `type`, `quote` (≤ 300 chars, never translated), `location` (JSON), `language`. No source only for `user_added` |
 | | **user_skills** | one skill on one person's profile | `status`, `confidence`, `hidden`, `disputed`, `produced_by` (rules / single_agent / multi_agent) |
-| | **user_skill_evidence** | an evidence link | `judgement` (supports / weak), `reason_code`, `inferred_from` (skill ids) |
+| | **user_skill_evidence** | an evidence link | `judgement` (supports / weak), `reason_code`, `inferred_from` (skill ids), `explanation` (the Evidence Agent's sentence, M6.4; empty for rules) |
 | Skill list | skills | one skill | `id` is the readable slug from skills.csv (`postgresql`); `name_en`, `name_fr`, `name_ar`; shared, not personal |
 | | skill_aliases | another name for a skill | stored lowercase; one skill per alias |
 | | skill_relations | "child belongs under parent" | postgresql → sql → databases |
 | Postings | opportunities | one curated posting | `kind` internship / job; `language`; source `url` |
 | | opportunity_requirements | one skill a posting asks for | `raw_text` (posting's words), `skill_id` once mapped, `importance` required / nice_to_have |
 | | **matches** | latest match of one user with one posting | `score` 0–1, `category`, `details`, `gaps`, `recommendations` (JSON), `language` of the explanations |
-| Run log | **agent_runs** | one workflow run by one system | user optional (evaluation runs have none); counters for LLM calls and tokens; `stop_reason` |
+| Run log | **agent_runs** | one workflow run by one system | user optional (evaluation runs have none); counters for LLM calls and tokens; `stop_reason`; `result` (JSON) = what it produced, e.g. build_profile's changes (M6.4) |
 | | **agent_messages** | one message in a run | `sequence` orders them; full `envelope` as JSON until D-007 is decided |
 
 ## Rules the database enforces

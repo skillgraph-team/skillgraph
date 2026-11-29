@@ -1,0 +1,242 @@
+"""End-to-end test of the "Build profile" workflow (M6.4): from a test user with a CV to a
+saved profile, through the background runner (M5.7), the orchestrator, both agents and
+the save service. Needs the test database; no network.
+
+The LLM is a fake provider that gives recorded answers by task:
+- `find_skills` (Profile Agent): one skill the rules miss, described in the CV's
+  experience ("set up the pipeline that builds and deploys the app" = CI/CD);
+- `judge_skill` (Evidence Agent): each piece judged the way System A's `judge` does,
+  with an explanation naming the piece.
+So the test checks the plumbing (what gets found, judged, saved and reported), not the
+model's judgement (that's the evaluation's job).
+"""
+
+import json
+import re
+import threading
+import uuid
+from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import AgentRun, Evidence, Source, User, UserSkill, UserSkillEvidence
+from app.llm.errors import ProviderUnavailableError
+from app.llm.types import ChatMessage, Reply
+from app.services import run_log
+from app.services.background_runs import BackgroundRuns
+from app.services.build_profile_workflow import build_profile_workflow
+from app.services.cv_evidence import cv_findings
+from app.services.skill_profile import build_profile
+from app.skills.index import load_index
+from app.skills.judge import judge
+from app.skills.taxonomy import load_taxonomy
+from tests.db.factories import make_profile, make_source, make_user
+
+PIPELINE = "Set up the pipeline that builds and deploys the app on every push."
+CV = (
+    "Skills\nPython, Docker\n\n"
+    "Projects\nLibrary app: built a REST API with FastAPI and PostgreSQL.\n\n"
+    f"Experience\n{PIPELINE}"
+)
+WAIT = 30.0
+DATA = re.compile(r'<data from="context">\n(.*)\n</data>', re.DOTALL)
+
+
+class RecordedLLM:
+    """Answers by task, from the request's context data block (see the module doc)."""
+
+    name = "recorded"
+    model = "fixture"
+
+    def __init__(self, *, judging_fails: bool = False) -> None:
+        self.judging_fails = judging_fails
+        self.tasks: list[str] = []
+        self.lock = threading.Lock()
+
+    def complete(self, messages: Sequence[ChatMessage]) -> Reply:
+        user = messages[1].content
+        task = re.search(r"Task: (\w+)", user).group(1)  # type: ignore[union-attr]
+        context = json.loads(DATA.search(user).group(1))  # type: ignore[union-attr]
+        with self.lock:
+            self.tasks.append(task)
+        if task == "find_skills":
+            findings = []
+            if PIPELINE in context["source"]["text"]:
+                findings.append(
+                    {
+                        "skill_id": "ci-cd",
+                        "evidence_type": "cv_experience",
+                        "quote": PIPELINE,
+                        "section": "Experience",
+                    }
+                )
+            answer = {"findings": findings}
+        else:
+            if self.judging_fails:
+                raise ProviderUnavailableError("recorded", "rate_limited")
+            judgements = []
+            for e in context["evidence"]:
+                judged = judge(e["type"], e["quote"], e["location"])
+                judgements.append(
+                    {
+                        "evidence_id": e["evidence_id"],
+                        "judgement": judged.judgement,
+                        "reason_code": judged.reason_code,
+                        "explanation": f"Recorded explanation for {e['evidence_id']}.",
+                    }
+                )
+            answer = {"skill_id": context["skill_id"], "judgements": judgements}
+        text = json.dumps({"action": "final_answer", "answer": answer})
+        return Reply(
+            provider=self.name,
+            model=self.model,
+            text=text,
+            prompt_tokens=100,
+            completion_tokens=20,
+            source="cassette",
+        )
+
+
+@pytest.fixture
+def student(db_session: Session) -> User:
+    load_taxonomy(db_session)
+    user = make_user(db_session)
+    make_profile(db_session, user)
+    make_source(db_session, user, kind="cv", title="cv.pdf", text=CV, language="en")
+    db_session.flush()
+    return user
+
+
+@pytest.fixture
+def session_factory(db_session: Session) -> Callable[[], Session]:
+    connection = db_session.connection()
+    return lambda: Session(bind=connection, join_transaction_mode="create_savepoint")
+
+
+@pytest.fixture
+def runs(session_factory: Callable[[], Session]) -> Iterator[BackgroundRuns]:
+    executor = ThreadPoolExecutor(max_workers=1)  # one worker: the test connection is shared
+    yield BackgroundRuns(session_factory, executor)
+    executor.shutdown(wait=True)
+
+
+def build(runs: BackgroundRuns, user: User, llm: RecordedLLM) -> uuid.UUID:
+    run_id = runs.start(
+        user_id=user.id, workflow=build_profile_workflow(lambda: llm), language="en"
+    )
+    runs.futures[run_id].result(timeout=WAIT)
+    return run_id
+
+
+def skills(session: Session, user: User) -> dict[str, UserSkill]:
+    session.expire_all()
+    return {
+        r.skill_id: r
+        for r in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
+    }
+
+
+def test_the_rules_miss_the_described_skill(db_session: Session, student: User) -> None:
+    """The premise of the test: CI/CD comes from the Profile Agent, not the rules."""
+    cv = db_session.scalars(select(Source).where(Source.user_id == student.id)).one()
+    found = {s for f in cv_findings(cv, load_index(db_session)) for s in f.skill_ids}
+    assert "ci-cd" not in found
+    assert {"python", "docker", "fastapi", "postgresql"} <= found
+
+
+def test_a_test_user_gets_a_saved_profile_built_by_the_agents(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    llm = RecordedLLM()
+    run_id = build(runs, student, llm)
+
+    view = run_log.get_run(db_session, student, run_id)
+    assert view.status == "succeeded", view.error
+    saved = skills(db_session, student)
+    assert {"python", "docker", "fastapi", "postgresql", "ci-cd"} <= saved.keys()
+    assert all(r.produced_by == "multi_agent" and r.agent_run_id == run_id for r in saved.values())
+
+    # The skill only the agent found: its evidence and its judged link with the explanation.
+    ci = saved["ci-cd"]
+    assert (ci.status, ci.confidence) == ("demonstrated", "medium")
+    link = db_session.scalars(
+        select(UserSkillEvidence).where(UserSkillEvidence.user_skill_id == ci.id)
+    ).one()
+    evidence = db_session.get(Evidence, link.evidence_id)
+    assert evidence is not None
+    assert (evidence.type, evidence.quote) == ("cv_experience", PIPELINE)
+    assert evidence.location == {"section": "Experience", "line": 8}
+    assert (link.judgement, link.reason_code) == ("supports", "concrete_work")
+    assert link.explanation is not None and link.explanation.startswith(
+        "Recorded explanation for e"
+    )
+
+    # What changed since the last build (there was none): everything is new.
+    assert view.result is not None
+    assert view.result["added"] == sorted(saved)
+    assert (view.result["removed"], view.result["changed"]) == ([], [])
+
+    # The plan: one Profile Agent call for the CV, then one Evidence Agent call per skill.
+    assert llm.tasks[0] == "find_skills"
+    assert llm.tasks[1:] == ["judge_skill"] * len(saved)
+    agents = {e.recipient for e in view.timeline}
+    assert agents == {"profile", "evidence"}
+
+
+def test_building_again_keeps_the_corrections_and_reports_no_changes(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    build(runs, student, RecordedLLM())
+    first = skills(db_session, student)
+    first["python"].hidden = True
+    db_session.commit()
+
+    run_id = build(runs, student, RecordedLLM())
+
+    again = skills(db_session, student)
+    assert again.keys() == first.keys()
+    assert again["python"].hidden is True
+    assert again["python"].id == first["python"].id  # updated in place
+    result = run_log.get_run(db_session, student, run_id).result
+    assert result == {"added": [], "removed": [], "changed": [], "unchanged": len(again)}
+
+
+def test_a_rules_profile_built_before_shows_what_the_agents_changed(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    build_profile(db_session, student, today=date(2026, 11, 29))  # System A first
+    db_session.commit()
+    before = skills(db_session, student)
+    assert "ci-cd" not in before
+
+    run_id = build(runs, student, RecordedLLM())
+    result = run_log.get_run(db_session, student, run_id).result
+    assert result is not None
+    assert result["added"] == ["ci-cd"]
+    assert result["removed"] == []
+
+
+def test_a_failed_run_leaves_the_saved_profile_as_it_was(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    build_profile(db_session, student, today=date(2026, 11, 29))
+    db_session.commit()
+    before = {
+        s: (r.status, r.confidence, r.produced_by) for s, r in skills(db_session, student).items()
+    }
+
+    run_id = build(runs, student, RecordedLLM(judging_fails=True))
+
+    run = db_session.get(AgentRun, run_id)
+    assert run is not None
+    assert run.status == "failed"
+    assert run.error == {"code": "llm_unavailable", "step": "judge_1"}
+    assert run.result is None
+    after = {
+        s: (r.status, r.confidence, r.produced_by) for s, r in skills(db_session, student).items()
+    }
+    assert after == before  # still System A's profile

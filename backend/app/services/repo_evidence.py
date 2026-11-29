@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Source
 from app.ingestion.github_repos import RepoInfo
 from app.services.evidence_records import FoundEvidence, replace_source_evidence
+from app.skills.findings import Finding
 from app.skills.index import SkillIndex
 from app.skills.repo_finder import find_in_repo
 
@@ -23,6 +24,20 @@ from app.skills.repo_finder import find_in_repo
 class NotARepoError(Exception):
     """The source isn't a GitHub repo: a mistake in the calling code, not a user error,
     so it has no API error code."""
+
+
+def repo_findings(
+    source: Source,
+    index: SkillIndex,
+    *,
+    github_username: str | None,
+    today: date | None = None,
+) -> list[Finding]:
+    """What the rules find in the repo, without saving anything (also used by M6.4)."""
+    if source.kind != "github_repo":
+        raise NotARepoError
+    repo = RepoInfo.model_validate({**source.details, "full_name": source.title})
+    return find_in_repo(repo, index, github_username=github_username, today=today or date.today())
 
 
 def save_repo_evidence(
@@ -33,10 +48,5 @@ def save_repo_evidence(
     github_username: str | None,
     today: date | None = None,
 ) -> list[FoundEvidence]:
-    if source.kind != "github_repo":
-        raise NotARepoError
-    repo = RepoInfo.model_validate({**source.details, "full_name": source.title})
-    findings = find_in_repo(
-        repo, index, github_username=github_username, today=today or date.today()
-    )
+    findings = repo_findings(source, index, github_username=github_username, today=today)
     return replace_source_evidence(session, source, findings)

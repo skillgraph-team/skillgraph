@@ -91,3 +91,6 @@ class UserSkillEvidence(Base):
     judgement: Mapped[str] = mapped_column(String(10))
     reason_code: Mapped[str] = mapped_column(String(50))
     inferred_from: Mapped[list[str] | None] = mapped_column(ARRAY(String(64)))
+    explanation: Mapped[str | None] = mapped_column(Text)
+    """The Evidence Agent's sentence for this link, in the run's language (M6.4); empty
+    when the rules judged it."""

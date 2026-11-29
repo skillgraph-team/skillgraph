@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import ManualProject, Source
 from app.services.evidence_records import FoundEvidence, replace_source_evidence
+from app.skills.findings import Finding
 from app.skills.index import SkillIndex
 from app.skills.project_finder import find_in_project
 
@@ -19,15 +20,17 @@ class NotAProjectError(Exception):
     error code."""
 
 
-def save_project_evidence(
-    session: Session, source: Source, index: SkillIndex
-) -> list[FoundEvidence]:
+def project_findings(session: Session, source: Source, index: SkillIndex) -> list[Finding]:
+    """What the rules find in the typed project, without saving anything (also M6.4)."""
     if source.kind != "manual_project" or source.manual_project_id is None:
         raise NotAProjectError
     project = session.get(ManualProject, source.manual_project_id)
     if project is None:
         raise NotAProjectError
-    findings = find_in_project(
-        project.title, project.description, index, project_id=str(project.id)
-    )
-    return replace_source_evidence(session, source, findings)
+    return find_in_project(project.title, project.description, index, project_id=str(project.id))
+
+
+def save_project_evidence(
+    session: Session, source: Source, index: SkillIndex
+) -> list[FoundEvidence]:
+    return replace_source_evidence(session, source, project_findings(session, source, index))

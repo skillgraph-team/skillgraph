@@ -1,0 +1,157 @@
+"""Saves a profile the agents built (System C, M6.4), and says what changed since the
+last build. Called by the "build profile" workflow (app/services/build_profile_workflow.py)
+once every agent step is done, so a failed run never touches the saved profile.
+
+`save_agent_profile(session, user, drafts, judged, ...)`, in order:
+1. Note each skill's status and confidence before (for the changes).
+2. For each source the run read, replace its evidence records with the drafts found in
+   it (app/services/evidence_records.py). The old links go with the old records.
+3. Delete the skills no evidence names any more ("no skill without a source").
+4. For each judged skill: save the links with the agent's judgement, reason code and
+   explanation, and the status and confidence the rules compute from them
+   (app/skills/status_rules.py), with `produced_by = "multi_agent"` and the run's id.
+   Skill rows are updated in place, so the user's corrections (hidden, disputed, note)
+   stay, as with System A.
+5. Return the changes: skills added, removed, and those whose status or confidence moved.
+
+Like the other services this flushes but never commits.
+"""
+
+import uuid
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Evidence, Source, User, UserSkill, UserSkillEvidence
+from app.services.evidence_records import replace_source_evidence
+from app.skills.findings import Finding
+from app.skills.status_rules import Link, compute
+
+
+@dataclass(frozen=True)
+class EvidenceDraft:
+    """A piece of evidence found during the run, not saved yet. `draft_id` (e.g. "e7")
+    is the id the agents cited; it becomes a real evidence id when saved."""
+
+    draft_id: str
+    source_id: uuid.UUID
+    finding: Finding
+
+
+class JudgedLink(BaseModel):
+    evidence_id: str
+    """The draft id."""
+    judgement: str
+    reason_code: str
+    explanation: str | None = None
+
+
+class SkillState(BaseModel):
+    status: str
+    confidence: str
+
+
+class SkillChange(BaseModel):
+    skill_id: str
+    before: SkillState
+    after: SkillState
+
+
+class ProfileChanges(BaseModel):
+    added: list[str]
+    removed: list[str]
+    changed: list[SkillChange]
+    unchanged: int
+
+
+def save_agent_profile(
+    session: Session,
+    user: User,
+    *,
+    source_ids: Iterable[uuid.UUID],
+    drafts: list[EvidenceDraft],
+    judged: Mapping[str, list[JudgedLink]],
+    run_id: uuid.UUID,
+) -> ProfileChanges:
+    before = {
+        row.skill_id: SkillState(status=row.status, confidence=row.confidence)
+        for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
+    }
+
+    saved: dict[str, Evidence] = {}
+    by_source: dict[uuid.UUID, list[EvidenceDraft]] = defaultdict(list)
+    for draft in drafts:
+        by_source[draft.source_id].append(draft)
+    for source_id in source_ids:
+        source = session.get(Source, source_id)
+        if source is None or source.user_id != user.id:
+            continue  # deleted during the run, or not theirs: nothing to save for it
+        in_source = by_source.get(source_id, [])
+        rows = replace_source_evidence(session, source, [d.finding for d in in_source])
+        saved.update((d.draft_id, row.evidence) for d, row in zip(in_source, rows, strict=True))
+
+    existing = {
+        row.skill_id: row
+        for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
+    }
+    keep = {
+        skill_id for skill_id, links in judged.items() if any(j.evidence_id in saved for j in links)
+    }
+    for skill_id, row in existing.items():
+        if skill_id not in keep:
+            session.delete(row)
+    session.flush()
+
+    after: dict[str, SkillState] = {}
+    for skill_id in sorted(keep):
+        pairs = [(saved[j.evidence_id], j) for j in judged[skill_id] if j.evidence_id in saved]
+        result = compute([_link(evidence, link) for evidence, link in pairs])
+        row = existing.get(skill_id) or UserSkill(user_id=user.id, skill_id=skill_id)
+        row.status, row.confidence = result.status, result.confidence
+        row.produced_by, row.agent_run_id = "multi_agent", run_id
+        session.add(row)
+        session.flush()
+        session.add_all(
+            UserSkillEvidence(
+                user_skill_id=row.id,
+                evidence_id=evidence.id,
+                user_id=user.id,
+                judgement=link.judgement,
+                reason_code=link.reason_code,
+                explanation=link.explanation,
+            )
+            for evidence, link in pairs
+        )
+        after[skill_id] = SkillState(status=result.status, confidence=result.confidence)
+    session.flush()
+    return _changes(before, after)
+
+
+def _link(evidence: Evidence, link: JudgedLink) -> Link:
+    return Link(
+        evidence_id=str(evidence.id),
+        source_id=str(evidence.source_id) if evidence.source_id else None,
+        type=evidence.type,
+        judgement=link.judgement,
+        reason_code=link.reason_code,
+        location=evidence.location,
+    )
+
+
+def _changes(before: Mapping[str, SkillState], after: Mapping[str, SkillState]) -> ProfileChanges:
+    both = sorted(before.keys() & after.keys())
+    changed = [
+        SkillChange(skill_id=s, before=before[s], after=after[s])
+        for s in both
+        if before[s] != after[s]
+    ]
+    return ProfileChanges(
+        added=sorted(after.keys() - before.keys()),
+        removed=sorted(before.keys() - after.keys()),
+        changed=changed,
+        unchanged=len(both) - len(changed),
+    )

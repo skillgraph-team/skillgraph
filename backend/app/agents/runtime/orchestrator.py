@@ -19,7 +19,8 @@ How it works, step by step:
    unique, a step only needs steps before it, and no step goes to the orchestrator.
 2. For each step, the orchestrator makes an `AgentMessage` (D-007): sender `orchestrator`,
    the step's agent, task and expected schema, the run's language, and as context the
-   request context plus `from_steps`: the results of the steps it needs, by step id.
+   request context plus the step's own `context`, plus `from_steps`: the results of the
+   steps it needs, by step id.
    Every message of the run has the run's id as `parent_task_id`.
 3. The agent's *runner* gets the running message and returns its result as JSON. A
    runner is any function; `agent_runner()` turns an `AgentDefinition` into one that
@@ -96,6 +97,9 @@ class PlanStep(BaseModel):
     """Ids of earlier steps whose results this step gets in `context["from_steps"]`."""
     optional: bool = False
     """If it fails, the run goes on (status `partial`) instead of stopping."""
+    context: dict[str, JsonValue] = {}
+    """This step's own context, added to the request context (e.g. the one source a
+    Profile Agent step reads, M6.4). Its keys win over the request's."""
 
 
 class Plan(BaseModel):
@@ -362,7 +366,7 @@ def _task_error(s: PlanStep, err: Exception) -> TaskError:
 def _context(
     request: Mapping[str, JsonValue], s: PlanStep, results: Mapping[str, dict[str, JsonValue]]
 ) -> dict[str, JsonValue]:
-    context = dict(request)
+    context = dict(request) | s.context
     if s.needs:
         context["from_steps"] = {n: results[n] for n in s.needs}
     return context

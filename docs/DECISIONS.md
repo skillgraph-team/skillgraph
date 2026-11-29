@@ -1599,6 +1599,35 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `app/agents/evidence.py` (`check_judgements`, `ALLOWED_REASONS`).
 - **Watch out:** no reason code has screen text yet. The screen that first shows the agents' reasons (M6.5) must add `not_judged` with the others, in en / fr / ar.
 
+### M6.4 · "Build profile" workflow
+
+#### T-220 · System C's evidence = the rule finders' evidence plus the Profile Agent's extras
+- **What:** for each CV and typed project, the workflow takes what the rule finders find, then adds the Profile Agent's findings for (skill, type) pairs the rules missed (a finding with the same quote and type gets the skill added to it). Repos use the rule finder only. Then the Evidence Agent judges every link.
+- **Why:** D-006 choice 4: the systems differ in how they judge evidence, and the spike recommended giving the model the finders' candidates. The Profile Agent's job is to catch what the rules miss (M6.2), and qwen's recall (~65%) alone would lose skills the rules already find.
+- **Where:** `backend/app/services/build_profile_workflow.py` (`_merge`).
+- **Watch out:** the evaluation compares A, B and C on extraction too. C finding a superset of A's skills is by design, so C's extraction gain is exactly the agent's extras.
+
+#### T-221 · Two plans in one run; nothing is written until both end well
+- **What:** plan 1 = one optional Profile Agent step per text source; plan 2 = one required Evidence Agent step per batch of 8 skills (one call per skill). Both share the run budget (150 calls, 600 000 tokens, 900 s) and the run id. All finding happens on draft ids (`e1`, `e2`, ...). Only when the combined result is `succeeded` or `partial` does `save_agent_profile` replace the sources' evidence, save the skills (`produced_by = multi_agent`, `agent_run_id`) and their links, in one transaction.
+- **Why:** the skills to judge are only known after plan 1, so one fixed plan can't hold both. Writing at the end means a failed or stopped run leaves the previous profile untouched (tested). Batches keep the plan under its 20-step limit (up to 160 skills) and limit what a retry repeats.
+- **Where:** `app/services/build_profile_workflow.py`, `app/services/agent_profile.py`.
+- **Watch out:** at Gemini's ~95 s per call a large profile hits `max_time`; the local model fits. More than 20 CVs / typed projects would exceed the plan limit and end `run_crashed` (not expected for students).
+
+#### T-222 · A plan step can carry its own context
+- **What:** `PlanStep.context` is added to the request context for that step only. Each Profile step carries its source; each Evidence batch carries its skills and their evidence.
+- **Why:** `run_plan` had one context for every step; this workflow's steps each read different data.
+- **Where:** `app/agents/runtime/orchestrator.py`.
+
+#### T-223 · Changes since the last build are the run's `result`; the agent's explanations are stored per link
+- **What:** a new migration adds `agent_runs.result` (JSON) and `user_skill_evidence.explanation` (text). The workflow stores `{"added", "removed", "changed": [{skill_id, before, after}], "unchanged"}` as the run's result, shown by `GET /runs/{id}`. Each link keeps the Evidence Agent's sentence (in the run's language).
+- **Why:** "shows what changed since the last build" needs the comparison kept somewhere after the old values are overwritten. The run is the natural owner: it's what changed things. M6.5 will show the explanations, and the only place they exist is the run.
+- **Where:** migration `2026_11_29-f1a2b3c4d5e6_agent_profile.py`, `app/db/models/agent_runs.py`, `user_skills.py`, `app/services/run_log.py` (`set_result`, `RunView.result`).
+
+#### T-224 · The finders' "find" step is split from their "save" step
+- **What:** `cv_findings`, `repo_findings` and `project_findings` return the rules' findings without saving. `save_*_evidence` call them and save, as before.
+- **Why:** the workflow needs the rules' findings at the start but may only write at the end (T-221). Behaviour of System A is unchanged (its tests pass as before).
+- **Where:** `app/services/cv_evidence.py`, `repo_evidence.py`, `project_evidence.py`.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
