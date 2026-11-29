@@ -27,6 +27,7 @@ the run log as it ends (M5.7).
 import uuid
 from collections import defaultdict
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from datetime import date
 
 from pydantic import BaseModel, JsonValue
@@ -34,7 +35,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.agents.evidence import EvidenceItem, evidence_context, evidence_runner
-from app.agents.profile import ProfileFinding, load_catalogue, profile_context, profile_runner
+from app.agents.profile import (
+    ProfileFinding,
+    SkillCatalogue,
+    load_catalogue,
+    profile_context,
+    profile_runner,
+)
 from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.messages import AgentMessage
 from app.agents.runtime.orchestrator import (
@@ -43,10 +50,12 @@ from app.agents.runtime.orchestrator import (
     PlanStep,
     Runner,
     RunStatus,
+    StepCallback,
     run_plan,
 )
 from app.config import get_settings
 from app.db.models import Profile, Skill, Source, User
+from app.db.values import Language
 from app.llm.client import LLMClient
 from app.llm.factory import build_provider
 from app.llm.types import Provider
@@ -92,8 +101,70 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
     with ctx.session_factory() as session:
         inputs = _read_inputs(session, ctx.user_id)
 
+    run = run_profile_agents(
+        inputs.sources,
+        inputs.rule_findings,
+        inputs.catalogue,
+        llm=llm,
+        budget=budget,
+        language=ctx.language,
+        run_id=ctx.run_id,
+        on_step=ctx.on_step,
+    )
+    if run.outcome.status in GOOD_ENDINGS:
+        with ctx.session_factory() as session:
+            user = session.get(User, ctx.user_id)
+            if user is None:  # the account was deleted during the run: nothing to save
+                return run.outcome
+            changes = save_agent_profile(
+                session,
+                user,
+                source_ids=[s.id for s in inputs.sources],
+                drafts=run.drafts,
+                judged=run.links,
+                run_id=ctx.run_id,
+            )
+            run_log.set_result(session, ctx.run_id, changes.model_dump(mode="json"))
+            session.commit()
+    return run.outcome
+
+
+@dataclass(frozen=True)
+class AgentSource:
+    """One source as the agents see it: plain values, no database objects."""
+
+    id: uuid.UUID
+    kind: str
+    text: str
+    language: str | None
+    project_id: uuid.UUID | None = None
+
+
+@dataclass(frozen=True)
+class AgentProfileRun:
+    """What `run_profile_agents` gives back: the run's outcome, every piece of evidence
+    found (with its draft id), and the Evidence Agent's judgements per skill."""
+
+    outcome: PlanResult
+    drafts: list[EvidenceDraft]
+    links: dict[str, list[JudgedLink]]
+
+
+def run_profile_agents(
+    sources: list[AgentSource],
+    rule_findings: Mapping[uuid.UUID, list[Finding]],
+    catalogue: SkillCatalogue,
+    *,
+    llm: LLMClient,
+    budget: RunBudget,
+    language: Language,
+    run_id: uuid.UUID,
+    on_step: StepCallback | None = None,
+) -> AgentProfileRun:
+    """Steps 2-4 of the workflow, without a database: Plan 1, the merge, Plan 2. Also run
+    by the evaluation on the test profiles (eval/agents.py, M6.6)."""
     # Plan 1: the Profile Agent on every CV and typed project.
-    text_sources = [s for s in inputs.sources if s.kind in TEXT_KINDS and s.text]
+    text_sources = [s for s in sources if s.kind in TEXT_KINDS and s.text]
     found: PlanResult | None = None
     if text_sources:
         found = run_plan(
@@ -105,20 +176,20 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                         task="find_skills",
                         expected_schema="profile_findings_v1",
                         optional=True,
-                        context=profile_context(s.kind, s.text, inputs.catalogue),  # type: ignore[arg-type]
+                        context=profile_context(s.kind, s.text, catalogue),  # type: ignore[arg-type]
                     )
                     for i, s in enumerate(text_sources, start=1)
                 )
             ),
             context={},
-            language=ctx.language,
-            runners={"profile": profile_runner(llm, inputs.catalogue)},
+            language=language,
+            runners={"profile": profile_runner(llm, catalogue)},
             budget=budget,
-            run_id=ctx.run_id,
-            on_step=ctx.on_step,
+            run_id=run_id,
+            on_step=on_step,
         )
         if found.status == "stopped":
-            return found
+            return AgentProfileRun(outcome=found, drafts=[], links={})
 
     agent_findings: dict[uuid.UUID, list[ProfileFinding]] = {}
     for i, source in enumerate(text_sources, start=1):
@@ -126,7 +197,7 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
         if step_result is not None:
             agent_findings[source.id] = _FindResult.model_validate(step_result).findings
 
-    drafts = _drafts(inputs, agent_findings)
+    drafts = _drafts(sources, rule_findings, agent_findings)
     evidence_by_skill = _evidence_by_skill(drafts)
 
     # Plan 2: the Evidence Agent on every skill, in batches.
@@ -150,34 +221,18 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 )
             ),
             context={},
-            language=ctx.language,
+            language=language,
             runners={"evidence": _batch_runner(llm)},
             budget=budget,
-            run_id=ctx.run_id,
-            on_step=ctx.on_step,
+            run_id=run_id,
+            on_step=on_step,
         )
 
-    outcome = _combine(ctx.run_id, found, judged)
-    if outcome.status in GOOD_ENDINGS:
-        links: dict[str, list[JudgedLink]] = {}
-        for batch in judged.results.values() if judged else []:
-            for skill_id, skill in _BatchResult.model_validate(batch).skills.items():
-                links[skill_id] = skill.judgements
-        with ctx.session_factory() as session:
-            user = session.get(User, ctx.user_id)
-            if user is None:  # the account was deleted during the run: nothing to save
-                return outcome
-            changes = save_agent_profile(
-                session,
-                user,
-                source_ids=[s.id for s in inputs.sources],
-                drafts=drafts,
-                judged=links,
-                run_id=ctx.run_id,
-            )
-            run_log.set_result(session, ctx.run_id, changes.model_dump(mode="json"))
-            session.commit()
-    return outcome
+    links: dict[str, list[JudgedLink]] = {}
+    for batch in judged.results.values() if judged else []:
+        for skill_id, skill in _BatchResult.model_validate(batch).skills.items():
+            links[skill_id] = skill.judgements
+    return AgentProfileRun(outcome=_combine(run_id, found, judged), drafts=drafts, links=links)
 
 
 class _FindResult(BaseModel):
@@ -212,7 +267,16 @@ class _Inputs:
                 .order_by(Source.created_at, Source.id)
             )
         )
-        self.sources = [_SourceInfo(row) for row in rows]
+        self.sources = [
+            AgentSource(
+                id=row.id,
+                kind=row.kind,
+                text=row.text or "",
+                language=row.language,
+                project_id=row.manual_project_id,
+            )
+            for row in rows
+        ]
         self.rule_findings: dict[uuid.UUID, list[Finding]] = {}
         today = date.today()
         for row in rows:
@@ -226,27 +290,18 @@ class _Inputs:
                 )
 
 
-class _SourceInfo:
-    def __init__(self, row: Source) -> None:
-        self.id = row.id
-        self.kind = row.kind
-        self.text = row.text or ""
-        self.language = row.language
-        self.project_id = row.manual_project_id
-
-
 def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:
     return _Inputs(session, user_id)
 
 
 def _drafts(
-    inputs: _Inputs, agent_findings: Mapping[uuid.UUID, list[ProfileFinding]]
+    sources: list[AgentSource],
+    rule_findings: Mapping[uuid.UUID, list[Finding]],
+    agent_findings: Mapping[uuid.UUID, list[ProfileFinding]],
 ) -> list[EvidenceDraft]:
     drafts: list[EvidenceDraft] = []
-    for source in inputs.sources:
-        merged = _merge(
-            source, inputs.rule_findings.get(source.id, []), agent_findings.get(source.id, [])
-        )
+    for source in sources:
+        merged = _merge(source, rule_findings.get(source.id, []), agent_findings.get(source.id, []))
         for finding in merged:
             drafts.append(
                 EvidenceDraft(draft_id=f"e{len(drafts) + 1}", source_id=source.id, finding=finding)
@@ -254,7 +309,7 @@ def _drafts(
     return drafts
 
 
-def _merge(source: _SourceInfo, rules: list[Finding], agent: list[ProfileFinding]) -> list[Finding]:
+def _merge(source: AgentSource, rules: list[Finding], agent: list[ProfileFinding]) -> list[Finding]:
     """The rules' findings, plus the agent's for (skill, type) pairs the rules missed."""
     out = [f.model_copy(deep=True) for f in rules]
     covered = {(skill_id, f.type) for f in out for skill_id in f.skill_ids}
@@ -279,7 +334,7 @@ def _merge(source: _SourceInfo, rules: list[Finding], agent: list[ProfileFinding
     return out
 
 
-def _location(source: _SourceInfo, finding: ProfileFinding) -> dict[str, JsonValue]:
+def _location(source: AgentSource, finding: ProfileFinding) -> dict[str, JsonValue]:
     """Same shape as the rule finders' (`section` + `line`, or `project_id` + `line`)."""
     at = source.text.find(finding.quote.removesuffix("…"))
     line = source.text[:at].count("\n") + 1 if at >= 0 else None

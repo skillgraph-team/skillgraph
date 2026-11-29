@@ -414,5 +414,80 @@
       ],
       "ignored": []
     }
-  ]
+  ],
+  "cost": {
+    "usd": 0.0,
+    "seconds_total": 0.03,
+    "seconds_per_profile": 0.0,
+    "per_profile": [
+      {
+        "profile_id": "p01",
+        "seconds": 0.015
+      },
+      {
+        "profile_id": "p02",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p03",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p04",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p05",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p06",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p07",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p08",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p09",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p10",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p11",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p12",
+        "seconds": 0.016
+      },
+      {
+        "profile_id": "p13",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p14",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p15",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p16",
+        "seconds": 0.0
+      },
+      {
+        "profile_id": "p17",
+        "seconds": 0.0
+      }
+    ]
+  }
 }

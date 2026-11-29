@@ -1849,6 +1849,25 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** T-250 promised requirements on the detail; the screen (M7.7) can pick the system it shows. Codes plus the posting's own words, no sentences.
 - **Where:** `backend/app/api/opportunities.py`, `backend/app/services/opportunities.py`.
 
+### M6.6 · Checkpoint: rules vs agents
+
+#### T-259 · The "build profile" workflow's agent part runs without a database (`run_profile_agents`)
+- **What:** steps 2-4 of the workflow (Profile Agent plan, merge with the rules' findings, Evidence Agent plan) moved into `run_profile_agents(sources, rule_findings, catalogue, llm=..., budget=..., language=..., run_id=...)`, which takes plain `AgentSource` values and returns the outcome, the evidence drafts and the judgements. The workflow reads the database, calls it, and saves as before.
+- **Why:** the evaluation must run System C the same way the app does, on test profiles that aren't in a database (like the baseline, T-244). A copy of the workflow in `eval/` could drift from the app.
+- **Where:** `backend/app/services/build_profile_workflow.py`. Behaviour unchanged: its tests pass as they were.
+
+#### T-260 · `python -m eval.run --system agents`: System C's profile half, with cost and time in every report
+- **What:** `agents` runs `run_profile_agents` on each test profile (CV + repos, the rules' findings for both, the Profile Agent on the CV, the Evidence Agent on every skill) and computes status and confidence with the app's rules. It needs a live model (`LLM_MODE=live`, `--only ollama|gemini`). Every report now has a `cost` part: money ($0, both models are free, D-034), seconds in total and per profile, and for `agents` the LLM calls, tokens and runs that failed. `multi` stays reserved for the whole System C (with matching, M9.1).
+- **Why:** M6.6 compares accuracy, cost and time, and that needs the same scoring for both systems.
+- **Where:** `backend/eval/agents.py`, `backend/eval/run.py`, `backend/tests/eval/test_agents.py`.
+- **Watch out:** a run that fails or stops gives no skills, so that profile scores as all missed. That's a fair penalty (the user would get nothing), but it's listed separately so a failure isn't mistaken for bad judgement. A test checks that a model judging like the rules gives exactly the baseline's answer, so differences in the results come from the agents, not the plumbing.
+
+#### T-267 · Checkpoint result: the agents get status right 88 % vs 73 %, but 4 of 17 runs failed
+- **What:** `backend/eval/results/checkpoint-m6.md`. On the 13 profiles both finished: detection about equal (F1 94 % vs 96 %), status accuracy 88 % vs 73 % (French CVs 92 % vs 62 %), confidence 86 % vs 75 %. Cost: $0 for both; the agents take 168 s and ~19 LLM calls per profile on the local `qwen2.5:7b`. Four English runs failed, so on all 17 profiles the agents' recall is 68 %.
+- **Why:** M6.6 asks where the agents help, where they hurt and what to change. Decision: **keep the agents**, and work on reliability first. The top change is to fall back to the rules' judgement when an Evidence Agent batch fails, instead of failing the whole run (a workflow change for its own slice).
+- **Where:** `backend/eval/results/checkpoint-m6.md`, `agents.md`, `baseline.md`.
+- **Watch out:** one run of one model. The "Providers" field of `agents.json` / `agents.md` was corrected by hand from "gemini,ollama" to `qwen2.5:7b`: the run used `--only ollama`, but the first version of the report printed the configured list. The code now prints the provider actually used.
+
 ### M7.3 · Rule-based matcher
 
 #### T-261 · Match formula: status × confidence per skill, nice-to-have counts half, three lists

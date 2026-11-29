@@ -8,6 +8,10 @@ Written by `python -m eval.run --system baseline` over 17 profiles. How scores a
 | CVs in en | 162 | 95 % | 96 % | 95 % | 83 % | 85 % |
 | CVs in fr | 81 | 96 % | 96 % | 96 % | 62 % | 65 % |
 
+## Cost and time
+
+- Money: $0.00. Time: 0.03 s in total, 0.0 s per profile.
+
 ## Per profile
 
 | | Labeled skills | Precision | Recall | F1 | Status accuracy | Confidence accuracy |

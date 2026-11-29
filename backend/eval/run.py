@@ -7,17 +7,25 @@ Writes `eval/results/<system>.json` (every number, per profile and in total) and
 the skills found, and accuracy for status and confidence (eval/scoring.py), in total
 and per CV language.
 
-- `--system`: `baseline` (System A, the rules). `single` and `multi` come with M8.5 and
-  M9.1 and are refused until then.
+- `--system`: `baseline` (System A, the rules), or `agents` (System C's profile half,
+  the Profile and Evidence Agents, eval/agents.py, M6.6). `agents` needs a live model
+  (`LLM_MODE=live` or `record`); `--only ollama|gemini` picks one provider. `single` and
+  `multi` (the whole System C, with matching) come with M8.5 and M9.1 and are refused
+  until then.
 - `--private`: score the real profiles in eval/data/private/ instead (D-013). Written
   as `<system>-private.*`, with totals only (no per-profile details), so the files hold
   scores and nothing from a real person and can be committed.
 - `--out`: another folder for the results (tests use it).
+
+Every report also has `cost`: the seconds each profile took, and for `agents` the LLM
+calls and tokens, the model, and the runs that failed or stopped (their profile then
+scores as all missed). Money is $0: both models used are free (D-034).
 """
 
 import argparse
 import json
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -29,8 +37,10 @@ from eval.profiles import PRIVATE_PROFILES_DIR, PROFILES_DIR, TestProfile, load_
 from eval.scoring import ProfileScore, Score, SystemSkill, score_profile, total
 
 RESULTS_DIR = Path(__file__).parent / "results"
-SYSTEMS: dict[str, Callable[[TestProfile, SkillIndex], list[SystemSkill]] | None] = {
-    "baseline": run_baseline,
+System = Callable[[TestProfile, SkillIndex], list[SystemSkill]]
+SYSTEMS: dict[str, Callable[[str | None], System] | None] = {
+    "baseline": lambda only: run_baseline,
+    "agents": lambda only: _agent_system(only),
     "single": None,  # M8.5
     "multi": None,  # M9.1
 }
@@ -41,10 +51,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--system", choices=sorted(SYSTEMS), required=True)
     parser.add_argument("--private", action="store_true", help="score the real profiles")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)
+    parser.add_argument("--only", choices=["gemini", "ollama"], help="agents: one provider")
     args = parser.parse_args(argv)
 
-    system = SYSTEMS[args.system]
-    if system is None:
+    make_system = SYSTEMS[args.system]
+    if make_system is None:
         print(f"System {args.system!r} is not available yet.", file=sys.stderr)
         return 2
     profiles = load_profiles(PRIVATE_PROFILES_DIR if args.private else PROFILES_DIR)
@@ -57,9 +68,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No profiles, or profiles without labels: {unlabeled}", file=sys.stderr)
         return 1
 
+    system = make_system(args.only)
     index = SkillIndex.from_csv()
-    scores = [score_profile(labels[p.id], system(p, index)) for p in profiles]
+    scores = []
+    seconds: dict[str, float] = {}
+    for profile in profiles:
+        started = time.monotonic()
+        scores.append(score_profile(labels[profile.id], system(profile, index)))
+        seconds[profile.id] = round(time.monotonic() - started, 3)
     report = _report(args.system, profiles, scores, private=args.private)
+    report["cost"] = _cost(system, seconds, private=args.private, only=args.only)
 
     args.out.mkdir(parents=True, exist_ok=True)
     name = f"{args.system}-private" if args.private else args.system
@@ -105,6 +123,43 @@ def _report(
     return report
 
 
+def _agent_system(only: str | None) -> System:
+    from app.config import get_settings
+    from app.llm.factory import build_provider
+    from eval.agents import AgentSystem
+
+    return AgentSystem(build_provider(get_settings(), only=only))
+
+
+def _cost(
+    system: System, seconds: dict[str, float], *, private: bool, only: str | None
+) -> dict[str, Any]:
+    cost: dict[str, Any] = {
+        "usd": 0.0,
+        "seconds_total": round(sum(seconds.values()), 2),
+        "seconds_per_profile": round(sum(seconds.values()) / max(len(seconds), 1), 2),
+    }
+    runs = getattr(system, "runs", None)
+    if runs is not None:
+        from app.config import get_settings
+
+        s = get_settings()
+        cost |= {
+            "models": {"gemini": s.gemini_model, "ollama": s.ollama_model}[only]
+            if only
+            else f"{s.llm_providers} ({s.gemini_model}, {s.ollama_model})",
+            "llm_calls": sum(r.llm_calls for r in runs),
+            "tokens_in": sum(r.tokens_in for r in runs),
+            "tokens_out": sum(r.tokens_out for r in runs),
+            "runs_not_ok": [r.profile_id for r in runs if r.status not in ("succeeded", "partial")],
+        }
+        if not private:
+            cost["per_profile"] = [vars(r) for r in runs]
+    elif not private:
+        cost["per_profile"] = [{"profile_id": k, "seconds": v} for k, v in seconds.items()]
+    return cost
+
+
 def _pct(value: float | None) -> str:
     return "–" if value is None else f"{100 * value:.0f} %"
 
@@ -131,6 +186,21 @@ def _markdown(report: dict[str, Any]) -> str:
         _row("**All**", report["total"]),
         *(_row(f"CVs in {lang}", s) for lang, s in report["by_language"].items()),
     ]
+    cost = report.get("cost", {})
+    if cost:
+        lines += [
+            "",
+            "## Cost and time",
+            "",
+            f"- Money: ${cost['usd']:.2f}. Time: {cost['seconds_total']} s in total, "
+            f"{cost['seconds_per_profile']} s per profile.",
+        ]
+        if "llm_calls" in cost:
+            lines += [
+                f"- LLM: {cost['llm_calls']} calls, {cost['tokens_in']} tokens in, "
+                f"{cost['tokens_out']} tokens out. Providers: {cost['models']}.",
+                f"- Runs that failed or stopped: {', '.join(cost['runs_not_ok']) or 'none'}.",
+            ]
     if "profiles" in report:
         lines += ["", "## Per profile", "", head]
         lines += [_row(p["profile_id"], p) for p in report["profiles"]]

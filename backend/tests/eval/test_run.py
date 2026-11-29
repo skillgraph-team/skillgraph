@@ -26,6 +26,7 @@ def test_one_command_writes_json_and_markdown_results(tmp_path: Path) -> None:
     for key in ("precision", "recall", "f1", "status_accuracy", "confidence_accuracy"):
         assert 0 <= data["total"][key] <= 1
     assert set(data["by_language"]) == {"en", "fr"}
+    assert data["cost"]["usd"] == 0 and data["cost"]["seconds_total"] >= 0
     table = (tmp_path / "baseline.md").read_text(encoding="utf-8")
     assert "| Precision |" in table or "Precision" in table
     assert "p01" in table

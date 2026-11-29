@@ -1,0 +1,598 @@
+{
+  "system": "agents",
+  "profiles_scored": 17,
+  "total": {
+    "tp": 165,
+    "fp": 14,
+    "fn": 78,
+    "precision": 0.9217877094972067,
+    "recall": 0.6790123456790124,
+    "f1": 0.7819905213270142,
+    "status_accuracy": 0.8787878787878788,
+    "confidence_accuracy": 0.8545454545454545
+  },
+  "by_language": {
+    "en": {
+      "tp": 87,
+      "fp": 9,
+      "fn": 75,
+      "precision": 0.90625,
+      "recall": 0.5370370370370371,
+      "f1": 0.6744186046511628,
+      "status_accuracy": 0.8390804597701149,
+      "confidence_accuracy": 0.8390804597701149
+    },
+    "fr": {
+      "tp": 78,
+      "fp": 5,
+      "fn": 3,
+      "precision": 0.9397590361445783,
+      "recall": 0.9629629629629629,
+      "f1": 0.9512195121951219,
+      "status_accuracy": 0.9230769230769231,
+      "confidence_accuracy": 0.8717948717948718
+    }
+  },
+  "profiles": [
+    {
+      "profile_id": "p01",
+      "language": "en",
+      "tp": 0,
+      "fp": 0,
+      "fn": 22,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": null,
+      "confidence_accuracy": null,
+      "missed": [
+        "backend-development",
+        "c",
+        "databases",
+        "debugging",
+        "docker",
+        "english",
+        "fastapi",
+        "flask",
+        "git",
+        "linux",
+        "networking",
+        "operating-systems",
+        "postgresql",
+        "programming",
+        "pytest",
+        "python",
+        "rest-api",
+        "software-engineering",
+        "spanish",
+        "sql",
+        "sqlalchemy",
+        "sqlite"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p02",
+      "language": "en",
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "status_accuracy": 0.7647058823529411,
+      "confidence_accuracy": 0.7647058823529411,
+      "missed": [],
+      "wrong": [],
+      "wrong_status": [
+        "data-analysis: unverified → demonstrated",
+        "excel: unverified → claimed",
+        "matplotlib: unverified → claimed",
+        "numpy: unverified → claimed"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p03",
+      "language": "en",
+      "tp": 17,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8947368421052632,
+      "recall": 1.0,
+      "f1": 0.9444444444444444,
+      "status_accuracy": 0.7647058823529411,
+      "confidence_accuracy": 0.7647058823529411,
+      "missed": [],
+      "wrong": [
+        "api-design",
+        "testing"
+      ],
+      "wrong_status": [
+        "accessibility: unverified → claimed",
+        "html: unverified → claimed",
+        "node.js: demonstrated → claimed",
+        "web-development: claimed → unverified"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p04",
+      "language": "en",
+      "tp": 12,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1": 0.923076923076923,
+      "status_accuracy": 1.0,
+      "confidence_accuracy": 1.0,
+      "missed": [
+        "kotlin",
+        "mobile-development"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p05",
+      "language": "en",
+      "tp": 0,
+      "fp": 0,
+      "fn": 19,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": null,
+      "confidence_accuracy": null,
+      "missed": [
+        "agile",
+        "backend-development",
+        "code-review",
+        "containerization",
+        "databases",
+        "docker",
+        "git",
+        "gitlab",
+        "java",
+        "junit",
+        "kafka",
+        "kubernetes",
+        "postgresql",
+        "rest-api",
+        "scrum",
+        "software-engineering",
+        "spring-boot",
+        "sql",
+        "unit-testing"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p06",
+      "language": "en",
+      "tp": 15,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8823529411764706,
+      "recall": 1.0,
+      "f1": 0.9375,
+      "status_accuracy": 0.7333333333333333,
+      "confidence_accuracy": 0.8,
+      "missed": [],
+      "wrong": [
+        "dotnet",
+        "machine-learning"
+      ],
+      "wrong_status": [
+        "artificial-intelligence: claimed → unverified",
+        "docker: unverified → claimed",
+        "hugging-face: claimed → demonstrated",
+        "python: demonstrated → claimed"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p07",
+      "language": "en",
+      "tp": 0,
+      "fp": 0,
+      "fn": 18,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": null,
+      "confidence_accuracy": null,
+      "missed": [
+        "aws",
+        "bash",
+        "ci-cd",
+        "cloud-computing",
+        "devops",
+        "docker",
+        "ec2",
+        "github-actions",
+        "it-support",
+        "kubernetes",
+        "linux",
+        "monitoring",
+        "networking",
+        "nginx",
+        "python",
+        "s3",
+        "tcp-ip",
+        "terraform"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p08",
+      "language": "en",
+      "tp": 9,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8181818181818182,
+      "recall": 1.0,
+      "f1": 0.9,
+      "status_accuracy": 1.0,
+      "confidence_accuracy": 1.0,
+      "missed": [],
+      "wrong": [
+        "cloud-computing",
+        "identity-access-management"
+      ],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p09",
+      "language": "en",
+      "tp": 0,
+      "fp": 0,
+      "fn": 13,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": null,
+      "confidence_accuracy": null,
+      "missed": [
+        "bash",
+        "cryptography",
+        "cybersecurity",
+        "it-support",
+        "linux",
+        "networking",
+        "penetration-testing",
+        "python",
+        "rust",
+        "siem",
+        "tcp-ip",
+        "windows-administration",
+        "wireshark"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p10",
+      "language": "en",
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091,
+      "status_accuracy": 1.0,
+      "confidence_accuracy": 1.0,
+      "missed": [
+        "embedded-systems"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p11",
+      "language": "en",
+      "tp": 12,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.888888888888889,
+      "status_accuracy": 0.8333333333333334,
+      "confidence_accuracy": 0.75,
+      "missed": [],
+      "wrong": [
+        "api-design",
+        "rest-api",
+        "unit-testing"
+      ],
+      "wrong_status": [
+        "test-automation: unverified → demonstrated",
+        "testing: claimed → demonstrated"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p12",
+      "language": "fr",
+      "tp": 13,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8666666666666667,
+      "recall": 1.0,
+      "f1": 0.9285714285714286,
+      "status_accuracy": 0.7692307692307693,
+      "confidence_accuracy": 0.7692307692307693,
+      "missed": [],
+      "wrong": [
+        "identity-access-management",
+        "unit-testing"
+      ],
+      "wrong_status": [
+        "english: unverified → claimed",
+        "javascript: unverified → claimed",
+        "web-development: unverified → demonstrated"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p13",
+      "language": "fr",
+      "tp": 15,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1": 0.9375,
+      "status_accuracy": 0.9333333333333333,
+      "confidence_accuracy": 0.9333333333333333,
+      "missed": [
+        "data-visualization"
+      ],
+      "wrong": [
+        "tableau"
+      ],
+      "wrong_status": [
+        "data-engineering: unverified → demonstrated"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p14",
+      "language": "fr",
+      "tp": 5,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333333,
+      "status_accuracy": 1.0,
+      "confidence_accuracy": 0.8,
+      "missed": [
+        "it-support",
+        "networking"
+      ],
+      "wrong": [],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p15",
+      "language": "fr",
+      "tp": 19,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "status_accuracy": 0.9473684210526315,
+      "confidence_accuracy": 0.8421052631578947,
+      "missed": [],
+      "wrong": [],
+      "wrong_status": [
+        "software-engineering: claimed → unverified"
+      ],
+      "ignored": []
+    },
+    {
+      "profile_id": "p16",
+      "language": "fr",
+      "tp": 9,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8181818181818182,
+      "recall": 1.0,
+      "f1": 0.9,
+      "status_accuracy": 1.0,
+      "confidence_accuracy": 1.0,
+      "missed": [],
+      "wrong": [
+        "c",
+        "ui-ux-design"
+      ],
+      "wrong_status": [],
+      "ignored": []
+    },
+    {
+      "profile_id": "p17",
+      "language": "fr",
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "status_accuracy": 0.9411764705882353,
+      "confidence_accuracy": 0.8823529411764706,
+      "missed": [],
+      "wrong": [],
+      "wrong_status": [
+        "hibernate: claimed → demonstrated"
+      ],
+      "ignored": []
+    }
+  ],
+  "cost": {
+    "usd": 0.0,
+    "seconds_total": 2853.9,
+    "seconds_per_profile": 167.9,
+    "models": "qwen2.5:7b",
+    "llm_calls": 322,
+    "tokens_in": 656278,
+    "tokens_out": 56902,
+    "runs_not_ok": [
+      "p01",
+      "p05",
+      "p07",
+      "p09"
+    ],
+    "per_profile": [
+      {
+        "profile_id": "p01",
+        "status": "failed",
+        "llm_calls": 24,
+        "tokens_in": 47952,
+        "tokens_out": 4162,
+        "seconds": 212.1
+      },
+      {
+        "profile_id": "p02",
+        "status": "succeeded",
+        "llm_calls": 22,
+        "tokens_in": 47713,
+        "tokens_out": 4237,
+        "seconds": 215.1
+      },
+      {
+        "profile_id": "p03",
+        "status": "succeeded",
+        "llm_calls": 21,
+        "tokens_in": 41122,
+        "tokens_out": 4044,
+        "seconds": 202.4
+      },
+      {
+        "profile_id": "p04",
+        "status": "partial",
+        "llm_calls": 21,
+        "tokens_in": 53051,
+        "tokens_out": 4194,
+        "seconds": 212.1
+      },
+      {
+        "profile_id": "p05",
+        "status": "failed",
+        "llm_calls": 15,
+        "tokens_in": 27525,
+        "tokens_out": 2299,
+        "seconds": 118.9
+      },
+      {
+        "profile_id": "p06",
+        "status": "succeeded",
+        "llm_calls": 19,
+        "tokens_in": 35365,
+        "tokens_out": 2884,
+        "seconds": 149.5
+      },
+      {
+        "profile_id": "p07",
+        "status": "failed",
+        "llm_calls": 29,
+        "tokens_in": 56589,
+        "tokens_out": 5260,
+        "seconds": 267.6
+      },
+      {
+        "profile_id": "p08",
+        "status": "succeeded",
+        "llm_calls": 13,
+        "tokens_in": 25596,
+        "tokens_out": 1979,
+        "seconds": 102.5
+      },
+      {
+        "profile_id": "p09",
+        "status": "failed",
+        "llm_calls": 30,
+        "tokens_in": 57360,
+        "tokens_out": 4126,
+        "seconds": 208.7
+      },
+      {
+        "profile_id": "p10",
+        "status": "succeeded",
+        "llm_calls": 7,
+        "tokens_in": 15585,
+        "tokens_out": 1358,
+        "seconds": 70.4
+      },
+      {
+        "profile_id": "p11",
+        "status": "succeeded",
+        "llm_calls": 18,
+        "tokens_in": 33419,
+        "tokens_out": 2314,
+        "seconds": 108.6
+      },
+      {
+        "profile_id": "p12",
+        "status": "succeeded",
+        "llm_calls": 16,
+        "tokens_in": 28855,
+        "tokens_out": 2733,
+        "seconds": 131.5
+      },
+      {
+        "profile_id": "p13",
+        "status": "partial",
+        "llm_calls": 26,
+        "tokens_in": 63545,
+        "tokens_out": 6579,
+        "seconds": 331.0
+      },
+      {
+        "profile_id": "p14",
+        "status": "succeeded",
+        "llm_calls": 7,
+        "tokens_in": 15260,
+        "tokens_out": 949,
+        "seconds": 47.1
+      },
+      {
+        "profile_id": "p15",
+        "status": "succeeded",
+        "llm_calls": 22,
+        "tokens_in": 45789,
+        "tokens_out": 4585,
+        "seconds": 225.4
+      },
+      {
+        "profile_id": "p16",
+        "status": "succeeded",
+        "llm_calls": 12,
+        "tokens_in": 21593,
+        "tokens_out": 1658,
+        "seconds": 78.7
+      },
+      {
+        "profile_id": "p17",
+        "status": "succeeded",
+        "llm_calls": 20,
+        "tokens_in": 39959,
+        "tokens_out": 3541,
+        "seconds": 172.1
+      }
+    ]
+  }
+}
