@@ -1873,6 +1873,19 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/eval/match.py`, `backend/eval/results/matching-baseline.md`.
 - **Watch out:** most relevant pairs land in `partial` for two reasons the rules can't see. First, alternatives: "PHP and an MVC framework (Symfony, or Laravel…)" makes both required, and "Django, Flask or FastAPI" makes all three required. Second, wrong requirements such as `communication` from "communication buses". The 7 not-relevant pairs called `partial` are level mismatches (a year of experience, second-year students) and near-misses, which a skills-only formula can't catch. Both are what the Matching Agent should improve.
 
+### M7.4 · What a good match explanation looks like
+
+#### T-265 · Match explanations: a fixed order, evidence for every skill, the category word instead of a score
+- **What:** `docs/design/match-explanations.md`: category → one headline → required skills as matched / to strengthen / missing (each with its evidence or the posting's words) → level → nice-to-haves → one next step; about 120 words after the headline; status words that follow the status ("listed" for claimed, "shown" for demonstrated); a table of words to avoid (guarantees, chances, "ideal candidate", predictions about the recruiter, "don't apply"); a reviewer checklist.
+- **Why:** M7.4's tasks. The users never see the score: a percentage looks more precise than the formula is (T-261), and the category word is already localized.
+- **Where:** `docs/design/match-explanations.md`.
+
+#### T-266 · The 5 examples are labeled evaluation pairs, each in one language (no Arabic copies)
+- **What:** p01 × o01 (strong, en), p12 × o19 (strong with an "or" requirement, fr), p05 × o33 (borderline: the skills fit, the level doesn't, en), p17 × o31 (poor, fr), p08 × o11 (near-miss, Flutter vs Swift, en). Each gives the label's verdict, the ideal category, the facts the explanation must contain (what M7.5's tests check) and the ideal wording, with quotes copied from the test profiles and postings.
+- **Why:** using labeled pairs lets M7.5 test the Matching Agent on data the evaluation already has. The slice asked for each example in English, French and Arabic. That conflicts with D-030 and the one-language rule (T-213): content is English or French, and one explanation has one language, so the Arabic and second-language copies were dropped.
+- **Where:** `docs/design/match-explanations.md` §6.
+- **Watch out:** `docs/research/findings.md` (the slice's "Read first") doesn't exist yet, because the interviews (M1.2) are still open. The guidelines should be checked against them later (§8). "Reviewed by the team" is still to do, so the issue stays open.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
