@@ -1849,6 +1849,30 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** T-250 promised requirements on the detail; the screen (M7.7) can pick the system it shows. Codes plus the posting's own words, no sentences.
 - **Where:** `backend/app/api/opportunities.py`, `backend/app/services/opportunities.py`.
 
+### M7.3 · Rule-based matcher
+
+#### T-261 · Match formula: status × confidence per skill, nice-to-have counts half, three lists
+- **What:** each requirement gets `STATUS_VALUE[status] × CONFIDENCE_VALUE[confidence]` from the profile's best skill for it (assessed / demonstrated 1.0, claimed 0.7, unverified 0.3; high 1.0, medium 0.9, low 0.7), or 0 if it's missing. Score = the weighted average, with required skills weighing 1 and nice-to-have ones 0.5. Lists: `matched` (claimed or better, medium or high confidence), `to_strengthen` (unverified or low confidence: the localization term "à renforcer"), `missing`. Category: `strong` if every required skill is matched and the score is ≥ 0.7; `partial` if the score is ≥ 0.4; else `weak`.
+- **Why:** it follows the match labels' rule ("every required skill backed at least as a claim; nice-to-haves never decide"), and work counts more than a claim, as in the evidence model. The numbers were set before running it on the labeled pairs and **not tuned on them**, since those pairs are also what we report on.
+- **Where:** `backend/app/skills/posting_match.py`.
+- **Watch out:** hidden skills must be left out by the caller (evidence model §8). Experience and qualifications aren't compared: System A doesn't know the person's years or year of study. They're passed on as `experience_asked` / `qualification_asked` items.
+
+#### T-262 · A narrower skill covers a broader requirement, through the skill list's parent links
+- **What:** a requirement is covered by the skill itself or by any skill below it (`relations.csv`: PostgreSQL → SQL → Databases), reported with `via`. Not the other way round: "Databases" on a CV doesn't cover a PostgreSQL requirement.
+- **Why:** postings often ask for broad areas ("relational databases", "backend development") that a profile shows only through specific tools.
+- **Where:** `_best_by_requirement` in `backend/app/skills/posting_match.py`.
+
+#### T-263 · The explanation is a fixed list of codes with data
+- **What:** `summary_<category>` (counts of matched and total required / nice-to-have skills), `required_missing`, `required_to_strengthen`, `required_matched`, `nice_matched`, `nice_missing` (each with `skill_ids`), `experience_asked` (`min_years`, `raw_text`), `qualification_asked` (`raw_text`). The frontend will translate them under `matches.explanation.<code>` (M7.7), with skill names from the skill list's three names.
+- **Why:** the backend returns codes plus data, never sentences (CLAUDE.md, three languages). The format is ready to go in `matches.details` (M7.6).
+- **Where:** `_explanation` in `backend/app/skills/posting_match.py`.
+
+#### T-264 · Matching precision: "relevant" = `strong`; System A gets 100 % precision, 39 % recall
+- **What:** `python -m eval.match --system baseline` runs System A end to end (rules profile, rules requirements, rules matcher) on the 57 labeled pairs and writes `eval/results/matching-baseline.{json,md}`. With `strong` counted as relevant: precision 100 % (12 of 12), recall 39 %, accuracy 67 %. With `strong` or `partial`: precision 82 %, recall 100 %.
+- **Why:** M7.3 asks for precision; "strong" is what a user would read as "apply", so it is the prediction. Both views are written so the Matching Agent (M7.5) can be compared on either.
+- **Where:** `backend/eval/match.py`, `backend/eval/results/matching-baseline.md`.
+- **Watch out:** most relevant pairs land in `partial` for two reasons the rules can't see. First, alternatives: "PHP and an MVC framework (Symfony, or Laravel…)" makes both required, and "Django, Flask or FastAPI" makes all three required. Second, wrong requirements such as `communication` from "communication buses". The 7 not-relevant pairs called `partial` are level mismatches (a year of experience, second-year students) and near-misses, which a skills-only formula can't catch. Both are what the Matching Agent should improve.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
