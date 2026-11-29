@@ -1,0 +1,344 @@
+[
+  {
+    "profile_id": "p01",
+    "posting_id": "o01",
+    "relevant": true,
+    "reason": "Python API project with FastAPI and PostgreSQL in owned repos; third-year student fits the level."
+  },
+  {
+    "profile_id": "p01",
+    "posting_id": "o31",
+    "relevant": true,
+    "reason": "Required Python web API, SQL and Git are all shown; Django isn't required (FastAPI accepted)."
+  },
+  {
+    "profile_id": "p01",
+    "posting_id": "o11",
+    "relevant": false,
+    "reason": "Requires Swift, SwiftUI and an iOS app; the profile has none."
+  },
+  {
+    "profile_id": "p01",
+    "posting_id": "o05",
+    "relevant": false,
+    "reason": "Requires PyTorch and deep learning for images at master's level; the profile has neither."
+  },
+  {
+    "profile_id": "p02",
+    "posting_id": "o02",
+    "relevant": true,
+    "reason": "Internship with pandas and SQL reports and Power BI dashboards matches every requirement."
+  },
+  {
+    "profile_id": "p02",
+    "posting_id": "o25",
+    "relevant": true,
+    "reason": "Churn modeling with scikit-learn and XGBoost, pandas and SQL: a direct match."
+  },
+  {
+    "profile_id": "p02",
+    "posting_id": "o05",
+    "relevant": false,
+    "reason": "Requires PyTorch and deep learning for images; the profile only has classical machine learning."
+  },
+  {
+    "profile_id": "p02",
+    "posting_id": "o06",
+    "relevant": false,
+    "reason": "DevOps role (Docker, CI/CD, Linux); the profile has none of these."
+  },
+  {
+    "profile_id": "p03",
+    "posting_id": "o03",
+    "relevant": true,
+    "reason": "React and TypeScript shown in several owned repos, plus HTML/CSS and Jest; bootcamp graduates welcome."
+  },
+  {
+    "profile_id": "p03",
+    "posting_id": "o26",
+    "relevant": true,
+    "reason": "Same stack as the profile (React, TypeScript, Figma, Jest), junior level, bootcamp graduates welcome."
+  },
+  {
+    "profile_id": "p03",
+    "posting_id": "o13",
+    "relevant": false,
+    "reason": "Requires a back end the candidate wrote in Node.js/Express; the profile's back end was written by a classmate."
+  },
+  {
+    "profile_id": "p03",
+    "posting_id": "o04",
+    "relevant": false,
+    "reason": "Requires Java, Spring Boot and a year of experience; the profile has none."
+  },
+  {
+    "profile_id": "p04",
+    "posting_id": "o33",
+    "relevant": true,
+    "reason": "Second-year summer internship asking only for Java or Python basics, which the profile claims."
+  },
+  {
+    "profile_id": "p04",
+    "posting_id": "o01",
+    "relevant": false,
+    "reason": "Requires an API project, SQL and Git and a third-year level; the profile has only claimed languages."
+  },
+  {
+    "profile_id": "p04",
+    "posting_id": "o04",
+    "relevant": false,
+    "reason": "Requires a degree and a year of Java/Spring Boot experience; the profile is a second-year student."
+  },
+  {
+    "profile_id": "p05",
+    "posting_id": "o04",
+    "relevant": true,
+    "reason": "A year of Java/Spring Boot, PostgreSQL and JUnit work matches every requirement."
+  },
+  {
+    "profile_id": "p05",
+    "posting_id": "o24",
+    "relevant": true,
+    "reason": "Java, Spring Boot, JUnit and SQL from professional experience match all requirements."
+  },
+  {
+    "profile_id": "p05",
+    "posting_id": "o33",
+    "relevant": false,
+    "reason": "Aimed at second-year students; the profile is a graduate with a year of experience, so the level doesn't fit."
+  },
+  {
+    "profile_id": "p05",
+    "posting_id": "o07",
+    "relevant": false,
+    "reason": "Requires Flutter and Dart; the profile has none."
+  },
+  {
+    "profile_id": "p06",
+    "posting_id": "o05",
+    "relevant": true,
+    "reason": "U-Net segmentation of MRI scans in PyTorch is exactly the internship's topic."
+  },
+  {
+    "profile_id": "p06",
+    "posting_id": "o18",
+    "relevant": true,
+    "reason": "Fine-tuned BERT with Hugging Face Transformers and PyTorch, as required."
+  },
+  {
+    "profile_id": "p06",
+    "posting_id": "o02",
+    "relevant": false,
+    "reason": "Requires SQL and Power BI; the profile has neither."
+  },
+  {
+    "profile_id": "p07",
+    "posting_id": "o06",
+    "relevant": true,
+    "reason": "Docker, GitHub Actions, Terraform, Linux and Bash are shown in projects and an owned repo."
+  },
+  {
+    "profile_id": "p07",
+    "posting_id": "o17",
+    "relevant": true,
+    "reason": "AWS certificate, Terraform repo, GitHub Actions and Linux scripting match every requirement."
+  },
+  {
+    "profile_id": "p07",
+    "posting_id": "o27",
+    "relevant": true,
+    "reason": "Linux, Docker, a CI/CD tool and Bash/Python scripting are all present."
+  },
+  {
+    "profile_id": "p07",
+    "posting_id": "o09",
+    "relevant": false,
+    "reason": "Requires C on microcontrollers and communication buses; the profile has none."
+  },
+  {
+    "profile_id": "p08",
+    "posting_id": "o07",
+    "relevant": true,
+    "reason": "Flutter/Dart app with Firebase in an owned repo matches the required stack."
+  },
+  {
+    "profile_id": "p08",
+    "posting_id": "o11",
+    "relevant": false,
+    "reason": "Requires Swift and SwiftUI; the profile builds iOS apps with Flutter, not Swift."
+  },
+  {
+    "profile_id": "p08",
+    "posting_id": "o15",
+    "relevant": false,
+    "reason": "Requires C# and Unity; the profile has neither."
+  },
+  {
+    "profile_id": "p09",
+    "posting_id": "o08",
+    "relevant": true,
+    "reason": "Networking, Linux, Python scripting and CTF experience, as required; Splunk is only a plus."
+  },
+  {
+    "profile_id": "p09",
+    "posting_id": "o28",
+    "relevant": true,
+    "reason": "CTF work, Burp Suite, Nmap, Linux and Python match the pentest requirements."
+  },
+  {
+    "profile_id": "p09",
+    "posting_id": "o03",
+    "relevant": false,
+    "reason": "Requires React and TypeScript; the profile has neither."
+  },
+  {
+    "profile_id": "p10",
+    "posting_id": "o09",
+    "relevant": true,
+    "reason": "STM32 firmware in C with I2C and UART, and FreeRTOS: a direct match."
+  },
+  {
+    "profile_id": "p10",
+    "posting_id": "o32",
+    "relevant": true,
+    "reason": "C on STM32 with sensor buses, FreeRTOS listed: matches all requirements."
+  },
+  {
+    "profile_id": "p10",
+    "posting_id": "o14",
+    "relevant": false,
+    "reason": "Requires strong C++ beyond coursework and Unreal Engine; the profile's C++ is an Arduino project, no Unreal."
+  },
+  {
+    "profile_id": "p11",
+    "posting_id": "o10",
+    "relevant": true,
+    "reason": "Cypress and pytest API tests from an internship, plus a Cypress repo, match every requirement."
+  },
+  {
+    "profile_id": "p11",
+    "posting_id": "o30",
+    "relevant": true,
+    "reason": "Test automation experience with Cypress, Python and JavaScript, Postman and Jira."
+  },
+  {
+    "profile_id": "p11",
+    "posting_id": "o01",
+    "relevant": false,
+    "reason": "Requires building APIs in Python; the profile tests APIs but has never built one."
+  },
+  {
+    "profile_id": "p12",
+    "posting_id": "o20",
+    "relevant": true,
+    "reason": "PHP and Laravel internship and repo, HTML/CSS and MySQL: matches every requirement."
+  },
+  {
+    "profile_id": "p12",
+    "posting_id": "o19",
+    "relevant": true,
+    "reason": "PHP with an MVC framework (Laravel accepted), MySQL and Git, as required."
+  },
+  {
+    "profile_id": "p12",
+    "posting_id": "o21",
+    "relevant": false,
+    "reason": "Requires Python, SQL and Spark at master's level; the profile has none of Python or Spark."
+  },
+  {
+    "profile_id": "p13",
+    "posting_id": "o21",
+    "relevant": true,
+    "reason": "Airflow and Spark pipelines in a data internship, Python and SQL: a direct match."
+  },
+  {
+    "profile_id": "p13",
+    "posting_id": "o12",
+    "relevant": true,
+    "reason": "Six months of Spark and Airflow pipeline work counts as the required experience; Python, SQL, Spark all shown."
+  },
+  {
+    "profile_id": "p13",
+    "posting_id": "o25",
+    "relevant": false,
+    "reason": "Requires machine learning with scikit-learn; the profile has none."
+  },
+  {
+    "profile_id": "p14",
+    "posting_id": "o16",
+    "relevant": true,
+    "reason": "Work-study in IT support with Windows, Active Directory, Cisco switches and VLANs matches every requirement."
+  },
+  {
+    "profile_id": "p14",
+    "posting_id": "o23",
+    "relevant": true,
+    "reason": "BTS SIO SISR with Windows, Active Directory, Cisco, VLAN and GLPI experience: a direct match."
+  },
+  {
+    "profile_id": "p14",
+    "posting_id": "o08",
+    "relevant": false,
+    "reason": "Requires Python scripting and security monitoring; the profile only has 'notions de Python' and no security work."
+  },
+  {
+    "profile_id": "p14",
+    "posting_id": "o06",
+    "relevant": false,
+    "reason": "Requires Docker and CI/CD; the profile has neither."
+  },
+  {
+    "profile_id": "p15",
+    "posting_id": "o22",
+    "relevant": true,
+    "reason": "Node.js/Express API and Vue.js front end in owned repos, MongoDB, Docker and GitLab CI: matches all."
+  },
+  {
+    "profile_id": "p15",
+    "posting_id": "o13",
+    "relevant": true,
+    "reason": "Node.js, Express, MongoDB and Vue.js, shown in owned repos, match every requirement."
+  },
+  {
+    "profile_id": "p15",
+    "posting_id": "o03",
+    "relevant": false,
+    "reason": "Requires React; the profile works with Vue.js, not React."
+  },
+  {
+    "profile_id": "p16",
+    "posting_id": "o15",
+    "relevant": true,
+    "reason": "Unity and C# game jam project in an owned repo matches every requirement."
+  },
+  {
+    "profile_id": "p16",
+    "posting_id": "o14",
+    "relevant": false,
+    "reason": "Requires strong C++ and Unreal Engine experience; the profile has C++ from a course and only wants to learn Unreal."
+  },
+  {
+    "profile_id": "p16",
+    "posting_id": "o29",
+    "relevant": false,
+    "reason": "Requires ASP.NET Core web development; the profile's C# is Unity game code only."
+  },
+  {
+    "profile_id": "p17",
+    "posting_id": "o24",
+    "relevant": true,
+    "reason": "Java, Spring Boot, JUnit and Mockito from an internship, plus SQL: matches every requirement."
+  },
+  {
+    "profile_id": "p17",
+    "posting_id": "o04",
+    "relevant": false,
+    "reason": "The stack matches, but the posting asks for at least a year of Java/Spring Boot and the profile has a six-month internship."
+  },
+  {
+    "profile_id": "p17",
+    "posting_id": "o31",
+    "relevant": false,
+    "reason": "Requires a Python web API project; the profile has no Python."
+  }
+]

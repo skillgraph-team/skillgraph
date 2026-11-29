@@ -1712,6 +1712,25 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** profiles written for System A's headings and patterns would flatter it, and the comparison with the agents would be unfair.
 - **Where:** `backend/eval/data/profiles/README.md` (table of what each profile tests).
 
+### M1.7 · Curated postings and match labels
+
+#### T-236 · The 33 postings are made up, not copied from real job sites
+- **What:** the slice asked for real postings collected by hand. All 33 are written by Claude Code (`source: "made_up"`, generic organization descriptions, no URL), 19 in English and 14 in French, none in Arabic (D-030). Real postings can be added later with `source: "collected"`.
+- **Why:** copying real postings means checking each site's terms (SPEC non-goal: nothing against a site's terms) and putting employers' text in a public repo (D-002), and Claude Code can't check those terms reliably. Made-up postings can also be built so every test profile gets good fits and near-misses, which matching precision needs.
+- **Where:** `backend/eval/data/opportunities/postings.json`, its README.
+- **Watch out:** the demo shows made-up employers. If the team wants real postings for the presentation, add them by hand as `collected`. Made-up ones may be easier to match than real ones, whose requirements are often vaguer; the M9 write-up should say so.
+
+#### T-237 · Relevance labels are written by Claude Code, with a fixed definition of "relevant"
+- **What:** 57 profile × posting pairs (31 relevant, 26 not), each with a one-line reason, written before any system ran. "Relevant" = every required skill is backed at least as a claim, the core stack is shown by concrete work, and the level fits; nice-to-haves and the posting's language never decide. Every profile has both answers, and the not-relevant pairs include near-misses (Vue.js vs React, Unity vs Unreal, six months vs "at least a year").
+- **Why:** this applies D-036 (Claude Code writes the skill labels) to the match labels too. A fixed definition makes the labels checkable, and near-misses stop a matcher from scoring well just by comparing job areas.
+- **Where:** `backend/eval/data/opportunities/relevance.json`, its README.
+
+#### T-238 · Postings and relevance labels are single JSON files; postings double as the app's seed
+- **What:** `postings.json` (a list) and `relevance.json` (a list), loaded with pydantic by `eval/opportunities.py`. `Posting.row()` returns the `opportunities` column values, and a test builds an `Opportunity` from each one, so M7.1's loader only has to insert `row()`.
+- **Why:** a seed is loaded as one set, so one file is simplest. Using one file for both the eval and the app means the two can't drift apart.
+- **Where:** `backend/eval/opportunities.py`, `tests/eval/test_opportunities.py`.
+- **Watch out:** the relevance labels are answer-key data like `eval/data/labels/`, but they sit outside that protected folder. Treat them the same way: change them only with a reason, never to raise a score.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
