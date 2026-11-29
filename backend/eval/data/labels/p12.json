@@ -1,0 +1,291 @@
+{
+  "profile_id": "p12",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "web-development",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Étudiant en licence professionnelle Développement Web"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Stagiaire développeur web, agence web"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Licence professionnelle Développement Web"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Stagiaire développeur web, agence web\"."
+    },
+    {
+      "skill_id": "backend-development",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "à la recherche d'un stage ... en développement back-end"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"à la recherche d'un stage ... en développement back-end\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "php",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Développement d'un module de réservation en PHP"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "PHP"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "PHP 76.3%"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "topic php"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Développement d'un module de réservation en PHP\"; petites-annonces repo language \"PHP 76.3%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "laravel",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "module de réservation en PHP avec le framework Laravel"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Site de petites annonces : application Laravel"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Laravel"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Blade 19.4%"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Application Laravel; topic laravel"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"module de réservation en PHP avec le framework Laravel\"; CV project \"Site de petites annonces : application Laravel\"; petites-annonces repo language \"Blade 19.4%\". 4 independent supporting links. GitHub's 'Blade' language is Laravel's template language (github_languages.csv)."
+    },
+    {
+      "skill_id": "mysql",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Création des tables et des requêtes MySQL"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "MySQL"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Base de données MySQL"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Création des tables et des requêtes MySQL\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "html",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Intégration de maquettes en HTML et CSS"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "HTML"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Intégration de maquettes en HTML et CSS\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "css",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Intégration de maquettes en HTML et CSS"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "CSS"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "CSS 2.0%"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Intégration de maquettes en HTML et CSS\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "javascript",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "JavaScript"
+        },
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "JavaScript 2.2%"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"JavaScript\"), no concrete work."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    },
+    {
+      "skill_id": "docker",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "notions de Docker"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"notions de Docker\"), no concrete work. 'Notions de' in a skills list names the skill at a low level; still a claim (section 3.2)."
+    },
+    {
+      "skill_id": "french",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Français (langue maternelle)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Français (langue maternelle)\"), no concrete work."
+    },
+    {
+      "skill_id": "english",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "anglais (B2)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"anglais (B2)\"), no concrete work."
+    }
+  ]
+}

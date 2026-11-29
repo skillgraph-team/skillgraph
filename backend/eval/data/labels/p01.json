@@ -1,0 +1,462 @@
+{
+  "profile_id": "p01",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "python",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Languages: Python"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Habit tracker bot: Discord bot in Python"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Teaching assistant: helped students debug Python exercises"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Python 97.8%"
+        },
+        {
+          "source": "repo:habit-bot",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Python 100.0%"
+        },
+        {
+          "source": "repo:awesome-python",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "forked_repo",
+          "where": "Python 100.0%"
+        },
+        {
+          "source": "repo:habit-bot",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "written in Python"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Habit tracker bot: Discord bot in Python\"; CV experience \"Teaching assistant: helped students debug Python exercises\"; library-api repo language \"Python 97.8%\"; habit-bot repo language \"Python 100.0%\". 5 independent supporting links."
+    },
+    {
+      "skill_id": "fastapi",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Frameworks: FastAPI"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Library API: REST API with FastAPI"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: fastapi"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Built with FastAPI; topic fastapi"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Library API: REST API with FastAPI\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "flask",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Frameworks: Flask"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Frameworks: Flask\"), no concrete work."
+    },
+    {
+      "skill_id": "rest-api",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Library API: Built a REST API"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "topic rest-api"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Library API: Built a REST API\"."
+    },
+    {
+      "skill_id": "postgresql",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Library API: with FastAPI and PostgreSQL"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: psycopg2-binary"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "on PostgreSQL; topic postgresql"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Library API: with FastAPI and PostgreSQL\"."
+    },
+    {
+      "skill_id": "pytest",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Library API: pytest tests (92% coverage)"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: pytest"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Run the tests: pytest"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Library API: pytest tests (92% coverage)\"."
+    },
+    {
+      "skill_id": "sqlite",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Habit tracker bot: stores habits in SQLite"
+        },
+        {
+          "source": "repo:habit-bot",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "stored in SQLite"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Habit tracker bot: stores habits in SQLite\"."
+    },
+    {
+      "skill_id": "sqlalchemy",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:library-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: sqlalchemy"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "FastAPI and SQLAlchemy"
+        }
+      ],
+      "reason": "Only weak evidence: library-api repo dependency \"requirements.txt: sqlalchemy\" [dependency_only]; library-api repo README \"FastAPI and SQLAlchemy\" [readme_only]."
+    },
+    {
+      "skill_id": "sql",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Languages: SQL"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Languages: SQL\"), no concrete work."
+    },
+    {
+      "skill_id": "c",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Languages: C"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Languages: C\"), no concrete work."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Tools: Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Tools: Git\"), no concrete work."
+    },
+    {
+      "skill_id": "docker",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Tools: Docker"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Dockerfile 1.2%"
+        },
+        {
+          "source": "repo:library-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Runs with Docker Compose"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Tools: Docker\"), no concrete work."
+    },
+    {
+      "skill_id": "linux",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Tools: Linux"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Tools: Linux\"), no concrete work."
+    },
+    {
+      "skill_id": "debugging",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Teaching assistant: helped students debug Python exercises"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Teaching assistant: helped students debug Python exercises\"."
+    },
+    {
+      "skill_id": "programming",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Teaching assistant, Introduction to Programming: helped students debug exercises"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Teaching assistant, Introduction to Programming: helped students debug exercises\"."
+    },
+    {
+      "skill_id": "english",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Languages: English (fluent)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Languages: English (fluent)\"), no concrete work."
+    },
+    {
+      "skill_id": "spanish",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Languages: Spanish (native)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Languages: Spanish (native)\"), no concrete work."
+    },
+    {
+      "skill_id": "backend-development",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "looking for a 6-month backend internship"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"looking for a 6-month backend internship\" [wants_to_learn]. A role the person is looking for is a wish, not a skill they say they have."
+    },
+    {
+      "skill_id": "databases",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules: Databases"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules: Databases\" [education_only]."
+    },
+    {
+      "skill_id": "operating-systems",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules: Operating Systems"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules: Operating Systems\" [education_only]."
+    },
+    {
+      "skill_id": "software-engineering",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules: Software Engineering"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules: Software Engineering\" [education_only]."
+    },
+    {
+      "skill_id": "networking",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules: Computer Networks"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules: Computer Networks\" [education_only]."
+    }
+  ]
+}

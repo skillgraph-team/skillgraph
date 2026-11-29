@@ -1,0 +1,237 @@
+{
+  "profile_id": "p04",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "java",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Programming: Java"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Object-Oriented Programming in Java"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Programming: Java\"), no concrete work."
+    },
+    {
+      "skill_id": "python",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Programming: Python"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Programming: Python\"), no concrete work."
+    },
+    {
+      "skill_id": "c",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Programming: C"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Programming: C\"), no concrete work."
+    },
+    {
+      "skill_id": "html",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Web: HTML"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Web Basics (HTML and CSS)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Web: HTML\"), no concrete work."
+    },
+    {
+      "skill_id": "css",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Web: CSS"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Web Basics (HTML and CSS)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Web: CSS\"), no concrete work."
+    },
+    {
+      "skill_id": "excel",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Office: Microsoft Excel"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Office: Microsoft Excel\"), no concrete work."
+    },
+    {
+      "skill_id": "microsoft-office",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Office: Microsoft Excel, Word"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Office: Microsoft Excel, Word\"), no concrete work."
+    },
+    {
+      "skill_id": "teamwork",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Soft skills: teamwork"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Soft skills: teamwork\"), no concrete work."
+    },
+    {
+      "skill_id": "communication",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Soft skills: communication"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Soft skills: communication\"), no concrete work."
+    },
+    {
+      "skill_id": "data-structures",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Algorithms and Data Structures"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Algorithms and Data Structures\" [education_only]."
+    },
+    {
+      "skill_id": "oop",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Object-Oriented Programming in Java"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Object-Oriented Programming in Java\" [education_only]."
+    },
+    {
+      "skill_id": "programming",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Object-Oriented Programming in Java"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Object-Oriented Programming in Java\" [education_only]."
+    },
+    {
+      "skill_id": "mobile-development",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "I would like to learn mobile development"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"I would like to learn mobile development\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "kotlin",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "I would like to learn mobile development with Kotlin"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"I would like to learn mobile development with Kotlin\" [wants_to_learn]."
+    }
+  ]
+}

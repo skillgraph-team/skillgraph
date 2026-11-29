@@ -1,0 +1,487 @@
+{
+  "profile_id": "p15",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "software-engineering",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Élève ingénieur ..., spécialité génie logiciel"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Cycle ingénieur, génie logiciel"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"Élève ingénieur ..., spécialité génie logiciel\" [education_only]; CV education \"Cycle ingénieur, génie logiciel\" [education_only]."
+    },
+    {
+      "skill_id": "full-stack-development",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Je recherche un stage ... en développement full-stack"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Stage développeur full-stack, startup de la santé"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Stage développeur full-stack, startup de la santé\"."
+    },
+    {
+      "skill_id": "rest-api",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : API REST en Node.js"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "API REST"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : API REST en Node.js\"."
+    },
+    {
+      "skill_id": "node.js",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : API REST en Node.js"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "d'endpoints en Node.js"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Node.js"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Node.js, Express et MongoDB; topic nodejs"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : API REST en Node.js\"; CV experience \"d'endpoints en Node.js\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "express",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : ... avec Express"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Express"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: express"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Express; topic express"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : ... avec Express\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "mongodb",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : ... et MongoDB"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "MongoDB"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: mongoose"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "MongoDB (Mongoose); topic mongodb"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : ... et MongoDB\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "vue",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : front-end en Vue.js"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "nouvelles pages en Vue.js"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Vue.js"
+        },
+        {
+          "source": "repo:covoiturage-front",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Vue 76.8%"
+        },
+        {
+          "source": "repo:taches-temps-reel",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Vue 40.2%"
+        },
+        {
+          "source": "repo:covoiturage-front",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: vue"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : front-end en Vue.js\"; CV experience \"nouvelles pages en Vue.js\"; covoiturage-front repo language \"Vue 76.8%\"; taches-temps-reel repo language \"Vue 40.2%\". 5 independent supporting links."
+    },
+    {
+      "skill_id": "docker",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : déploiement avec Docker"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Docker"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Dockerfile 0.9%"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Lancement avec Docker Compose"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : déploiement avec Docker\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "frontend-development",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Plateforme de covoiturage : front-end en Vue.js"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Plateforme de covoiturage : front-end en Vue.js\"."
+    },
+    {
+      "skill_id": "websockets",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Application de gestion de tâches : Vue.js et Socket.IO"
+        },
+        {
+          "source": "repo:taches-temps-reel",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: socket.io-client"
+        },
+        {
+          "source": "repo:taches-temps-reel",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Vue.js et Socket.IO"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Application de gestion de tâches : Vue.js et Socket.IO\"."
+    },
+    {
+      "skill_id": "unit-testing",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Application de gestion de tâches : tests unitaires avec Vitest"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Application de gestion de tâches : tests unitaires avec Vitest\"."
+    },
+    {
+      "skill_id": "gitlab-ci",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Mise en place de l'intégration continue avec GitLab CI"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "GitLab CI"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Mise en place de l'intégration continue avec GitLab CI\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "ci-cd",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Mise en place de l'intégration continue"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Mise en place de l'intégration continue\"."
+    },
+    {
+      "skill_id": "javascript",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "JavaScript"
+        },
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "JavaScript 99.1%"
+        },
+        {
+          "source": "repo:covoiturage-front",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "JavaScript 17.1%"
+        }
+      ],
+      "reason": "Concrete work: covoiturage-api repo language \"JavaScript 99.1%\"; covoiturage-front repo language \"JavaScript 17.1%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "typescript",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "TypeScript"
+        },
+        {
+          "source": "repo:taches-temps-reel",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "TypeScript 59.8%"
+        },
+        {
+          "source": "repo:nest",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "forked_repo",
+          "where": "TypeScript 100.0%"
+        },
+        {
+          "source": "repo:taches-temps-reel",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: typescript"
+        }
+      ],
+      "reason": "Concrete work: taches-temps-reel repo language \"TypeScript 59.8%\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    },
+    {
+      "skill_id": "agile",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "méthodes agiles"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"méthodes agiles\"), no concrete work."
+    },
+    {
+      "skill_id": "jest",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:covoiturage-api",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: jest"
+        }
+      ],
+      "reason": "Only weak evidence: covoiturage-api repo dependency \"package.json: jest\" [dependency_only]."
+    },
+    {
+      "skill_id": "css",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:covoiturage-front",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "CSS 6.2%"
+        }
+      ],
+      "reason": "Only weak evidence: covoiturage-front repo language \"CSS 6.2%\" [language_share_low]."
+    }
+  ]
+}

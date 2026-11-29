@@ -1,0 +1,256 @@
+{
+  "profile_id": "p11",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "testing",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Looking for a junior QA automation engineer role"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "QA intern, e-commerce start-up"
+        },
+        {
+          "source": "repo:shop-e2e-tests",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "topic testing"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"QA intern, e-commerce start-up\"."
+    },
+    {
+      "skill_id": "test-automation",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Automated regression tests for the checkout flow with Cypress"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Final project: automated testing of a web shop"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Automated regression tests for the checkout flow with Cypress\"."
+    },
+    {
+      "skill_id": "cypress",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Automated regression tests ... with Cypress"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Cypress"
+        },
+        {
+          "source": "repo:shop-e2e-tests",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: cypress"
+        },
+        {
+          "source": "repo:shop-e2e-tests",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Cypress end-to-end tests; topic cypress"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Automated regression tests ... with Cypress\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "python",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Wrote API tests in Python with pytest"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Wrote API tests in Python with pytest\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "pytest",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Wrote API tests in Python with pytest"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "pytest"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Wrote API tests in Python with pytest\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "jira",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Reported and tracked bugs in Jira"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Jira"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Reported and tracked bugs in Jira\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "javascript",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "JavaScript"
+        },
+        {
+          "source": "repo:shop-e2e-tests",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "JavaScript 97.0%"
+        }
+      ],
+      "reason": "Concrete work: shop-e2e-tests repo language \"JavaScript 97.0%\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "selenium",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Selenium"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Selenium\"), no concrete work."
+    },
+    {
+      "skill_id": "postman",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Postman"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Postman\"), no concrete work."
+    },
+    {
+      "skill_id": "sql",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "SQL basics"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"SQL basics\"), no concrete work."
+    },
+    {
+      "skill_id": "agile",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Agile"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Agile\"), no concrete work."
+    },
+    {
+      "skill_id": "html",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:shop-e2e-tests",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "HTML 3.0%"
+        }
+      ],
+      "reason": "Only weak evidence: shop-e2e-tests repo language \"HTML 3.0%\" [language_share_low]."
+    }
+  ]
+}

@@ -22,7 +22,7 @@ Plain-language meanings of the terms used in this repo. Add a term whenever some
 - **Confidence**: how sure we are about a skill's status, on the scale defined in the evidence model.
 - **Taxonomy**: our list of skills, with their other names and which skill belongs under which.
 - **Alias**: another name for the same skill ("Postgres" for PostgreSQL).
-- **Ground truth / labels**: the correct answers written by people for the test profiles. Systems are scored against them.
+- **Ground truth / labels**: the correct answers for the test profiles, written by Claude Code from the evidence model (D-036). Systems are scored against them.
 - **System A / B / C**: the three versions we compare. A: fixed rules, no AI. B: one AI agent. C: several specialized agents with an orchestrator.
 
 ## AI and agents

@@ -1,0 +1,308 @@
+{
+  "profile_id": "p06",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "artificial-intelligence",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Master's student in Artificial Intelligence"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "MSc Artificial Intelligence"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"Master's student in Artificial Intelligence\" [education_only]; CV education \"MSc Artificial Intelligence\" [education_only]."
+    },
+    {
+      "skill_id": "deep-learning",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "looking for ... an internship in deep learning"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Deep Learning"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"looking for ... an internship in deep learning\" [wants_to_learn]; CV education \"Courses: Deep Learning\" [education_only]."
+    },
+    {
+      "skill_id": "pytorch",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Image segmentation: trained a U-Net in PyTorch"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "PyTorch"
+        },
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: torch"
+        },
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "with Hugging Face Transformers and PyTorch"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Image segmentation: trained a U-Net in PyTorch\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "hugging-face",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Text classification: fine-tuned a BERT model with Hugging Face Transformers"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Hugging Face Transformers"
+        },
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: transformers"
+        },
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Hugging Face Transformers"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Text classification: fine-tuned a BERT model with Hugging Face Transformers\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "computer-vision",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Computer Vision"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Computer Vision\" [education_only]."
+    },
+    {
+      "skill_id": "nlp",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Natural Language Processing"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Natural Language Processing\" [education_only]."
+    },
+    {
+      "skill_id": "reinforcement-learning",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Reinforcement Learning"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Reinforcement Learning\" [education_only]."
+    },
+    {
+      "skill_id": "python",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python"
+        },
+        {
+          "source": "repo:pytorch-examples",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "forked_repo",
+          "where": "Python 98.1%"
+        },
+        {
+          "source": "repo:transformers",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "forked_repo",
+          "where": "Python 100.0%"
+        },
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Python 8.2%"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Python\"), no concrete work. Two repos are forks and the owned one is mostly notebooks (Python under 10 %)."
+    },
+    {
+      "skill_id": "tensorflow",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "TensorFlow"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"TensorFlow\"), no concrete work."
+    },
+    {
+      "skill_id": "numpy",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "NumPy"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"NumPy\"), no concrete work."
+    },
+    {
+      "skill_id": "opencv",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "OpenCV"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"OpenCV\"), no concrete work."
+    },
+    {
+      "skill_id": "docker",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Familiar with Docker and MLflow"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Familiar with Docker and MLflow\"), no concrete work. In a skills list, 'familiar with' still names the skill as one the person has (section 3.2)."
+    },
+    {
+      "skill_id": "jupyter",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Jupyter Notebook 91.8%"
+        }
+      ],
+      "reason": "Concrete work: review-classifier repo language \"Jupyter Notebook 91.8%\"."
+    },
+    {
+      "skill_id": "bash",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:pytorch-examples",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "forked_repo",
+          "where": "Shell 1.9%"
+        }
+      ],
+      "reason": "Only weak evidence: pytorch-examples repo language \"Shell 1.9%\" [forked_repo]."
+    },
+    {
+      "skill_id": "scikit-learn",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:review-classifier",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: scikit-learn"
+        }
+      ],
+      "reason": "Only weak evidence: review-classifier repo dependency \"requirements.txt: scikit-learn\" [dependency_only]."
+    }
+  ]
+}

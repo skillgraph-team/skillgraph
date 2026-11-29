@@ -1,0 +1,309 @@
+{
+  "profile_id": "p13",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "big-data",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Étudiante en master Big Data"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Master Big Data"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"Étudiante en master Big Data\" [education_only]; CV education \"Master Big Data\" [education_only]."
+    },
+    {
+      "skill_id": "data-engineering",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Je recherche un stage ... en data engineering"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Stagiaire data engineer, banque"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Stagiaire data engineer, banque\"."
+    },
+    {
+      "skill_id": "airflow",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "pipelines d'ingestion avec Apache Airflow et Python"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Apache Airflow"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"pipelines d'ingestion avec Apache Airflow et Python\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "python",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "pipelines d'ingestion avec Apache Airflow et Python"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"pipelines d'ingestion avec Apache Airflow et Python\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "apache-spark",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Traitement ... avec Apache Spark (PySpark)"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Apache Spark"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Traitement ... avec Apache Spark (PySpark)\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "sql",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Écriture de requêtes SQL complexes"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "SQL"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Écriture de requêtes SQL complexes\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "postgresql",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "sur un entrepôt de données PostgreSQL"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "PostgreSQL"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"sur un entrepôt de données PostgreSQL\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "data-warehousing",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "requêtes SQL complexes sur un entrepôt de données"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"requêtes SQL complexes sur un entrepôt de données\"."
+    },
+    {
+      "skill_id": "pandas",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Tableau de bord des transports : nettoyage avec pandas"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "pandas"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Tableau de bord des transports : nettoyage avec pandas\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "power-bi",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Tableau de bord des transports : visualisation dans Power BI"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Power BI"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Tableau de bord des transports : visualisation dans Power BI\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "data-visualization",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Tableau de bord des transports : visualisation dans Power BI"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Tableau de bord des transports : visualisation dans Power BI\"."
+    },
+    {
+      "skill_id": "databases",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules : Bases de données"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules : Bases de données\" [education_only]."
+    },
+    {
+      "skill_id": "statistics",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules : Statistiques"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules : Statistiques\" [education_only]."
+    },
+    {
+      "skill_id": "scala",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Scala"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Scala\"), no concrete work."
+    },
+    {
+      "skill_id": "hadoop",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Hadoop"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Hadoop\"), no concrete work."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    }
+  ]
+}

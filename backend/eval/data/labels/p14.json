@@ -1,0 +1,139 @@
+{
+  "profile_id": "p14",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "networking",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "BTS SIO option SISR (... systèmes et réseaux)"
+        },
+        {
+          "source": "cv",
+          "type": "certificate",
+          "judgement": "supports",
+          "reason_code": "certificate_match",
+          "where": "Cisco CCNA 1 (Introduction aux réseaux)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV certificate \"Cisco CCNA 1 (Introduction aux réseaux)\"), no concrete work."
+    },
+    {
+      "skill_id": "it-support",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Alternant technicien support"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Alternant technicien support\"."
+    },
+    {
+      "skill_id": "windows-administration",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "gestion des comptes dans Active Directory"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Windows Server, Active Directory"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"gestion des comptes dans Active Directory\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "cisco",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Configuration de switchs Cisco et de VLAN"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Cisco"
+        },
+        {
+          "source": "cv",
+          "type": "certificate",
+          "judgement": "supports",
+          "reason_code": "certificate_match",
+          "where": "Certification : Cisco CCNA 1"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Configuration de switchs Cisco et de VLAN\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "tcp-ip",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "TCP/IP"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"TCP/IP\"), no concrete work."
+    },
+    {
+      "skill_id": "linux",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Linux (Debian)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Linux (Debian)\"), no concrete work."
+    },
+    {
+      "skill_id": "python",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "notions de Python"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"notions de Python\"), no concrete work."
+    }
+  ]
+}

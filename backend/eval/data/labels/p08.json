@@ -1,0 +1,204 @@
+{
+  "profile_id": "p08",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "mobile-development",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "passionate about mobile apps. Looking for a mobile development internship"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"passionate about mobile apps. Looking for a mobile development internship\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "flutter",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Campus events app: cross-platform app in Flutter"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Flutter"
+        },
+        {
+          "source": "repo:campus-events",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "A Flutter app; topic flutter"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Campus events app: cross-platform app in Flutter\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "dart",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Campus events app: Flutter (Dart)"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Dart"
+        },
+        {
+          "source": "repo:campus-events",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Dart 99.2%"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Campus events app: Flutter (Dart)\"; campus-events repo language \"Dart 99.2%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "firebase",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Campus events app: Firebase authentication and Cloud Firestore"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Firebase"
+        },
+        {
+          "source": "repo:campus-events",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Firebase Auth and Cloud Firestore; topic firebase"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Campus events app: Firebase authentication and Cloud Firestore\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "android",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Expense splitter: Small Android app"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Course: Android Development with Kotlin"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Expense splitter: Small Android app\"."
+    },
+    {
+      "skill_id": "kotlin",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Kotlin"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Course: Android Development with Kotlin"
+        },
+        {
+          "source": "repo:campus-events",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Kotlin 0.2%"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Kotlin\"), no concrete work. The Android project doesn't say it was written in Kotlin."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    },
+    {
+      "skill_id": "ui-ux-design",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "UI design"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"UI design\"), no concrete work."
+    },
+    {
+      "skill_id": "swift",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:campus-events",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Swift 0.6%"
+        }
+      ],
+      "reason": "Only weak evidence: campus-events repo language \"Swift 0.6%\" [language_share_low]."
+    }
+  ]
+}

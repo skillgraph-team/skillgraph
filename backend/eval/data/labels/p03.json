@@ -1,0 +1,400 @@
+{
+  "profile_id": "p03",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "frontend-development",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "supports",
+          "reason_code": "named_in_summary",
+          "where": "Front-end developer, graduate of a ... bootcamp"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV summary \"Front-end developer, graduate of a ... bootcamp\"), no concrete work. 'Front-end developer' describes what the person is, so it is a claim, not only a wish."
+    },
+    {
+      "skill_id": "web-development",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "graduate of a 6-month web development bootcamp"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"graduate of a 6-month web development bootcamp\" [education_only]."
+    },
+    {
+      "skill_id": "react",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Portfolio site: built with React"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Recipe finder: React app"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "React"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: react"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "built with React; topic react"
+        },
+        {
+          "source": "repo:recipe-finder",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "A React app"
+        },
+        {
+          "source": "repo:booking-app-front",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "React front end"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Portfolio site: built with React\"; CV project \"Recipe finder: React app\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "typescript",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Portfolio site: React, TypeScript and Tailwind CSS"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "TypeScript"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "TypeScript 83.9%"
+        },
+        {
+          "source": "repo:recipe-finder",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "TypeScript 79.7%"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: typescript"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Portfolio site: React, TypeScript and Tailwind CSS\"; portfolio repo language \"TypeScript 83.9%\"; recipe-finder repo language \"TypeScript 79.7%\". 4 independent supporting links."
+    },
+    {
+      "skill_id": "tailwind-css",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Portfolio site: ... Tailwind CSS"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Tailwind CSS"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: tailwindcss"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Tailwind CSS; topic tailwindcss"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Portfolio site: ... Tailwind CSS\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "jest",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Recipe finder: unit tests with Jest"
+        },
+        {
+          "source": "repo:recipe-finder",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "package.json: jest"
+        },
+        {
+          "source": "repo:recipe-finder",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Jest with React Testing Library"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Recipe finder: unit tests with Jest\"."
+    },
+    {
+      "skill_id": "unit-testing",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Recipe finder: unit tests with Jest and React Testing Library"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Recipe finder: unit tests with Jest and React Testing Library\"."
+    },
+    {
+      "skill_id": "node.js",
+      "status": "claimed",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "weak",
+          "reason_code": "vague_mention",
+          "where": "a classmate who wrote the Node.js back end"
+        }
+      ],
+      "reason": "Only a vague mention (CV project \"a classmate who wrote the Node.js back end\"), still the person's claim. The person says a classmate did this; the evidence model still makes a vague project mention a claim (section 4), so it is claimed · low."
+    },
+    {
+      "skill_id": "figma",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Graphic designer: UI mockups in Figma"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Figma"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Graphic designer: UI mockups in Figma\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "ui-ux-design",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Graphic designer: Created brand identities and UI mockups"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Graphic designer: Created brand identities and UI mockups\"."
+    },
+    {
+      "skill_id": "html",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "HTML"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "HTML 3.5%"
+        },
+        {
+          "source": "repo:recipe-finder",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "HTML 3.0%"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"HTML\"), no concrete work."
+    },
+    {
+      "skill_id": "css",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "CSS"
+        },
+        {
+          "source": "repo:portfolio",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "CSS 12.5%"
+        },
+        {
+          "source": "repo:recipe-finder",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "CSS 17.4%"
+        },
+        {
+          "source": "repo:booking-app-front",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "CSS 14.5%"
+        }
+      ],
+      "reason": "Concrete work: portfolio repo language \"CSS 12.5%\"; recipe-finder repo language \"CSS 17.4%\"; booking-app-front repo language \"CSS 14.5%\". 4 independent supporting links."
+    },
+    {
+      "skill_id": "javascript",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "JavaScript"
+        },
+        {
+          "source": "repo:booking-app-front",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "JavaScript 85.5%"
+        }
+      ],
+      "reason": "Concrete work: booking-app-front repo language \"JavaScript 85.5%\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    },
+    {
+      "skill_id": "responsive-design",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "responsive design"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"responsive design\"), no concrete work."
+    },
+    {
+      "skill_id": "accessibility",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "accessibility basics"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"accessibility basics\"), no concrete work."
+    }
+  ]
+}

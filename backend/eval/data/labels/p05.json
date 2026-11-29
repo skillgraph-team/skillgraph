@@ -1,0 +1,325 @@
+{
+  "profile_id": "p05",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "java",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "supports",
+          "reason_code": "named_in_summary",
+          "where": "one year of experience building Java back-end services"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Developed REST endpoints in Java with Spring Boot"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Java"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Developed REST endpoints in Java with Spring Boot\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "spring-boot",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Developed REST endpoints in Java with Spring Boot"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Spring Boot"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Developed REST endpoints in Java with Spring Boot\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "rest-api",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Developed REST endpoints"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Developed REST endpoints\"."
+    },
+    {
+      "skill_id": "postgresql",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Wrote database migrations and queries for PostgreSQL"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "PostgreSQL"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Wrote database migrations and queries for PostgreSQL\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "junit",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "integration tests with JUnit and Testcontainers"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "JUnit"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"integration tests with JUnit and Testcontainers\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "unit-testing",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "added unit tests with JUnit"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"added unit tests with JUnit\"."
+    },
+    {
+      "skill_id": "docker",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Containerized two services with Docker"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Docker"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Containerized two services with Docker\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "containerization",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Containerized two services with Docker"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Containerized two services with Docker\"."
+    },
+    {
+      "skill_id": "code-review",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "took part in code reviews on GitLab"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"took part in code reviews on GitLab\"."
+    },
+    {
+      "skill_id": "gitlab",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "took part in code reviews on GitLab"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"took part in code reviews on GitLab\"."
+    },
+    {
+      "skill_id": "kafka",
+      "status": "claimed",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "weak",
+          "reason_code": "vague_mention",
+          "where": "Exposure to Kafka and Kubernetes"
+        }
+      ],
+      "reason": "Only a vague mention (CV experience \"Exposure to Kafka and Kubernetes\"), still the person's claim."
+    },
+    {
+      "skill_id": "kubernetes",
+      "status": "claimed",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "weak",
+          "reason_code": "vague_mention",
+          "where": "Exposure to Kafka and Kubernetes"
+        }
+      ],
+      "reason": "Only a vague mention (CV experience \"Exposure to Kafka and Kubernetes\"), still the person's claim."
+    },
+    {
+      "skill_id": "sql",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "SQL"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"SQL\"), no concrete work."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    },
+    {
+      "skill_id": "agile",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Agile/Scrum"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Agile/Scrum\"), no concrete work."
+    },
+    {
+      "skill_id": "scrum",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Agile/Scrum"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Agile/Scrum\"), no concrete work."
+    },
+    {
+      "skill_id": "software-engineering",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "supports",
+          "reason_code": "named_in_summary",
+          "where": "Software engineer (BSc 2025)"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "BSc Software Engineering"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV summary \"Software engineer (BSc 2025)\"), no concrete work."
+    },
+    {
+      "skill_id": "backend-development",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "supports",
+          "reason_code": "named_in_summary",
+          "where": "experience building Java back-end services"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV summary \"experience building Java back-end services\"), no concrete work."
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "profile_id": "p09",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "cybersecurity",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "student in Computer Science with a focus on cybersecurity"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"student in Computer Science with a focus on cybersecurity\" [education_only]."
+    },
+    {
+      "skill_id": "penetration-testing",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Looking for an internship in a ... penetration testing team"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"Looking for an internship in a ... penetration testing team\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "cryptography",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Capture The Flag: solved web and cryptography challenges"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Capture The Flag: solved web and cryptography challenges\"."
+    },
+    {
+      "skill_id": "python",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "CTF: wrote Python scripts to automate brute-force and decoding"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Port scanner: TCP port scanner in Python"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python"
+        },
+        {
+          "source": "repo:ctf-tools",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Python 93.4%"
+        },
+        {
+          "source": "repo:ctf-tools",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Small Python scripts"
+        }
+      ],
+      "reason": "Concrete work: CV project \"CTF: wrote Python scripts to automate brute-force and decoding\"; CV project \"Port scanner: TCP port scanner in Python\"; ctf-tools repo language \"Python 93.4%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "tcp-ip",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Port scanner: multithreaded TCP port scanner"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Port scanner: multithreaded TCP port scanner\"."
+    },
+    {
+      "skill_id": "it-support",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Volunteer, university IT helpdesk"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Volunteer, university IT helpdesk\"."
+    },
+    {
+      "skill_id": "linux",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Linux"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Linux\"), no concrete work."
+    },
+    {
+      "skill_id": "wireshark",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Wireshark"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Wireshark\"), no concrete work."
+    },
+    {
+      "skill_id": "networking",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "networking fundamentals"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"networking fundamentals\"), no concrete work."
+    },
+    {
+      "skill_id": "siem",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Familiar with Metasploit and Splunk"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Familiar with Metasploit and Splunk\"), no concrete work. Splunk is a SIEM tool; 'familiar with' in a skills list still names it."
+    },
+    {
+      "skill_id": "rust",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Currently learning Rust"
+        }
+      ],
+      "reason": "Only weak evidence: CV skills list \"Currently learning Rust\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "bash",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:ctf-tools",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Shell 6.6%"
+        }
+      ],
+      "reason": "Only weak evidence: ctf-tools repo language \"Shell 6.6%\" [language_share_low]."
+    }
+  ]
+}

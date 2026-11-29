@@ -1731,6 +1731,29 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/eval/opportunities.py`, `tests/eval/test_opportunities.py`.
 - **Watch out:** the relevance labels are answer-key data like `eval/data/labels/`, but they sit outside that protected folder. Treat them the same way: change them only with a reason, never to raise a score.
 
+### M1.6 · Labeling guide and correct answers
+
+#### T-239 · Every skill the evidence names gets a label, weak ones included; inferred-only skills get none
+- **What:** a profile is labeled with every skill-list skill named anywhere in its evidence, plus GitHub languages that are skills. Weakly named ones (course names, "want to learn", dependencies) are labeled unverified · low. Skills only inferred from others are not labeled. The evaluation (M4.7) should leave a system's inferred-only skills out of scoring rather than count them as wrong.
+- **Why:** "named" is a test anyone can repeat. Inferred skills depend on which relations a system knows, so no single answer is right.
+- **Where:** `docs/design/labeling-guide.md` sections 1 and 4.
+
+#### T-240 · Labels store their judged links; a test recomputes status and confidence with the app's rules
+- **What:** each label lists one link per (source, type), with judgement and reason code, plus the status, confidence and a one-line reason. `tests/eval/test_labels.py` recomputes status and confidence with `app/skills/status_rules.compute` and re-checks repo-language links against the profile's shares (10 % / owned / not a fork).
+- **Why:** D-036 asks for labels from the evidence model alone, and the model says to read status off the rules, not to judge it by feel. Storing the links makes every label checkable, and lets a later slice score link judgements too.
+- **Where:** `backend/eval/labels.py`, `backend/eval/data/labels/`, `tests/eval/test_labels.py`.
+- **Watch out:** the test uses the same rule code as System A. If `status_rules` had a bug, labels and System A would share it. The rules have their own tests from the evidence model's worked examples (M4.4).
+
+#### T-241 · Judgement calls the evidence model leaves open, decided once in the guide
+- **What:** a role the person is looking for is a wish (`weak`, `wants_to_learn`). A role they say they are ("Front-end developer") is a summary claim. A degree or field of study is education, wherever it's written. A job title in the experience section is concrete work. "Familiar with" / "notions de" in a skills list is a claim. Spoken languages are skills-list claims. The full table is in the guide.
+- **Why:** each case could go either way, and an answer key needs one rule applied everywhere.
+- **Where:** `docs/design/labeling-guide.md` section 3.
+
+#### T-242 · The labels follow the evidence model even where it gives an odd answer (p03 Node.js)
+- **What:** "a classmate who wrote the Node.js back end" is a weak project mention, so the rules make Node.js claimed · low, though the person says they didn't do it. The label follows the model and its reason says why.
+- **Why:** the evidence model is a contract (D-006): labels mustn't quietly differ from it. Fixing the case (for example, a reason code for "someone else's work" that doesn't make a claim) is a contract change for its owner.
+- **Where:** `backend/eval/data/labels/p03.json`, `docs/design/labeling-guide.md` section 3.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

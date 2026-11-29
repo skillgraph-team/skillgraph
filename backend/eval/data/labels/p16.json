@@ -1,0 +1,190 @@
+{
+  "profile_id": "p16",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "game-development",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "passionnée par le jeu vidéo. Je recherche un stage en développement de jeux"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"passionnée par le jeu vidéo. Je recherche un stage en développement de jeux\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "c#",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Jeu de plateforme 2D : ... en C# avec Unity"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Prototype de jeu de cartes : logique de jeu en C#"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "C#"
+        },
+        {
+          "source": "repo:jam-platformer",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "C# 90.1%"
+        },
+        {
+          "source": "repo:jam-platformer",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Code en C#"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Jeu de plateforme 2D : ... en C# avec Unity\"; CV project \"Prototype de jeu de cartes : logique de jeu en C#\"; jam-platformer repo language \"C# 90.1%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "unity",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Jeu de plateforme 2D : ... avec Unity"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Unity"
+        },
+        {
+          "source": "repo:jam-platformer",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "avec Unity; topic unity"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Jeu de plateforme 2D : ... avec Unity\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "c++",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "C++"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Cours : Programmation C++"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"C++\"), no concrete work."
+    },
+    {
+      "skill_id": "programming",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Cours : Programmation C++"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Cours : Programmation C++\" [education_only]."
+    },
+    {
+      "skill_id": "data-structures",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Cours : Algorithmique"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Cours : Algorithmique\" [education_only]."
+    },
+    {
+      "skill_id": "git",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Git"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Git\"), no concrete work."
+    },
+    {
+      "skill_id": "github",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "GitHub"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"GitHub\"), no concrete work."
+    },
+    {
+      "skill_id": "unreal-engine",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Envie d'apprendre Unreal Engine"
+        }
+      ],
+      "reason": "Only weak evidence: CV skills list \"Envie d'apprendre Unreal Engine\" [wants_to_learn]."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "profile_id": "p10",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "embedded-systems",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "looking for an embedded software internship"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"looking for an embedded software internship\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "arduino",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Line-following robot: programmed an Arduino in C++"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Arduino"
+        },
+        {
+          "source": "repo:line-robot",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Arduino code"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Line-following robot: programmed an Arduino in C++\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "c++",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Line-following robot: programmed an Arduino in C++"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "C++"
+        },
+        {
+          "source": "repo:line-robot",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "C++ 85.4%"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Line-following robot: programmed an Arduino in C++\"; line-robot repo language \"C++ 85.4%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "c",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Weather station: STM32 microcontroller in C"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "C"
+        },
+        {
+          "source": "repo:line-robot",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "C 14.6%"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Weather station: STM32 microcontroller in C\"; line-robot repo language \"C 14.6%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "matlab",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "MATLAB"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"MATLAB\"), no concrete work."
+    }
+  ]
+}

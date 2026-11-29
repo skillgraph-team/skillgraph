@@ -1,0 +1,386 @@
+{
+  "profile_id": "p02",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "data-analysis",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "seeking an internship in data analysis"
+        },
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Data analyst intern, regional retail company"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Data analyst intern, regional retail company\"."
+    },
+    {
+      "skill_id": "machine-learning",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "seeking an internship in ... machine learning"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "topic machine-learning"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"seeking an internship in ... machine learning\" [wants_to_learn]; churn-prediction repo README \"topic machine-learning\" [readme_only]."
+    },
+    {
+      "skill_id": "data-science",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Master's student in Data Science"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "MSc Data Science"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"Master's student in Data Science\" [education_only]; CV education \"MSc Data Science\" [education_only]."
+    },
+    {
+      "skill_id": "pandas",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Cleaned and merged two years of sales data with pandas"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python (pandas, ...)"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: pandas"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Notebooks use pandas"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Cleaned and merged two years of sales data with pandas\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "sql",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "wrote SQL queries to build weekly reports"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "SQL"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"wrote SQL queries to build weekly reports\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "scikit-learn",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Trained a scikit-learn random forest to forecast store demand"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python (... scikit-learn ...)"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: scikit-learn"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Notebooks use ... scikit-learn"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Trained a scikit-learn random forest to forecast store demand\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "power-bi",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Presented results to the sales team with Power BI dashboards"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Power BI"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Presented results to the sales team with Power BI dashboards\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "xgboost",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Customer churn prediction: gradient boosting (XGBoost)"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: xgboost"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "logistic regression and XGBoost; topic xgboost"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Customer churn prediction: gradient boosting (XGBoost)\"."
+    },
+    {
+      "skill_id": "jupyter",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Customer churn prediction ... in Jupyter notebooks"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Jupyter Notebook 98.5%"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: jupyter"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Customer churn prediction ... in Jupyter notebooks\"; churn-prediction repo language \"Jupyter Notebook 98.5%\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "python",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python (pandas, NumPy, scikit-learn, Matplotlib)"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Python 1.5%"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Python (pandas, NumPy, scikit-learn, Matplotlib)\"), no concrete work. The internship names pandas and SQL, not Python, so Python itself has no concrete work."
+    },
+    {
+      "skill_id": "numpy",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python (... NumPy ...)"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: numpy"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Python (... NumPy ...)\"), no concrete work."
+    },
+    {
+      "skill_id": "matplotlib",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python (... Matplotlib)"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_dependency",
+          "judgement": "weak",
+          "reason_code": "dependency_only",
+          "where": "requirements.txt: matplotlib"
+        },
+        {
+          "source": "repo:churn-prediction",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Notebooks use ... Matplotlib"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Python (... Matplotlib)\"), no concrete work."
+    },
+    {
+      "skill_id": "r",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "R"
+        },
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Statistics with R"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"R\"), no concrete work."
+    },
+    {
+      "skill_id": "statistics",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Courses: Statistics with R"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Courses: Statistics with R\" [education_only]."
+    },
+    {
+      "skill_id": "excel",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Excel"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Excel\"), no concrete work."
+    },
+    {
+      "skill_id": "apache-spark",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Interested in learning Spark"
+        }
+      ],
+      "reason": "Only weak evidence: CV skills list \"Interested in learning Spark\" [wants_to_learn]."
+    }
+  ]
+}

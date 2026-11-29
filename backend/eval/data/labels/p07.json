@@ -1,0 +1,409 @@
+{
+  "profile_id": "p07",
+  "labeled_by": "claude-code",
+  "skills": [
+    {
+      "skill_id": "networking",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Network and Cloud Engineering student"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "networking (TCP/IP, DNS)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"networking (TCP/IP, DNS)\"), no concrete work."
+    },
+    {
+      "skill_id": "cloud-computing",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Network and Cloud Engineering student"
+        },
+        {
+          "source": "cv",
+          "type": "certificate",
+          "judgement": "supports",
+          "reason_code": "certificate_match",
+          "where": "AWS Certified Cloud Practitioner"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV certificate \"AWS Certified Cloud Practitioner\"), no concrete work."
+    },
+    {
+      "skill_id": "devops",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_summary",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "looking for a DevOps or cloud internship"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "topic devops"
+        }
+      ],
+      "reason": "Only weak evidence: CV summary \"looking for a DevOps or cloud internship\" [wants_to_learn]; homelab-infra repo README \"topic devops\" [readme_only]."
+    },
+    {
+      "skill_id": "aws",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "certificate",
+          "judgement": "supports",
+          "reason_code": "certificate_match",
+          "where": "AWS Certified Cloud Practitioner"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Homelab: deployed a small web app on AWS EC2"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "AWS"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "on AWS; topic aws"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Homelab: deployed a small web app on AWS EC2\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "ec2",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Homelab: deployed a small web app on AWS EC2"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "creates an EC2 instance"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Homelab: deployed a small web app on AWS EC2\"."
+    },
+    {
+      "skill_id": "terraform",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Homelab: ... with Terraform"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Terraform"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "HCL 84.0%"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Terraform code; topic terraform"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Homelab: ... with Terraform\"; homelab-infra repo language \"HCL 84.0%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "nginx",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Homelab: set up Nginx as a reverse proxy"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Nginx"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Nginx config"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Homelab: set up Nginx as a reverse proxy\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "github-actions",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Homelab: automated deployments with GitHub Actions"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "GitHub Actions"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "a GitHub Actions workflow"
+        }
+      ],
+      "reason": "Concrete work: CV project \"Homelab: automated deployments with GitHub Actions\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "docker",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "CI pipeline: wrote a Dockerfile ... pushes the image to a registry"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Docker"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_language",
+          "judgement": "weak",
+          "reason_code": "language_share_low",
+          "where": "Dockerfile 2.4%"
+        }
+      ],
+      "reason": "Concrete work: CV project \"CI pipeline: wrote a Dockerfile ... pushes the image to a registry\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "ci-cd",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "CI pipeline for a student project"
+        }
+      ],
+      "reason": "Concrete work: CV project \"CI pipeline for a student project\"."
+    },
+    {
+      "skill_id": "bash",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Wrote Bash scripts to automate user account creation"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Bash"
+        },
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_language",
+          "judgement": "supports",
+          "reason_code": "language_share_ok",
+          "where": "Shell 13.6%"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Wrote Bash scripts to automate user account creation\"; homelab-infra repo language \"Shell 13.6%\". 3 independent supporting links."
+    },
+    {
+      "skill_id": "linux",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "automate user account creation on Linux servers"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Linux"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"automate user account creation on Linux servers\". 2 independent supporting links."
+    },
+    {
+      "skill_id": "monitoring",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Monitored servers with Zabbix"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Monitored servers with Zabbix\"."
+    },
+    {
+      "skill_id": "it-support",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "IT support intern, municipal IT department"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"IT support intern, municipal IT department\"."
+    },
+    {
+      "skill_id": "kubernetes",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Kubernetes"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Kubernetes\"), no concrete work."
+    },
+    {
+      "skill_id": "python",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Python"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"Python\"), no concrete work."
+    },
+    {
+      "skill_id": "tcp-ip",
+      "status": "claimed",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "networking (TCP/IP, DNS)"
+        }
+      ],
+      "reason": "Named as a skill the person has (CV skills list \"networking (TCP/IP, DNS)\"), no concrete work."
+    },
+    {
+      "skill_id": "s3",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:homelab-infra",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "an S3 bucket"
+        }
+      ],
+      "reason": "Only weak evidence: homelab-infra repo README \"an S3 bucket\" [readme_only]."
+    }
+  ]
+}
