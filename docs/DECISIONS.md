@@ -1754,6 +1754,36 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** the evidence model is a contract (D-006): labels mustn't quietly differ from it. Fixing the case (for example, a reason code for "someone else's work" that doesn't make a claim) is a contract change for its owner.
 - **Where:** `backend/eval/data/labels/p03.json`, `docs/design/labeling-guide.md` section 3.
 
+#### T-243 · One correction round on the labels after the first baseline run, disclosed
+- **What:** after System A's first run (M4.7), every skill it gave that the labels lacked was checked against the guide. **10 changes, all omissions the guide's rules already called for:** p02 cloud computing ("cloud data platforms", wants to learn); p03 backend development (classmate's back end, like Node.js); p03 frontend development (the team project "Built the front end", which makes it demonstrated · high); p04 programming (the "Programming:" line in the skills list); p05 databases ("Wrote database migrations"); p09 Windows administration ("Exposure to … Active Directory"); p10 operating systems (the RTOS course); p12 databases (README); p16 programming ("programmation des déplacements"); p17 Hibernate ("Spring Data JPA", an alias in the skill list). Kept as **System A's errors**: "API design" from the "API" in "REST API" (3 profiles), "identity and access management" from "authentication" (3), cloud computing from "Cloud Firestore", software testing from "React Testing Library", .NET from "U-Net", Tableau from « tableau de bord », UI design from "UI Toolkit". The guide gained one sentence saying a product name or part of another skill's name doesn't name a skill, which is the reason those stay errors.
+- **Why:** a missed label would wrongly count against every system that finds it. Checking only what one system found favors that system a little, which is why the list is written out. Labels change only where the existing rules already said so.
+- **Where:** `backend/eval/data/labels/`, `docs/design/labeling-guide.md` section 1.
+- **Watch out:** the M9 write-up should mention this round next to D-036's note. When Systems B and C are scored, check their extra skills the same way and record any change here.
+
+### M4.7 · First evaluation script
+
+#### T-244 · System A runs on the profiles without a database, with the app's own functions
+- **What:** `eval/baseline.py` does what `build_profile` does, on a profile's data instead of saved sources: `find_in_cv`, `find_in_repo`, `judge`, `compute`. The CV is one source and each repo another. The skill index comes from the CSV files (`SkillIndex.from_csv`), and "today" is fixed (`EVAL_DATE`), so runs are repeatable.
+- **Why:** the eval runs offline in a second and needs no Postgres. Calling the same functions means the score is System A's.
+- **Where:** `backend/eval/baseline.py`.
+- **Watch out:** the ~15-line loop that turns findings into links repeats the one in `app/services/skill_profile.py`. If `build_profile` gains a step (user-added skills, inference), add it here too, or move the loop into `app/skills` so both share it.
+
+#### T-245 · Scoring: micro-averaged precision/recall/F1; status and confidence accuracy on found skills only
+- **What:** per profile, found / wrong / missed skills. Totals add the counts first and then divide, so a profile with many skills weighs more. Status and confidence accuracy are measured on skills both the system and the labels have. Inferred-only skills are left out (T-239). Results are also split by CV language.
+- **Why:** micro-averaging is the usual choice when items (skills) matter more than groups (profiles), and it can't be swung by one tiny profile. Accuracy on found skills keeps detection and grading as separate questions.
+- **Where:** `backend/eval/scoring.py`.
+
+#### T-246 · `python -m eval.run --system <name>` writes JSON and markdown to `eval/results/`; real profiles give totals only
+- **What:** `baseline.json` has every number, per profile and in total, with each profile's missed / wrong / wrong-status skills. `baseline.md` has the same as tables. `--private` scores the real profiles in `eval/data/private/` and writes `<system>-private.*` with totals only. `single` and `multi` are refused ("not available yet") until M8.5 / M9.1. Results files are committed.
+- **Why:** D-013: committed results hold scores only, never anything from a real person. Skill ids of made-up profiles are safe to show and are what you need to see why a score moved.
+- **Where:** `backend/eval/run.py`, `backend/eval/results/`.
+
+#### T-247 · First baseline numbers: skills F1 96 %, status accuracy 76 % (French CVs 62 %)
+- **What:** System A finds the labeled skills well (precision 95 %, recall 96 %), but grades them worse, especially in French: phrases like « Conception de pipelines… », « Traitement de… », « Écriture de requêtes… » start with a noun, not the verb `judge` looks for, so concrete work is read as a vague mention. Other errors: section headings it doesn't know ("Research Projects" read as summary), product names (U-Net → .NET, « tableau de bord » → Tableau), and lines it skips (Interests).
+- **Why:** this is what the baseline is for: a number the agents (System C, M6.6) have to beat, and a list of where the rules fall short.
+- **Where:** `backend/eval/results/baseline.md`.
+- **Watch out:** detection is high partly because the labels and System A use the same skill list and aliases (D-036 note). The interesting comparison is status and confidence.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels
