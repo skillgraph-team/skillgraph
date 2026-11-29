@@ -258,6 +258,21 @@
       "reason": "Named as a skill the person has (CV skills list \"notions de Docker\"), no concrete work. 'Notions de' in a skills list names the skill at a low level; still a claim (section 3.2)."
     },
     {
+      "skill_id": "databases",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "repo:petites-annonces",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "Base de données MySQL"
+        }
+      ],
+      "reason": "Only weak evidence: petites-annonces repo README \"Base de données MySQL\" [readme_only]."
+    },
+    {
       "skill_id": "french",
       "status": "claimed",
       "confidence": "medium",

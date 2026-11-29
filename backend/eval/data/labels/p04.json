@@ -190,9 +190,16 @@
     },
     {
       "skill_id": "programming",
-      "status": "unverified",
-      "confidence": "low",
+      "status": "claimed",
+      "confidence": "medium",
       "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Programming: Java, Python, C"
+        },
         {
           "source": "cv",
           "type": "cv_education",
@@ -201,7 +208,7 @@
           "where": "Courses: Object-Oriented Programming in Java"
         }
       ],
-      "reason": "Only weak evidence: CV education \"Courses: Object-Oriented Programming in Java\" [education_only]."
+      "reason": "Named as a skill the person has (CV skills list \"Programming: Java, Python, C\"), no concrete work."
     },
     {
       "skill_id": "mobile-development",

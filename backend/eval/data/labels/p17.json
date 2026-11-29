@@ -119,6 +119,28 @@
       "reason": "Concrete work: CV experience \"Développement de services REST\"."
     },
     {
+      "skill_id": "hibernate",
+      "status": "demonstrated",
+      "confidence": "high",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "services REST avec Spring Boot et Spring Data JPA"
+        },
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "supports",
+          "reason_code": "named_in_list",
+          "where": "Spring Data JPA"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"services REST avec Spring Boot et Spring Data JPA\". 2 independent supporting links. The skill list names JPA as Hibernate (aliases.csv)."
+    },
+    {
       "skill_id": "junit",
       "status": "demonstrated",
       "confidence": "high",

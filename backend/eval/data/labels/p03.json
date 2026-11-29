@@ -4,8 +4,8 @@
   "skills": [
     {
       "skill_id": "frontend-development",
-      "status": "claimed",
-      "confidence": "medium",
+      "status": "demonstrated",
+      "confidence": "high",
       "links": [
         {
           "source": "cv",
@@ -13,9 +13,23 @@
           "judgement": "supports",
           "reason_code": "named_in_summary",
           "where": "Front-end developer, graduate of a ... bootcamp"
+        },
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Team project: Built the front end of a booking app in React"
+        },
+        {
+          "source": "repo:booking-app-front",
+          "type": "repo_readme",
+          "judgement": "weak",
+          "reason_code": "readme_only",
+          "where": "React front end"
         }
       ],
-      "reason": "Named as a skill the person has (CV summary \"Front-end developer, graduate of a ... bootcamp\"), no concrete work. 'Front-end developer' describes what the person is, so it is a claim, not only a wish."
+      "reason": "Concrete work: CV project \"Team project: Built the front end of a booking app in React\". 2 independent supporting links. 'Front-end developer' describes what the person is, so it is a claim, not only a wish."
     },
     {
       "skill_id": "web-development",
@@ -226,6 +240,21 @@
         }
       ],
       "reason": "Only a vague mention (CV project \"a classmate who wrote the Node.js back end\"), still the person's claim. The person says a classmate did this; the evidence model still makes a vague project mention a claim (section 4), so it is claimed · low."
+    },
+    {
+      "skill_id": "backend-development",
+      "status": "claimed",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "weak",
+          "reason_code": "vague_mention",
+          "where": "a classmate who wrote the Node.js back end"
+        }
+      ],
+      "reason": "Only a vague mention (CV project \"a classmate who wrote the Node.js back end\"), still the person's claim. Same case as Node.js: a vague project mention is a claim under the evidence model."
     },
     {
       "skill_id": "figma",

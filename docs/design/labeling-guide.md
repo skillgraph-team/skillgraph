@@ -11,6 +11,7 @@ A profile gets one label per skill from the skill list (`backend/app/skills/data
 - The skill's name or alias appears in the CV or in a repo's README, topics or dependency files (`aliases.csv` is the dictionary of names; obvious variants count too: "debug" for Debugging, "Containerized" for Containerization).
 - GitHub reports a language for an owned repo or fork that is a skill, directly ("Python") or through `github_languages.csv` ("Blade" → Laravel, "HCL" → Terraform).
 - It's named in any section: skills list, summary, experience, projects, education, certificates, spoken languages, interests.
+- **The words must mean the skill there.** A product name that contains a skill's word doesn't name that skill ("Cloud Firestore" isn't cloud computing, "React Testing Library" isn't software testing, "UI Toolkit" isn't UI design, « tableau de bord » isn't Tableau). Neither does a word that is part of another skill's name: the "API" in "REST API" names REST APIs, not API design. Implementing a login ("JWT authentication") isn't identity and access management.
 
 Not labeled:
 - **Skills that are only inferred** ("Python + REST API + PostgreSQL" → backend development) when nothing names them. The evidence model makes them unverified · low (section 3.3); scoring ignores a system's inferred-only skills rather than counting them as wrong (see 4).

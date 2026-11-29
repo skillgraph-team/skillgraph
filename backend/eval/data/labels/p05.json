@@ -180,6 +180,21 @@
       "reason": "Concrete work: CV experience \"took part in code reviews on GitLab\"."
     },
     {
+      "skill_id": "databases",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Wrote database migrations and queries for PostgreSQL"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Wrote database migrations and queries for PostgreSQL\"."
+    },
+    {
       "skill_id": "gitlab",
       "status": "demonstrated",
       "confidence": "medium",

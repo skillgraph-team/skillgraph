@@ -121,6 +121,21 @@
       "reason": "Concrete work: CV experience \"Volunteer, university IT helpdesk\"."
     },
     {
+      "skill_id": "windows-administration",
+      "status": "claimed",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "weak",
+          "reason_code": "vague_mention",
+          "where": "Exposure to firewall configuration and Active Directory"
+        }
+      ],
+      "reason": "Only a vague mention (CV experience \"Exposure to firewall configuration and Active Directory\"), still the person's claim."
+    },
+    {
       "skill_id": "linux",
       "status": "claimed",
       "confidence": "medium",

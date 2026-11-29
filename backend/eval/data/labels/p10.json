@@ -118,6 +118,21 @@
         }
       ],
       "reason": "Named as a skill the person has (CV skills list \"MATLAB\"), no concrete work."
+    },
+    {
+      "skill_id": "operating-systems",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_education",
+          "judgement": "weak",
+          "reason_code": "education_only",
+          "where": "Modules: Real-Time Operating Systems"
+        }
+      ],
+      "reason": "Only weak evidence: CV education \"Modules: Real-Time Operating Systems\" [education_only]."
     }
   ]
 }

@@ -113,9 +113,16 @@
     },
     {
       "skill_id": "programming",
-      "status": "unverified",
-      "confidence": "low",
+      "status": "demonstrated",
+      "confidence": "medium",
       "links": [
+        {
+          "source": "cv",
+          "type": "cv_project",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Jeu de plateforme 2D : programmation des déplacements, des collisions"
+        },
         {
           "source": "cv",
           "type": "cv_education",
@@ -124,7 +131,7 @@
           "where": "Cours : Programmation C++"
         }
       ],
-      "reason": "Only weak evidence: CV education \"Cours : Programmation C++\" [education_only]."
+      "reason": "Concrete work: CV project \"Jeu de plateforme 2D : programmation des déplacements, des collisions\"."
     },
     {
       "skill_id": "data-structures",

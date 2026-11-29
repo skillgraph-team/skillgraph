@@ -381,6 +381,21 @@
         }
       ],
       "reason": "Only weak evidence: CV skills list \"Interested in learning Spark\" [wants_to_learn]."
+    },
+    {
+      "skill_id": "cloud-computing",
+      "status": "unverified",
+      "confidence": "low",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_skills_list",
+          "judgement": "weak",
+          "reason_code": "wants_to_learn",
+          "where": "Interested in learning ... cloud data platforms"
+        }
+      ],
+      "reason": "Only weak evidence: CV skills list \"Interested in learning ... cloud data platforms\" [wants_to_learn]."
     }
   ]
 }

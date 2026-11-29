@@ -4,7 +4,9 @@ The correct skills, statuses and confidences for every test profile in `../profi
 
 **Who labeled them and how:** Claude Code, following `docs/design/labeling-guide.md` and `docs/design/evidence-model.md`, from the evidence model alone and **before any system was run on the profiles** (D-036). There was no second labeler and no agreement rate. Every label carries its judged links and a one-line reason, so anyone can spot-check it. The same author wrote the rule-based baseline and the agent prompts, and the M9 write-up must say so (D-036).
 
-**Totals:** 17 profiles, 236 labels: 67 demonstrated · high, 44 demonstrated · medium, 77 claimed · medium, 3 claimed · low, 45 unverified · low.
+**Totals:** 17 profiles, 243 labels: 69 demonstrated · high, 46 demonstrated · medium, 77 claimed · medium, 5 claimed · low, 46 unverified · low.
+
+**One correction round (T-243):** after the first baseline run (M4.7), each skill System A found that the labels didn't have was checked against the guide. 10 labels that the guide's rules already called for had been missed, and were added or completed. The other disputed skills were left as System A's errors. No rule was changed to agree with System A, and the 10 changes are listed in T-243.
 
 ## Format
 
