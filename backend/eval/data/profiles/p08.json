@@ -1,0 +1,49 @@
+{
+  "id": "p08",
+  "language": "en",
+  "level": "l3",
+  "focus": "mobile",
+  "evidence": "cv_and_some_github",
+  "about": "Mobile student: Flutter/Dart shown in a repo; Kotlin only from a course; Firebase in project text.",
+  "cv_text": "Candidate P08\nThird-year Computer Science student passionate about mobile apps. Looking for a mobile development internship.\n\nProjects\nCampus events app - Built a cross-platform app in Flutter (Dart) that lists student events, with Firebase authentication and Cloud Firestore.\nExpense splitter - Small Android app for sharing expenses between flatmates, built during the Android Development course.\n\nEducation\nBSc Computer Science (2024 - 2027). Course: Android Development with Kotlin\n\nSkills\nFlutter, Dart, Kotlin, Firebase, Git, UI design\n",
+  "github": {
+    "username": "skillgraph-fake-p08",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p08/campus-events",
+        "owner": "skillgraph-fake-p08",
+        "html_url": "https://github.com/skillgraph-fake-p08/campus-events",
+        "description": "Flutter app listing campus events",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-06-28T10:00:00Z",
+        "topics": [
+          "flutter",
+          "firebase"
+        ],
+        "languages": {
+          "Dart": 61200,
+          "Swift": 400,
+          "Kotlin": 120
+        },
+        "language_shares": {
+          "Dart": 99.2,
+          "Swift": 0.6,
+          "Kotlin": 0.2
+        },
+        "commits": {
+          "by_user": 73,
+          "total": 80
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Campus events\n\nA Flutter app to list student events. Uses Firebase Auth and Cloud Firestore.\n",
+          "truncated": false
+        },
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "p12",
+  "language": "fr",
+  "level": "bachelor",
+  "focus": "web_backend_php",
+  "evidence": "cv_and_some_github",
+  "about": "Licence pro web: PHP/Laravel in a stage and a repo; MySQL; JavaScript only listed.",
+  "cv_text": "Candidat P12\nÉtudiant en licence professionnelle Développement Web, à la recherche d'un stage de fin d'études de 4 mois en développement back-end.\n\nExpériences professionnelles\nStagiaire développeur web, agence web (avril 2025 - juin 2025)\n- Développement d'un module de réservation en PHP avec le framework Laravel.\n- Création des tables et des requêtes MySQL, et écriture de tests avec PHPUnit.\n- Intégration de maquettes en HTML et CSS.\n\nFormation\nLicence professionnelle Développement Web (2025 - 2026)\nBUT Informatique, 2 premières années (2023 - 2025)\n\nProjets\nSite de petites annonces : application Laravel avec authentification, upload d'images et recherche par catégorie.\n\nCompétences techniques\nPHP, Laravel, MySQL, HTML, CSS, JavaScript, Git, notions de Docker\n\nLangues\nFrançais (langue maternelle), anglais (B2)\n",
+  "github": {
+    "username": "skillgraph-fake-p12",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p12/petites-annonces",
+        "owner": "skillgraph-fake-p12",
+        "html_url": "https://github.com/skillgraph-fake-p12/petites-annonces",
+        "description": "Site de petites annonces en Laravel",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-02-14T10:00:00Z",
+        "topics": [
+          "laravel",
+          "php"
+        ],
+        "languages": {
+          "PHP": 72300,
+          "Blade": 18400,
+          "JavaScript": 2100,
+          "CSS": 1900
+        },
+        "language_shares": {
+          "PHP": 76.3,
+          "Blade": 19.4,
+          "JavaScript": 2.2,
+          "CSS": 2.0
+        },
+        "commits": {
+          "by_user": 95,
+          "total": 95
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Petites annonces\n\nApplication Laravel : authentification, dépôt d'annonces avec images, recherche par catégorie. Base de données MySQL.\n",
+          "truncated": false
+        },
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

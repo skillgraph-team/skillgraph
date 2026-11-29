@@ -1,0 +1,111 @@
+{
+  "id": "p01",
+  "language": "en",
+  "level": "l3",
+  "focus": "backend",
+  "evidence": "cv_and_rich_github",
+  "about": "Python backend student with two strong owned repos and one fork; CV project and repos back the same skills.",
+  "cv_text": "Candidate P01\nThird-year Computer Science student looking for a 6-month backend internship.\n\nEducation\nBSc Computer Science, third year (2024 - 2027)\nModules: Databases, Operating Systems, Software Engineering, Computer Networks\n\nProjects\nLibrary API - Built a REST API with FastAPI and PostgreSQL to manage book loans, with JWT authentication and pytest tests (92% coverage).\nHabit tracker bot - Wrote a Discord bot in Python that stores habits in SQLite and sends daily reminders.\n\nExperience\nTeaching assistant, Introduction to Programming (2025 - 2026)\nHelped first-year students debug Python exercises and graded weekly labs.\n\nSkills\nLanguages: Python, SQL, C\nTools: Git, Docker, Linux\nFrameworks: FastAPI, Flask\n\nLanguages\nEnglish (fluent), Spanish (native)\n",
+  "github": {
+    "username": "skillgraph-fake-p01",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p01/library-api",
+        "owner": "skillgraph-fake-p01",
+        "html_url": "https://github.com/skillgraph-fake-p01/library-api",
+        "description": "REST API for book loans (FastAPI + PostgreSQL)",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T10:00:00Z",
+        "topics": [
+          "fastapi",
+          "postgresql",
+          "rest-api"
+        ],
+        "languages": {
+          "Python": 48210,
+          "Dockerfile": 610,
+          "Mako": 494
+        },
+        "language_shares": {
+          "Python": 97.8,
+          "Dockerfile": 1.2,
+          "Mako": 1.0
+        },
+        "commits": {
+          "by_user": 87,
+          "total": 87
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Library API\n\nA REST API to manage book loans in a small library.\n\n## Stack\n\nBuilt with FastAPI and SQLAlchemy on PostgreSQL. Migrations use Alembic. Runs with Docker Compose.\n\n## Run the tests\n\n```\npytest\n```\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "fastapi==0.115.0\nuvicorn==0.30.6\nsqlalchemy==2.0.35\nalembic==1.13.2\npsycopg2-binary==2.9.9\npyjwt==2.9.0\npytest==8.3.3\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p01/habit-bot",
+        "owner": "skillgraph-fake-p01",
+        "html_url": "https://github.com/skillgraph-fake-p01/habit-bot",
+        "description": "Discord bot that reminds you of your habits",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2025-06-02T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 9120
+        },
+        "language_shares": {
+          "Python": 100.0
+        },
+        "commits": {
+          "by_user": 41,
+          "total": 41
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Habit bot\n\nA Discord bot written in Python. Habits are stored in SQLite.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "discord.py==2.4.0\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p01/awesome-python",
+        "owner": "skillgraph-fake-p01",
+        "html_url": "https://github.com/skillgraph-fake-p01/awesome-python",
+        "description": "A curated list of awesome Python frameworks",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2024-02-11T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 3400
+        },
+        "language_shares": {
+          "Python": 100.0
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

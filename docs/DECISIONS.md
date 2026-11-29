@@ -1683,6 +1683,35 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `docs/research/consent.md`.
 - **Watch out:** if the provider list in D-034 changes, update the consent before collecting more CVs.
 
+### M1.5 · Test profiles
+
+#### T-231 · 17 made-up profiles, 11 English and 6 French; no Arabic and no mixed-language ones
+- **What:** the slice asked for "at least 5 in French and 3 in Arabic, plus some that mix languages". There are 6 in French, none in Arabic, and none that mix languages.
+- **Why:** CVs are English or French only (D-030), and one profile's content is in one language (T-213). All profiles are software engineering (D-032).
+- **Where:** `backend/eval/data/profiles/`, `tests/eval/test_profiles.py` (checks ≥15, en/fr only, ≥5 fr).
+
+#### T-232 · A profile = CV text + GitHub repos stored in the import's own shape
+- **What:** one JSON per profile. `cv_text` is plain text like the CV upload extracts. `github.repos` holds `RepoInfo` objects (the GitHub import's model, M3.6), language shares included. `eval/profiles.py` loads them with pydantic, so a wrong field fails at once.
+- **Why:** the eval must never call GitHub (made-up accounts don't exist, and real ones change over time). Storing what the import returns lets the eval feed the same finders and agents the app uses, without a translation step.
+- **Where:** `backend/eval/profiles.py`, `backend/eval/data/profiles/README.md`.
+- **Watch out:** if `RepoInfo` gains a required field, these files need it too; the test fails until they have it.
+
+#### T-233 · Made-up GitHub usernames are `skillgraph-fake-<id>`, and each profile has an `about` note
+- **What:** usernames are fixed by a test, repo owners equal the username (as `fetch_repos` only lists owned repos), and forks carry no commits, README or dependency files (as the import skips them). `about` says in one line what the profile tests. It is for the team and is never given to a system.
+- **Why:** a username that looks fake can't be mistaken for a real person's account. `about` lets a reviewer see what each profile covers without reading it all.
+- **Where:** `backend/eval/profiles.py` (`FAKE_GITHUB_PREFIX`), `tests/eval/test_profiles.py`.
+
+#### T-234 · The evaluation lives in `backend/eval/` as a Python package; its tests in `tests/eval/`
+- **What:** `backend/eval/__init__.py` makes `eval` importable from `backend/` (the command in CLAUDE.md is `python -m eval.run`). Tests follow the existing layout, under `backend/tests/eval/`.
+- **Why:** one place for the eval's data and code, next to the app it imports.
+- **Where:** `backend/eval/`.
+- **Watch out:** mypy checks only `app/` (CLAUDE.md command); ruff checks `eval/` too.
+
+#### T-235 · Profiles are written like real CVs, not to suit the rule-based finder
+- **What:** headings vary, and some evidence is hard on purpose: vague mentions, "want to learn", course names only, forks, a language under 10 %, an old repo, company work with no code.
+- **Why:** profiles written for System A's headings and patterns would flatter it, and the comparison with the agents would be unfair.
+- **Where:** `backend/eval/data/profiles/README.md` (table of what each profile tests).
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

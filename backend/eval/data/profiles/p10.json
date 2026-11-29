@@ -1,0 +1,44 @@
+{
+  "id": "p10",
+  "language": "en",
+  "level": "bachelor",
+  "focus": "embedded",
+  "evidence": "cv_and_some_github",
+  "about": "Embedded systems student: C/C++ on microcontrollers; an old repo (pushed long ago) for the robot project.",
+  "cv_text": "Candidate P10\nElectrical and Computer Engineering student (final year) looking for an embedded software internship.\n\nProjects\nLine-following robot (robotics club, 2023): programmed an Arduino in C++ to read infrared sensors and control two DC motors with a PID loop.\nWeather station: STM32 microcontroller in C that reads temperature and humidity sensors over I2C and sends data over UART.\n\nEducation\nBEng Electrical and Computer Engineering (2022 - 2026)\nModules: Microcontrollers, Real-Time Operating Systems, Digital Electronics, Signal Processing\n\nSkills\nC, C++, Arduino, STM32, FreeRTOS, MATLAB, oscilloscope, soldering\n",
+  "github": {
+    "username": "skillgraph-fake-p10",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p10/line-robot",
+        "owner": "skillgraph-fake-p10",
+        "html_url": "https://github.com/skillgraph-fake-p10/line-robot",
+        "description": "Arduino line-following robot",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2023-05-10T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "C++": 8800,
+          "C": 1500
+        },
+        "language_shares": {
+          "C++": 85.4,
+          "C": 14.6
+        },
+        "commits": {
+          "by_user": 30,
+          "total": 44
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Line robot\n\nArduino code for the robotics club's line-following robot: IR sensors and a PID controller.\n",
+          "truncated": false
+        },
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

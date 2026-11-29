@@ -1,0 +1,54 @@
+{
+  "id": "p17",
+  "language": "fr",
+  "level": "recent_graduate",
+  "focus": "backend_java",
+  "evidence": "cv_and_some_github",
+  "about": "Recent graduate, Java/Spring; repo where Java is under 10% (mostly HTML templates), so the language share fails.",
+  "cv_text": "Candidat P17\nJeune diplômé d'un master MIAGE (2026). Je recherche un premier poste ou un stage de développeur Java.\n\nExpérience\nStage développeur Java, société de services numériques (mars 2026 - août 2026)\n- Développement de services REST avec Spring Boot et Spring Data JPA.\n- Correction d'anomalies et écriture de tests unitaires avec JUnit et Mockito.\n- Participation aux cérémonies Scrum.\n\nProjets\nSite vitrine d'une association : pages en Thymeleaf et petit back-end Spring Boot.\n\nFormation\nMaster MIAGE (2024 - 2026)\nLicence MIAGE (2021 - 2024)\n\nCompétences\nJava, Spring Boot, Spring Data JPA, JUnit, Mockito, SQL, Oracle, Git, Jenkins, UML\n",
+  "github": {
+    "username": "skillgraph-fake-p17",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p17/site-association",
+        "owner": "skillgraph-fake-p17",
+        "html_url": "https://github.com/skillgraph-fake-p17/site-association",
+        "description": "Site vitrine d'une association",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-05-02T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "HTML": 64000,
+          "CSS": 21000,
+          "Java": 7400,
+          "JavaScript": 3100
+        },
+        "language_shares": {
+          "HTML": 67.0,
+          "CSS": 22.0,
+          "Java": 7.7,
+          "JavaScript": 3.2
+        },
+        "commits": {
+          "by_user": 33,
+          "total": 33
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Site association\n\nSite vitrine fait avec Spring Boot et Thymeleaf.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "pom.xml",
+            "content": "<project>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-web</artifactId>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-thymeleaf</artifactId>\n    </dependency>\n  </dependencies>\n</project>\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

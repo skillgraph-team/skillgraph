@@ -1,0 +1,94 @@
+{
+  "id": "p06",
+  "language": "en",
+  "level": "master",
+  "focus": "machine_learning",
+  "evidence": "cv_and_some_github",
+  "about": "ML master's student whose GitHub is mostly forks; the one owned repo is small and mostly notebooks; PyTorch shown on the CV.",
+  "cv_text": "Candidate P06\nMaster's student in Artificial Intelligence. I'm looking for a research or engineering internship in deep learning.\n\nResearch Projects\nImage segmentation for medical scans (master's project, 2026): trained a U-Net in PyTorch on a public MRI dataset and reached a Dice score of 0.87 on the test split.\nText classification: fine-tuned a BERT model with Hugging Face Transformers to classify customer reviews.\n\nEducation\nMSc Artificial Intelligence (2025 - 2027)\nCourses: Deep Learning, Computer Vision, Natural Language Processing, Reinforcement Learning\n\nSkills\nPython, PyTorch, TensorFlow, Hugging Face Transformers, NumPy, OpenCV, LaTeX\nFamiliar with Docker and MLflow.\n",
+  "github": {
+    "username": "skillgraph-fake-p06",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p06/pytorch-examples",
+        "owner": "skillgraph-fake-p06",
+        "html_url": "https://github.com/skillgraph-fake-p06/pytorch-examples",
+        "description": "A set of examples around PyTorch",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2025-11-02T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 210000,
+          "Shell": 4000
+        },
+        "language_shares": {
+          "Python": 98.1,
+          "Shell": 1.9
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p06/transformers",
+        "owner": "skillgraph-fake-p06",
+        "html_url": "https://github.com/skillgraph-fake-p06/transformers",
+        "description": "Transformers: state-of-the-art machine learning",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2025-12-14T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 980000
+        },
+        "language_shares": {
+          "Python": 100.0
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p06/review-classifier",
+        "owner": "skillgraph-fake-p06",
+        "html_url": "https://github.com/skillgraph-fake-p06/review-classifier",
+        "description": "BERT review classifier",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-05-08T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "Jupyter Notebook": 88000,
+          "Python": 7900
+        },
+        "language_shares": {
+          "Jupyter Notebook": 91.8,
+          "Python": 8.2
+        },
+        "commits": {
+          "by_user": 9,
+          "total": 9
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Review classifier\n\nFine-tuning BERT on customer reviews with Hugging Face Transformers and PyTorch.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "torch\ntransformers\ndatasets\nscikit-learn\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

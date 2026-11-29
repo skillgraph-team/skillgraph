@@ -1,0 +1,50 @@
+{
+  "id": "p07",
+  "language": "en",
+  "level": "bachelor",
+  "focus": "devops",
+  "evidence": "cv_and_some_github",
+  "about": "DevOps-leaning student with an AWS certificate and an infra repo (Terraform/HCL); Kubernetes only claimed.",
+  "cv_text": "Candidate P07\nFinal-year Network and Cloud Engineering student looking for a DevOps or cloud internship.\n\nCertifications\nAWS Certified Cloud Practitioner (2026)\n\nProjects\nHomelab: deployed a small web app on AWS EC2 with Terraform, set up Nginx as a reverse proxy and automated deployments with GitHub Actions.\nCI pipeline for a student project: wrote a Dockerfile and a GitHub Actions workflow that runs tests and pushes the image to a registry.\n\nExperience\nIT support intern, municipal IT department (Summer 2025)\n- Wrote Bash scripts to automate user account creation on Linux servers.\n- Monitored servers with Zabbix.\n\nSkills\nLinux, Bash, Docker, Kubernetes, Terraform, AWS, GitHub Actions, Nginx, Python, networking (TCP/IP, DNS)\n",
+  "github": {
+    "username": "skillgraph-fake-p07",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p07/homelab-infra",
+        "owner": "skillgraph-fake-p07",
+        "html_url": "https://github.com/skillgraph-fake-p07/homelab-infra",
+        "description": "Terraform for my AWS homelab",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-08-19T10:00:00Z",
+        "topics": [
+          "terraform",
+          "aws",
+          "devops"
+        ],
+        "languages": {
+          "HCL": 14200,
+          "Shell": 2300,
+          "Dockerfile": 400
+        },
+        "language_shares": {
+          "HCL": 84.0,
+          "Shell": 13.6,
+          "Dockerfile": 2.4
+        },
+        "commits": {
+          "by_user": 46,
+          "total": 46
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Homelab infra\n\nTerraform code that creates an EC2 instance, a security group and an S3 bucket on AWS. Nginx config and a GitHub Actions workflow deploy the app.\n",
+          "truncated": false
+        },
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

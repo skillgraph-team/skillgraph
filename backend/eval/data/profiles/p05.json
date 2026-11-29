@@ -1,0 +1,10 @@
+{
+  "id": "p05",
+  "language": "en",
+  "level": "recent_graduate",
+  "focus": "backend",
+  "evidence": "cv_only",
+  "about": "Recent graduate with a year of Java/Spring work at a company; no public code; experience must carry it.",
+  "cv_text": "Candidate P05\nSoftware engineer (BSc 2025) with one year of experience building Java back-end services. Looking for a junior back-end developer position.\n\nWork Experience\nJunior software developer, logistics software company (Sept 2025 - present)\n- Developed REST endpoints in Java with Spring Boot for the shipment tracking service.\n- Wrote database migrations and queries for PostgreSQL, and integration tests with JUnit and Testcontainers.\n- Containerized two services with Docker and took part in code reviews on GitLab.\nSoftware development intern, same company (Feb 2025 - July 2025)\n- Built an internal CSV import tool in Java and added unit tests with JUnit.\n- Exposure to Kafka and Kubernetes.\n\nEducation\nBSc Software Engineering (2022 - 2025)\n\nSkills\nJava, Spring Boot, SQL, PostgreSQL, JUnit, Docker, Git, Maven, Agile/Scrum\n",
+  "github": null
+}

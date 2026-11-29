@@ -1,0 +1,53 @@
+{
+  "id": "p11",
+  "language": "en",
+  "level": "recent_graduate",
+  "focus": "testing",
+  "evidence": "cv_and_some_github",
+  "about": "QA-focused graduate: test automation in an internship and a Cypress repo; Selenium and Postman only listed.",
+  "cv_text": "Candidate P11\nRecent Computer Science graduate (2026) interested in software quality. Looking for a junior QA automation engineer role.\n\nExperience\nQA intern, e-commerce start-up (Jan 2026 - June 2026)\n- Automated regression tests for the checkout flow with Cypress.\n- Wrote API tests in Python with pytest and the requests library.\n- Reported and tracked bugs in Jira and took part in sprint reviews.\n\nEducation\nBSc Computer Science (2023 - 2026). Final project: automated testing of a web shop.\n\nSkills\nCypress, Selenium, pytest, Postman, JavaScript, Python, Jira, SQL basics, Agile\n",
+  "github": {
+    "username": "skillgraph-fake-p11",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p11/shop-e2e-tests",
+        "owner": "skillgraph-fake-p11",
+        "html_url": "https://github.com/skillgraph-fake-p11/shop-e2e-tests",
+        "description": "End-to-end tests for a demo web shop",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-05-22T10:00:00Z",
+        "topics": [
+          "cypress",
+          "testing"
+        ],
+        "languages": {
+          "JavaScript": 9600,
+          "HTML": 300
+        },
+        "language_shares": {
+          "JavaScript": 97.0,
+          "HTML": 3.0
+        },
+        "commits": {
+          "by_user": 27,
+          "total": 27
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Shop e2e tests\n\nCypress end-to-end tests for a demo web shop (login, cart, checkout).\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"shop-e2e-tests\",\n  \"devDependencies\": {\n    \"cypress\": \"^13.13.0\"\n  }\n}\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "p14",
+  "language": "fr",
+  "level": "bts",
+  "focus": "it_support_networks",
+  "evidence": "cv_only",
+  "about": "BTS SIO (SISR): networks and support, concrete Windows Server/Cisco work in an alternance; 'notions de Python'.",
+  "cv_text": "Candidat P14\nÉtudiant en BTS SIO option SISR (solutions d'infrastructure, systèmes et réseaux), en alternance. Je cherche un stage en administration systèmes et réseaux.\n\nExpérience professionnelle\nAlternant technicien support, entreprise de distribution (septembre 2025 - aujourd'hui)\n- Installation et configuration de postes sous Windows 11 et gestion des comptes dans Active Directory.\n- Configuration de switchs Cisco et de VLAN pour un nouvel étage.\n- Résolution des tickets d'incident dans GLPI.\n\nFormation\nBTS SIO option SISR (2025 - 2027)\nBaccalauréat STI2D (2025)\n\nCompétences\nWindows Server, Active Directory, Cisco, VLAN, TCP/IP, Linux (Debian), notions de Python, GLPI\nCertification : Cisco CCNA 1 (Introduction aux réseaux)\n",
+  "github": null
+}

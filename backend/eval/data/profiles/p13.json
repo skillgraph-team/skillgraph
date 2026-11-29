@@ -1,0 +1,10 @@
+{
+  "id": "p13",
+  "language": "fr",
+  "level": "master",
+  "focus": "data_engineering",
+  "evidence": "cv_only",
+  "about": "Master data engineering, no GitHub: stage with concrete Spark/Airflow work; Scala only listed.",
+  "cv_text": "Candidate P13\nÉtudiante en master Big Data et ingénierie des données. Je recherche un stage de fin d'études de 6 mois en data engineering.\n\nExpérience\nStagiaire data engineer, banque (février 2026 - août 2026)\n- Conception de pipelines d'ingestion avec Apache Airflow et Python.\n- Traitement de plusieurs millions de transactions par jour avec Apache Spark (PySpark).\n- Écriture de requêtes SQL complexes sur un entrepôt de données PostgreSQL.\n\nFormation\nMaster Big Data (2025 - 2027)\nLicence Informatique (2022 - 2025). Modules : Bases de données, Systèmes distribués, Statistiques\n\nProjets universitaires\nTableau de bord des transports : collecte de données ouvertes, nettoyage avec pandas et visualisation dans Power BI.\n\nCompétences\nPython, SQL, Apache Spark, Apache Airflow, Scala, PostgreSQL, Hadoop, pandas, Power BI, Git\n",
+  "github": null
+}

@@ -1,0 +1,149 @@
+{
+  "id": "p15",
+  "language": "fr",
+  "level": "master",
+  "focus": "full_stack_js",
+  "evidence": "cv_and_rich_github",
+  "about": "Engineering school student, full-stack JavaScript with rich repos (Node/Express, Vue.js, MongoDB); a fork too.",
+  "cv_text": "Candidat P15\nÉlève ingénieur en 4e année, spécialité génie logiciel. Je recherche un stage de 6 mois en développement full-stack.\n\nProjets\nPlateforme de covoiturage étudiant : API REST en Node.js avec Express et MongoDB, front-end en Vue.js, déploiement avec Docker.\nApplication de gestion de tâches en temps réel : Vue.js et Socket.IO, tests unitaires avec Vitest.\n\nExpérience\nStage développeur full-stack, startup de la santé (juin 2025 - août 2025)\n- Développement de nouvelles pages en Vue.js et d'endpoints en Node.js.\n- Mise en place de l'intégration continue avec GitLab CI.\n\nFormation\nCycle ingénieur, génie logiciel (2023 - 2026)\nClasses préparatoires MPSI/MP (2021 - 2023)\n\nCompétences\nJavaScript, TypeScript, Node.js, Express, Vue.js, MongoDB, Docker, Git, GitLab CI, méthodes agiles\n",
+  "github": {
+    "username": "skillgraph-fake-p15",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p15/covoiturage-api",
+        "owner": "skillgraph-fake-p15",
+        "html_url": "https://github.com/skillgraph-fake-p15/covoiturage-api",
+        "description": "API de covoiturage étudiant",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-09-25T10:00:00Z",
+        "topics": [
+          "nodejs",
+          "express",
+          "mongodb"
+        ],
+        "languages": {
+          "JavaScript": 38900,
+          "Dockerfile": 350
+        },
+        "language_shares": {
+          "JavaScript": 99.1,
+          "Dockerfile": 0.9
+        },
+        "commits": {
+          "by_user": 112,
+          "total": 140
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Covoiturage API\n\nAPI REST pour une plateforme de covoiturage étudiant. Node.js, Express et MongoDB (Mongoose). Lancement avec Docker Compose.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"covoiturage-api\",\n  \"dependencies\": {\n    \"express\": \"^4.19.2\",\n    \"mongoose\": \"^8.6.0\",\n    \"jsonwebtoken\": \"^9.0.2\"\n  },\n  \"devDependencies\": {\n    \"jest\": \"^29.7.0\"\n  }\n}\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p15/covoiturage-front",
+        "owner": "skillgraph-fake-p15",
+        "html_url": "https://github.com/skillgraph-fake-p15/covoiturage-front",
+        "description": "Front-end Vue.js du covoiturage",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-09-20T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "Vue": 27400,
+          "JavaScript": 6100,
+          "CSS": 2200
+        },
+        "language_shares": {
+          "Vue": 76.8,
+          "JavaScript": 17.1,
+          "CSS": 6.2
+        },
+        "commits": {
+          "by_user": 84,
+          "total": 90
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Covoiturage front\n\nInterface en Vue.js 3 avec Pinia et Vue Router.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"covoiturage-front\",\n  \"dependencies\": {\n    \"vue\": \"^3.4.38\",\n    \"pinia\": \"^2.2.2\",\n    \"vue-router\": \"^4.4.3\"\n  }\n}\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p15/taches-temps-reel",
+        "owner": "skillgraph-fake-p15",
+        "html_url": "https://github.com/skillgraph-fake-p15/taches-temps-reel",
+        "description": "Gestion de tâches en temps réel",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-01-11T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "TypeScript": 14600,
+          "Vue": 9800
+        },
+        "language_shares": {
+          "TypeScript": 59.8,
+          "Vue": 40.2
+        },
+        "commits": {
+          "by_user": 40,
+          "total": 40
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Tâches en temps réel\n\nVue.js et Socket.IO. Tests avec Vitest.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"taches-temps-reel\",\n  \"dependencies\": {\n    \"vue\": \"^3.4.38\",\n    \"socket.io-client\": \"^4.7.5\"\n  },\n  \"devDependencies\": {\n    \"vitest\": \"^2.0.5\",\n    \"typescript\": \"^5.5.4\"\n  }\n}\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p15/nest",
+        "owner": "skillgraph-fake-p15",
+        "html_url": "https://github.com/skillgraph-fake-p15/nest",
+        "description": "A progressive Node.js framework",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2025-03-03T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "TypeScript": 1500000
+        },
+        "language_shares": {
+          "TypeScript": 100.0
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

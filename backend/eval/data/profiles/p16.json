@@ -1,0 +1,49 @@
+{
+  "id": "p16",
+  "language": "fr",
+  "level": "l3",
+  "focus": "game_development",
+  "evidence": "cv_and_some_github",
+  "about": "Game dev student: Unity/C# game jam repo; Blender only listed; C++ only from a course.",
+  "cv_text": "Candidate P16\nÉtudiante en 3e année de licence informatique, passionnée par le jeu vidéo. Je recherche un stage en développement de jeux.\n\nProjets\nJeu de plateforme 2D (game jam, 48 h) : programmation des déplacements, des collisions et de l'interface en C# avec Unity, en équipe de trois.\nPrototype de jeu de cartes : logique de jeu en C# et menus avec l'UI Toolkit de Unity.\n\nFormation\nLicence Informatique (2024 - 2027). Cours : Programmation C++, Infographie, Algorithmique\n\nCompétences\nC#, Unity, C++, Blender, Git, GitHub\nEnvie d'apprendre Unreal Engine.\n",
+  "github": {
+    "username": "skillgraph-fake-p16",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p16/jam-platformer",
+        "owner": "skillgraph-fake-p16",
+        "html_url": "https://github.com/skillgraph-fake-p16/jam-platformer",
+        "description": "Jeu de plateforme 2D réalisé en game jam",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-04-06T10:00:00Z",
+        "topics": [
+          "unity",
+          "gamejam"
+        ],
+        "languages": {
+          "C#": 31800,
+          "ShaderLab": 2900,
+          "HLSL": 600
+        },
+        "language_shares": {
+          "C#": 90.1,
+          "ShaderLab": 8.2,
+          "HLSL": 1.7
+        },
+        "commits": {
+          "by_user": 61,
+          "total": 109
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Jam platformer\n\nJeu de plateforme 2D fait en 48 h pendant une game jam, avec Unity. Code en C#.\n",
+          "truncated": false
+        },
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

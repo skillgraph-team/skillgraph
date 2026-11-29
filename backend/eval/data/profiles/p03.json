@@ -1,0 +1,124 @@
+{
+  "id": "p03",
+  "language": "en",
+  "level": "bootcamp",
+  "focus": "frontend",
+  "evidence": "cv_and_rich_github",
+  "about": "Career changer from a web bootcamp; React/TypeScript strongly shown in repos, CSS and HTML in repos and CV.",
+  "cv_text": "Candidate P03\nFront-end developer, graduate of a 6-month web development bootcamp (2026), formerly a graphic designer. Looking for a junior front-end role or internship.\n\nProjects\nPortfolio site - Designed and built my portfolio with React, TypeScript and Tailwind CSS, deployed on Netlify.\nRecipe finder - React app that calls a public recipe API, with search filters, React Router and unit tests with Jest and React Testing Library.\nTeam project (bootcamp) - Built the front end of a booking app in React with a classmate who wrote the Node.js back end.\n\nExperience\nGraphic designer, small design studio (2021 - 2025)\nCreated brand identities and UI mockups in Figma for client websites.\n\nSkills\nHTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Figma, Git, responsive design, accessibility basics\n",
+  "github": {
+    "username": "skillgraph-fake-p03",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p03/portfolio",
+        "owner": "skillgraph-fake-p03",
+        "html_url": "https://github.com/skillgraph-fake-p03/portfolio",
+        "description": "My portfolio site",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-09-01T10:00:00Z",
+        "topics": [
+          "react",
+          "typescript",
+          "tailwindcss"
+        ],
+        "languages": {
+          "TypeScript": 21400,
+          "CSS": 3200,
+          "HTML": 900
+        },
+        "language_shares": {
+          "TypeScript": 83.9,
+          "CSS": 12.5,
+          "HTML": 3.5
+        },
+        "commits": {
+          "by_user": 64,
+          "total": 64
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Portfolio\n\nMy personal portfolio, built with React, TypeScript and Tailwind CSS.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"portfolio\",\n  \"dependencies\": {\n    \"react\": \"^18.3.1\",\n    \"react-dom\": \"^18.3.1\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"^5.5.4\",\n    \"tailwindcss\": \"^3.4.10\",\n    \"vite\": \"^5.4.2\"\n  }\n}\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p03/recipe-finder",
+        "owner": "skillgraph-fake-p03",
+        "html_url": "https://github.com/skillgraph-fake-p03/recipe-finder",
+        "description": "Search recipes from a public API",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-07-15T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "TypeScript": 18800,
+          "CSS": 4100,
+          "HTML": 700
+        },
+        "language_shares": {
+          "TypeScript": 79.7,
+          "CSS": 17.4,
+          "HTML": 3.0
+        },
+        "commits": {
+          "by_user": 52,
+          "total": 55
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Recipe finder\n\nA React app to search recipes. Uses React Router for pages and Jest with React Testing Library for tests.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"recipe-finder\",\n  \"dependencies\": {\n    \"react\": \"^18.3.1\",\n    \"react-router-dom\": \"^6.26.1\"\n  },\n  \"devDependencies\": {\n    \"jest\": \"^29.7.0\",\n    \"@testing-library/react\": \"^16.0.0\",\n    \"typescript\": \"^5.5.4\"\n  }\n}\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      },
+      {
+        "full_name": "skillgraph-fake-p03/booking-app-front",
+        "owner": "skillgraph-fake-p03",
+        "html_url": "https://github.com/skillgraph-fake-p03/booking-app-front",
+        "description": "Bootcamp team project: booking app front end",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-04-30T10:00:00Z",
+        "topics": [],
+        "languages": {
+          "JavaScript": 15300,
+          "CSS": 2600
+        },
+        "language_shares": {
+          "JavaScript": 85.5,
+          "CSS": 14.5
+        },
+        "commits": {
+          "by_user": 38,
+          "total": 71
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Booking app (front end)\n\nBootcamp team project. React front end; the API is in a separate repo.\n",
+          "truncated": false
+        },
+        "dependency_files": [],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

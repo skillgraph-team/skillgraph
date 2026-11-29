@@ -1,0 +1,53 @@
+{
+  "id": "p09",
+  "language": "en",
+  "level": "l3",
+  "focus": "cybersecurity",
+  "evidence": "cv_and_some_github",
+  "about": "Security student with vague mentions ('familiar with', 'exposure to'), CTF work, and a small Python tools repo.",
+  "cv_text": "Candidate P09\nThird-year student in Computer Science with a focus on cybersecurity. Looking for an internship in a security operations center or penetration testing team.\n\nProjects and Competitions\nCapture The Flag team member (2024 - present): solved web and cryptography challenges; wrote Python scripts to automate brute-force and decoding tasks.\nPort scanner: wrote a multithreaded TCP port scanner in Python using sockets.\n\nExperience\nVolunteer, university IT helpdesk (2025)\nExposure to firewall configuration and Active Directory.\n\nSkills\nPython, Linux, Wireshark, Nmap, Burp Suite, networking fundamentals\nFamiliar with Metasploit and Splunk.\nCurrently learning Rust.\n",
+  "github": {
+    "username": "skillgraph-fake-p09",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p09/ctf-tools",
+        "owner": "skillgraph-fake-p09",
+        "html_url": "https://github.com/skillgraph-fake-p09/ctf-tools",
+        "description": "Scripts I use in CTFs",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-30T10:00:00Z",
+        "topics": [
+          "ctf",
+          "security"
+        ],
+        "languages": {
+          "Python": 12700,
+          "Shell": 900
+        },
+        "language_shares": {
+          "Python": 93.4,
+          "Shell": 6.6
+        },
+        "commits": {
+          "by_user": 58,
+          "total": 58
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# CTF tools\n\nSmall Python scripts for CTF challenges: a port scanner, base64/XOR decoders, and a web fuzzer.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "requests\npwntools\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}

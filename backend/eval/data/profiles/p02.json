@@ -1,0 +1,53 @@
+{
+  "id": "p02",
+  "language": "en",
+  "level": "master",
+  "focus": "data_science",
+  "evidence": "cv_and_some_github",
+  "about": "Data science master's student; notebooks repo, internship with concrete pandas/scikit-learn work, R only in a course.",
+  "cv_text": "Candidate P02\nMaster's student in Data Science seeking an end-of-studies internship in data analysis or machine learning.\n\nProfessional Experience\nData analyst intern, regional retail company (Summer 2025, 3 months)\n- Cleaned and merged two years of sales data with pandas and wrote SQL queries to build weekly reports.\n- Trained a scikit-learn random forest to forecast store demand, reducing the forecast error by 12%.\n- Presented results to the sales team with Power BI dashboards.\n\nEducation\nMSc Data Science (2025 - 2027)\nBSc Mathematics (2022 - 2025). Courses: Statistics with R, Linear Algebra, Probability\n\nAcademic Projects\nCustomer churn prediction: compared logistic regression and gradient boosting (XGBoost) on a telecom dataset in Jupyter notebooks.\n\nTechnical Skills\nPython (pandas, NumPy, scikit-learn, Matplotlib), SQL, R, Power BI, Excel\nInterested in learning Spark and cloud data platforms.\n",
+  "github": {
+    "username": "skillgraph-fake-p02",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-p02/churn-prediction",
+        "owner": "skillgraph-fake-p02",
+        "html_url": "https://github.com/skillgraph-fake-p02/churn-prediction",
+        "description": "Telecom churn prediction notebooks",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-03-20T10:00:00Z",
+        "topics": [
+          "machine-learning",
+          "xgboost"
+        ],
+        "languages": {
+          "Jupyter Notebook": 412300,
+          "Python": 6100
+        },
+        "language_shares": {
+          "Jupyter Notebook": 98.5,
+          "Python": 1.5
+        },
+        "commits": {
+          "by_user": 23,
+          "total": 23
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Churn prediction\n\nComparing logistic regression and XGBoost to predict telecom customer churn.\n\nNotebooks use pandas, scikit-learn and Matplotlib.\n",
+          "truncated": false
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "pandas\nnumpy\nscikit-learn\nxgboost\nmatplotlib\njupyter\n",
+            "truncated": false
+          }
+        ],
+        "file_list_truncated": false
+      }
+    ]
+  }
+}
