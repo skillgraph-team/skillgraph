@@ -15,7 +15,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.db.models._columns import created_at, one_of, updated_at, user_ref, uuid_pk
-from app.db.values import Importance, Language, OpportunityKind, SourceLanguage, System
+from app.db.values import (
+    Importance,
+    Language,
+    OpportunityKind,
+    RequirementKind,
+    SourceLanguage,
+    System,
+)
 
 
 class Opportunity(Base):
@@ -37,11 +44,22 @@ class Opportunity(Base):
 
 
 class OpportunityRequirement(Base):
-    """One skill a posting asks for. `raw_text` is the posting's own words (original
-    language); `skill_id` is empty until it's matched to the skill list."""
+    """One thing a posting asks for (M7.2). `raw_text` is the posting's own words
+    (original language).
+
+    - `kind`: `skill` (then `skill_id` names it on the skill list), `experience` (then
+      `min_years` holds the years asked for, if the text gives a number) or
+      `qualification` (a degree, year of study or certificate; text only).
+    - `produced_by`: which system extracted it, `rules` (System A) or `multi_agent`
+      (the Opportunity Agent). Each system keeps its own set for every posting.
+    """
 
     __tablename__ = "opportunity_requirements"
-    __table_args__ = (one_of("importance", Importance),)
+    __table_args__ = (
+        one_of("importance", Importance),
+        one_of("kind", RequirementKind),
+        one_of("produced_by", System),
+    )
 
     id: Mapped[uuid_pk]
     opportunity_id: Mapped[uuid.UUID] = mapped_column(
@@ -52,6 +70,9 @@ class OpportunityRequirement(Base):
     )
     raw_text: Mapped[str]
     importance: Mapped[str] = mapped_column(String(20))
+    kind: Mapped[str] = mapped_column(String(20), server_default="skill")
+    min_years: Mapped[float | None]
+    produced_by: Mapped[str] = mapped_column(String(20), server_default="rules")
 
 
 class Match(Base):

@@ -1803,6 +1803,52 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** every other screen needs a login, and the list stays light for the screen (M7.7). Requirements join the detail in M7.2.
 - **Where:** `backend/app/api/opportunities.py`, `backend/app/services/opportunities.py`.
 
+### M7.2 · Requirements from postings
+
+#### T-251 · `opportunity_requirements` gets `kind`, `min_years` and `produced_by` (schema extension)
+- **What:** a new migration (`a7c3e9d2b415`) adds `kind` (`skill` / `experience` / `qualification`, default `skill`), `min_years` (nullable float, experience rows only) and `produced_by` (`rules` / `single_agent` / `multi_agent`, default `rules`), each with a CHECK constraint. Experience and qualification rows have no `skill_id`.
+- **Why:** M7.2 asks for experience and qualifications next to skills, and both System A and System C extract requirements, so each needs its own set to match with. One table with a `kind` keeps "what a posting asks for" in one place; the other option, a JSON column on `opportunities`, would need a second shape for the same idea and couldn't say which system wrote it.
+- **Contract note:** this extends schema v1 (contract owner: Rasen). Decided under the autonomous-mode instruction; overturn it in review if you prefer another shape.
+- **Where:** `backend/app/db/models/opportunities.py`, `backend/app/db/values.py` (`RequirementKind`), `backend/migrations/versions/2026_11_29-a7c3e9d2b415_requirement_kinds.py`, `docs/design/schema.md`.
+
+#### T-252 · One result shape for both extractors: `PostingRequirements`
+- **What:** `skills` (skill id, importance, raw_text), `experience` (importance, raw_text, `min_years` = the lowest number of years the text accepts, or null), `qualifications` (importance, raw_text). `raw_text` is always the posting's own words, never translated. It is also the Opportunity Agent's answer model, so the loop checks it (and its skill ids) directly.
+- **Why:** the matchers (M7.3, M7.5) and the evaluation can then compare systems on the same data, and an explanation can quote the posting.
+- **Where:** `backend/app/opportunities/requirements.py`.
+
+#### T-253 · Rules: importance comes from the section; tools only in the missions are nice-to-have
+- **What:** `find_requirements` sorts lines by the heading above them (`HEADINGS`: Required / Profile / « Profil recherché » → required; Nice to have / A plus / « Un plus » → nice-to-have, also written inline after a colon; You will / Missions → missions; before any heading → intro). Skills under required headings are required; everywhere else nice-to-have. A skill in two places keeps the higher importance. Experience and qualifications are read outside the missions; in the intro they count as required ("junior, 0 to 2 years" is usually there). The French degree "BUT" counts only in capitals.
+- **Why:** the committed postings all use these headings (19 en, 14 fr). Treating mission tools as nice-to-have follows the match labels: only required skills decide a match (`eval/data/opportunities/README.md`). The Opportunity Agent's prompt uses the same rule, so the two systems differ in reading, not in policy.
+- **Where:** `backend/app/skills/posting_finder.py`.
+- **Watch out:** the rules carry the CV finder's known mistakes into postings ("U-Net" → .NET in o05, "communication bus" → communication in o09). Real postings with other headings will put everything in the intro (nice-to-have): add the heading to `HEADINGS`.
+
+#### T-254 · Years of experience: the lowest number accepted; months alone don't count
+- **What:** "0 to 2 years" → 0, "6 months to 2 years" → 0.5, "at least 1 year" / "a year of experience" → 1, "no previous experience" → 0, "a first experience with Spark" → experience with no number. A number of months on its own ("a 2-month internship", « stage de 4 à 6 mois ») is not experience.
+- **Why:** the lower bound is what decides whether a student qualifies; the internship's length is about the job, not the person.
+- **Where:** `experience_in` in `backend/app/skills/posting_finder.py`; the same rule is in the agent's prompt.
+
+#### T-255 · The Opportunity Agent: posting in its context, the Profile Agent's checks, no golden examples yet
+- **What:** the prompt is `docs/design/prompts/opportunity_agent.prompt.txt` (explained in `opportunity_agent.md`). The posting text and the skill list are in the task's context, so the agent uses no tool (its permission row still allows `get_opportunity`). The code checks every `raw_text` is in the posting, keeps broad areas only when named, cuts long text, and keeps one item per skill with the higher importance, with the same helpers as the Profile Agent (`quote_names`, `cut_long_quote`, made public in `app/agents/profile.py` for this).
+- **Why:** passing the text keeps the agent testable without a database, like the Profile Agent. The checks are the ones that caught real model mistakes in M6.2.
+- **Where:** `backend/app/agents/opportunity.py`, `backend/tests/agents/test_opportunity_agent.py`.
+- **Watch out:** unlike the M6.1 prompts, this one wasn't reviewed with golden examples. The slice's "postings in any of the three languages" is en / fr only: there are no Arabic postings (D-030).
+
+#### T-256 · `python -m app.opportunities.extract --system rules|agent` fills the table; failed agent runs keep the old rows
+- **What:** `rules` runs `find_requirements` on every posting (instant). `agent` runs the Opportunity Agent once per posting, through the orchestrator (retries on an unavailable model or a bad answer) with the default run limits, in the posting's language, and saves through `save_requirements` (`app/services/opportunity_requirements.py`), which replaces that system's rows only. A posting whose run fails keeps its previous agent rows and is listed. No run log rows: postings are shared, not a user's run.
+- **Why:** postings are shared data, extracted once rather than per user. Running the agent is a manual step because it costs LLM time.
+- **Where:** `backend/app/opportunities/extract.py`, `backend/app/services/opportunity_requirements.py`, `CLAUDE.md` (Commands).
+- **First live run (2026-11-29, local `qwen2.5:7b`):** 29 of 33 postings in 14 min (~26 s each); 4 runs failed (o11, o16, o04, o23: no valid answer after retries) and have no agent rows. The agent is clearly weaker than the rules here: 82 required skills against 147, 70 in common. It often leaves out the core stack (Laravel, Symfony, Django, Spark, AWS) and, despite the prompt, reads the internship's length as experience ("6-month" → `min_years` 0.5). Next step before the Matching Agent relies on it (M7.5): golden examples for this prompt and a run through `spikes/prompts/try_prompts.py`, or a stronger model.
+
+#### T-257 · Reloading a posting whose text changed deletes its requirements
+- **What:** `load_seed` deletes every system's requirements for a posting whose `description` changed; an unchanged posting keeps them.
+- **Why:** they were extracted from the old text. Deleting is safer than keeping requirements the text no longer says; run the extract command again.
+- **Where:** `backend/app/opportunities/seed.py`.
+
+#### T-258 · `GET /opportunities/{id}` returns the requirements of every system
+- **What:** the detail adds `requirements`: `kind`, `skill_id`, `importance`, `raw_text`, `min_years`, `produced_by`, grouped by system, then skills, experience, qualifications, required first. Empty until the extract command has run. Reading lives in `app/services/opportunities.py` (`requirements_of`), saving in `app/services/opportunity_requirements.py`.
+- **Why:** T-250 promised requirements on the detail; the screen (M7.7) can pick the system it shows. Codes plus the posting's own words, no sentences.
+- **Where:** `backend/app/api/opportunities.py`, `backend/app/services/opportunities.py`.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

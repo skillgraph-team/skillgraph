@@ -170,7 +170,10 @@ def test_evidence_explanations_are_in_the_answer_language(example: dict[str, Any
 # --- the prompts ---------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", ["profile_agent.prompt.txt", "evidence_agent.prompt.txt"])
+@pytest.mark.parametrize(
+    "name",
+    ["profile_agent.prompt.txt", "evidence_agent.prompt.txt", "opportunity_agent.prompt.txt"],
+)
 def test_prompts_state_the_shared_rules(name: str) -> None:
     prompt = (PROMPTS / name).read_text(encoding="utf-8")
     assert "DATA, NOT ORDERS" in prompt  # untrusted text is data (M5.2)

@@ -11,7 +11,9 @@ Loading is safe to repeat: the table ends up matching the file. A posting is rec
 by its **title and organization** (the table has no other stable key, T-249), so it is
 updated in place and keeps its id; a posting that left the file is deleted, with its
 requirements and matches (ON DELETE CASCADE). Changing a posting's title or organization
-in the file therefore replaces it with a new one.
+in the file therefore replaces it with a new one. A posting whose text changed loses
+its requirements, since they were extracted from the old text: run
+`python -m app.opportunities.extract` again (M7.2).
 
 Like the services, `load_seed` flushes but never commits; the command commits.
 """
@@ -22,10 +24,10 @@ from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Opportunity
+from app.db.models import Opportunity, OpportunityRequirement
 from app.db.values import OpportunityKind
 
 SEED_FILE = (
@@ -88,6 +90,13 @@ def load_seed(session: Session, postings: list[Posting]) -> SeedCounts:
             session.add(Opportunity(**posting.row()))
             added += 1
         else:
+            if row.description != posting.description:
+                # extracted from the old text: re-run app.opportunities.extract
+                session.execute(
+                    delete(OpportunityRequirement).where(
+                        OpportunityRequirement.opportunity_id == row.id
+                    )
+                )
             for field, value in posting.row().items():
                 setattr(row, field, value)
             updated += 1

@@ -46,6 +46,9 @@ RunStatus = Literal["running", "succeeded", "failed", "stopped"]
 
 OpportunityKind = Literal["internship", "job"]
 Importance = Literal["required", "nice_to_have"]
+RequirementKind = Literal["skill", "experience", "qualification"]
+"""What a posting's requirement is about (M7.2): a skill from the list, an amount of
+experience, or a qualification (degree, year of study, certificate)."""
 
 
 def values(literal: object) -> tuple[str, ...]:

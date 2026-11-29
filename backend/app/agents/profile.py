@@ -175,7 +175,7 @@ def check_findings(
                 "evidence_type": "manual_project"
                 if kind == "manual_project"
                 else finding.evidence_type,
-                "quote": _cut(finding.quote.strip()),
+                "quote": cut_long_quote(finding.quote.strip()),
             }
         )
         key = (fixed.skill_id, fixed.evidence_type, fixed.quote)
@@ -197,17 +197,19 @@ def _problem(
     quote = finding.quote.strip().removesuffix(ELLIPSIS).rstrip()
     if not quote or quote not in text:
         return "quote_not_in_source"
-    if skill.category == "area" and not _names(skill, finding.quote):
+    if skill.category == "area" and not quote_names(skill, finding.quote):
         return "area_not_named"
     return None
 
 
-def _names(skill: CatalogueSkill, quote: str) -> bool:
+def quote_names(skill: CatalogueSkill, quote: str) -> bool:
+    """Whether `quote` names `skill` by its name or an alias (also used by the Opportunity
+    Agent)."""
     words = f" {normalize(quote)} "
     return any(f" {key} " in words for key in skill.keys)
 
 
-def _cut(quote: str) -> str:
+def cut_long_quote(quote: str) -> str:
     if len(quote) <= QUOTE_MAX:
         return quote
     head = quote[: QUOTE_MAX - 1]

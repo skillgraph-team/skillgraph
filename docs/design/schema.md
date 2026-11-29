@@ -50,7 +50,7 @@ erDiagram
 | | skill_aliases | another name for a skill | stored lowercase; one skill per alias |
 | | skill_relations | "child belongs under parent" | postgresql → sql → databases |
 | Postings | opportunities | one curated posting | `kind` internship / job; `language`; source `url` |
-| | opportunity_requirements | one skill a posting asks for | `raw_text` (posting's words), `skill_id` once mapped, `importance` required / nice_to_have |
+| | opportunity_requirements | one thing a posting asks for (M7.2) | `kind` skill / experience / qualification, `raw_text` (posting's words), `skill_id` (skills), `min_years` (experience), `importance` required / nice_to_have, `produced_by` rules / multi_agent (each system keeps its own set) |
 | | **matches** | latest match of one user with one posting | `score` 0–1, `category`, `details`, `gaps`, `recommendations` (JSON), `language` of the explanations |
 | Run log | **agent_runs** | one workflow run by one system | user optional (evaluation runs have none); counters for LLM calls and tokens; `stop_reason`; `result` (JSON) = what it produced, e.g. build_profile's changes (M6.4) |
 | | **agent_messages** | one message in a run | `sequence` orders them; full `envelope` as JSON until D-007 is decided |

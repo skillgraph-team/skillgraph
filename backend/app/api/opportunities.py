@@ -3,7 +3,12 @@
 GET /opportunities       → 200 every posting, newest first (then by title), without its
                            text: `id`, `title`, `organization`, `kind` (internship / job),
                            `location`, `language` (en / fr), `url`, `posted_on`
-GET /opportunities/{id}  → 200 the same plus `description`, the full text, never translated
+GET /opportunities/{id}  → 200 the same plus `description`, the full text, never translated,
+                           and `requirements` (M7.2): `kind` (skill / experience /
+                           qualification), `skill_id`, `importance` (required /
+                           nice_to_have), `raw_text` (the posting's words), `min_years`,
+                           `produced_by` (rules / multi_agent). Empty until
+                           `python -m app.opportunities.extract` has run.
 
 Errors (body `{"detail": {"code": ...}}`):
 - 404 `not_found`: no posting with that id
