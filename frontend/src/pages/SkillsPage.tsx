@@ -2,13 +2,22 @@
  * Skills screen (/skills, logged-in users only): the user's skills grouped by status,
  * strongest first, then the hidden ones. Each skill opens its reason and evidence
  * (components/SkillCard.tsx). "Build my profile" builds the skills from all the user's
- * sources with the rules (POST /skills/build).
+ * sources with the rules (POST /skills/build); "Rebuild with the AI agents" starts the
+ * agents' build in the background (POST /runs, M6.4) and opens its timeline (M6.5). The
+ * page says which system built the skills, with a link to the agents' run.
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
-import { buildSkills, listSkills, type Skill, type Status } from "../api/skills";
+import { startRun } from "../api/runs";
+import {
+  buildSkills,
+  listSkills,
+  type Skill,
+  type Status,
+} from "../api/skills";
 import { SkillCard } from "../components/SkillCard";
 
 const GROUPS: Status[] = ["assessed", "demonstrated", "claimed", "unverified"];
@@ -18,6 +27,7 @@ export function SkillsPage() {
   const [skills, setSkills] = useState<Skill[] | null>(null);
   const [failure, setFailure] = useState<ErrorKey | null>(null);
   const [building, setBuilding] = useState(false);
+  const navigate = useNavigate();
 
   const load = useCallback((loading: Promise<Skill[]>) => {
     loading
@@ -36,10 +46,25 @@ export function SkillsPage() {
     load(buildSkills());
   }
 
-  function replace(changed: Skill) {
-    setSkills((current) => current?.map((s) => (s.id === changed.id ? changed : s)) ?? null);
+  async function buildWithAgents() {
+    setFailure(null);
+    try {
+      const { id } = await startRun("build_profile");
+      void navigate(`/runs/${encodeURIComponent(id)}`);
+    } catch (error) {
+      setFailure(errorKey(error));
+    }
   }
 
+  function replace(changed: Skill) {
+    setSkills(
+      (current) =>
+        current?.map((s) => (s.id === changed.id ? changed : s)) ?? null,
+    );
+  }
+
+  const builtBy = skills?.[0]?.produced_by;
+  const runId = skills?.find((s) => s.agent_run_id)?.agent_run_id;
   const shown = skills?.filter((s) => !s.hidden) ?? [];
   const hidden = skills?.filter((s) => s.hidden) ?? [];
   const groups = [
@@ -59,8 +84,25 @@ export function SkillsPage() {
         <button type="button" disabled={building} onClick={build}>
           {t("skills.build")}
         </button>
+        <button type="button" onClick={() => void buildWithAgents()}>
+          {t("skills.rebuild_agents")}
+        </button>
         {building && <span role="status">{t("skills.building")}</span>}
       </div>
+      <p className="dates">{t("skills.agents_intro")}</p>
+      {builtBy && (
+        <p>
+          <span>{t(`skills.built_by.${builtBy}`)}</span>
+          {runId && (
+            <>
+              {" · "}
+              <Link to={`/runs/${encodeURIComponent(runId)}`}>
+                {t("skills.see_run")}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       {failure && (
         <p className="form-error" role="alert">
           {t(failure)}
@@ -69,7 +111,11 @@ export function SkillsPage() {
       {!skills && !failure && <p role="status">{t("skills.loading")}</p>}
       {skills && skills.length === 0 && <p>{t("skills.empty")}</p>}
       {groups.map((g) => (
-        <section key={g.key} className="entry-section" aria-labelledby={`group-${g.key}`}>
+        <section
+          key={g.key}
+          className="entry-section"
+          aria-labelledby={`group-${g.key}`}
+        >
           <h2 id={`group-${g.key}`}>{`${g.title} (${g.items.length})`}</h2>
           <ul className="entries">
             {g.items.map((s) => (

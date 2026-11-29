@@ -5,7 +5,12 @@
 import { request } from "./client";
 
 export type RunStatus = "running" | "succeeded" | "failed" | "stopped";
-export type MessageStatus = "pending" | "running" | "succeeded" | "failed" | "retrying";
+export type MessageStatus =
+  | "pending"
+  | "running"
+  | "succeeded"
+  | "failed"
+  | "retrying";
 export type AgentName =
   | "orchestrator"
   | "profile"
@@ -55,7 +60,26 @@ export interface Run {
   tokens_out: number;
   started_at: string;
   finished_at: string | null;
+  /** What the run produced; for "build_profile", the changes since the last build. */
+  result: ProfileChanges | null;
   timeline: TimelineEntry[];
+}
+
+/** "build_profile"'s result (backend/app/services/agent_profile.py). Skill ids, not names. */
+export interface ProfileChanges {
+  added: string[];
+  removed: string[];
+  changed: {
+    skill_id: string;
+    before: { status: string; confidence: string };
+    after: { status: string; confidence: string };
+  }[];
+  unchanged: number;
+}
+
+/** Starts a workflow in the background (POST /runs); 409 `run_already_active` if one runs. */
+export function startRun(workflow: "build_profile"): Promise<{ id: string }> {
+  return request<{ id: string }>("POST", "/runs", { workflow });
 }
 
 export function getRun(id: string): Promise<Run> {

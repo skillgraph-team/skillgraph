@@ -10,8 +10,10 @@ PATCH /skills/{id}   → 200 the skill. Body: any of `hidden`, `disputed` (true 
 
 Each skill: `id`, `skill_id`, `names` (en / fr / ar), `category`, `status`, `confidence`,
 `reason` (`code` plus `evidence_id`, for the screen to explain), `hidden`, `disputed`,
-`note`, and `evidence` (each quote with its type, location, language, `judgement` and
-`reason_code`). Quotes are never translated.
+`note`, `produced_by` (rules / single_agent / multi_agent) and `agent_run_id` (the run
+that built it, for its timeline), and `evidence` (each quote with its type, location,
+language, `judgement`, `reason_code` and, when an agent judged it, its `explanation`).
+Quotes are never translated.
 
 Errors (body `{"detail": {"code": ...}}`):
 - 503 `skill_list_not_loaded`: the skill list isn't in the database yet

@@ -3,6 +3,9 @@
  * reason for its status, every piece of evidence (quote, type, judgement, reason), and
  * the user's corrections: say it's wrong, hide it, or keep a note.
  *
+ * When an agent judged a piece (System C, M6.5), its explanation is shown under it, in its
+ * own direction (`dir="auto"`): it's written in the language of the run.
+ *
  * Quotes are shown exactly as stored, with `lang` set to their language and `dir="auto"`,
  * so a French quote stays French (and left to right) inside the Arabic interface.
  */
@@ -17,7 +20,9 @@ import en from "../locales/en.json";
 type ReasonCode = keyof typeof en.evidence.reason;
 
 function reasonKey(code: string): `evidence.reason.${ReasonCode}` {
-  const known = Object.hasOwn(en.evidence.reason, code) ? (code as ReasonCode) : "no_evidence";
+  const known = Object.hasOwn(en.evidence.reason, code)
+    ? (code as ReasonCode)
+    : "no_evidence";
   return `evidence.reason.${known}`;
 }
 
@@ -34,7 +39,8 @@ export function SkillCard({ skill, onChanged }: Props) {
   const [failure, setFailure] = useState<ErrorKey | null>(null);
   const detailsId = useId();
   const language =
-    LANGUAGE_CODES.find((code) => code === i18n.resolvedLanguage) ?? DEFAULT_LANGUAGE;
+    LANGUAGE_CODES.find((code) => code === i18n.resolvedLanguage) ??
+    DEFAULT_LANGUAGE;
   const name = skill.names[language] || skill.names.en;
 
   async function change(correction: SkillCorrection) {
@@ -64,9 +70,13 @@ export function SkillCard({ skill, onChanged }: Props) {
       >
         <strong>{name}</strong>
         <span className="dates">
-          {t("skills.confidence_label", { level: t(`skills.confidence.${skill.confidence}`) })}
+          {t("skills.confidence_label", {
+            level: t(`skills.confidence.${skill.confidence}`),
+          })}
         </span>
-        {skill.disputed && <span className="skill-flag">{t("skills.disputed")}</span>}
+        {skill.disputed && (
+          <span className="skill-flag">{t("skills.disputed")}</span>
+        )}
       </button>
       {open && (
         <section id={detailsId} aria-label={name} className="skill-details">
@@ -76,23 +86,42 @@ export function SkillCard({ skill, onChanged }: Props) {
           <h3>{t("skills.evidence")}</h3>
           <ul className="evidence-list">
             {skill.evidence.map((item) => (
-              <li key={item.id} className={item.judgement === "supports" ? "supports" : "weak"}>
-                <q lang={item.language === "other" ? undefined : item.language} dir="auto">
+              <li
+                key={item.id}
+                className={item.judgement === "supports" ? "supports" : "weak"}
+              >
+                <q
+                  lang={item.language === "other" ? undefined : item.language}
+                  dir="auto"
+                >
                   {item.quote}
                 </q>
                 <div className="dates">
-                  {t(`evidence.type.${item.type}`)} · {t(`evidence.judgement.${item.judgement}`)}
+                  {t(`evidence.type.${item.type}`)} ·{" "}
+                  {t(`evidence.judgement.${item.judgement}`)}
                 </div>
                 <div>{t(reasonKey(item.reason_code))}</div>
+                {item.explanation && (
+                  <div className="agent-explanation">
+                    <span>{t("skills.agent_says")}</span>{" "}
+                    <span dir="auto">{item.explanation}</span>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
 
           <div className="buttons">
-            <button type="button" onClick={() => void change({ disputed: !skill.disputed })}>
+            <button
+              type="button"
+              onClick={() => void change({ disputed: !skill.disputed })}
+            >
               {skill.disputed ? t("skills.undispute") : t("skills.dispute")}
             </button>
-            <button type="button" onClick={() => void change({ hidden: !skill.hidden })}>
+            <button
+              type="button"
+              onClick={() => void change({ hidden: !skill.hidden })}
+            >
               {skill.hidden ? t("skills.unhide") : t("skills.hide")}
             </button>
           </div>

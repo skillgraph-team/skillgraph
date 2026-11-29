@@ -253,7 +253,16 @@
     "workflow": {
       "build_profile": "Build profile",
       "find_internships": "Find internships"
-    }
+    },
+    "changes": {
+      "title": "What changed",
+      "added": "New skills: {{skills}}",
+      "removed": "Skills no longer found: {{skills}}",
+      "changed": "Status or confidence changed: {{skills}}",
+      "unchanged": "Unchanged: {{count}}",
+      "none": "Nothing changed since the last build."
+    },
+    "see_skills": "See your skills"
   },
   "skills": {
     "title": "Your skills",
@@ -290,7 +299,16 @@
     "unhide": "Show again",
     "note": "Your note",
     "save_note": "Save note",
-    "note_saved": "Note saved."
+    "note_saved": "Note saved.",
+    "rebuild_agents": "Rebuild with the AI agents",
+    "agents_intro": "The AI agents read your CV and projects, find skills the fixed rules miss, and judge each piece of evidence. They work in the background and can take a few minutes.",
+    "built_by": {
+      "rules": "Built by the fixed rules",
+      "single_agent": "Built by one AI agent",
+      "multi_agent": "Built by the AI agents"
+    },
+    "see_run": "See how the agents worked",
+    "agent_says": "AI agent:"
   },
   "evidence": {
     "judgement": {

@@ -29,6 +29,8 @@ interface Account {
   consentedAt: string | null;
   githubUsername: string | null;
   runs: Run[];
+  /** The run POST /runs starts next (see `queueRun`). */
+  nextRun: Run | null;
   skills: Skill[];
   /** What POST /skills/build gives this account. */
   buildsTo: Skill[];
@@ -83,6 +85,7 @@ export function fakeBackend() {
       consentedAt: null,
       githubUsername: null,
       runs: [],
+      nextRun: null,
       skills: [],
       buildsTo: [],
     });
@@ -127,6 +130,16 @@ export function fakeBackend() {
         return json(skill);
       }
       return error(404, "not_found");
+    }
+
+    if (path === "/runs" && method === "POST") {
+      if (!loggedIn) return error(401, "not_authenticated");
+      if (loggedIn.runs.some((r) => r.status === "running")) return error(409, "run_already_active");
+      if (!loggedIn.nextRun) return error(404, "unknown_workflow");
+      const started = structuredClone(loggedIn.nextRun);
+      loggedIn.runs.push(started);
+      loggedIn.nextRun = null;
+      return json({ id: started.id }, 202);
     }
 
     const runPath = /^\/runs\/([^/]+)$/.exec(path);
@@ -288,6 +301,16 @@ export function fakeBackend() {
     },
     skillsOf(email: string) {
       return accounts.get(email)?.skills ?? [];
+    },
+    /** POST /runs will start this run (as given, usually `running`). */
+    queueRun(email: string, run: Run) {
+      const account = accounts.get(email);
+      if (account) account.nextRun = structuredClone(run);
+    },
+    /** Changes a run, e.g. to make it finish while a page follows it. */
+    updateRun(email: string, id: string, changes: Partial<Run>) {
+      const run = accounts.get(email)?.runs.find((r) => r.id === id);
+      if (run) Object.assign(run, changes);
     },
     addRun(email: string, run: Run) {
       accounts.get(email)?.runs.push(run);

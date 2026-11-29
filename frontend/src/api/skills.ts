@@ -33,6 +33,8 @@ export interface Evidence {
   language: "en" | "fr" | "ar" | "other";
   judgement: Judgement;
   reason_code: string;
+  /** The Evidence Agent's sentence (System C), in the language of the run; null for the rules. */
+  explanation: string | null;
 }
 
 export interface Skill {
@@ -49,10 +51,16 @@ export interface Skill {
   hidden: boolean;
   disputed: boolean;
   note: string | null;
+  /** Which system built it. */
+  produced_by: "rules" | "single_agent" | "multi_agent";
+  /** The agent run that built it, for the link to its timeline; null for the rules. */
+  agent_run_id: string | null;
   evidence: Evidence[];
 }
 
-export type SkillCorrection = Partial<Pick<Skill, "hidden" | "disputed" | "note">>;
+export type SkillCorrection = Partial<
+  Pick<Skill, "hidden" | "disputed" | "note">
+>;
 
 export function listSkills(): Promise<Skill[]> {
   return request<Skill[]>("GET", "/skills");
@@ -63,6 +71,9 @@ export function buildSkills(): Promise<Skill[]> {
   return request<Skill[]>("POST", "/skills/build");
 }
 
-export function correctSkill(id: string, change: SkillCorrection): Promise<Skill> {
+export function correctSkill(
+  id: string,
+  change: SkillCorrection,
+): Promise<Skill> {
   return request<Skill>("PATCH", `/skills/${encodeURIComponent(id)}`, change);
 }

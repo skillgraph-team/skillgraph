@@ -30,7 +30,7 @@ from app.services import run_log
 from app.services.background_runs import BackgroundRuns
 from app.services.build_profile_workflow import build_profile_workflow
 from app.services.cv_evidence import cv_findings
-from app.services.skill_profile import build_profile
+from app.services.skill_profile import build_profile, list_skills
 from app.skills.index import load_index
 from app.skills.judge import judge
 from app.skills.taxonomy import load_taxonomy
@@ -174,6 +174,11 @@ def test_a_test_user_gets_a_saved_profile_built_by_the_agents(
     assert link.explanation is not None and link.explanation.startswith(
         "Recorded explanation for e"
     )
+
+    # The skills API shows who built it, the run, and the agent's explanation (M6.5).
+    view_ci = next(v for v in list_skills(db_session, student) if v.skill_id == "ci-cd")
+    assert (view_ci.produced_by, view_ci.agent_run_id) == ("multi_agent", run_id)
+    assert view_ci.evidence[0].explanation == link.explanation
 
     # What changed since the last build (there was none): everything is new.
     assert view.result is not None

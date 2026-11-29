@@ -253,7 +253,16 @@
     "workflow": {
       "build_profile": "Construire le profil",
       "find_internships": "Trouver des stages"
-    }
+    },
+    "changes": {
+      "title": "Ce qui a changé",
+      "added": "Nouvelles compétences : {{skills}}",
+      "removed": "Compétences plus trouvées : {{skills}}",
+      "changed": "Statut ou confiance modifiés : {{skills}}",
+      "unchanged": "Inchangées : {{count}}",
+      "none": "Rien n'a changé depuis la dernière construction."
+    },
+    "see_skills": "Voir vos compétences"
   },
   "skills": {
     "title": "Vos compétences",
@@ -290,7 +299,16 @@
     "unhide": "Afficher à nouveau",
     "note": "Votre note",
     "save_note": "Enregistrer la note",
-    "note_saved": "Note enregistrée."
+    "note_saved": "Note enregistrée.",
+    "rebuild_agents": "Reconstruire avec les agents IA",
+    "agents_intro": "Les agents IA lisent votre CV et vos projets, trouvent les compétences que les règles fixes manquent et jugent chaque preuve. Ils travaillent en arrière-plan et peuvent prendre quelques minutes.",
+    "built_by": {
+      "rules": "Construites par les règles fixes",
+      "single_agent": "Construites par un agent IA",
+      "multi_agent": "Construites par les agents IA"
+    },
+    "see_run": "Voir comment les agents ont travaillé",
+    "agent_says": "Agent IA :"
   },
   "evidence": {
     "judgement": {

@@ -66,6 +66,8 @@ class EvidenceView(BaseModel):
     language: SourceLanguage
     judgement: Judgement
     reason_code: str
+    explanation: str | None = None
+    """The Evidence Agent's sentence for this link (System C, M6.4); None for the rules."""
 
 
 class ReasonView(BaseModel):
@@ -85,6 +87,10 @@ class SkillView(BaseModel):
     hidden: bool
     disputed: bool
     note: str | None
+    produced_by: str
+    """Which system built it: `rules`, `single_agent` or `multi_agent`."""
+    agent_run_id: uuid.UUID | None
+    """The agent run that built it (System B / C), for the link to its timeline."""
     evidence: list[EvidenceView]
 
 
@@ -230,6 +236,7 @@ def _evidence_by_skill(session: Session, user: User) -> dict[uuid.UUID, list[Evi
                 language=evidence.language,
                 judgement=link.judgement,
                 reason_code=link.reason_code,
+                explanation=link.explanation,
             )
         )
     for items in out.values():  # supporting evidence first, then a fixed order
@@ -255,6 +262,8 @@ def _view(row: UserSkill, skill: Skill, evidence: list[EvidenceView]) -> SkillVi
         hidden=row.hidden,
         disputed=row.disputed,
         note=row.note,
+        produced_by=row.produced_by,
+        agent_run_id=row.agent_run_id,
         evidence=evidence,
     )
 

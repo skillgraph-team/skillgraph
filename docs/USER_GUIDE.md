@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-11-29, after M4.6 (skills and evidence screen)._
+_Last updated: 2026-11-29, after M6.5 (agents' reasons on screen)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -118,12 +118,14 @@ Open **Skills** in the menu.
   - **Hide**: the skill moves to **Hidden skills** and isn't used. **Show again** brings it back.
   - **Your note**: write a note and press **Save note**.
 - Building again keeps what you hid, disputed or noted.
+- **Rebuild with the AI agents** builds your profile with SkillGraph's AI agents instead of the fixed rules. They read your CV and projects, find skills the rules miss (for example a skill you describe without naming it), and judge each piece of evidence. It runs in the background and opens the run's page, which fills in step by step; when it ends, **What changed** lists the new skills, the ones no longer found and the ones whose status or confidence moved, with **See your skills**. You can run one analysis at a time.
+- The skills screen says who built your skills (**Built by the fixed rules** or **Built by the AI agents**), with **See how the agents worked** to open the run. Under each piece of evidence the agents judged, **AI agent:** gives their one-sentence explanation.
 
 ## 9. Following an AI analysis step by step
 
 When SkillGraph's AI agents analyse something for you, each analysis is a **run**. The run screen shows what happened, step by step.
 
-- **For now** there's no button that starts a run or lists your runs. The screen opens from a run's own address, `/runs/<run id>`, and later features ("Build profile", "Find internships") will link to it.
+- **Rebuild with the AI agents** on the skills screen starts a run (section 8). There's no list of your runs yet.
 - **Summary**: the task, the system that did it ("Several agents", "One agent" or "Rules only"), the status ("Running", "Succeeded", "Failed" or "Stopped"), and, if it didn't simply succeed, **Why it ended**. For example: "The AI analysis reached its limit of requests and was stopped.", with the step where it happened. Then the start and finish times, how many **AI requests** it made, and its **Tokens (in / out)** (how much text the AI read and wrote).
 - **Timeline**: one row for each change in each step: which agent, the task, its status ("Waiting", "Working", "Done", "Failed", "Will retry"), the attempt number, and on the row that ends an attempt, its time, tokens and any error. "Will retry" means the AI service was busy or answered badly, and SkillGraph tries again after a short wait (at most 3 attempts).
 - A run keeps going in the background, so you can leave the page and come back: the timeline shows the steps done so far. You can have **one run at a time**. If the server restarts during a run, the run ends with "The AI analysis was cut off because the server restarted. Start it again."
@@ -134,7 +136,6 @@ When SkillGraph's AI agents analyse something for you, each analysis is a **run*
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
-- Building your profile with the AI agents from the skills screen, and seeing their explanations
 - Matching your profile against curated internships, with an explanation of each match and each gap
 - Recommendations for closing your skill gaps
 

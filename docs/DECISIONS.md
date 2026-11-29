@@ -1646,6 +1646,22 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `frontend/src/locales/{en,fr,ar}.json`.
 - **Watch out:** the French and Arabic reason texts are new wording; a fluent member should read them once.
 
+### M6.5 · Agents' reasons on screen
+
+#### T-227 · The skills API says who built each skill and carries the agent's explanation
+- **What:** `GET /skills` adds `produced_by` and `agent_run_id` per skill, and `explanation` per piece of evidence (from `user_skill_evidence.explanation`, M6.4).
+- **Why:** the screen needs them to say "Built by the AI agents", link to the run, and show the agents' reasons. Nothing new is computed.
+- **Where:** `backend/app/services/skill_profile.py` (`SkillView`, `EvidenceView`), `frontend/src/api/skills.ts`.
+
+#### T-228 · Rebuild with the agents = start the run and open its page; the run page refreshes and shows the changes
+- **What:**
+  - The skills screen's **Rebuild with the AI agents** calls `POST /runs {"workflow": "build_profile"}` and goes to `/runs/<id>`; `run_already_active` shows its translated error. A line says which system built the skills, with a link to the agents' run.
+  - Each judged piece shows **AI agent:** and the explanation in `dir="auto"` (written in the run's language).
+  - The run page asks again every 2 s while the run is `running`, and for an ended build_profile run shows **What changed** (skill ids, as codes) and **See your skills**.
+- **Why:** a background run can take minutes (D-035); opening its timeline shows progress at once, and a timer is the simplest way to follow it (no websockets). Skill ids rather than names keep the run page independent of the skill list; the skills screen has the names.
+- **Where:** `frontend/src/pages/SkillsPage.tsx`, `components/SkillCard.tsx`, `pages/RunPage.tsx`, `api/runs.ts`.
+- **Tried for real:** on a throwaway account with the test CV, the local qwen2.5:7b, and the dev database, the run took 9 LLM calls, saved 8 skills built by the agents with their explanations, and reported them as added. The account was deleted afterwards.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

@@ -2,7 +2,7 @@
  * Tests for the run timeline screen (M5.6): a test run's summary and every step of its
  * timeline, a partial run, an unknown run, and the screen in Arabic (right to left).
  */
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -20,7 +20,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function entry(sequence: number, fields: Partial<TimelineEntry>): TimelineEntry {
+function entry(
+  sequence: number,
+  fields: Partial<TimelineEntry>,
+): TimelineEntry {
   return {
     sequence,
     task_id: "t-1",
@@ -52,10 +55,15 @@ const STOPPED: Run = {
   tokens_out: 3400,
   started_at: "2026-11-28T10:00:00Z",
   finished_at: "2026-11-28T10:02:00Z",
+  result: null,
   timeline: [
     entry(1, {}),
     entry(2, { status: "running" }),
-    entry(3, { status: "retrying", duration_ms: 1500, error_code: "llm_unavailable" }),
+    entry(3, {
+      status: "retrying",
+      duration_ms: 1500,
+      error_code: "llm_unavailable",
+    }),
     entry(4, { status: "running", attempt: 2 }),
     entry(5, {
       status: "succeeded",
@@ -64,7 +72,11 @@ const STOPPED: Run = {
       tokens_in: 1200,
       tokens_out: 300,
     }),
-    entry(6, { task_id: "t-2", recipient: "development", task: "suggest_next_steps" }),
+    entry(6, {
+      task_id: "t-2",
+      recipient: "development",
+      task: "suggest_next_steps",
+    }),
     entry(7, {
       task_id: "t-2",
       recipient: "development",
@@ -76,7 +88,11 @@ const STOPPED: Run = {
   ],
 };
 
-async function openRun(run: Run | null, id = "run-1", language: "en" | "ar" = "en") {
+async function openRun(
+  run: Run | null,
+  id = "run-1",
+  language: "en" | "ar" = "en",
+) {
   const backend = fakeBackend();
   backend.addUser(EMAIL, "a long enough password", language);
   if (run) backend.addRun(EMAIL, run);
@@ -99,7 +115,9 @@ describe("the run screen", () => {
     const summary = region(T.summary.title);
     expect(summary.getByText(T.status.stopped)).toBeTruthy();
     expect(summary.getByText(en.errors.max_llm_calls)).toBeTruthy();
-    expect(summary.getByText(T.failed_step.replace("{{step}}", "advice"))).toBeTruthy();
+    expect(
+      summary.getByText(T.failed_step.replace("{{step}}", "advice")),
+    ).toBeTruthy();
     expect(summary.getByText(T.workflow.find_internships)).toBeTruthy();
     expect(summary.getByText(T.system.multi_agent)).toBeTruthy();
     expect(summary.getByText("30")).toBeTruthy();
@@ -108,7 +126,9 @@ describe("the run screen", () => {
 
   it("shows every step of the timeline in order: agent, status, time, tokens, errors", async () => {
     await openRun(STOPPED);
-    const timeline = within(await screen.findByRole("table", { name: T.timeline.title }));
+    const timeline = within(
+      await screen.findByRole("table", { name: T.timeline.title }),
+    );
 
     const rows = timeline.getAllByRole("row").slice(1); // the first row is the header
     expect(rows).toHaveLength(7);
@@ -156,13 +176,21 @@ describe("the run screen", () => {
       ...STOPPED,
       status: "succeeded",
       stop_reason: null,
-      error: { code: "optional_steps_failed", step: null, steps: ["questionable", "advice"] },
+      error: {
+        code: "optional_steps_failed",
+        step: null,
+        steps: ["questionable", "advice"],
+      },
     });
-    const summary = within(await screen.findByRole("region", { name: T.summary.title }));
+    const summary = within(
+      await screen.findByRole("region", { name: T.summary.title }),
+    );
     expect(summary.getByText(T.status.succeeded)).toBeTruthy();
     expect(summary.getByText(en.errors.optional_steps_failed)).toBeTruthy();
     expect(
-      summary.getByText(T.optional_failed.replace("{{steps}}", "questionable, advice")),
+      summary.getByText(
+        T.optional_failed.replace("{{steps}}", "questionable, advice"),
+      ),
     ).toBeTruthy();
   });
 
@@ -175,7 +203,9 @@ describe("the run screen", () => {
       finished_at: null,
       timeline: [],
     });
-    const summary = within(await screen.findByRole("region", { name: T.summary.title }));
+    const summary = within(
+      await screen.findByRole("region", { name: T.summary.title }),
+    );
     expect(summary.getByText(T.status.running)).toBeTruthy();
     expect(summary.getByText(T.summary.not_finished)).toBeTruthy();
     expect(screen.getByText(T.timeline.empty)).toBeTruthy();
@@ -183,7 +213,9 @@ describe("the run screen", () => {
 
   it("says so when the run doesn't exist or isn't the user's", async () => {
     await openRun(null, "someone-elses");
-    expect((await screen.findByRole("alert")).textContent).toBe(en.errors.not_found);
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      en.errors.not_found,
+    );
   });
 
   it("is in Arabic, right to left, with codes kept left to right", async () => {
@@ -192,8 +224,93 @@ describe("the run screen", () => {
     await screen.findByRole("heading", { name: ar.runs.title });
 
     expect(document.documentElement.dir).toBe("rtl");
-    expect(screen.getByRole("columnheader", { name: ar.runs.timeline.agent })).toBeTruthy();
-    expect(screen.getAllByText(ar.runs.message_status.retrying)).toHaveLength(1);
-    expect(screen.getAllByText("match_profile")[0]?.getAttribute("dir")).toBe("ltr");
+    expect(
+      screen.getByRole("columnheader", { name: ar.runs.timeline.agent }),
+    ).toBeTruthy();
+    expect(screen.getAllByText(ar.runs.message_status.retrying)).toHaveLength(
+      1,
+    );
+    expect(screen.getAllByText("match_profile")[0]?.getAttribute("dir")).toBe(
+      "ltr",
+    );
+  });
+});
+
+describe("a build_profile run (M6.5)", () => {
+  const BUILT: Run = {
+    ...STOPPED,
+    workflow: "build_profile",
+    status: "succeeded",
+    stop_reason: null,
+    error: null,
+    result: {
+      added: ["ci-cd"],
+      removed: ["excel"],
+      changed: [
+        {
+          skill_id: "python",
+          before: { status: "claimed", confidence: "medium" },
+          after: { status: "demonstrated", confidence: "high" },
+        },
+      ],
+      unchanged: 4,
+    },
+  };
+
+  it("shows what changed since the last build, and a link to the skills", async () => {
+    await openRun(BUILT);
+    const changes = within(
+      await screen.findByRole("region", { name: T.changes.title }),
+    );
+    expect(
+      changes.getByText(T.changes.added.replace("{{skills}}", "ci-cd")),
+    ).toBeTruthy();
+    expect(
+      changes.getByText(T.changes.removed.replace("{{skills}}", "excel")),
+    ).toBeTruthy();
+    expect(
+      changes.getByText(T.changes.changed.replace("{{skills}}", "python")),
+    ).toBeTruthy();
+    expect(
+      changes.getByText(T.changes.unchanged.replace("{{count}}", "4")),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: T.see_skills }).getAttribute("href"),
+    ).toBe("/skills");
+  });
+
+  it("says when nothing changed", async () => {
+    await openRun({
+      ...BUILT,
+      result: { added: [], removed: [], changed: [], unchanged: 6 },
+    });
+    expect(await screen.findByText(T.changes.none)).toBeTruthy();
+  });
+
+  it("follows a running run until it ends", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const backend = await openRun({
+        ...BUILT,
+        status: "running",
+        result: null,
+        finished_at: null,
+      });
+      const summary = within(
+        await screen.findByRole("region", { name: T.summary.title }),
+      );
+      expect(summary.getByText(T.status.running)).toBeTruthy();
+
+      backend.updateRun(EMAIL, "run-1", {
+        status: "succeeded",
+        finished_at: "2026-11-29T10:05:00Z",
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(await summary.findByText(T.status.succeeded)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
