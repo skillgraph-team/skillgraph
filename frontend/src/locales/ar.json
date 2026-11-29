@@ -85,7 +85,8 @@
     "label": "القائمة الرئيسية",
     "home": "الرئيسية",
     "profile": "الملف الشخصي",
-    "sources": "المصادر"
+    "sources": "المصادر",
+    "skills": "المهارات"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -252,6 +253,88 @@
     "workflow": {
       "build_profile": "بناء الملف الشخصي",
       "find_internships": "البحث عن تدريب"
+    }
+  },
+  "skills": {
+    "title": "مهاراتك",
+    "loading": "جارٍ تحميل مهاراتك…",
+    "empty": "لا توجد مهارات بعد. أضف سيرة ذاتية أو GitHub، ثم ابنِ ملفك الشخصي.",
+    "build": "بناء ملفي الشخصي",
+    "building": "جارٍ بناء ملفك الشخصي…",
+    "intro": "تعرض كل مهارة الأدلة التي تستند إليها. الحالة تنتج عن هذه الأدلة: لا يمكنك اختيارها، لكن يمكنك الاعتراض على مهارة أو إخفاؤها أو إضافة ملاحظة.",
+    "group": {
+      "demonstrated": "مُثبَتة",
+      "claimed": "مُصرَّح بها",
+      "unverified": "غير مُتحقَّق منها",
+      "assessed": "مُقيَّمة",
+      "hidden": "المهارات المخفية"
+    },
+    "status": {
+      "demonstrated": "مُثبَتة",
+      "claimed": "مُصرَّح بها",
+      "unverified": "غير مُتحقَّق منها",
+      "assessed": "مُقيَّمة"
+    },
+    "confidence": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية"
+    },
+    "confidence_label": "درجة الثقة: {{level}}",
+    "disputed": "لقد اعترضت عليها",
+    "why": "السبب",
+    "evidence": "الأدلة",
+    "dispute": "الاعتراض",
+    "undispute": "إلغاء الاعتراض",
+    "hide": "إخفاء",
+    "unhide": "إظهار مجددًا",
+    "note": "ملاحظتك",
+    "save_note": "حفظ الملاحظة",
+    "note_saved": "تم حفظ الملاحظة."
+  },
+  "evidence": {
+    "judgement": {
+      "supports": "يدعم",
+      "weak": "ضعيف"
+    },
+    "type": {
+      "cv_skills_list": "مهارات السيرة الذاتية",
+      "cv_summary": "ملخص السيرة الذاتية",
+      "cv_experience": "خبرة في السيرة الذاتية",
+      "cv_project": "مشروع في السيرة الذاتية",
+      "cv_education": "تعليم في السيرة الذاتية",
+      "certificate": "شهادة",
+      "repo_language": "لغة المستودع",
+      "repo_dependency": "تبعية في المستودع",
+      "repo_code": "شيفرة المستودع",
+      "repo_readme": "ملف README للمستودع",
+      "manual_project": "مشروعك",
+      "user_added": "أضفتها بنفسك",
+      "assessment": "تقييم"
+    },
+    "reason": {
+      "concrete_work": "يصف عملًا ملموسًا أُنجز بهذه المهارة.",
+      "named_in_list": "مذكورة ضمن المهارات.",
+      "named_in_summary": "مذكورة في ملخص الملف الشخصي.",
+      "vague_mention": "مذكورة دون توضيح ما أُنجز بها.",
+      "wants_to_learn": "مهارة تريد تعلّمها، وليست مكتسبة بعد.",
+      "certificate_match": "شهادة تخص هذه المهارة.",
+      "certificate_loose": "شهادة لا ترتبط بهذه المهارة إلا من بعيد.",
+      "language_share_ok": "نسبة كبيرة من الشيفرة في مستودعك الخاص.",
+      "language_share_low": "نسبة صغيرة فقط من شيفرة المستودع.",
+      "not_owned_repo": "المستودع ليس على حسابك في GitHub.",
+      "forked_repo": "المستودع نسخة (fork) من مشروع شخص آخر.",
+      "code_uses_skill": "شيفرة في مستودعك تستخدمها فعلًا.",
+      "template_or_trivial_code": "شيفرة قالب أو منسوخة أو بسيطة فقط.",
+      "dependency_only": "مذكورة كتبعية فقط.",
+      "readme_only": "مذكورة في ملف README فقط.",
+      "education_only": "اسم مقرر أو وحدة دراسية فقط.",
+      "added_by_user": "أضفتها بنفسك.",
+      "inferred_from_related": "مستنتجة من مهارات قريبة.",
+      "assessment_passed": "تم اجتياز التقييم.",
+      "assessment_failed": "لم يتم اجتياز التقييم.",
+      "not_judged": "لم يحكم التحليل على هذا الدليل، لذلك لا يُحتسب.",
+      "no_evidence": "لا توجد أدلة بعد."
     }
   },
   "dashboard": {

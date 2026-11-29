@@ -85,7 +85,8 @@
     "label": "Menu principal",
     "home": "Accueil",
     "profile": "Profil",
-    "sources": "Sources"
+    "sources": "Sources",
+    "skills": "Compétences"
   },
   "profile": {
     "title": "Votre profil",
@@ -252,6 +253,88 @@
     "workflow": {
       "build_profile": "Construire le profil",
       "find_internships": "Trouver des stages"
+    }
+  },
+  "skills": {
+    "title": "Vos compétences",
+    "loading": "Chargement de vos compétences…",
+    "empty": "Aucune compétence pour l'instant. Ajoutez un CV ou GitHub, puis construisez votre profil.",
+    "build": "Construire mon profil",
+    "building": "Construction de votre profil…",
+    "intro": "Chaque compétence montre les preuves qui l'appuient. Le statut découle de ces preuves : vous ne pouvez pas le choisir, mais vous pouvez contester une compétence, la masquer ou ajouter une note.",
+    "group": {
+      "demonstrated": "Démontrées",
+      "claimed": "Déclarées",
+      "unverified": "Non vérifiées",
+      "assessed": "Évaluées",
+      "hidden": "Compétences masquées"
+    },
+    "status": {
+      "demonstrated": "démontrée",
+      "claimed": "déclarée",
+      "unverified": "non vérifiée",
+      "assessed": "évaluée"
+    },
+    "confidence": {
+      "low": "faible",
+      "medium": "moyenne",
+      "high": "élevée"
+    },
+    "confidence_label": "Confiance : {{level}}",
+    "disputed": "Vous l'avez contestée",
+    "why": "Pourquoi",
+    "evidence": "Preuves",
+    "dispute": "Contester",
+    "undispute": "Ne plus contester",
+    "hide": "Masquer",
+    "unhide": "Afficher à nouveau",
+    "note": "Votre note",
+    "save_note": "Enregistrer la note",
+    "note_saved": "Note enregistrée."
+  },
+  "evidence": {
+    "judgement": {
+      "supports": "appuie",
+      "weak": "faible"
+    },
+    "type": {
+      "cv_skills_list": "Compétences du CV",
+      "cv_summary": "Résumé du CV",
+      "cv_experience": "Expérience du CV",
+      "cv_project": "Projet du CV",
+      "cv_education": "Formation du CV",
+      "certificate": "Certificat",
+      "repo_language": "Langage du dépôt",
+      "repo_dependency": "Dépendance du dépôt",
+      "repo_code": "Code du dépôt",
+      "repo_readme": "README du dépôt",
+      "manual_project": "Votre projet",
+      "user_added": "Ajoutée par vous",
+      "assessment": "Évaluation"
+    },
+    "reason": {
+      "concrete_work": "Décrit un travail concret réalisé avec cette compétence.",
+      "named_in_list": "Citée parmi les compétences.",
+      "named_in_summary": "Citée dans le résumé du profil.",
+      "vague_mention": "Mentionnée, sans dire ce qui a été fait avec.",
+      "wants_to_learn": "Une compétence que vous voulez apprendre, pas encore acquise.",
+      "certificate_match": "Un certificat portant sur cette compétence.",
+      "certificate_loose": "Un certificat qui n'a qu'un lien lointain avec cette compétence.",
+      "language_share_ok": "Une grande part du code de votre propre dépôt.",
+      "language_share_low": "Seulement une petite part du code du dépôt.",
+      "not_owned_repo": "Le dépôt n'est pas sur votre compte GitHub.",
+      "forked_repo": "Le dépôt est une copie (fork) du projet de quelqu'un d'autre.",
+      "code_uses_skill": "Du code de votre dépôt l'utilise vraiment.",
+      "template_or_trivial_code": "Seulement du code de modèle, copié ou trivial.",
+      "dependency_only": "Seulement listée comme dépendance.",
+      "readme_only": "Seulement mentionnée dans un README.",
+      "education_only": "Seulement le nom d'un cours ou d'un module.",
+      "added_by_user": "Vous l'avez ajoutée vous-même.",
+      "inferred_from_related": "Déduite de compétences proches.",
+      "assessment_passed": "Évaluation réussie.",
+      "assessment_failed": "Évaluation non réussie.",
+      "not_judged": "L'analyse n'a pas jugé cette preuve, elle ne compte donc pas.",
+      "no_evidence": "Aucune preuve pour l'instant."
     }
   },
   "dashboard": {

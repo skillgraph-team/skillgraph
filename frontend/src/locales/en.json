@@ -85,7 +85,8 @@
     "label": "Main menu",
     "home": "Home",
     "profile": "Profile",
-    "sources": "Sources"
+    "sources": "Sources",
+    "skills": "Skills"
   },
   "profile": {
     "title": "Your profile",
@@ -252,6 +253,88 @@
     "workflow": {
       "build_profile": "Build profile",
       "find_internships": "Find internships"
+    }
+  },
+  "skills": {
+    "title": "Your skills",
+    "loading": "Loading your skills…",
+    "empty": "No skills yet. Add a CV or GitHub, then build your profile.",
+    "build": "Build my profile",
+    "building": "Building your profile…",
+    "intro": "Each skill shows the evidence behind it. The status follows from that evidence; you can't set it, but you can say a skill is wrong, hide it, or add a note.",
+    "group": {
+      "demonstrated": "Demonstrated",
+      "claimed": "Claimed",
+      "unverified": "Unverified",
+      "assessed": "Assessed",
+      "hidden": "Hidden skills"
+    },
+    "status": {
+      "demonstrated": "demonstrated",
+      "claimed": "claimed",
+      "unverified": "unverified",
+      "assessed": "assessed"
+    },
+    "confidence": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "confidence_label": "Confidence: {{level}}",
+    "disputed": "You said this is wrong",
+    "why": "Why",
+    "evidence": "Evidence",
+    "dispute": "This is wrong",
+    "undispute": "It's right after all",
+    "hide": "Hide",
+    "unhide": "Show again",
+    "note": "Your note",
+    "save_note": "Save note",
+    "note_saved": "Note saved."
+  },
+  "evidence": {
+    "judgement": {
+      "supports": "supports",
+      "weak": "weak"
+    },
+    "type": {
+      "cv_skills_list": "CV skills list",
+      "cv_summary": "CV summary",
+      "cv_experience": "CV experience",
+      "cv_project": "CV project",
+      "cv_education": "CV education",
+      "certificate": "Certificate",
+      "repo_language": "Repository language",
+      "repo_dependency": "Repository dependency",
+      "repo_code": "Repository code",
+      "repo_readme": "Repository README",
+      "manual_project": "Your project",
+      "user_added": "Added by you",
+      "assessment": "Assessment"
+    },
+    "reason": {
+      "concrete_work": "Describes concrete work done with this skill.",
+      "named_in_list": "Listed among the skills.",
+      "named_in_summary": "Named in the profile summary.",
+      "vague_mention": "Mentioned, without saying what was done with it.",
+      "wants_to_learn": "Something you want to learn, not a skill yet.",
+      "certificate_match": "A certificate about this skill.",
+      "certificate_loose": "A certificate only loosely related to this skill.",
+      "language_share_ok": "A large share of the code in your own repository.",
+      "language_share_low": "Only a small share of the repository's code.",
+      "not_owned_repo": "The repository isn't on your GitHub account.",
+      "forked_repo": "The repository is a copy (fork) of someone else's project.",
+      "code_uses_skill": "Code in your repository really uses it.",
+      "template_or_trivial_code": "Only template, copied or trivial code.",
+      "dependency_only": "Only listed as a dependency.",
+      "readme_only": "Only mentioned in a README.",
+      "education_only": "Only the name of a course or module.",
+      "added_by_user": "You added it yourself.",
+      "inferred_from_related": "Guessed from related skills.",
+      "assessment_passed": "Assessment passed.",
+      "assessment_failed": "Assessment not passed.",
+      "not_judged": "The analysis didn't judge this piece, so it doesn't count.",
+      "no_evidence": "No evidence yet."
     }
   },
   "dashboard": {

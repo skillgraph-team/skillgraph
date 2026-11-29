@@ -1,0 +1,201 @@
+/**
+ * Tests for the skills screen (M4.6): skills grouped by status, each opening its reason
+ * and evidence; disputing, hiding and noting a skill; building the profile when there
+ * are no skills yet; quotes kept in their own language and direction, also in Arabic.
+ */
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { App } from "../App";
+import type { Evidence, Skill } from "../api/skills";
+import { i18n } from "../i18n";
+import ar from "../locales/ar.json";
+import en from "../locales/en.json";
+import { fakeBackend } from "../test/fakeBackend";
+
+const EMAIL = "me@example.com";
+const T = en.skills;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function evidence(id: string, fields: Partial<Evidence>): Evidence {
+  return {
+    id,
+    source_id: "cv-1",
+    type: "cv_skills_list",
+    quote: "Python, SQL",
+    location: { section: "Skills", line: 2 },
+    language: "en",
+    judgement: "supports",
+    reason_code: "named_in_list",
+    ...fields,
+  };
+}
+
+function skill(id: string, fields: Partial<Skill>): Skill {
+  return {
+    id: `us-${id}`,
+    skill_id: id,
+    names: { en: id, fr: id, ar: id },
+    category: "tool",
+    status: "claimed",
+    confidence: "medium",
+    reason: { code: "named_in_list", evidence_id: "e1" },
+    hidden: false,
+    disputed: false,
+    note: null,
+    evidence: [evidence("e1", {})],
+    ...fields,
+  };
+}
+
+const SKILLS: Skill[] = [
+  skill("fastapi", {
+    names: { en: "FastAPI", fr: "FastAPI", ar: "FastAPI" },
+    status: "demonstrated",
+    reason: { code: "concrete_work", evidence_id: "e2" },
+    evidence: [
+      evidence("e2", {
+        type: "cv_project",
+        quote: "Library app: built a REST API with FastAPI.",
+        reason_code: "concrete_work",
+      }),
+    ],
+  }),
+  skill("docker", {
+    names: { en: "Docker", fr: "Docker", ar: "Docker" },
+    reason: { code: "named_in_list", evidence_id: "e3" },
+    evidence: [evidence("e3", { quote: "Python, notions de Docker", language: "fr" })],
+  }),
+  skill("databases", {
+    names: { en: "Databases", fr: "Bases de données", ar: "قواعد البيانات" },
+    status: "unverified",
+    confidence: "low",
+    reason: { code: "education_only", evidence_id: "e4" },
+    evidence: [
+      evidence("e4", {
+        type: "cv_education",
+        quote: "BSc Computer Science, module: Databases",
+        judgement: "weak",
+        reason_code: "education_only",
+      }),
+    ],
+  }),
+  skill("git", { names: { en: "Git", fr: "Git", ar: "Git" }, hidden: true }),
+];
+
+function open(skills: Skill[], language: "en" | "ar" = "en", buildsTo: Skill[] = skills) {
+  const backend = fakeBackend();
+  backend.addUser(EMAIL, "a long enough password", language);
+  backend.setSkills(EMAIL, skills, buildsTo);
+  backend.logIn(EMAIL);
+  render(
+    <MemoryRouter initialEntries={["/skills"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  return backend;
+}
+
+const group = (name: string) => within(screen.getByRole("region", { name }));
+
+async function openSkill(name: string) {
+  fireEvent.click(await screen.findByRole("button", { name: new RegExp(`^${name}`) }));
+  return within(screen.getByRole("region", { name }));
+}
+
+describe("the skills screen", () => {
+  it("groups the skills by status, strongest first, with hidden ones apart", async () => {
+    open(SKILLS);
+    await screen.findByRole("heading", { name: T.title });
+
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      `${T.group.demonstrated} (1)`,
+      `${T.group.claimed} (1)`,
+      `${T.group.unverified} (1)`,
+      `${T.group.hidden} (1)`,
+    ]);
+    expect(group(`${T.group.demonstrated} (1)`).getByText("FastAPI")).toBeTruthy();
+    expect(group(`${T.group.claimed} (1)`).getByText("Docker")).toBeTruthy();
+    expect(group(`${T.group.hidden} (1)`).getByText("Git")).toBeTruthy();
+    expect(screen.getAllByText(T.confidence_label.replace("{{level}}", T.confidence.medium)).length).toBe(3);
+  });
+
+  it("opens a skill's reason and evidence, quotes in their own language and direction", async () => {
+    open(SKILLS);
+    const docker = await openSkill("Docker");
+
+    expect(docker.getByText(en.evidence.reason.named_in_list, { selector: ".skill-reason" })).toBeTruthy();
+    const quote = docker.getByText("Python, notions de Docker");
+    expect(quote.getAttribute("lang")).toBe("fr");
+    expect(quote.getAttribute("dir")).toBe("auto");
+    expect(docker.getByText(new RegExp(en.evidence.type.cv_skills_list))).toBeTruthy();
+    expect(docker.getByText(new RegExp(en.evidence.judgement.supports))).toBeTruthy();
+
+    const databases = await openSkill("Databases");
+    expect(databases.getByText(en.evidence.reason.education_only, { selector: ".skill-reason" })).toBeTruthy();
+    expect(databases.getByText(new RegExp(en.evidence.judgement.weak))).toBeTruthy();
+  });
+
+  it("lets the user say a skill is wrong, and take it back", async () => {
+    const backend = open(SKILLS);
+    const docker = await openSkill("Docker");
+
+    fireEvent.click(docker.getByRole("button", { name: T.dispute }));
+    expect(await screen.findByText(T.disputed)).toBeTruthy();
+    expect(backend.skillsOf(EMAIL).find((s) => s.skill_id === "docker")?.disputed).toBe(true);
+
+    fireEvent.click(await docker.findByRole("button", { name: T.undispute }));
+    await docker.findByRole("button", { name: T.dispute });
+    expect(backend.skillsOf(EMAIL).find((s) => s.skill_id === "docker")?.disputed).toBe(false);
+  });
+
+  it("hides a skill and shows it again", async () => {
+    const backend = open(SKILLS);
+    const docker = await openSkill("Docker");
+    fireEvent.click(docker.getByRole("button", { name: T.hide }));
+
+    expect(await screen.findByRole("heading", { name: `${T.group.hidden} (2)` })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: `${T.group.claimed} (1)` })).toBeNull();
+    expect(backend.skillsOf(EMAIL).find((s) => s.skill_id === "docker")?.hidden).toBe(true);
+
+    const git = await openSkill("Git");
+    fireEvent.click(git.getByRole("button", { name: T.unhide }));
+    expect(await screen.findByRole("heading", { name: `${T.group.claimed} (1)` })).toBeTruthy();
+  });
+
+  it("saves a note", async () => {
+    const backend = open(SKILLS);
+    const fastapi = await openSkill("FastAPI");
+    fireEvent.change(fastapi.getByLabelText(T.note), { target: { value: "From my internship" } });
+    fireEvent.click(fastapi.getByRole("button", { name: T.save_note }));
+
+    expect(await fastapi.findByText(T.note_saved)).toBeTruthy();
+    expect(backend.skillsOf(EMAIL).find((s) => s.skill_id === "fastapi")?.note).toBe("From my internship");
+  });
+
+  it("builds the profile when there are no skills yet", async () => {
+    open([], "en", SKILLS);
+    expect(await screen.findByText(T.empty)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: T.build }));
+    expect(await screen.findByRole("heading", { name: `${T.group.demonstrated} (1)` })).toBeTruthy();
+  });
+
+  it("is in Arabic, right to left, and a French quote stays French", async () => {
+    await i18n.changeLanguage("ar");
+    open(SKILLS, "ar");
+    await screen.findByRole("heading", { name: ar.skills.title });
+
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(screen.getByRole("heading", { name: `${ar.skills.group.unverified} (1)` })).toBeTruthy();
+    expect(screen.getByText("قواعد البيانات")).toBeTruthy();
+    const docker = await openSkill("Docker");
+    expect(docker.getByText(ar.evidence.reason.named_in_list, { selector: ".skill-reason" })).toBeTruthy();
+    expect(docker.getByText("Python, notions de Docker").getAttribute("lang")).toBe("fr");
+  });
+});

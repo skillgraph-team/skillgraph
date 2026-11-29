@@ -4,6 +4,7 @@
  * /        home, logged-in users only (anonymous visitors go to /login)
  * /profile the user's profile, lists and password (logged-in users only)
  * /sources CV upload, GitHub import, and the list of sources (logged-in users only)
+ * /skills  the user's skills, each with its evidence (logged-in users only)
  * /runs/:runId  one agent run, step by step (logged-in users only)
  * /login   log in       /signup  sign up      (logged-in users are sent on)
  * /health  whether the backend and database work (anyone)
@@ -22,6 +23,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
+import { SkillsPage } from "./pages/SkillsPage";
 import { SourcesPage } from "./pages/SourcesPage";
 
 export function App() {
@@ -53,6 +55,14 @@ export function App() {
           element={
             <RequireLogin>
               <SourcesPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/skills"
+          element={
+            <RequireLogin>
+              <SkillsPage />
             </RequireLogin>
           }
         />

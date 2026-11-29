@@ -15,6 +15,7 @@ import { vi } from "vitest";
 import type { User } from "../api/auth";
 import type { Entry, EntryKind } from "../api/profile";
 import type { Run } from "../api/runs";
+import type { Skill } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
 import type { Language } from "../i18n/languages";
 
@@ -28,6 +29,9 @@ interface Account {
   consentedAt: string | null;
   githubUsername: string | null;
   runs: Run[];
+  skills: Skill[];
+  /** What POST /skills/build gives this account. */
+  buildsTo: Skill[];
 }
 
 /** The fields the endpoints read (each call sends only some of them). */
@@ -79,6 +83,8 @@ export function fakeBackend() {
       consentedAt: null,
       githubUsername: null,
       runs: [],
+      skills: [],
+      buildsTo: [],
     });
     return user;
   }
@@ -103,6 +109,24 @@ export function fakeBackend() {
       loggedIn.sources = loggedIn.sources.filter((source) => source.id !== sourcePath[1]);
       if (loggedIn.sources.length === before) return error(404, "not_found");
       return new Response(null, { status: 204 });
+    }
+
+    if (path === "/skills" || path === "/skills/build" || path.startsWith("/skills/")) {
+      if (!loggedIn) return error(401, "not_authenticated");
+      if (path === "/skills" && method === "GET") return json(loggedIn.skills);
+      if (path === "/skills/build" && method === "POST") {
+        loggedIn.skills = structuredClone(loggedIn.buildsTo);
+        return json(loggedIn.skills);
+      }
+      const id = decodeURIComponent(path.slice("/skills/".length));
+      const skill = loggedIn.skills.find((s) => s.id === id);
+      if (method === "PATCH" && skill) {
+        const change = JSON.parse(String(init.body)) as Partial<Skill>;
+        Object.assign(skill, change);
+        if (skill.note === "") skill.note = null;
+        return json(skill);
+      }
+      return error(404, "not_found");
     }
 
     const runPath = /^\/runs\/([^/]+)$/.exec(path);
@@ -254,6 +278,17 @@ export function fakeBackend() {
       accounts.get(email)?.sources.unshift(source);
     },
     /** Adds an agent run to the account (only its owner can open it). */
+    /** Gives the account these skills now (`skills`) or after a build (`buildsTo`). */
+    setSkills(email: string, skills: Skill[], buildsTo: Skill[] = skills) {
+      const account = accounts.get(email);
+      if (account) {
+        account.skills = structuredClone(skills);
+        account.buildsTo = structuredClone(buildsTo);
+      }
+    },
+    skillsOf(email: string) {
+      return accounts.get(email)?.skills ?? [];
+    },
     addRun(email: string, run: Run) {
       accounts.get(email)?.runs.push(run);
     },

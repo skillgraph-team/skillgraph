@@ -1,0 +1,68 @@
+/**
+ * The user's skills (backend/app/api/skills.py): list them, build them from the sources
+ * (System A, the rules), and correct one (hide, dispute, note). Status and confidence
+ * can't be changed: they follow from the evidence.
+ */
+import { request } from "./client";
+
+export type Status = "unverified" | "claimed" | "demonstrated" | "assessed";
+export type Confidence = "low" | "medium" | "high";
+export type Judgement = "supports" | "weak";
+export type EvidenceType =
+  | "cv_skills_list"
+  | "cv_summary"
+  | "cv_experience"
+  | "cv_project"
+  | "cv_education"
+  | "certificate"
+  | "repo_language"
+  | "repo_dependency"
+  | "repo_code"
+  | "repo_readme"
+  | "manual_project"
+  | "user_added"
+  | "assessment";
+
+export interface Evidence {
+  id: string;
+  source_id: string | null;
+  type: EvidenceType;
+  /** Exactly as written in the source, never translated. */
+  quote: string;
+  location: Record<string, unknown>;
+  language: "en" | "fr" | "ar" | "other";
+  judgement: Judgement;
+  reason_code: string;
+}
+
+export interface Skill {
+  /** The user's skill row (used to correct it). */
+  id: string;
+  /** The skill list's id, e.g. "postgresql". */
+  skill_id: string;
+  names: { en: string; fr: string; ar: string };
+  category: string | null;
+  status: Status;
+  confidence: Confidence;
+  /** Why the status is what it is: a reason code, and the evidence that decided it. */
+  reason: { code: string; evidence_id: string | null };
+  hidden: boolean;
+  disputed: boolean;
+  note: string | null;
+  evidence: Evidence[];
+}
+
+export type SkillCorrection = Partial<Pick<Skill, "hidden" | "disputed" | "note">>;
+
+export function listSkills(): Promise<Skill[]> {
+  return request<Skill[]>("GET", "/skills");
+}
+
+/** Builds the skills from all the user's sources with the rules (System A). */
+export function buildSkills(): Promise<Skill[]> {
+  return request<Skill[]>("POST", "/skills/build");
+}
+
+export function correctSkill(id: string, change: SkillCorrection): Promise<Skill> {
+  return request<Skill>("PATCH", `/skills/${encodeURIComponent(id)}`, change);
+}

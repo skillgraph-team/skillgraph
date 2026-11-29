@@ -1628,6 +1628,24 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** the workflow needs the rules' findings at the start but may only write at the end (T-221). Behaviour of System A is unchanged (its tests pass as before).
 - **Where:** `app/services/cv_evidence.py`, `repo_evidence.py`, `project_evidence.py`.
 
+### M4.6 · Skills and evidence screen
+
+#### T-225 · Skills screen: groups by status, a button opens each skill, quotes keep their language
+- **What:** `/skills` lists the visible skills in groups (assessed, demonstrated, claimed, unverified; empty groups not shown), then **Hidden skills**. Each skill is a button (`aria-expanded`) that opens:
+  - its reason;
+  - every piece of evidence: the quote in `<q lang dir="auto">`, its type, judgement and reason;
+  - **This is wrong** / **Hide** and a note (PATCH `/skills/{id}`).
+
+  **Build my profile** calls `POST /skills/build` (System A).
+- **Why:** grouping by status is the screen's job (M4.6), and "strongest first" matches the API's order. A button rather than `<details>` behaves the same in every browser and in tests. Hidden skills stay reachable so they can be shown again. No sketch existed (M2.7 is open), so the layout follows the other pages.
+- **Where:** `frontend/src/pages/SkillsPage.tsx`, `frontend/src/components/SkillCard.tsx`, `frontend/src/api/skills.ts`.
+
+#### T-226 · Texts for skill and evidence codes, keyed by the backend's codes
+- **What:** `skills.status.*`, `skills.confidence.*`, `evidence.judgement.*` (keys from `docs/design/localization.md` section 4, words from section 5), `evidence.type.*` (13 types) and `evidence.reason.*`. The reasons are all 20 codes of the evidence model, plus `not_judged` (M6.3) and `no_evidence`, in en, fr and ar. An unknown reason code shows `no_evidence`'s text.
+- **Why:** the backend sends codes, never sentences; the screen explains each one in plain words. Group headings (`skills.group.*`) are plural nouns ("Démontrées"), while `skills.status.*` stays the adjective agreeing with « compétence ».
+- **Where:** `frontend/src/locales/{en,fr,ar}.json`.
+- **Watch out:** the French and Arabic reason texts are new wording; a fluent member should read them once.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

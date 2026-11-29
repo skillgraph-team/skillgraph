@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-11-28, after M5.7 (background runs)._
+_Last updated: 2026-11-29, after M4.6 (skills and evidence screen)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -106,7 +106,20 @@ Open **http://localhost:5173/health** to see whether SkillGraph's parts are runn
 | The backend is running, but it can't reach the database. | The database isn't running. | Run `docker compose up -d db` (step 1 above), then reload. |
 | The backend can't be reached. Is it running? | The backend isn't running. | Start it (step 2 above), then reload. |
 
-## 8. Following an AI analysis step by step
+## 8. Your skills and their evidence
+
+Open **Skills** in the menu.
+
+- **Build my profile** reads all your sources (CV, GitHub repositories, projects) and lists the skills it finds. Press it again after adding or changing a source.
+- Skills are grouped by status, strongest first: **Demonstrated** (shown by work you did), **Claimed** (you say you have it), **Unverified** (only a hint). Each shows its **confidence** (low, medium or high).
+- Click a skill to see **Why** it has its status, and every piece of **Evidence**: the exact words from your CV or repository, where they come from (for example "CV project"), and whether they support the skill or are weak, with the reason. Quotes are shown exactly as written, in their own language, whatever language you use SkillGraph in.
+- You can't change a status: it follows from the evidence. But you can:
+  - **This is wrong**: mark the skill as disputed (the screen then says "You said this is wrong"). Press **It's right after all** to take it back.
+  - **Hide**: the skill moves to **Hidden skills** and isn't used. **Show again** brings it back.
+  - **Your note**: write a note and press **Save note**.
+- Building again keeps what you hid, disputed or noted.
+
+## 9. Following an AI analysis step by step
 
 When SkillGraph's AI agents analyse something for you, each analysis is a **run**. The run screen shows what happened, step by step.
 
@@ -116,12 +129,12 @@ When SkillGraph's AI agents analyse something for you, each analysis is a **run*
 - A run keeps going in the background, so you can leave the page and come back: the timeline shows the steps done so far. You can have **one run at a time**. If the server restarts during a run, the run ends with "The AI analysis was cut off because the server restarted. Start it again."
 - You can only open your own runs. Any other address shows "This item no longer exists."
 
-## 9. Coming later
+## 10. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
-- Seeing your skills, each linked to its evidence, with a status: claimed, demonstrated, assessed or unverified
+- Building your profile with the AI agents from the skills screen, and seeing their explanations
 - Matching your profile against curated internships, with an explanation of each match and each gap
 - Recommendations for closing your skill gaps
 
