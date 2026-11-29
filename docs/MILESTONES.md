@@ -264,7 +264,7 @@ Check the problem with real students, and build the test data every later milest
 ### M1.6 · Labeling guide and correct answers
 `area:data` `size:L` `depends:M1.5, M2.3`
 
-**Goal:** For every test profile, the agreed list of its skills and each skill's correct status, written by people.
+**Goal:** For every test profile, the list of its skills and each skill's correct status, written by Claude Code from the evidence model (D-036).
 
 **Why:** These labels are the answer key. Every accuracy number in the final evaluation is the system's output compared with them, so they must be careful and agreed.
 
@@ -272,12 +272,11 @@ Check the problem with real students, and build the test data every later milest
 
 **Tasks**
 - [ ] Labeling guide: which skills count and how to decide each status, with examples
-- [ ] French and Arabic profiles are labeled by members fluent in that language
-- [ ] Two members label each profile separately; then compare, discuss disagreements and settle them; record how often they agreed at first
+- [ ] Claude Code labels every made-up profile from the evidence model alone, before any system is run on it, with a one-line reason per label (D-036)
 - [ ] Save labels as JSON in `backend/eval/data/labels/` (made-up profiles) and `backend/eval/data/private/labels/` (real profiles, never committed, D-013), with the format described in a README
 
 **Done when**
-- [ ] Every profile labeled by two people, disagreements settled, agreement rate recorded
+- [ ] Every profile labeled, each label with its reason; the README states who labeled them and how (D-036)
 
 ### M1.7 · Curated postings and match labels
 `area:data` `size:M` `depends:M1.5`

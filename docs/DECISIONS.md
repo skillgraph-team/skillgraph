@@ -41,6 +41,7 @@ Two kinds of entry:
 | D-033 | Typed education and experience: education counts only through a certificate; experience counts like CV experience | Decided (contract) | M4.11, M12.2 |
 | D-034 | LLM providers: Gemini first, Ollama as fallback (supersedes D-005's choice) | Decided | M2.2 |
 | D-035 | Background runs: a thread pool inside the API process, not a separate worker | Decided | M5.7 |
+| D-036 | The evaluation's correct answers (labels) are written by Claude Code | Decided | M1.6 |
 
 ---
 
@@ -249,6 +250,13 @@ Two kinds of entry:
   2. **Typed experience counts exactly like CV experience** (option B, chosen 2026-11-27 over "not evidence" and "claim only"). It uses the same evidence type, `cv_experience`, with a location saying it was typed in the app. A concrete description ("built a REST API with FastAPI") is work evidence; a vague one ("familiar with Docker") is a claim. One entry gives at most medium confidence, like one CV entry. An internship or work certificate (*attestation de stage*), once certificate upload exists, is `certificate` evidence and raises confidence.
 - **Why:** education: anyone can type a degree, so a certificate is what can be checked. Experience: code written for an employer is almost never public (the company owns it, private repos, confidentiality agreements), so asking for repos would leave most real work experience unbacked. A CV's experience section already counts as work (D-006, choice 3); the same words typed into the app shouldn't count for less. The first proposal, "experience is backed only by repos and projects", was dropped for these reasons.
 - **Consequences:** M4.11 reads typed experience as evidence, like M4.10 did for projects. It needs a source kind for a typed experience entry, which is a schema change for that slice to propose. M12.2 accepts certificates for education entries and for experience entries. CV sections are unchanged.
+
+### D-036 · The evaluation's correct answers are written by Claude Code
+- **Status:** Decided (Rasen, 2026-11-29). Changes M1.6, which asked for two people per profile.
+- **Choice:** Claude Code writes the labels (each skill and its correct status and confidence) for the made-up test profiles, following `docs/design/evidence-model.md`, with a one-line reason per label. It writes them from the evidence model alone, before running any system on the profiles. No second labeler and no agreement rate.
+- **Why:** Rasen's call: the model is capable enough to label carefully, and it saves the team the double labeling.
+- **Options considered:** two people per profile, as M1.6 first said (most trustworthy, most work); Claude drafts and a person checks every profile, plus a second person on a few to measure agreement (recommended by Claude Code, medium work).
+- **Consequences:** the same author wrote the rules baseline (System A), the agent prompts and the labels, so the labels share that author's reading of the evidence model. The evaluation write-up (M9.4) must say so. The per-label reasons let anyone spot-check them. Real participants' labels, if any, still stay out of the repo (D-013).
 
 ### D-035 · Background runs: a thread pool inside the API process
 - **Status:** Decided (2026-11-28, in M5.7, by recommendation under Rasen's autonomous mode; Rasen can reverse it).
