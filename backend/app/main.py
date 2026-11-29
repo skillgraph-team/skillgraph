@@ -23,6 +23,7 @@ from app.api import (
     experience,
     github,
     github_consent,
+    opportunities,
     profile,
     projects,
     runs,
@@ -56,6 +57,7 @@ app.include_router(github_consent.router)
 app.include_router(account.router)
 app.include_router(skills.router)
 app.include_router(runs.router)
+app.include_router(opportunities.router)
 
 
 @app.get("/health")

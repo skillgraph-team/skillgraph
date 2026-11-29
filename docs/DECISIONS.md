@@ -1728,7 +1728,7 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 #### T-238 · Postings and relevance labels are single JSON files; postings double as the app's seed
 - **What:** `postings.json` (a list) and `relevance.json` (a list), loaded with pydantic by `eval/opportunities.py`. `Posting.row()` returns the `opportunities` column values, and a test builds an `Opportunity` from each one, so M7.1's loader only has to insert `row()`.
 - **Why:** a seed is loaded as one set, so one file is simplest. Using one file for both the eval and the app means the two can't drift apart.
-- **Where:** `backend/eval/opportunities.py`, `tests/eval/test_opportunities.py`.
+- **Where:** `backend/eval/opportunities.py`, `tests/eval/test_postings_data.py`.
 - **Watch out:** the relevance labels are answer-key data like `eval/data/labels/`, but they sit outside that protected folder. Treat them the same way: change them only with a reason, never to raise a score.
 
 ### M1.6 · Labeling guide and correct answers
@@ -1783,6 +1783,25 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** this is what the baseline is for: a number the agents (System C, M6.6) have to beat, and a list of where the rules fall short.
 - **Where:** `backend/eval/results/baseline.md`.
 - **Watch out:** detection is high partly because the labels and System A use the same skill list and aliases (D-036 note). The interesting comparison is status and confidence.
+
+### M7.1 · Opportunities in the app
+
+#### T-248 · The app's loader reads the eval's postings file; the `Posting` model moved into the app
+- **What:** `python -m app.opportunities.seed` loads `backend/eval/data/opportunities/postings.json` (or `--file`). The `Posting` model and `read_seed` now live in `app/opportunities/seed.py`; `eval/opportunities.py` imports them (the eval may import the app, never the other way round).
+- **Why:** one file for the app and the eval (T-238), and one model that checks it.
+- **Where:** `backend/app/opportunities/seed.py`, `backend/eval/opportunities.py`.
+- **Watch out:** a deployment must ship `backend/eval/data/opportunities/` (or pass `--file`). `tests/eval/test_opportunities.py` was renamed `test_postings_data.py`, because pytest needs unique test file names here and `tests/api/test_opportunities.py` now exists.
+
+#### T-249 · A posting is recognized by title + organization; reloading updates in place and deletes what left the file
+- **What:** loading is repeatable like the skill list: a posting with the same title and organization is updated and keeps its id, new ones are added, and ones no longer in the file are deleted, with their requirements and matches (cascade). Two postings with the same title and organization in the file are refused (`DuplicatePostingError`).
+- **Why:** the table has no stable key besides its generated id, and adding a column (for example a `seed_id`) would be a schema change for a small gain. Title + organization is unique in practice and readable.
+- **Where:** `backend/app/opportunities/seed.py`.
+- **Watch out:** renaming a posting's title or organization in the file replaces it, so users' matches for it are deleted and recomputed next time. If postings ever come from somewhere else (M13), add a real source key.
+
+#### T-250 · `GET /opportunities` and `GET /opportunities/{id}` need a login; the list leaves out the text
+- **What:** the list returns every posting (newest first, then by title) without `description`; the detail adds it. Any logged-in user may read them; 404 `not_found` for an unknown id. No filters or paging yet: there are 33 postings.
+- **Why:** every other screen needs a login, and the list stays light for the screen (M7.7). Requirements join the detail in M7.2.
+- **Where:** `backend/app/api/opportunities.py`, `backend/app/services/opportunities.py`.
 
 ### Repo setup script (no slice)
 
