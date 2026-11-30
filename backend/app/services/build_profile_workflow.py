@@ -55,6 +55,7 @@ from app.agents.runtime.orchestrator import (
     Runner,
     RunStatus,
     StepCallback,
+    combine_plans,
     run_plan,
 )
 from app.config import get_settings
@@ -254,7 +255,7 @@ def run_profile_agents(
                         links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
                         judged_by_rules.append(skill_id)
     return AgentProfileRun(
-        outcome=_combine(run_id, found, judged),
+        outcome=combine_plans(run_id, found, judged),
         drafts=drafts,
         links=links,
         judged_by_rules=tuple(judged_by_rules),
@@ -430,22 +431,3 @@ def _batch_runner(llm: LLMClient) -> Runner:
         return {"skills": out}
 
     return run
-
-
-def _combine(run_id: uuid.UUID, *results: PlanResult | None) -> PlanResult:
-    """The two plans as one result for the run log (steps in order, the worst ending)."""
-    done = [r for r in results if r is not None]
-    if not done:
-        return PlanResult(run_id=run_id, status="succeeded", steps=[], results={})
-    order: dict[str, int] = {"succeeded": 0, "partial": 1, "failed": 2, "stopped": 3}
-    worst = max(done, key=lambda r: order[r.status])
-    return PlanResult(
-        run_id=run_id,
-        status=worst.status,
-        steps=[s for r in done for s in r.steps],
-        results={k: v for r in done for k, v in r.results.items()},
-        failed_step=worst.failed_step,
-        stop_reason=worst.stop_reason,
-        failed_optional=[s for r in done for s in r.failed_optional],
-        usage=done[-1].usage,  # the budget is shared, so the last plan's usage is the total
-    )

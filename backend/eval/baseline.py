@@ -25,8 +25,9 @@ EVAL_DATE = date(2026, 11, 29)
 weight doesn't change status or confidence."""
 
 
-def run_baseline(profile: TestProfile, index: SkillIndex | None = None) -> list[SystemSkill]:
-    index = index or SkillIndex.from_csv()
+def found_evidence(profile: TestProfile, index: SkillIndex) -> list[tuple[str, Finding]]:
+    """Every piece of evidence the rules find, with its source (`cv` or the repo's name),
+    in a fixed order: piece number n is evidence `e<n>` (also used by eval/match.py)."""
     found: list[tuple[str, Finding]] = [
         ("cv", f) for f in find_in_cv(profile.cv_text, index, cv_language=profile.language)
     ]
@@ -36,14 +37,18 @@ def run_baseline(profile: TestProfile, index: SkillIndex | None = None) -> list[
                 repo, index, github_username=profile.github.username, today=EVAL_DATE
             )
             found += [(repo.full_name, f) for f in findings]
+    return found
 
+
+def baseline_links(found: list[tuple[str, Finding]]) -> dict[str, list[Link]]:
+    """Each skill's judged links (`judge`), by skill id."""
     links: dict[str, list[Link]] = defaultdict(list)
     for number, (source, finding) in enumerate(found):
         judged = judge(finding.type, finding.quote, finding.location)
         for skill_id in finding.skill_ids:
             links[skill_id].append(
                 Link(
-                    evidence_id=str(number),
+                    evidence_id=f"e{number}",
                     source_id=source,
                     type=finding.type,
                     judgement=judged.judgement,
@@ -51,6 +56,12 @@ def run_baseline(profile: TestProfile, index: SkillIndex | None = None) -> list[
                     location=finding.location,
                 )
             )
+    return links
+
+
+def run_baseline(profile: TestProfile, index: SkillIndex | None = None) -> list[SystemSkill]:
+    index = index or SkillIndex.from_csv()
+    links = baseline_links(found_evidence(profile, index))
     results = []
     for skill_id, skill_links in sorted(links.items()):
         result = compute(skill_links)

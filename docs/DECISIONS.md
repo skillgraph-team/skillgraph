@@ -1905,6 +1905,38 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `docs/design/match-explanations.md` §6.
 - **Watch out:** `docs/research/findings.md` (the slice's "Read first") doesn't exist yet, because the interviews (M1.2) are still open. The guidelines should be checked against them later (§8). "Reviewed by the team" is still to do, so the issue stays open.
 
+### M7.5 · Matching Agent
+
+#### T-269 · Matching runs in three steps: the rules compare, the Evidence Agent re-checks, the Matching Agent explains
+- **What:** `match_with_agents` (1) runs the rule-based matcher; (2) if a **required** skill is `to_strengthen`, runs a plan with one optional Evidence Agent step per such skill (at most 5; for a requirement covered by a narrower skill, that skill), and the new status and confidence replace the old ones, up or down; (3) runs the rules again and a plan with one optional Matching Agent step. Two plans, one budget (30 calls, 150k tokens, 300 s), one run id; `combine_plans` joins them for the run log.
+- **Why:** the slice asks for the re-check "through the orchestrator". The orchestrator runs fixed plans, so the code picks which skills need a second look (the rules' weak required skills) instead of the Matching Agent asking for them mid-run. That keeps the run's length known in advance and costs one call per re-check.
+- **Where:** `backend/app/services/matching_workflow.py`; `combine_plans` moved from `build_profile_workflow.py` to `backend/app/agents/runtime/orchestrator.py` so both workflows use it (no behaviour change).
+- **Watch out:** no database yet. The Matching API (M7.6) reads the profile and the posting's saved requirements and saves the result.
+
+#### T-270 · The Matching Agent starts from the rules' groups and may only move a skill down
+- **What:** the context gives each requirement its rules group, status, `via` and its 3 strongest pieces of evidence (work before lists before context, `TYPE_STRENGTH`), plus the CV's education / experience / summary lines as `background` for the level. `check_answer` refuses an upgrade, an alternative that isn't a matched requirement **from the same posting line** (same `raw_text`, as in "Java or Python"), evidence that isn't one of the requirement's pieces, and `strong` with a required skill not covered or `level_fits: "no"`. Each change is listed in `corrections`.
+- **Why:** the agent must never overstate (evidence model). Its value is what the rules can't read: alternatives, the level, soft requirements, and the sentences. The same-line rule is what makes "covered by an alternative" checkable without trusting the model.
+- **Where:** `check_answer` in `backend/app/agents/matching.py`.
+- **Watch out:** a matched requirement on the same line can still be named as an alternative when it isn't one (o31: `api-design` and `django` share "Python, avec un projet d'API web (Django, Flask ou FastAPI)"). Such a pair stays below `strong` anyway if Python itself is missing.
+
+#### T-271 · The wording rules are checked in the answer model, so a bad answer is sent back once
+- **What:** the headline, explanation and next step are refused if they contain a phrase from match-explanations.md §5 (English and French list, `AVOID`), a percentage, an evidence id or field name (`e12`, `rules_group`: internal words, guidelines §4), or more than 30 / 170 / 40 words. Text inside quotation marks ("…", “…”, « … », `…`) is skipped. The refusal is a pydantic validation error, so the LLM client's one repair round tells the model what to fix; still wrong, the step fails as an invalid answer (retryable).
+- **Why:** the guidelines say "never imply a guarantee of being hired"; a prompt alone can't guarantee it. Skipping quotes keeps a CV's own words ("Expert in Python") from blocking an answer.
+- **Where:** `wording_problems`, `MatchingAnswer` in `backend/app/agents/matching.py`.
+- **Watch out:** a substring list can miss a paraphrase and can refuse an innocent word ("chance" in "by chance"). The limits leave room over the guidelines' 25 / ~120 words because French runs longer.
+
+#### T-272 · A failed Matching Agent falls back to the rules' result
+- **What:** the explanation step is optional. If it fails after its retries, the result is the rules' category and groups in the same shape, with `explained_by: "rules"`, no sentences, and the rules' codes in `rules_explanation` (T-263); the run ends `partial`. A failed re-check keeps the skill's old values.
+- **Why:** same reason as issue #138: losing a whole match to one bad answer helps nobody, and the rules' result is still correct, only less helpful.
+- **Where:** `rules_result` in `backend/app/agents/matching.py`; `match_with_agents`.
+
+#### T-273 · The Matching Agent is evaluated on the same inputs as the rules
+- **What:** `python -m eval.match --system agents --only ollama` gives both systems the rules' profile (with each skill's evidence: `match_skills`, built from `found_evidence` / `baseline_links`, split out of `run_baseline` without changing its output) and the rules' reading of the posting. Only the matching step differs. Results: `backend/eval/results/matching-agents.{json,md}`, with cost, re-checks, corrections and every explanation.
+- **Why:** the slice asks for precision "next to the rule-based matcher's"; with the same inputs the difference is the Matching Agent's. The full System C (agents' profile, Opportunity Agent requirements) is M9's evaluation. Running the profile agents too would take ~50 minutes more.
+- **Where:** `backend/eval/match.py`, `backend/eval/baseline.py`.
+- **Results:** on qwen2.5:7b (local, $0), with `strong` counted as relevant: **precision 100 % (11 of 11), recall 35 %, accuracy 65 %**, next to the rules' 100 % / 39 % / 67 % (`matching-baseline.md`). With `strong` or `partial`: 72 % precision (rules 82 %), 100 % recall. 29 s and 1.6 calls a pair; 7 skills re-checked; 12 corrections (3 `strong` capped, 2 upgrades refused). 5 pairs fell back to the rules after their attempts all failed the wording check. A first run, before the evidence-id check (T-271), gave 100 % / 39 % with no fallbacks, but 15 explanations cited ids like "(e2)".
+- **Watch out (what the explanations show):** on this 7B model the agent doesn't beat the rules. It moves as many pairs the right way as the wrong way (p09×o08 and p13×o21 up to strong, p01×o01 and p07×o17 down to partial). It rarely uses `covered_by_alternative` (p12×o19 stays partial with Symfony "missing"). 9 of 16 French explanations still use English labels ("Matched:"). p05×o33 says "you are a second-year student", which the profile doesn't support. The checks keep the facts and the category safe, but not the sentences. The next things to try: a stronger model (Gemini, or a paid API, D-005), and a sentence-level check of the background claims. Not done here, because the same approach has been tuned twice already.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

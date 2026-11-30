@@ -9,6 +9,7 @@ The prompts decide how the agents think, so they live here, where the team can r
 | Profile Agent: finds skills in one CV or project text, with exact quotes | `profile_agent.prompt.txt` | [profile_agent.md](profile_agent.md) | `profile_examples.json` (8) |
 | Evidence Evaluation Agent: judges each piece of evidence for one skill | `evidence_agent.prompt.txt` | [evidence_agent.md](evidence_agent.md) | `evidence_examples.json` (8) |
 | Opportunity Agent: turns one posting into required / nice-to-have skills, experience and qualifications (M7.2, not reviewed in M6.1) | `opportunity_agent.prompt.txt` | [opportunity_agent.md](opportunity_agent.md) | none yet |
+| Matching Agent: compares one profile with one posting, gives a category and an explanation citing evidence (M7.5, not reviewed in M6.1) | `matching_agent.prompt.txt` | [matching_agent.md](matching_agent.md) | the 5 examples of `docs/design/match-explanations.md` §6 (tests) |
 
 ## Rules every prompt follows
 - **Follows `docs/design/evidence-model.md`.** If a prompt or an example disagrees with it, the evidence model wins and the prompt is the bug.

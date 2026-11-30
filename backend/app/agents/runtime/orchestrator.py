@@ -269,6 +269,26 @@ def run_plan(
     )
 
 
+def combine_plans(run_id: UUID, *results: PlanResult | None) -> PlanResult:
+    """Plans run one after the other with one budget, as one result for the run log:
+    steps in order, the worst ending. Plans not run (None) are left out."""
+    done = [r for r in results if r is not None]
+    if not done:
+        return PlanResult(run_id=run_id, status="succeeded", steps=[], results={})
+    order: dict[str, int] = {"succeeded": 0, "partial": 1, "failed": 2, "stopped": 3}
+    worst = max(done, key=lambda r: order[r.status])
+    return PlanResult(
+        run_id=run_id,
+        status=worst.status,
+        steps=[s for r in done for s in r.steps],
+        results={k: v for r in done for k, v in r.results.items()},
+        failed_step=worst.failed_step,
+        stop_reason=worst.stop_reason,
+        failed_optional=[s for r in done for s in r.failed_optional],
+        usage=done[-1].usage,  # the budget is shared, so the last plan's usage is the total
+    )
+
+
 def _run_usage(budget: RunBudget) -> RunUsage:
     used = budget.used
     return RunUsage(
