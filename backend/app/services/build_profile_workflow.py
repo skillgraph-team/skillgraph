@@ -13,8 +13,12 @@ How it works, step by step:
    pairs the rules missed (a finding with the same quote and type gets the skill added).
    Repos come from the rules only (the Profile Agent reads text). Every piece gets a
    short draft id ("e1", "e2", ...) for the agents to cite.
-4. Plan 2, one required step per batch of `BATCH_SIZE` skills: the Evidence Agent (M6.3)
-   judges each skill's evidence, one call per skill. A failed batch fails the run.
+4. Plan 2, one optional step per batch of `BATCH_SIZE` skills: the Evidence Agent (M6.3)
+   judges each skill's evidence, one call per skill. A batch that still fails after its
+   retries falls back to the rules' judgement (`judge`, as System A) for its skills, so
+   the run ends `partial` instead of losing the whole profile (issue #138). Those skills
+   are listed in the run's result as `judged_by_rules`. If every batch fails, the agent
+   judged nothing, and the run fails as before.
 5. Only if both plans ended well (succeeded or partial): save everything in one go
    (app/services/agent_profile.py) and keep the changes since the last build as the
    run's result (`GET /runs/{id}` → `result`). A failed or stopped run saves nothing,
@@ -68,6 +72,7 @@ from app.services.repo_evidence import repo_findings
 from app.services.skill_profile import SkillListNotLoadedError
 from app.skills.findings import Finding
 from app.skills.index import load_index
+from app.skills.judge import judge
 from app.skills.matching import quote_language
 
 BATCH_SIZE = 8
@@ -123,6 +128,7 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 drafts=run.drafts,
                 judged=run.links,
                 run_id=ctx.run_id,
+                judged_by_rules=run.judged_by_rules,
             )
             run_log.set_result(session, ctx.run_id, changes.model_dump(mode="json"))
             session.commit()
@@ -148,6 +154,8 @@ class AgentProfileRun:
     outcome: PlanResult
     drafts: list[EvidenceDraft]
     links: dict[str, list[JudgedLink]]
+    judged_by_rules: tuple[str, ...] = ()
+    """Skills whose Evidence Agent batch failed, judged by the rules instead."""
 
 
 def run_profile_agents(
@@ -216,6 +224,7 @@ def run_profile_agents(
                         context={
                             "skills": [evidence_context(s, evidence_by_skill[s]) for s in batch]
                         },
+                        optional=True,  # a failed batch falls back to the rules
                     )
                     for k, batch in enumerate(batches, start=1)
                 )
@@ -232,7 +241,46 @@ def run_profile_agents(
     for batch in judged.results.values() if judged else []:
         for skill_id, skill in _BatchResult.model_validate(batch).skills.items():
             links[skill_id] = skill.judgements
-    return AgentProfileRun(outcome=_combine(run_id, found, judged), drafts=drafts, links=links)
+
+    judged_by_rules: list[str] = []
+    if judged is not None and judged.status == "partial":
+        failed = set(judged.failed_optional)
+        if len(failed) == len(batches):
+            judged = _as_failed(judged)  # the agent judged nothing: nothing to add
+        else:
+            for k, batch_ids in enumerate(batches, start=1):
+                if f"judge_{k}" in failed:
+                    for skill_id in batch_ids:
+                        links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
+                        judged_by_rules.append(skill_id)
+    return AgentProfileRun(
+        outcome=_combine(run_id, found, judged),
+        drafts=drafts,
+        links=links,
+        judged_by_rules=tuple(judged_by_rules),
+    )
+
+
+def _rules_judgements(items: list[EvidenceItem]) -> list[JudgedLink]:
+    """System A's judgement of each piece (app/skills/judge.py), with no explanation."""
+    out = []
+    for item in items:
+        judged = judge(item.type, item.quote, item.location)
+        out.append(
+            JudgedLink(
+                evidence_id=item.evidence_id,
+                judgement=judged.judgement,
+                reason_code=judged.reason_code,
+            )
+        )
+    return out
+
+
+def _as_failed(result: PlanResult) -> PlanResult:
+    """Plan 2 with every batch failed: a failed run, ended by its first batch."""
+    return result.model_copy(
+        update={"status": "failed", "failed_step": result.failed_optional[0], "failed_optional": []}
+    )
 
 
 class _FindResult(BaseModel):

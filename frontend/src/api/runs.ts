@@ -75,6 +75,8 @@ export interface ProfileChanges {
     after: { status: string; confidence: string };
   }[];
   unchanged: number;
+  /** Skills the rules judged because the AI's check failed. Missing in older runs. */
+  judged_by_rules?: string[];
 }
 
 /** Starts a workflow in the background (POST /runs); 409 `run_already_active` if one runs. */

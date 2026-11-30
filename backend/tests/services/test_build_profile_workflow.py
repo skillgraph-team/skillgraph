@@ -9,6 +9,9 @@ The LLM is a fake provider that gives recorded answers by task:
   with an explanation naming the piece.
 So the test checks the plumbing (what gets found, judged, saved and reported), not the
 model's judgement (that's the evaluation's job).
+
+`RecordedLLM(failing_skills={...})` makes the Evidence Agent's calls for those skills
+fail, to test the fallback to the rules' judgement (issue #138).
 """
 
 import json
@@ -26,6 +29,7 @@ from sqlalchemy.orm import Session
 from app.db.models import AgentRun, Evidence, Source, User, UserSkill, UserSkillEvidence
 from app.llm.errors import ProviderUnavailableError
 from app.llm.types import ChatMessage, Reply
+from app.services import build_profile_workflow as workflow
 from app.services import run_log
 from app.services.background_runs import BackgroundRuns
 from app.services.build_profile_workflow import build_profile_workflow
@@ -52,8 +56,11 @@ class RecordedLLM:
     name = "recorded"
     model = "fixture"
 
-    def __init__(self, *, judging_fails: bool = False) -> None:
+    def __init__(
+        self, *, judging_fails: bool = False, failing_skills: frozenset[str] = frozenset()
+    ) -> None:
         self.judging_fails = judging_fails
+        self.failing_skills = failing_skills
         self.tasks: list[str] = []
         self.lock = threading.Lock()
 
@@ -76,7 +83,7 @@ class RecordedLLM:
                 )
             answer = {"findings": findings}
         else:
-            if self.judging_fails:
+            if self.judging_fails or context["skill_id"] in self.failing_skills:
                 raise ProviderUnavailableError("recorded", "rate_limited")
             judgements = []
             for e in context["evidence"]:
@@ -207,7 +214,13 @@ def test_building_again_keeps_the_corrections_and_reports_no_changes(
     assert again["python"].hidden is True
     assert again["python"].id == first["python"].id  # updated in place
     result = run_log.get_run(db_session, student, run_id).result
-    assert result == {"added": [], "removed": [], "changed": [], "unchanged": len(again)}
+    assert result == {
+        "added": [],
+        "removed": [],
+        "changed": [],
+        "unchanged": len(again),
+        "judged_by_rules": [],
+    }
 
 
 def test_a_rules_profile_built_before_shows_what_the_agents_changed(
@@ -245,3 +258,57 @@ def test_a_failed_run_leaves_the_saved_profile_as_it_was(
         s: (r.status, r.confidence, r.produced_by) for s, r in skills(db_session, student).items()
     }
     assert after == before  # still System A's profile
+
+
+def test_a_failed_batch_falls_back_to_the_rules_and_the_profile_is_saved(
+    db_session: Session, student: User, runs: BackgroundRuns, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #138: one Evidence Agent batch failing after its retries no longer throws
+    the whole profile away. Its skills get the rules' judgement (no agent explanation),
+    the run ends `partial`, and the run's result lists them."""
+    monkeypatch.setattr(workflow, "BATCH_SIZE", 2)  # several batches for a small CV
+    run_id = build(runs, student, RecordedLLM(failing_skills=frozenset({"python"})))
+
+    run = db_session.get(AgentRun, run_id)
+    assert run is not None
+    assert run.status == "succeeded"  # how the run log saves a partial run
+    assert run.error is not None and run.error["code"] == "optional_steps_failed"
+
+    saved = skills(db_session, student)
+    assert {"python", "docker", "fastapi", "postgresql", "ci-cd"} <= saved.keys()
+    result = run_log.get_run(db_session, student, run_id).result
+    assert result is not None
+    by_rules = set(result["judged_by_rules"])
+    assert "python" in by_rules and "ci-cd" not in by_rules
+    assert len(by_rules) <= 2  # only the failed batch
+
+    def links(skill_id: str) -> list[UserSkillEvidence]:
+        return list(
+            db_session.scalars(
+                select(UserSkillEvidence).where(
+                    UserSkillEvidence.user_skill_id == saved[skill_id].id
+                )
+            )
+        )
+
+    python = links("python")
+    assert python and all(link.explanation is None for link in python)  # the rules' judgement
+    for link in python:
+        evidence = db_session.get(Evidence, link.evidence_id)
+        assert evidence is not None
+        judged = judge(evidence.type, evidence.quote, evidence.location)
+        assert (link.judgement, link.reason_code) == (judged.judgement, judged.reason_code)
+    assert all(link.explanation is not None for link in links("ci-cd"))  # still the agent's
+
+
+def test_when_every_batch_fails_nothing_falls_back(
+    db_session: Session, student: User, runs: BackgroundRuns, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With no batch judged by the agent there is nothing to add to the rules' own
+    profile, so the run fails as before (see the test above it for what's kept)."""
+    monkeypatch.setattr(workflow, "BATCH_SIZE", 2)
+    run_id = build(runs, student, RecordedLLM(judging_fails=True))
+    run = db_session.get(AgentRun, run_id)
+    assert run is not None and run.status == "failed"
+    assert run.error is not None and run.error["step"] == "judge_1"
+    assert skills(db_session, student) == {}

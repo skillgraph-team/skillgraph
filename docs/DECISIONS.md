@@ -1905,6 +1905,14 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `docs/design/match-explanations.md` §6.
 - **Watch out:** `docs/research/findings.md` (the slice's "Read first") doesn't exist yet, because the interviews (M1.2) are still open. The guidelines should be checked against them later (§8). "Reviewed by the team" is still to do, so the issue stays open.
 
+### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
+
+#### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
+- **What:** Plan 2's batches are now optional steps. A batch that still fails after its retries gets `judge` (System A's judgement, no explanation) for each of its skills' evidence, and the profile is saved. The run ends `partial` (saved as `succeeded` with `optional_steps_failed`, as before), and the run's result has a new list, `judged_by_rules`, shown on the run screen. If **every** batch fails, nothing was judged by the agent, so the run fails as before (first batch as the failed step) and the saved profile is untouched. A run that hits a limit is still `stopped` and saves nothing.
+- **Why:** in the M6 checkpoint, 4 of 17 profiles were lost to one failed batch each (`eval/results/checkpoint-m6.md`). The other batches' agent judgements were good and were thrown away.
+- **Where:** `run_profile_agents`, `_rules_judgements`, `_as_failed` in `backend/app/services/build_profile_workflow.py`; `ProfileChanges.judged_by_rules` in `backend/app/services/agent_profile.py`; `frontend/src/pages/RunPage.tsx`, `frontend/src/api/runs.ts`, locales `runs.changes.judged_by_rules`.
+- **Watch out:** those skills keep `produced_by = "multi_agent"` (the run built the profile); only their links show it, through the rules' reason codes and no explanation. Marking them `rules` would change the skills screen's "Built by…" line, which reads the first skill's value. Not re-measured yet: re-run `eval.run --system agents` to see how many profiles it brings back.
+
 ### Repo setup script (no slice)
 
 #### T-078 · `github_setup.py` creates only missing labels

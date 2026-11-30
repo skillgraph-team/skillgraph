@@ -259,6 +259,7 @@
       "added": "Nouvelles compétences : {{skills}}",
       "removed": "Compétences plus trouvées : {{skills}}",
       "changed": "Statut ou confiance modifiés : {{skills}}",
+      "judged_by_rules": "Évaluées par les règles fixes, car l'analyse par IA n'a pas pu les vérifier : {{skills}}",
       "unchanged": "Inchangées : {{count}}",
       "none": "Rien n'a changé depuis la dernière construction."
     },

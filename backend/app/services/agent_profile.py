@@ -12,7 +12,9 @@ once every agent step is done, so a failed run never touches the saved profile.
    (app/skills/status_rules.py), with `produced_by = "multi_agent"` and the run's id.
    Skill rows are updated in place, so the user's corrections (hidden, disputed, note)
    stay, as with System A.
-5. Return the changes: skills added, removed, and those whose status or confidence moved.
+5. Return the changes: skills added, removed, and those whose status or confidence moved,
+   plus `judged_by_rules`: the saved skills whose links the rules judged because the
+   Evidence Agent failed (the workflow passes them; their links have no explanation).
 
 Like the other services this flushes but never commits.
 """
@@ -66,6 +68,8 @@ class ProfileChanges(BaseModel):
     removed: list[str]
     changed: list[SkillChange]
     unchanged: int
+    judged_by_rules: list[str] = []
+    """Saved skills the rules judged because the Evidence Agent failed (issue #138)."""
 
 
 def save_agent_profile(
@@ -76,6 +80,7 @@ def save_agent_profile(
     drafts: list[EvidenceDraft],
     judged: Mapping[str, list[JudgedLink]],
     run_id: uuid.UUID,
+    judged_by_rules: Iterable[str] = (),
 ) -> ProfileChanges:
     before = {
         row.skill_id: SkillState(status=row.status, confidence=row.confidence)
@@ -128,7 +133,9 @@ def save_agent_profile(
         )
         after[skill_id] = SkillState(status=result.status, confidence=result.confidence)
     session.flush()
-    return _changes(before, after)
+    changes = _changes(before, after)
+    changes.judged_by_rules = sorted(set(judged_by_rules) & after.keys())
+    return changes
 
 
 def _link(evidence: Evidence, link: JudgedLink) -> Link:

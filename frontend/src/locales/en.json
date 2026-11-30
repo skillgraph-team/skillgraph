@@ -259,6 +259,7 @@
       "added": "New skills: {{skills}}",
       "removed": "Skills no longer found: {{skills}}",
       "changed": "Status or confidence changed: {{skills}}",
+      "judged_by_rules": "Judged by the fixed rules, because the AI analysis could not check them: {{skills}}",
       "unchanged": "Unchanged: {{count}}",
       "none": "Nothing changed since the last build."
     },

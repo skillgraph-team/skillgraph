@@ -173,6 +173,13 @@ function Changes({ changes }: { changes: ProfileChanges }) {
       {!nothing && (
         <p>{t("runs.changes.unchanged", { count: changes.unchanged })}</p>
       )}
+      {(changes.judged_by_rules?.length ?? 0) > 0 && (
+        <p dir="auto">
+          {t("runs.changes.judged_by_rules", {
+            skills: changes.judged_by_rules?.join(", "),
+          })}
+        </p>
+      )}
       <p>
         <Link to="/skills">{t("runs.see_skills")}</Link>
       </p>

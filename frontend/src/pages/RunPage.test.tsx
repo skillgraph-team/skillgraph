@@ -279,6 +279,21 @@ describe("a build_profile run (M6.5)", () => {
     ).toBe("/skills");
   });
 
+  it("lists the skills the rules judged when the AI's check failed", async () => {
+    await openRun({
+      ...BUILT,
+      result: { ...BUILT.result!, judged_by_rules: ["docker", "python"] },
+    });
+    const changes = within(
+      await screen.findByRole("region", { name: T.changes.title }),
+    );
+    expect(
+      changes.getByText(
+        T.changes.judged_by_rules.replace("{{skills}}", "docker, python"),
+      ),
+    ).toBeTruthy();
+  });
+
   it("says when nothing changed", async () => {
     await openRun({
       ...BUILT,
