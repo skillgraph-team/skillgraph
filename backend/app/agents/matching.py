@@ -136,7 +136,7 @@ AVOID: tuple[str, ...] = (
     "notre ia",
     "l'algorithme",
 )
-_QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»|`[^`]*`")
+QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»|`[^`]*`")
 _PERCENT = re.compile(r"\d\s*%")
 _INTERNAL = re.compile(
     r"\be\d+\b|evidence_id|rules_group|skill_id|to_strengthen|covered_by_alternative"
@@ -150,7 +150,7 @@ def wording_problems(text: str, field: str) -> list[str]:
     words = len(text.split())
     if words > WORD_LIMITS[field]:
         problems.append(f"{field} has {words} words; at most {WORD_LIMITS[field]}")
-    plain = _QUOTED.sub(" ", text).lower().replace("’", "'")
+    plain = QUOTED.sub(" ", text).lower().replace("’", "'")
     problems += [f'{field} uses "{p}"' for p in AVOID if p in plain]
     if _PERCENT.search(plain):
         problems.append(f"{field} gives a percentage")

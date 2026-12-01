@@ -10,6 +10,7 @@ The prompts decide how the agents think, so they live here, where the team can r
 | Evidence Evaluation Agent: judges each piece of evidence for one skill | `evidence_agent.prompt.txt` | [evidence_agent.md](evidence_agent.md) | `evidence_examples.json` (8) |
 | Opportunity Agent: turns one posting into required / nice-to-have skills, experience and qualifications (M7.2, not reviewed in M6.1) | `opportunity_agent.prompt.txt` | [opportunity_agent.md](opportunity_agent.md) | none yet |
 | Matching Agent: compares one profile with one posting, gives a category and an explanation citing evidence (M7.5, not reviewed in M6.1) | `matching_agent.prompt.txt` | [matching_agent.md](matching_agent.md) | the 5 examples of `docs/design/match-explanations.md` §6 (tests) |
+| Development Agent: turns a match's gaps into a project idea, how to show it, and resources from the checked list (M8.2, not reviewed in M6.1) | `development_agent.prompt.txt` | [development_agent.md](development_agent.md) | none yet |
 
 ## Rules every prompt follows
 - **Follows `docs/design/evidence-model.md`.** If a prompt or an example disagrees with it, the evidence model wins and the prompt is the bug.

@@ -1995,6 +1995,26 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `save_match`, `GapView`, `MatchDetail.gaps` in `backend/app/services/matches.py`; `FinalSkill` in `backend/app/agents/matching.py`; `Gap` in `frontend/src/api/matches.ts`.
 - **Watch out:** matches saved before this change have no gaps until they're matched again (`POST /matches`). The match screen doesn't show the gaps yet (M8.4).
 
+### M8.2 · Development Agent
+
+#### T-283 · The agent chooses resource ids; links are copied from the list by the code
+- **What:** the context gives each gap up to 4 candidate resources as `r<row>` ids with title, type and language, never a URL. The agent answers with ids; `check_recommendations` drops any id that isn't one of that gap's candidates (`resource_not_offered`) and copies title and URL from `resources.csv`. Text with a link, web address or domain name (`LINK`) is refused and sent back once. At most 3 resources per recommendation.
+- **Why:** the slice's guardrail, "links only from the resources list, otherwise no link". With ids, a made-up or altered link can't reach the user, whatever the model writes.
+- **Where:** `backend/app/agents/development.py`; `backend/app/skills/resources.py` (new: `read_resources`, `resources_for`).
+- **Watch out:** the domain pattern is case-sensitive so "ASP.NET" or "Node.JS" aren't taken for links; a lowercase "something.com" in a project idea is refused even if harmless.
+
+#### T-284 · Candidates: free first, the user's language first, English for Arabic; the 5 most important gaps
+- **What:** `resources_for` orders a skill's resources free first, then the user's language, then English, then the file's order. Arabic users get English first (there are no Arabic resources, D-030). The agent gets at most 5 gaps (`MAX_GAPS`), in `gaps()` order (required missing, required weak, then nice-to-have).
+- **Why:** "preferring resources in that language when the list has them" (the slice). Five gaps keep the prompt short for the local model; the most important ones are always in.
+- **Where:** `resources_for` in `backend/app/skills/resources.py`; `development_context` in `backend/app/agents/development.py`.
+- **Watch out:** resources are per skill, not per stack: "unit testing" for an iOS posting offers Python's unittest and pytest. Tagging resources with a stack would fix it; not done here.
+
+#### T-285 · A gap the agent skips gets the rules' recommendation; tried live on qwen2.5:7b
+- **What:** every gap given to the agent ends with a recommendation: the agent's, or, if it left the gap out, the rules' (its resources, no sentences, `written_by: "rules"`, correction `not_given`). `rules_recommendations` does the same for every gap when the agent fails (M8.3 will use it as the fallback). A skill id that isn't a gap is refused by the loop. Live try on the near-miss pair (p08 × o11): concrete projects for iOS, SwiftUI and Swift in English and in French, only listed links; the two nice-to-have gaps were skipped and got the rules' resources; one English attempt in three was an invalid answer.
+- **Why:** "every recommendation names its gap" and the SPEC's "at least one concrete recommendation per missing required skill".
+- **Where:** `check_recommendations`, `rules_recommendations` in `backend/app/agents/development.py`.
+- **Watch out:** nothing saves recommendations yet (`matches.recommendations` stays empty): the "find internships" workflow (M8.3) runs the agent and saves them.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
