@@ -8,6 +8,7 @@
  * /matches the postings, each with its match category (logged-in users only)
  * /matches/:opportunityId  one match: skills, evidence and explanation (logged-in users only)
  * /runs/:runId  one agent run, step by step (logged-in users only)
+ * /report  the printable report: skills, best matches, gaps, next steps (logged-in users only)
  * /login   log in       /signup  sign up      (logged-in users are sent on)
  * /health  whether the backend and database work (anyone)
  *
@@ -25,6 +26,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { MatchesPage } from "./pages/MatchesPage";
 import { MatchPage } from "./pages/MatchPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { ReportPage } from "./pages/ReportPage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SkillsPage } from "./pages/SkillsPage";
@@ -83,6 +85,14 @@ export function App() {
           element={
             <RequireLogin>
               <MatchPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/report"
+          element={
+            <RequireLogin>
+              <ReportPage />
             </RequireLogin>
           }
         />

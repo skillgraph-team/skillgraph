@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-01, after M7.7 (opportunities and matches)._
+_Last updated: 2026-12-01, after M8.4 (the report)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -57,7 +57,9 @@ There's no "forgot my password" email yet. If you lose your password, ask whoeve
 
 After logging in you land on the **Dashboard** (also **Home** at the top of the page). It has four parts:
 
-- **Skills**, **Opportunities** and **Gaps**: for now they only say what will appear there. Skills come next, then matching internships, then the skills you're missing.
+- **Skills**: how many skills you have and the strongest few, with a link to **All skills**. Hidden skills and skills you said are wrong aren't counted.
+- **Opportunities**: your three best matches with their category, with a link to all of them. With no matches yet, a link takes you to **Opportunities** to make them.
+- **Gaps and next steps**: from your latest report (section 11), the first next steps for your best match, and **Open the report**. Before your first report, it invites you to make one.
 - **Recent activity**: the last five CVs and repositories you added, with a link to **All sources**. If you haven't added any yet, a link takes you to **Sources** (section 6).
 
 ## 5. Your profile
@@ -146,13 +148,27 @@ Open **Opportunities** in the menu.
 - **Ask the AI agents** has SkillGraph's AI agents look at this internship again. They take a second look at your weakest required skills, read the posting's "or" requirements and level, and write a short explanation and one next step in your language. It runs in the background and opens the run's page; when it succeeds, **See the match** brings you back to the match, now marked **Matched by the AI agents**, with their explanation and whether your level fits. It can take a minute, and you can run one analysis at a time.
 - Matching again with **Match me with the postings** replaces every match, including those the AI agents made.
 
-## 11. Coming later
+## 11. Your report: best internships, gaps and next steps
+
+**Report** (at the top of the page) puts everything on one page you can print: your skills, the internships that fit you best, what's missing for each, and what to do next.
+
+- **Find internships** starts SkillGraph's AI agents. First the fixed rules compare your profile with every internship. Then the AI reads the five best postings more closely, takes a second look at your weakest required skills, and matches you with the three best. Finally it suggests next steps for what's missing. This runs in the background and can take a few minutes. The page shows which part it's in and updates by itself, and **See every step of the run** opens the step-by-step view (section 9). You can run one analysis at a time.
+- When it's done, the report shows:
+  - **Your skills**, grouped by status (demonstrated, claimed, unverified);
+  - **Your best matches**, strongest first: each internship's category and a one-line summary;
+  - **Gaps**: each skill that's missing or needs strengthening, required ones first;
+  - **Next steps** for the most important gaps: a small project that would prove the skill, how to show it, and learning resources. Every link comes from SkillGraph's own checked list, never from the AI. When the AI couldn't write a next step, you still get the resources ("Suggested resources from SkillGraph's list").
+- The AI's sentences are written in the language your account had when you ran it. Change your language and press **Find internships again** to get them in another one.
+- **Print** prints the report without the menu and buttons, with each link's address written out, in any of the three languages (Arabic prints right to left).
+- If a run doesn't finish, the page says why and lets you try again. Your previous matches stay as they were.
+- The matches it made also appear in **Opportunities**, marked **Matched by the AI agents**.
+
+## 12. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
 - A full explanation of each gap, on its own page
-- Recommendations for closing your skill gaps
 
 ---
 

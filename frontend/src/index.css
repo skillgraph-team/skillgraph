@@ -254,3 +254,69 @@ main {
 .match-weak {
   color: #6b6b6b;
 }
+
+/* Report (M8.4): one page, printable. Logical properties only, so Arabic prints right to left. */
+.report-page {
+  max-inline-size: 56rem;
+}
+
+.report-match {
+  margin-block-end: 1rem;
+}
+
+.report-match h3 {
+  margin-block: 0.5rem 0.25rem;
+}
+
+.report-match h4 {
+  margin-block: 0.75rem 0.25rem;
+}
+
+.report-steps > li {
+  margin-block-end: 0.5rem;
+}
+
+.report-steps p {
+  margin-block: 0.25rem;
+}
+
+.report-resources {
+  padding-inline-start: 1.25rem;
+}
+
+.report-phases .phase-done {
+  color: #1b5e20;
+}
+
+.report-phases .phase-current {
+  font-weight: 600;
+}
+
+.report-phases .phase-waiting {
+  color: #6b6b6b;
+}
+
+@media print {
+  .app-header,
+  .no-print,
+  .buttons {
+    display: none;
+  }
+
+  .report-page {
+    max-inline-size: none;
+  }
+
+  /* Keep a match on one page when it fits, and show where each link goes on paper. */
+  .report-match {
+    break-inside: avoid;
+    border-color: #999;
+  }
+
+  .report-resources a::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+}

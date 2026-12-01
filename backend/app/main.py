@@ -27,6 +27,7 @@ from app.api import (
     opportunities,
     profile,
     projects,
+    report,
     runs,
     skills,
     sources,
@@ -60,6 +61,7 @@ app.include_router(skills.router)
 app.include_router(runs.router)
 app.include_router(opportunities.router)
 app.include_router(matches.router)
+app.include_router(report.router)
 
 
 @app.get("/health")

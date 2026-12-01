@@ -1,9 +1,15 @@
-/** Tests for the dashboard (M3.8): its four sections, and recent activity from the sources. */
-import { render, screen, within } from "@testing-library/react";
+/**
+ * Tests for the dashboard (M3.8, M8.4): its four sections, recent activity from the
+ * sources, and the skills, best matches and next steps from the latest report.
+ */
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../App";
+import type { MatchDetail } from "../api/matches";
+import type { ReportView } from "../api/report";
+import type { Skill } from "../api/skills";
 import ar from "../locales/ar.json";
 import en from "../locales/en.json";
 import { fakeBackend } from "../test/fakeBackend";
@@ -13,6 +19,114 @@ const EMAIL = "me@example.com";
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+function SKILL(id: string, name: string, fields: Partial<Skill> = {}): Skill {
+  return {
+    id: `us-${id}`,
+    skill_id: id,
+    names: { en: name, fr: name, ar: name },
+    category: "language",
+    status: "demonstrated",
+    confidence: "high",
+    reason: { code: "concrete_work", evidence_id: null },
+    hidden: false,
+    disputed: false,
+    note: null,
+    produced_by: "rules",
+    agent_run_id: null,
+    evidence: [],
+    ...fields,
+  };
+}
+
+const POSTING = {
+  id: "o-1",
+  title: "Backend intern",
+  organization: "Acme",
+  kind: "internship",
+  location: null,
+  language: "en",
+  url: null,
+  posted_on: null,
+};
+
+const MATCH: MatchDetail = {
+  opportunity: POSTING,
+  category: "partial",
+  score: 0.5,
+  produced_by: "rules",
+  explained_by: "rules",
+  headline: null,
+  required_matched: 1,
+  required_total: 2,
+  top_matched: [],
+  top_gaps: [],
+  agent_run_id: null,
+  language: "en",
+  updated_at: "2026-11-30T10:00:00Z",
+  level_fits: null,
+  explanation: null,
+  next_step: null,
+  rules_explanation: [],
+  skills: [],
+  gaps: [],
+  recommendations: [],
+};
+
+const DOCKER = {
+  skill_id: "docker",
+  names: { en: "Docker", fr: "Docker", ar: "Docker" },
+};
+
+const REPORT: ReportView = {
+  run: {
+    id: "run-1",
+    status: "succeeded",
+    stop_reason: null,
+    error: null,
+    language: "en",
+    started_at: "2026-11-30T10:00:00Z",
+    finished_at: "2026-11-30T10:04:00Z",
+    agents_reached: ["opportunity", "matching", "development"],
+  },
+  report: {
+    language: "en",
+    postings_considered: 3,
+    read_by_agent: 1,
+    matches: [
+      {
+        opportunity: POSTING,
+        category: "partial",
+        requirements_by: "multi_agent",
+        explained_by: "agent",
+        headline: null,
+        rechecked: [],
+        gaps: [
+          {
+            ...DOCKER,
+            priority: 1,
+            importance: "required",
+            kind: "missing",
+            raw_text: "Docker",
+          },
+        ],
+        recommendations: [
+          {
+            ...DOCKER,
+            priority: 1,
+            importance: "required",
+            kind: "missing",
+            project_idea: "Containerise your API.",
+            how_to_show: "Publish the Dockerfile.",
+            resources: [],
+            written_by: "agent",
+          },
+        ],
+        advised_by: "agent",
+      },
+    ],
+  },
+};
 
 function openDashboard(sources = 0, language: "en" | "ar" = "en") {
   const backend = fakeBackend();
@@ -33,16 +147,81 @@ function openDashboard(sources = 0, language: "en" | "ar" = "en") {
       <App />
     </MemoryRouter>,
   );
+  return backend;
 }
 
 describe("the dashboard", () => {
   it("has the four sections", async () => {
     openDashboard();
     await screen.findByRole("heading", { name: en.dashboard.title });
-    for (const name of ["skills", "opportunities", "gaps", "activity"] as const) {
-      expect(screen.getByRole("region", { name: en.dashboard[name].title })).toBeTruthy();
+    for (const name of [
+      "skills",
+      "opportunities",
+      "gaps",
+      "activity",
+    ] as const) {
+      expect(
+        screen.getByRole("region", { name: en.dashboard[name].title }),
+      ).toBeTruthy();
     }
-    expect(screen.getByText(en.dashboard.skills.placeholder)).toBeTruthy();
+  });
+
+  it("invites to start when there are no skills, matches or report yet", async () => {
+    openDashboard();
+    const skills = within(
+      await screen.findByRole("region", { name: en.dashboard.skills.title }),
+    );
+    expect(
+      await skills.findByText(en.dashboard.skills.empty, { exact: false }),
+    ).toBeTruthy();
+    const matches = within(
+      screen.getByRole("region", { name: en.dashboard.opportunities.title }),
+    );
+    expect(
+      await matches.findByRole("link", { name: en.dashboard.opportunities.go }),
+    ).toBeTruthy();
+    const gaps = within(
+      screen.getByRole("region", { name: en.dashboard.gaps.title }),
+    );
+    expect(await gaps.findByText(en.dashboard.gaps.never)).toBeTruthy();
+    expect(
+      gaps
+        .getByRole("link", { name: en.dashboard.gaps.open })
+        .getAttribute("href"),
+    ).toBe("/report");
+  });
+
+  it("shows the skills, the best matches and the report's next steps", async () => {
+    const backend = openDashboard();
+    backend.setSkills(EMAIL, [
+      SKILL("python", "Python"),
+      SKILL("git", "Git", { hidden: true }),
+    ]);
+    backend.setMatches(EMAIL, [MATCH]);
+    backend.setReport(EMAIL, REPORT);
+    cleanup();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    const skills = within(
+      await screen.findByRole("region", { name: en.dashboard.skills.title }),
+    );
+    expect(await skills.findByText("Skills: 1")).toBeTruthy(); // the hidden one isn't counted
+    expect(skills.getByText("Python")).toBeTruthy();
+    const matches = within(
+      screen.getByRole("region", { name: en.dashboard.opportunities.title }),
+    );
+    expect(await matches.findByText("Backend intern")).toBeTruthy();
+    expect(matches.getByText(en.matches.category.partial)).toBeTruthy();
+    const gaps = within(
+      screen.getByRole("region", { name: en.dashboard.gaps.title }),
+    );
+    expect(await gaps.findByText("Docker")).toBeTruthy();
+    expect(gaps.getByText("Containerise your API.").getAttribute("lang")).toBe(
+      "en",
+    );
   });
 
   it("asks to add a source when there is none yet", async () => {
@@ -50,7 +229,9 @@ describe("the dashboard", () => {
     const activity = within(
       await screen.findByRole("region", { name: en.dashboard.activity.title }),
     );
-    const link = await activity.findByRole("link", { name: en.dashboard.activity.start });
+    const link = await activity.findByRole("link", {
+      name: en.dashboard.activity.start,
+    });
     expect(link.getAttribute("href")).toBe("/sources");
   });
 
@@ -61,12 +242,16 @@ describe("the dashboard", () => {
     );
     await activity.findByText("me/repo-7");
     expect(activity.getAllByRole("listitem")).toHaveLength(5);
-    expect(activity.getByRole("link", { name: en.dashboard.activity.all })).toBeTruthy();
+    expect(
+      activity.getByRole("link", { name: en.dashboard.activity.all }),
+    ).toBeTruthy();
   });
 
   it("is in Arabic, right to left, when the account is", async () => {
     openDashboard(0, "ar");
-    expect(await screen.findByRole("heading", { name: ar.dashboard.title })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: ar.dashboard.title }),
+    ).toBeTruthy();
     expect(document.documentElement.dir).toBe("rtl");
   });
 });

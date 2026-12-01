@@ -1,0 +1,318 @@
+/**
+ * Tests for the report page (M8.4): starting "Find internships", following its progress
+ * until the report appears, the report itself (skills, matches, gaps, next steps, links
+ * only from the list), printing, a run that failed, and the page in Arabic (right to left).
+ */
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { App } from "../App";
+import type { ReportView } from "../api/report";
+import type { Run } from "../api/runs";
+import type { Skill } from "../api/skills";
+import ar from "../locales/ar.json";
+import en from "../locales/en.json";
+import { fakeBackend } from "../test/fakeBackend";
+
+const EMAIL = "me@example.com";
+const T = en.report;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function names(en: string, ar = en) {
+  return { en, fr: en, ar };
+}
+
+function skill(id: string, name: string, fields: Partial<Skill>): Skill {
+  return {
+    id: `us-${id}`,
+    skill_id: id,
+    names: names(name),
+    category: "language",
+    status: "claimed",
+    confidence: "medium",
+    reason: { code: "named_in_list", evidence_id: null },
+    hidden: false,
+    disputed: false,
+    note: null,
+    produced_by: "rules",
+    agent_run_id: null,
+    evidence: [],
+    ...fields,
+  };
+}
+
+const SKILLS: Skill[] = [
+  skill("python", "Python", { status: "demonstrated" }),
+  skill("sql", "SQL", { status: "demonstrated" }),
+  skill("git", "Git", { status: "claimed" }),
+  skill("php", "PHP", { status: "claimed", hidden: true }),
+];
+
+const RUN: Run = {
+  id: "run-1",
+  workflow: "find_internships",
+  system: "multi_agent",
+  status: "running",
+  stop_reason: null,
+  error: null,
+  language: "fr",
+  llm_calls: 0,
+  tokens_in: 0,
+  tokens_out: 0,
+  started_at: "2026-11-30T10:00:00Z",
+  finished_at: null,
+  result: null,
+  timeline: [],
+};
+
+const DONE: ReportView = {
+  run: {
+    id: "run-1",
+    status: "succeeded",
+    stop_reason: null,
+    error: null,
+    language: "fr",
+    started_at: "2026-11-30T10:00:00Z",
+    finished_at: "2026-11-30T10:04:00Z",
+    agents_reached: ["opportunity", "evidence", "matching", "development"],
+  },
+  report: {
+    language: "fr",
+    postings_considered: 33,
+    read_by_agent: 5,
+    matches: [
+      {
+        opportunity: {
+          id: "o-1",
+          title: "Stage développeur backend",
+          organization: "Acme",
+          kind: "internship",
+          location: "Alger",
+          language: "fr",
+          url: null,
+          posted_on: null,
+        },
+        category: "partial",
+        requirements_by: "multi_agent",
+        explained_by: "agent",
+        headline: "Votre CV montre Python, demandé par cette offre.",
+        rechecked: [],
+        gaps: [
+          {
+            skill_id: "docker",
+            names: names("Docker", "دوكر"),
+            priority: 1,
+            importance: "required",
+            kind: "missing",
+            raw_text: "Docker",
+          },
+          {
+            skill_id: "git",
+            names: names("Git"),
+            priority: 2,
+            importance: "required",
+            kind: "weak",
+            raw_text: "Git",
+          },
+        ],
+        recommendations: [
+          {
+            skill_id: "docker",
+            names: names("Docker", "دوكر"),
+            priority: 1,
+            importance: "required",
+            kind: "missing",
+            project_idea: "Conteneurisez votre API Python avec un Dockerfile.",
+            how_to_show: "Publiez le Dockerfile dans le dépôt.",
+            resources: [
+              {
+                id: "r10",
+                title: "Docker: Get started",
+                url: "https://docs.docker.com/get-started/",
+                type: "docs",
+                language: "en",
+              },
+            ],
+            written_by: "agent",
+          },
+          {
+            skill_id: "git",
+            names: names("Git"),
+            priority: 2,
+            importance: "required",
+            kind: "weak",
+            project_idea: null,
+            how_to_show: null,
+            resources: [
+              {
+                id: "r337",
+                title: "Pro Git (en français)",
+                url: "https://git-scm.com/book/fr/v2",
+                type: "docs",
+                language: "fr",
+              },
+            ],
+            written_by: "rules",
+          },
+        ],
+        advised_by: "agent",
+      },
+    ],
+  },
+};
+
+function openReport(report: ReportView | null, language: "en" | "ar" = "en") {
+  const backend = fakeBackend();
+  backend.addUser(EMAIL, "a long enough password", language);
+  backend.setSkills(EMAIL, SKILLS);
+  backend.setReport(EMAIL, report);
+  backend.logIn(EMAIL);
+  render(
+    <MemoryRouter initialEntries={["/report"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  return backend;
+}
+
+describe("the report page", () => {
+  it("offers to find internships when it was never run, and starts it", async () => {
+    const backend = openReport(null);
+    expect(await screen.findByText(T.intro)).toBeTruthy();
+    backend.queueRun(EMAIL, RUN);
+
+    fireEvent.click(screen.getByRole("button", { name: T.start }));
+
+    const progress = within(
+      await screen.findByRole("region", { name: T.progress.title }),
+    );
+    expect(backend.calls).toContain("POST /runs");
+    expect(backend.bodies[backend.calls.indexOf("POST /runs")]).toEqual({
+      workflow: "find_internships",
+    });
+    expect(
+      progress.getByText(T.progress.phase.rank, { exact: false }),
+    ).toBeTruthy();
+    const link = screen.getByRole("link", { name: T.see_run });
+    expect(link.getAttribute("href")).toBe("/runs/run-1");
+  });
+
+  it("shows which part of the workflow is running, then the report", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const backend = openReport({
+        run: { ...DONE.run, status: "running", finished_at: null,
+               agents_reached: ["opportunity", "evidence"] }, // prettier-ignore
+        report: null,
+      });
+      const progress = within(
+        await screen.findByRole("region", { name: T.progress.title }),
+      );
+      const phases = progress.getAllByRole("listitem");
+      expect(phases.map((li) => li.className)).toEqual([
+        "phase-done",
+        "phase-done",
+        "phase-current",
+        "phase-waiting",
+      ]);
+
+      backend.setReport(EMAIL, DONE);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(
+        await screen.findByRole("region", { name: T.matches.title }),
+      ).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows the skills, the matches, their gaps and next steps", async () => {
+    openReport(DONE);
+    const skills = within(
+      await screen.findByRole("region", { name: T.skills.title }),
+    );
+    expect(
+      await skills.findByText("Demonstrated (2):", { exact: false }),
+    ).toBeTruthy();
+    expect(skills.getByText("Python and SQL")).toBeTruthy();
+    expect(skills.getByText("Git")).toBeTruthy();
+    expect(skills.queryByText(/PHP/)).toBeNull(); // hidden
+
+    const matches = within(
+      screen.getByRole("region", { name: T.matches.title }),
+    );
+    expect(matches.getByText("Postings compared: 33")).toBeTruthy();
+    const match = within(
+      matches.getByRole("article", { name: "Stage développeur backend" }),
+    );
+    expect(match.getByText(en.matches.category.partial)).toBeTruthy();
+    const headline = match.getByText(DONE.report!.matches[0]!.headline!);
+    expect(headline.getAttribute("lang")).toBe("fr");
+    expect(
+      match.getByText(`· ${T.gaps.kind.missing}`, { exact: false }),
+    ).toBeTruthy();
+    expect(
+      match.getByText(`· ${T.gaps.kind.weak}`, { exact: false }),
+    ).toBeTruthy();
+
+    const idea = match.getByText(
+      "Conteneurisez votre API Python avec un Dockerfile.",
+    );
+    expect(idea.getAttribute("lang")).toBe("fr");
+    expect(idea.getAttribute("dir")).toBe("auto");
+    expect(match.getByText(T.next_steps.rules)).toBeTruthy(); // Git: resources only
+    const links = match.getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(links).toEqual([
+      "https://docs.docker.com/get-started/",
+      "https://git-scm.com/book/fr/v2",
+      "/matches/o-1",
+    ]);
+  });
+
+  it("prints with the browser", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    openReport(DONE);
+    fireEvent.click(await screen.findByRole("button", { name: T.print }));
+    expect(print).toHaveBeenCalledOnce();
+  });
+
+  it("says why the last run ended, and offers to try again", async () => {
+    openReport({
+      run: { ...DONE.run, status: "stopped", stop_reason: "max_time",
+             agents_reached: ["opportunity"] }, // prettier-ignore
+      report: null,
+    });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(en.errors.max_time);
+    expect(screen.getByRole("button", { name: T.start_again })).toBeTruthy();
+  });
+
+  it("refuses a second run while one is going on", async () => {
+    const backend = openReport(null);
+    await screen.findByText(T.intro);
+    backend.answerNextWith(409, { detail: { code: "run_already_active" } });
+    fireEvent.click(screen.getByRole("button", { name: T.start }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(en.errors.run_already_active);
+  });
+
+  it("is in Arabic, right to left, with skill names in Arabic", async () => {
+    openReport(DONE, "ar");
+    expect(
+      await screen.findByRole("heading", { name: ar.report.title, level: 1 }),
+    ).toBeTruthy();
+    expect(document.documentElement.dir).toBe("rtl");
+    const match = within(
+      await screen.findByRole("article", { name: "Stage développeur backend" }),
+    );
+    expect(match.getAllByText("دوكر").length).toBe(2); // the gap and its next step
+    expect(match.getByText(ar.report.next_steps.title)).toBeTruthy();
+  });
+});

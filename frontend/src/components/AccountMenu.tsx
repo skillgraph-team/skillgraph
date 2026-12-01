@@ -18,6 +18,7 @@ export function AccountMenu() {
       <NavLink to="/sources">{t("nav.sources")}</NavLink>
       <NavLink to="/skills">{t("nav.skills")}</NavLink>
       <NavLink to="/matches">{t("nav.matches")}</NavLink>
+      <NavLink to="/report">{t("nav.report")}</NavLink>
       <button type="button" onClick={() => void auth.logOut()}>
         {t("auth.log_out")}
       </button>

@@ -2046,6 +2046,30 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/tests/fixtures/llm/recorded_agents.py`, `backend/tests/services/test_find_internships_workflow.py`, `backend/tests/api/test_find_internships.py`.
 - **Watch out:** not tried live on qwen2.5:7b in this slice: the parts were (M7.5, M8.2), the whole workflow wasn't.
 
+### M8.4 · Report page
+
+#### T-291 · `GET /report`: the latest "Find internships" run, with skill names
+- **What:** a read-only endpoint gives the caller's latest `find_internships` run (status, times, `agents_reached`) and, once it has succeeded, its report. Each gap, next step and re-check gets the skill's names in en / fr / ar, and each match gets the posting's details (organization, location, link). 404 `not_found` if never run. A posting deleted since the run is left out.
+- **Why:** the page needs to find the latest run without knowing its id (there's no list of runs), and the report saved by M8.3 holds skill ids only. The backend sends names as data, like the matches endpoints do.
+- **Where:** `backend/app/api/report.py`, `backend/app/services/report.py`, `skill_names` in `backend/app/services/matches.py`; `frontend/src/api/report.ts`.
+- **Watch out:** the newest run wins even while it's running or after it failed, so the page shows its progress or why it ended rather than the previous report.
+
+#### T-292 · Progress in four phases, from the agents reached so far
+- **What:** while the run goes on, the page shows four phases: compare with every posting (rules), read the best postings (Opportunity Agent), match and check evidence (Evidence and Matching Agents), write next steps (Development Agent). The current phase is the latest one whose agent has had a task; earlier ones show as done. The page asks again every 2 s, like the run page.
+- **Why:** the number of steps isn't known in advance (it depends on which postings are already read and which skills are weak), so a percentage would be a guess. Phases are honest and readable.
+- **Where:** `PHASES`, `phaseStates` in `frontend/src/pages/ReportPage.tsx`.
+- **Watch out:** when every top posting has already been read, the "read" phase is never current; it's shown as done once matching starts.
+
+#### T-293 · Printing: the browser's own print, with link addresses written out
+- **What:** **Print** calls `window.print()`. `@media print` hides the header and buttons, keeps each match on one page when it fits (`break-inside: avoid`), and prints each resource link's address after it. Resource links get `dir="auto"`, so in Arabic a Latin title and its address stay in reading order. Checked by printing the live report to PDF with headless Chrome in English and Arabic.
+- **Why:** "print-friendly (including in Arabic)" at no cost and with no library. Without `dir="auto"`, the first Arabic PDF printed each address before its title, with the parentheses reversed.
+- **Where:** `frontend/src/index.css` (Report section), `frontend/src/components/ReportBody.tsx`.
+
+#### T-294 · Dashboard cards load their own data
+- **What:** the three placeholder cards became `SkillsCard` (`GET /skills`), `MatchesCard` (`GET /matches`, top 3) and `NextStepsCard` (`GET /report`: the best match's first 3 next steps). Each loads separately and shows its own error, so one failing doesn't hide the others.
+- **Where:** `frontend/src/components/DashboardSections.tsx`, `frontend/src/pages/HomePage.tsx`.
+- **Watch out:** the agents' sentences on the dashboard and in the report are in the language of the run, not the current interface language. They're marked with `lang` and `dir="auto"`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

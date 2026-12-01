@@ -88,7 +88,8 @@
     "profile": "Profile",
     "sources": "Sources",
     "skills": "Skills",
-    "matches": "Opportunities"
+    "matches": "Opportunities",
+    "report": "Report"
   },
   "profile": {
     "title": "Your profile",
@@ -364,22 +365,31 @@
     "title": "Dashboard",
     "skills": {
       "title": "Skills",
-      "placeholder": "Your skills, each with the evidence behind it, will appear here."
+      "empty": "No skills yet.",
+      "count": "Skills: {{count}}",
+      "all": "All skills"
     },
     "opportunities": {
       "title": "Opportunities",
-      "placeholder": "Internships that match your profile will appear here."
+      "empty": "No matches yet.",
+      "go": "Match me with the postings",
+      "all": "All opportunities"
     },
     "gaps": {
-      "title": "Gaps",
-      "placeholder": "The skills missing for your target internships, and how to build them, will appear here."
+      "title": "Gaps and next steps",
+      "never": "Find the internships that fit you best, and what to do next for each.",
+      "running": "Your report is being prepared.",
+      "none": "No next steps in your latest report.",
+      "for": "Next steps for",
+      "open": "Open the report"
     },
     "activity": {
       "title": "Recent activity",
       "empty": "Nothing added yet.",
       "start": "Add a CV or GitHub",
       "all": "All sources"
-    }
+    },
+    "loading": "Loading…"
   },
   "matches": {
     "title": "Opportunities",
@@ -432,6 +442,61 @@
       "nice_missing": "Nice to have, not in your profile: {{skills}}.",
       "experience_asked": "Experience asked for:",
       "qualification_asked": "Studies asked for:"
+    }
+  },
+  "report": {
+    "title": "Report",
+    "loading": "Loading the report…",
+    "intro": "SkillGraph's AI agents compare your profile with the internships, take a second look at your weakest required skills, and suggest concrete next steps for the best matches. It runs in the background and can take a few minutes.",
+    "start": "Find internships",
+    "start_again": "Find internships again",
+    "see_run": "See every step of the run",
+    "ended": "The last run ended: {{status}}.",
+    "made_on": "Report of {{date}}",
+    "print": "Print",
+    "see_match": "See the match",
+    "progress": {
+      "title": "In progress",
+      "wait": "This page updates by itself.",
+      "phase": {
+        "rank": "Comparing your profile with every posting",
+        "read": "Reading the best postings",
+        "match": "Matching and checking your evidence",
+        "advise": "Writing your next steps"
+      },
+      "state": {
+        "done": "done",
+        "current": "in progress",
+        "waiting": "waiting"
+      }
+    },
+    "skills": {
+      "title": "Your skills",
+      "loading": "Loading your skills…",
+      "empty": "No skills yet.",
+      "status": {
+        "assessed": "Assessed ({{count}}):",
+        "demonstrated": "Demonstrated ({{count}}):",
+        "claimed": "Claimed ({{count}}):",
+        "unverified": "Unverified ({{count}}):"
+      }
+    },
+    "matches": {
+      "title": "Your best matches",
+      "considered": "Postings compared: {{count}}",
+      "empty": "No posting could be compared yet."
+    },
+    "gaps": {
+      "title": "Gaps",
+      "none": "No gaps: your profile covers every skill this posting asks for.",
+      "kind": {
+        "missing": "missing",
+        "weak": "to strengthen"
+      }
+    },
+    "next_steps": {
+      "title": "Next steps",
+      "rules": "Suggested resources from SkillGraph's list."
     }
   }
 }

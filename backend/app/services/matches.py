@@ -436,6 +436,11 @@ def _summary(match: Match, opportunity: Opportunity, names: SkillCatalogueNames)
     )
 
 
+def skill_names(session: Session) -> SkillCatalogueNames:
+    """Every skill's names in en / fr / ar (the report, M8.4)."""
+    return _names(session)
+
+
 def _names(session: Session) -> SkillCatalogueNames:
     return {
         s.id: {"en": s.name_en, "fr": s.name_fr or s.name_en, "ar": s.name_ar or s.name_en}

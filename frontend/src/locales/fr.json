@@ -88,7 +88,8 @@
     "profile": "Profil",
     "sources": "Sources",
     "skills": "Compétences",
-    "matches": "Offres"
+    "matches": "Offres",
+    "report": "Rapport"
   },
   "profile": {
     "title": "Votre profil",
@@ -364,22 +365,31 @@
     "title": "Tableau de bord",
     "skills": {
       "title": "Compétences",
-      "placeholder": "Vos compétences, chacune avec ses preuves, apparaîtront ici."
+      "empty": "Aucune compétence pour l'instant.",
+      "count": "Compétences : {{count}}",
+      "all": "Toutes les compétences"
     },
     "opportunities": {
       "title": "Opportunités",
-      "placeholder": "Les stages qui correspondent à votre profil apparaîtront ici."
+      "empty": "Aucune correspondance pour l'instant.",
+      "go": "Comparer mon profil aux offres",
+      "all": "Toutes les offres"
     },
     "gaps": {
-      "title": "Écarts",
-      "placeholder": "Les compétences qui manquent pour les stages visés, et comment les acquérir, apparaîtront ici."
+      "title": "Écarts et prochaines étapes",
+      "never": "Trouvez les stages qui vous correspondent le mieux, et quoi faire ensuite pour chacun.",
+      "running": "Votre rapport est en préparation.",
+      "none": "Aucune prochaine étape dans votre dernier rapport.",
+      "for": "Prochaines étapes pour",
+      "open": "Ouvrir le rapport"
     },
     "activity": {
       "title": "Activité récente",
       "empty": "Rien n'a encore été ajouté.",
       "start": "Ajouter un CV ou GitHub",
       "all": "Toutes les sources"
-    }
+    },
+    "loading": "Chargement…"
   },
   "matches": {
     "title": "Offres",
@@ -432,6 +442,61 @@
       "nice_missing": "Un plus, absentes de votre profil : {{skills}}.",
       "experience_asked": "Expérience demandée :",
       "qualification_asked": "Études demandées :"
+    }
+  },
+  "report": {
+    "title": "Rapport",
+    "loading": "Chargement du rapport…",
+    "intro": "Les agents IA de SkillGraph comparent votre profil aux stages, réexaminent vos compétences requises les moins appuyées et proposent des prochaines étapes concrètes pour les meilleures correspondances. Cela se fait en arrière-plan et peut prendre quelques minutes.",
+    "start": "Trouver des stages",
+    "start_again": "Relancer la recherche de stages",
+    "see_run": "Voir chaque étape de l'exécution",
+    "ended": "La dernière exécution s'est terminée : {{status}}.",
+    "made_on": "Rapport du {{date}}",
+    "print": "Imprimer",
+    "see_match": "Voir la correspondance",
+    "progress": {
+      "title": "En cours",
+      "wait": "Cette page se met à jour toute seule.",
+      "phase": {
+        "rank": "Comparaison de votre profil avec chaque offre",
+        "read": "Lecture des meilleures offres",
+        "match": "Correspondance et vérification de vos preuves",
+        "advise": "Rédaction de vos prochaines étapes"
+      },
+      "state": {
+        "done": "terminé",
+        "current": "en cours",
+        "waiting": "en attente"
+      }
+    },
+    "skills": {
+      "title": "Vos compétences",
+      "loading": "Chargement de vos compétences…",
+      "empty": "Aucune compétence pour l'instant.",
+      "status": {
+        "assessed": "Évaluées ({{count}}) :",
+        "demonstrated": "Démontrées ({{count}}) :",
+        "claimed": "Déclarées ({{count}}) :",
+        "unverified": "Non vérifiées ({{count}}) :"
+      }
+    },
+    "matches": {
+      "title": "Vos meilleures correspondances",
+      "considered": "Offres comparées : {{count}}",
+      "empty": "Aucune offre n'a encore pu être comparée."
+    },
+    "gaps": {
+      "title": "Écarts",
+      "none": "Aucun écart : votre profil couvre toutes les compétences demandées par cette offre.",
+      "kind": {
+        "missing": "manquante",
+        "weak": "à renforcer"
+      }
+    },
+    "next_steps": {
+      "title": "Prochaines étapes",
+      "rules": "Ressources proposées depuis la liste de SkillGraph."
     }
   }
 }

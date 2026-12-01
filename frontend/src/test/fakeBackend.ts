@@ -15,6 +15,7 @@ import { vi } from "vitest";
 import type { User } from "../api/auth";
 import type { MatchDetail, MatchSummary } from "../api/matches";
 import type { Entry, EntryKind } from "../api/profile";
+import type { ReportView } from "../api/report";
 import type { Run } from "../api/runs";
 import type { Skill } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
@@ -38,6 +39,8 @@ interface Account {
   matches: MatchDetail[];
   /** What POST /matches (the rules) gives this account. */
   matchesTo: MatchDetail[];
+  /** What GET /report gives (null: 404, never run). Starting "find_internships" sets it. */
+  report: ReportView | null;
 }
 
 /** The fields the endpoints read (each call sends only some of them). */
@@ -62,11 +65,20 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const error = (status: number, code: string) => json({ detail: { code } }, status);
+const error = (status: number, code: string) =>
+  json({ detail: { code } }, status);
 
 /** GET /matches gives the summary fields only. */
 function summary(match: MatchDetail): MatchSummary {
-  const { level_fits, explanation, next_step, rules_explanation, skills, gaps, ...rest } = match;
+  const {
+    level_fits,
+    explanation,
+    next_step,
+    rules_explanation,
+    skills,
+    gaps,
+    ...rest
+  } = match;
   void [level_fits, explanation, next_step, rules_explanation, skills, gaps];
   return rest;
 }
@@ -80,7 +92,11 @@ export function fakeBackend() {
   let queued: Response | null = null;
   let nextId = 1;
 
-  function addUser(email: string, password: string, language: Language = "en"): User {
+  function addUser(
+    email: string,
+    password: string,
+    language: Language = "en",
+  ): User {
     const user = {
       id: `id-${accounts.size + 1}`,
       email,
@@ -101,11 +117,15 @@ export function fakeBackend() {
       matches: [],
       matchesTo: [],
       buildsTo: [],
+      report: null,
     });
     return user;
   }
 
-  async function handle(url: string, init: RequestInit = {}): Promise<Response> {
+  async function handle(
+    url: string,
+    init: RequestInit = {},
+  ): Promise<Response> {
     const method = init.method ?? "GET";
     const path = url.replace(/^\/api/, "");
     const body = (init.body ? JSON.parse(String(init.body)) : {}) as Body;
@@ -122,12 +142,18 @@ export function fakeBackend() {
     if (sourcePath && method === "DELETE") {
       if (!loggedIn) return error(401, "not_authenticated");
       const before = loggedIn.sources.length;
-      loggedIn.sources = loggedIn.sources.filter((source) => source.id !== sourcePath[1]);
+      loggedIn.sources = loggedIn.sources.filter(
+        (source) => source.id !== sourcePath[1],
+      );
       if (loggedIn.sources.length === before) return error(404, "not_found");
       return new Response(null, { status: 204 });
     }
 
-    if (path === "/skills" || path === "/skills/build" || path.startsWith("/skills/")) {
+    if (
+      path === "/skills" ||
+      path === "/skills/build" ||
+      path.startsWith("/skills/")
+    ) {
       if (!loggedIn) return error(401, "not_authenticated");
       if (path === "/skills" && method === "GET") return json(loggedIn.skills);
       if (path === "/skills/build" && method === "POST") {
@@ -147,14 +173,16 @@ export function fakeBackend() {
 
     if (path === "/matches" || path.startsWith("/matches/")) {
       if (!loggedIn) return error(401, "not_authenticated");
-      if (path === "/matches" && method === "GET") return json(loggedIn.matches.map(summary));
+      if (path === "/matches" && method === "GET")
+        return json(loggedIn.matches.map(summary));
       if (path === "/matches" && method === "POST") {
         loggedIn.matches = structuredClone(loggedIn.matchesTo);
         return json(loggedIn.matches.map(summary));
       }
       const agentRun = /^\/matches\/([^/]+)\/agent-run$/.exec(path);
       if (agentRun && method === "POST") {
-        if (loggedIn.runs.some((r) => r.status === "running")) return error(409, "run_already_active");
+        if (loggedIn.runs.some((r) => r.status === "running"))
+          return error(409, "run_already_active");
         if (!loggedIn.nextRun) return error(404, "not_found");
         const started = structuredClone(loggedIn.nextRun);
         loggedIn.runs.push(started);
@@ -168,25 +196,63 @@ export function fakeBackend() {
 
     if (path === "/runs" && method === "POST") {
       if (!loggedIn) return error(401, "not_authenticated");
-      if (loggedIn.runs.some((r) => r.status === "running")) return error(409, "run_already_active");
+      if (loggedIn.runs.some((r) => r.status === "running"))
+        return error(409, "run_already_active");
       if (!loggedIn.nextRun) return error(404, "unknown_workflow");
       const started = structuredClone(loggedIn.nextRun);
       loggedIn.runs.push(started);
       loggedIn.nextRun = null;
+      if (started.workflow === "find_internships") {
+        const {
+          id,
+          status,
+          stop_reason,
+          error,
+          language,
+          started_at,
+          finished_at,
+        } = started;
+        loggedIn.report = {
+          run: {
+            id,
+            status,
+            stop_reason,
+            error,
+            language,
+            started_at,
+            finished_at,
+            agents_reached: [],
+          },
+          report: null,
+        };
+      }
       return json({ id: started.id }, 202);
+    }
+
+    if (path === "/report" && method === "GET") {
+      if (!loggedIn) return error(401, "not_authenticated");
+      return loggedIn.report ? json(loggedIn.report) : error(404, "not_found");
     }
 
     const runPath = /^\/runs\/([^/]+)$/.exec(path);
     if (runPath && method === "GET") {
       if (!loggedIn) return error(401, "not_authenticated");
-      const run = loggedIn.runs.find((r) => r.id === decodeURIComponent(runPath[1] ?? ""));
+      const run = loggedIn.runs.find(
+        (r) => r.id === decodeURIComponent(runPath[1] ?? ""),
+      );
       return run ? json(run) : error(404, "not_found");
     }
 
     const entryPath = ENTRY_PATH.exec(path);
     if (entryPath) {
       if (!loggedIn) return error(401, "not_authenticated");
-      return entries(loggedIn, method, entryPath[1] as EntryKind, entryPath[2], body);
+      return entries(
+        loggedIn,
+        method,
+        entryPath[1] as EntryKind,
+        entryPath[2],
+        body,
+      );
     }
 
     switch (`${method} ${path}`) {
@@ -210,18 +276,25 @@ export function fakeBackend() {
         loggedIn = null;
         return new Response(null, { status: 204 });
       case "GET /profile":
-        return loggedIn ? json(profileOf(loggedIn)) : error(401, "not_authenticated");
+        return loggedIn
+          ? json(profileOf(loggedIn))
+          : error(401, "not_authenticated");
       case "PATCH /profile": {
         if (!loggedIn) return error(401, "not_authenticated");
         if ("preferred_language" in body) {
-          loggedIn.user = { ...loggedIn.user, preferred_language: body.preferred_language };
+          loggedIn.user = {
+            ...loggedIn.user,
+            preferred_language: body.preferred_language,
+          };
         }
         if ("display_name" in body) loggedIn.display_name = body.display_name;
         if ("headline" in body) loggedIn.headline = body.headline;
         return json(profileOf(loggedIn));
       }
       case "GET /sources":
-        return loggedIn ? json(loggedIn.sources) : error(401, "not_authenticated");
+        return loggedIn
+          ? json(loggedIn.sources)
+          : error(401, "not_authenticated");
       case "GET /profile/github-consent":
       case "PUT /profile/github-consent": {
         if (!loggedIn) return error(401, "not_authenticated");
@@ -235,12 +308,15 @@ export function fakeBackend() {
         if (!loggedIn) return error(401, "not_authenticated");
         loggedIn.consentedAt = null;
         loggedIn.githubUsername = null;
-        loggedIn.sources = loggedIn.sources.filter((source) => source.kind !== "github_repo");
+        loggedIn.sources = loggedIn.sources.filter(
+          (source) => source.kind !== "github_repo",
+        );
         return new Response(null, { status: 204 });
       case "POST /sources/github": {
         if (!loggedIn) return error(401, "not_authenticated");
         if (!loggedIn.consentedAt) return error(403, "github_consent_required");
-        if (body.username === "nobody-here") return error(404, "github_user_not_found");
+        if (body.username === "nobody-here")
+          return error(404, "github_user_not_found");
         const repos = ["shop-api", "notes"].map((name) => ({
           id: `repo-${name}`,
           kind: "github_repo" as const,
@@ -258,7 +334,8 @@ export function fakeBackend() {
       }
       case "POST /auth/password":
         if (!loggedIn) return error(401, "not_authenticated");
-        if (body.current_password !== loggedIn.password) return error(403, "wrong_password");
+        if (body.current_password !== loggedIn.password)
+          return error(403, "wrong_password");
         loggedIn.password = body.new_password;
         return new Response(null, { status: 204 });
       default:
@@ -285,14 +362,22 @@ export function fakeBackend() {
     const list = account.lists[kind];
     if (!id && method === "GET") return json(list);
     if (!id && method === "POST") {
-      const entry: Entry = { ...body, id: `entry-${nextId++}`, position: list.length };
+      const entry: Entry = {
+        ...body,
+        id: `entry-${nextId++}`,
+        position: list.length,
+      };
       list.push(entry);
       return json(entry, 201);
     }
     const index = list.findIndex((entry) => entry.id === id);
     if (index < 0) return error(404, "not_found");
     if (method === "PUT") {
-      const entry: Entry = { ...body, id: id ?? "", position: list[index]?.position ?? 0 };
+      const entry: Entry = {
+        ...body,
+        id: id ?? "",
+        position: list[index]?.position ?? 0,
+      };
       list[index] = entry;
       return json(entry);
     }
@@ -334,12 +419,21 @@ export function fakeBackend() {
       }
     },
     /** Gives the account these matches now (`matches`) or after POST /matches (`matchesTo`). */
-    setMatches(email: string, matches: MatchDetail[], matchesTo: MatchDetail[] = matches) {
+    setMatches(
+      email: string,
+      matches: MatchDetail[],
+      matchesTo: MatchDetail[] = matches,
+    ) {
       const account = accounts.get(email);
       if (account) {
         account.matches = structuredClone(matches);
         account.matchesTo = structuredClone(matchesTo);
       }
+    },
+    /** What GET /report gives this account from now on (null: never run). */
+    setReport(email: string, report: ReportView | null) {
+      const account = accounts.get(email);
+      if (account) account.report = structuredClone(report);
     },
     skillsOf(email: string) {
       return accounts.get(email)?.skills ?? [];
