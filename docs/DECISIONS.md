@@ -2015,6 +2015,37 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `check_recommendations`, `rules_recommendations` in `backend/app/agents/development.py`.
 - **Watch out:** nothing saves recommendations yet (`matches.recommendations` stays empty): the "find internships" workflow (M8.3) runs the agent and saves them.
 
+### M8.3 · "Find internships" workflow
+
+#### T-286 · Rank with the rules, read the best 5, match and advise on the best 3
+- **What:** the workflow first ranks every posting with the rules (no LLM: category, then score). The Opportunity Agent reads only the best `MAX_READS = 5` it hasn't read yet. Those 5 are ranked again with what it read, and the best `MAX_MATCHES = 3` go to the Evidence re-check and the Matching Agent (`match_with_agents`, M7.5), then the Development Agent. Run limits: 80 LLM calls, 600,000 tokens, 900 s.
+- **Why:** with 33 postings, sending every one through every agent is ~200+ calls, far too slow on the local model (~5 s a call) and too much for a free tier. The cheap rules decide where the expensive agents look; the order of PROJECT_REPORT §5.2 (read → match → re-check → advise → report) is kept.
+- **Where:** `find_internships`, `_ranked` in `backend/app/services/find_internships_workflow.py`.
+- **Watch out:** a posting the rules rank low is never read or matched by the agents in this run, even if the agent would have found more in it. The report says how many were considered (`postings_considered`).
+
+#### T-287 · The requirements the agent reads are saved for every user
+- **What:** what the Opportunity Agent reads in a run is saved as the posting's `multi_agent` requirements, like `python -m app.opportunities.extract --system agent` does. Later runs, for any user, don't read that posting again. The agent gets the user's language (the slice: "the user's language is passed to every agent"), where the extract command passes the posting's.
+- **Why:** a posting's requirements don't depend on who asks; reading it once saves calls on every later run.
+- **Where:** `_run` and `posting_candidates` in `backend/app/services/find_internships_workflow.py`.
+- **Watch out:** a user's run changes shared data (the posting's agent requirements). A posting the agent read but where it found nothing has no rows, so it looks unread and is read again next time.
+
+#### T-288 · The report is the run's result; next steps are saved on each match
+- **What:** the combined report (`InternshipReport`: the 3 matches strongest first, each with its gaps, next steps, re-checks and who did what) is saved as the run's `result`, read with `GET /runs/{id}`. Each match is also saved as the user's match (`save_match`, with the run's id), now with its `recommendations`, which `GET /matches/{id}` returns. `save_match` always replaces them, so a later rules match clears next steps that were about old gaps. Skill ids, not names, in the report: names come from the match endpoints.
+- **Why:** one API call starts it (`POST /runs {"workflow": "find_internships"}`, M5.7) and the frontend already polls `GET /runs/{id}`, so no new endpoint was needed. Saving the matches too keeps the matches screen and the report the same.
+- **Where:** `backend/app/services/find_internships_workflow.py`, `backend/app/services/workflows.py`, `save_match` / `MatchDetail` in `backend/app/services/matches.py`; types in `frontend/src/api/runs.ts` and `frontend/src/api/matches.ts`.
+- **Watch out:** a run that stops on a limit saves nothing (no report, previous matches kept). The skills part of the M8.4 report page comes from `GET /skills`, not from this report.
+
+#### T-289 · Step ids get a prefix per posting
+- **What:** `match_with_agents` takes `step_prefix` (default empty, so M7.5's ids don't change); the workflow uses `m1_`, `m2_`, `m3_`, giving `m1_recheck_1`, `m2_explain`, ... Readings are `read_k`, advice `advise_k`.
+- **Why:** three matches in one run would otherwise all have a step `explain`, and their results would overwrite each other when the plans are combined.
+- **Where:** `backend/app/services/matching_workflow.py`.
+
+#### T-290 · Tests answer by task with `RecordedAgents`
+- **What:** a fake LLM in `backend/tests/fixtures/llm/recorded_agents.py` reads the task and context of each request and gives a fixed, valid answer for all four agents, in English or French; `fail_tasks` makes one agent's calls fail. The end-to-end test runs the real API, database and background runner with it, for a French user.
+- **Why:** with up to ~26 calls whose order depends on the ranking, a scripted list of answers in order would break whenever the ranking changes. Live recordings (cassettes) from the local model would not be repeatable across prompt changes.
+- **Where:** `backend/tests/fixtures/llm/recorded_agents.py`, `backend/tests/services/test_find_internships_workflow.py`, `backend/tests/api/test_find_internships.py`.
+- **Watch out:** not tried live on qwen2.5:7b in this slice: the parts were (M7.5, M8.2), the whole workflow wasn't.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

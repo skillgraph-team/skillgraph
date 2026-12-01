@@ -120,7 +120,10 @@ def match_with_agents(
     run_id: uuid.UUID,
     on_step: StepCallback | None = None,
     retry: RetryPolicy | None = None,
+    step_prefix: str = "",
 ) -> AgentMatchRun:
+    """`step_prefix` goes before every step id (e.g. "m1_"), so several matches in one
+    run (the "Find internships" workflow, M8.3) keep their step ids apart."""
     by_id = {s.skill_id: s for s in skills}
     first = _rules(by_id, posting, parents)
 
@@ -138,7 +141,7 @@ def match_with_agents(
             Plan(
                 steps=tuple(
                     PlanStep(
-                        id=f"recheck_{k}",
+                        id=f"{step_prefix}recheck_{k}",
                         agent="evidence",
                         task="judge_skill",
                         expected_schema="evidence_judgements_v1",
@@ -159,7 +162,7 @@ def match_with_agents(
         if checked.status == "stopped":
             return AgentMatchRun(outcome=checked, result=None, rules=first, rechecked=[])
         for k, skill_id in enumerate(to_check, start=1):
-            judged = checked.results.get(f"recheck_{k}")
+            judged = checked.results.get(f"{step_prefix}recheck_{k}")
             if judged is None:
                 continue
             new = _Judged.model_validate(judged)
@@ -192,7 +195,7 @@ def match_with_agents(
         Plan(
             steps=(
                 PlanStep(
-                    id="explain",
+                    id=f"{step_prefix}explain",
                     agent="matching",
                     task="explain_match",
                     expected_schema="match_explanation_v1",
@@ -212,7 +215,7 @@ def match_with_agents(
     outcome = combine_plans(run_id, checked, explained)
     if explained.status == "stopped":
         return AgentMatchRun(outcome=outcome, result=None, rules=rules, rechecked=rechecked)
-    result = explained.results.get("explain") or rules_result(rules, context)
+    result = explained.results.get(f"{step_prefix}explain") or rules_result(rules, context)
     return AgentMatchRun(outcome=outcome, result=result, rules=rules, rechecked=rechecked)
 
 

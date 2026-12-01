@@ -24,8 +24,9 @@ A match: the posting (`opportunity`), `category` (strong / partial / weak), `sco
 `explanation`, `next_step`, written in `language`; rules: show `rules_explanation`
 codes), `required_matched` / `required_total`, `top_matched` / `top_gaps` (skills with
 their names in en / fr / ar), `agent_run_id` (the run's timeline), `updated_at`. The
-detail adds `level_fits`, `skills` and `rechecked`. Logic: app/services/matches.py and
-app/services/matching_workflow.py.
+detail adds `level_fits`, `skills`, `gaps`, `rechecked` and `recommendations` (next steps
+for the gaps, saved by the "find_internships" run, M8.3; otherwise empty). Logic:
+app/services/matches.py and app/services/matching_workflow.py.
 """
 
 import uuid

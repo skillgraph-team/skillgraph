@@ -3,6 +3,7 @@
  * Only the caller's own runs; any other id answers 404 `not_found`.
  */
 import { request } from "./client";
+import type { Recommendation } from "./matches";
 
 export type RunStatus = "running" | "succeeded" | "failed" | "stopped";
 export type MessageStatus =
@@ -61,8 +62,9 @@ export interface Run {
   started_at: string;
   finished_at: string | null;
   /** What the run produced: for "build_profile", the changes since the last build; for
-   * "match_opportunity", which posting was matched and how. */
-  result: ProfileChanges | MatchRunResult | null;
+   * "match_opportunity", which posting was matched and how; for "find_internships", the
+   * combined report. */
+  result: ProfileChanges | MatchRunResult | InternshipReport | null;
   timeline: TimelineEntry[];
 }
 
@@ -71,6 +73,47 @@ export interface MatchRunResult {
   opportunity_id: string;
   category: "strong" | "partial" | "weak";
   explained_by: "agent" | "rules";
+}
+
+/** "find_internships"'s result (backend/app/services/find_internships_workflow.py).
+ * Skill ids, not names: names come from GET /matches/{opportunity_id}. */
+export interface InternshipReport {
+  language: "en" | "fr" | "ar";
+  /** Postings with requirements, all ranked by the rules. */
+  postings_considered: number;
+  /** Postings the Opportunity Agent read during this run. */
+  read_by_agent: string[];
+  /** Strongest first. */
+  matches: InternshipReportMatch[];
+}
+
+export interface InternshipReportMatch {
+  opportunity_id: string;
+  title: string;
+  category: "strong" | "partial" | "weak";
+  score: number | null;
+  requirements_by: "multi_agent" | "rules";
+  explained_by: "agent" | "rules";
+  headline: string | null;
+  rechecked: {
+    skill_id: string;
+    before_status: string;
+    before_confidence: string;
+    after_status: string;
+    after_confidence: string;
+  }[];
+  gaps: {
+    skill_id: string;
+    priority: number;
+    importance: "required" | "nice_to_have";
+    kind: "missing" | "weak";
+    raw_text: string;
+    status: string | null;
+    confidence: string | null;
+  }[];
+  recommendations: Recommendation[];
+  /** null when the match has no gaps. */
+  advised_by: "agent" | "rules" | null;
 }
 
 /** "build_profile"'s result (backend/app/services/agent_profile.py). Skill ids, not names. */
@@ -88,7 +131,9 @@ export interface ProfileChanges {
 }
 
 /** Starts a workflow in the background (POST /runs); 409 `run_already_active` if one runs. */
-export function startRun(workflow: "build_profile"): Promise<{ id: string }> {
+export function startRun(
+  workflow: "build_profile" | "find_internships",
+): Promise<{ id: string }> {
   return request<{ id: string }>("POST", "/runs", { workflow });
 }
 

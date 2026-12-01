@@ -210,11 +210,14 @@ def save_match(
     language: Language,
     agent_run_id: uuid.UUID | None = None,
     rechecked: Sequence[Mapping[str, Any]] = (),
+    recommendations: Sequence[Mapping[str, Any]] = (),
 ) -> Match:
     """Replaces the user's match for this posting. `result`: the Matching Agent's checked
     answer or `rules_result` (app/agents/matching.py); each skill gets the posting's
     words (`raw_text`) added, so the screen can quote them. The gap analysis (M8.1,
-    app/skills/gaps.py) is saved with it in `matches.gaps`, most important first."""
+    app/skills/gaps.py) is saved with it in `matches.gaps`, most important first.
+    `recommendations`: the next steps for those gaps (M8.2), saved by "Find internships"
+    (M8.3); a match saved without them clears the old ones, which were about old gaps."""
     raw_text = {r.skill_id: r.raw_text for r in requirements.skills}
     skills = []
     for s in result["skills"]:  # type: ignore[union-attr]
@@ -247,6 +250,7 @@ def save_match(
     row.details = details
     analysis = analyse_gaps([FinalSkill.model_validate(s) for s in skills], raw_text=raw_text)
     row.gaps = [g.model_dump(mode="json") for g in analysis.gaps()]
+    row.recommendations = [dict(r) for r in recommendations]
     row.language = language
     session.flush()
     return row
@@ -325,6 +329,9 @@ class MatchDetail(MatchSummary):
     """Missing and weak skills, most important first (M8.1)."""
     rechecked: list[dict[str, Any]]
     """Skills the Evidence Agent looked at again for this match, before and after."""
+    recommendations: list[dict[str, Any]]
+    """Next steps for the gaps (M8.2, `FinalRecommendation`), in the gaps' order; empty
+    until "Find internships" (M8.3) matched this posting."""
 
 
 def list_matches(session: Session, user: User) -> list[MatchSummary]:
@@ -402,6 +409,7 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
             for g in match.gaps
         ],
         rechecked=details.get("rechecked", []),
+        recommendations=match.recommendations,
     )
 
 

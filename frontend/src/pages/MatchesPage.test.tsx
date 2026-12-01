@@ -79,6 +79,7 @@ const BACKEND: MatchDetail = {
     { code: "qualification_asked", data: { raw_text: "Third-year student." } },
   ],
   gaps: [],
+  recommendations: [],
   skills: [
     skill("python", {
       names: names("Python"),

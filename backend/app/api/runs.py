@@ -2,6 +2,8 @@
 
 POST /runs      {"workflow": "<name>"} → 202 {"id": ...}: starts the workflow in the
                   background, in the user's preferred language. Follow it with GET.
+                  Workflows: `build_profile` (M6.4), `find_internships` (M8.3, its
+                  `result` is the combined report).
                   - 404 `unknown_workflow`: no such workflow (app/services/workflows.py)
                   - 409 `run_already_active`: the user already has a run in progress
 GET /runs/{id}  → 200 the run and its timeline (while it runs: the steps done so far).

@@ -94,6 +94,29 @@ export interface MatchDetail extends MatchSummary {
   skills: MatchedSkill[];
   /** Missing and weak skills, most important first. */
   gaps: Gap[];
+  /** Next steps for the gaps (M8.2), saved by "Find internships" (M8.3); else empty. */
+  recommendations: Recommendation[];
+}
+
+/** One next step for one gap (backend/app/agents/development.py, `FinalRecommendation`).
+ * `written_by: "rules"`: no sentences, only the resources. */
+export interface Recommendation {
+  skill_id: string;
+  priority: number;
+  importance: "required" | "nice_to_have";
+  kind: "missing" | "weak";
+  /** In the run's language; null when written by the rules. */
+  project_idea: string | null;
+  how_to_show: string | null;
+  /** Copied from SkillGraph's checked list, never written by the AI. */
+  resources: {
+    id: string;
+    title: string;
+    url: string;
+    type: string;
+    language: string;
+  }[];
+  written_by: "agent" | "rules";
 }
 
 /** Matches the user against every posting with the rules, and returns every match. */
