@@ -66,8 +66,8 @@ const error = (status: number, code: string) => json({ detail: { code } }, statu
 
 /** GET /matches gives the summary fields only. */
 function summary(match: MatchDetail): MatchSummary {
-  const { level_fits, explanation, next_step, rules_explanation, skills, ...rest } = match;
-  void [level_fits, explanation, next_step, rules_explanation, skills];
+  const { level_fits, explanation, next_step, rules_explanation, skills, gaps, ...rest } = match;
+  void [level_fits, explanation, next_step, rules_explanation, skills, gaps];
   return rest;
 }
 

@@ -78,6 +78,7 @@ const BACKEND: MatchDetail = {
     { code: "required_missing", data: { skill_ids: ["git"] } },
     { code: "qualification_asked", data: { raw_text: "Third-year student." } },
   ],
+  gaps: [],
   skills: [
     skill("python", {
       names: names("Python"),

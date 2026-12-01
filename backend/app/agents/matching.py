@@ -205,6 +205,10 @@ class FinalSkill(BaseModel):
     evidence_id: str | None = None
     alternative_id: str | None = None
     via: str | None = None
+    status: Status | None = None
+    """The profile's status for it (after any re-check); None when it's missing. Used by
+    the gap analysis (app/skills/gaps.py, M8.1)."""
+    confidence: Confidence | None = None
 
 
 class Correction(BaseModel):
@@ -329,6 +333,8 @@ class ContextRequirement(BaseModel):
     raw_text: str
     rules_group: RulesGroup
     via: str | None = None
+    status: Status | None = None
+    confidence: Confidence | None = None
     evidence_ids: list[str]
 
     def rules_evidence(self) -> str | None:
@@ -394,6 +400,8 @@ def check_answer(
                 if v and group == "covered_by_alternative"
                 else None,
                 via=req.via,
+                status=req.status,
+                confidence=req.confidence,
             )
         )
 
@@ -445,6 +453,8 @@ def rules_result(rules: MatchResult, context: Mapping[str, JsonValue]) -> dict[s
             group=r.rules_group,
             evidence_id=r.rules_evidence(),
             via=r.via,
+            status=r.status,
+            confidence=r.confidence,
         )
         for r in _requirements(context)
     ]

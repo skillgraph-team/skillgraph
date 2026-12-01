@@ -121,6 +121,7 @@ def test_the_detail_gives_each_skill_its_group_words_and_evidence(student: TestC
         "next_step",
         "rules_explanation",
         "skills",
+        "gaps",
         "rechecked",
     }
     python = next(s for s in detail["skills"] if s["skill_id"] == "python")
@@ -140,6 +141,22 @@ def test_the_detail_gives_each_skill_its_group_words_and_evidence(student: TestC
     assert all(s["evidence"] is None for s in missing)
     assert detail["rules_explanation"][0]["code"].startswith("summary_")
     assert detail["headline"] is None and detail["explanation"] is None
+
+
+def test_the_detail_lists_the_gaps_most_important_first(student: TestClient) -> None:
+    student.post("/matches")
+    detail = student.get(f"/matches/{python_match(student)['opportunity']['id']}").json()
+    gaps = detail["gaps"]
+    assert gaps, "the posting asks for something the CV doesn't show"
+    assert [g["priority"] for g in gaps] == list(range(1, len(gaps) + 1))
+    importance = [g["importance"] for g in gaps]
+    assert importance == sorted(importance, key=lambda i: i != "required")  # required first
+    not_satisfied = {s["skill_id"] for s in detail["skills"]
+                     if s["group"] in ("missing", "to_strengthen")}  # fmt: skip
+    assert {g["skill_id"] for g in gaps} == not_satisfied
+    first = gaps[0]
+    assert first["raw_text"] and first["names"]["en"]
+    assert first["kind"] in ("missing", "weak")
 
 
 def test_hidden_skills_are_not_matched(student: TestClient) -> None:

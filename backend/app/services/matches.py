@@ -31,7 +31,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.evidence import EvidenceItem
-from app.agents.matching import MatchSkill, background_of, matching_context, rules_result
+from app.agents.matching import (
+    FinalSkill,
+    MatchSkill,
+    background_of,
+    matching_context,
+    rules_result,
+)
 from app.agents.profile import load_catalogue
 from app.db.models import Evidence, Match, Opportunity, Skill, SkillRelation, User
 from app.db.values import Language, SourceLanguage, System
@@ -47,6 +53,7 @@ from app.services.opportunities import (
     requirements_of,
 )
 from app.services.skill_profile import list_skills
+from app.skills.gaps import analyse_gaps
 from app.skills.posting_match import ProfileSkill, match_posting, parents_of
 
 CATEGORY_ORDER = {"strong": 0, "partial": 1, "weak": 2}
@@ -206,7 +213,8 @@ def save_match(
 ) -> Match:
     """Replaces the user's match for this posting. `result`: the Matching Agent's checked
     answer or `rules_result` (app/agents/matching.py); each skill gets the posting's
-    words (`raw_text`) added, so the screen can quote them."""
+    words (`raw_text`) added, so the screen can quote them. The gap analysis (M8.1,
+    app/skills/gaps.py) is saved with it in `matches.gaps`, most important first."""
     raw_text = {r.skill_id: r.raw_text for r in requirements.skills}
     skills = []
     for s in result["skills"]:  # type: ignore[union-attr]
@@ -237,6 +245,8 @@ def save_match(
     row.score = score
     row.category = str(result["category"])
     row.details = details
+    analysis = analyse_gaps([FinalSkill.model_validate(s) for s in skills], raw_text=raw_text)
+    row.gaps = [g.model_dump(mode="json") for g in analysis.gaps()]
     row.language = language
     session.flush()
     return row
@@ -292,6 +302,18 @@ class MatchSummary(BaseModel):
     updated_at: datetime
 
 
+class GapView(SkillName):
+    """One gap (app/skills/gaps.py), most important first: `priority` 1 is the first."""
+
+    priority: int
+    importance: str
+    kind: str
+    """`missing` or `weak` (shown as "to strengthen")."""
+    raw_text: str
+    status: str | None
+    confidence: str | None
+
+
 class MatchDetail(MatchSummary):
     level_fits: str | None
     explanation: str | None
@@ -299,6 +321,8 @@ class MatchDetail(MatchSummary):
     rules_explanation: list[dict[str, Any]] | None
     """The rules' explanation codes (T-263), for `explained_by: "rules"`."""
     skills: list[MatchedSkillView]
+    gaps: list[GapView]
+    """Missing and weak skills, most important first (M8.1)."""
     rechecked: list[dict[str, Any]]
     """Skills the Evidence Agent looked at again for this match, before and after."""
 
@@ -365,6 +389,18 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
         next_step=details.get("next_step"),
         rules_explanation=details.get("rules_explanation"),
         skills=skills,
+        gaps=[
+            GapView(
+                **_name(g["skill_id"], names).model_dump(),
+                priority=g["priority"],
+                importance=g["importance"],
+                kind=g["kind"],
+                raw_text=g["raw_text"],
+                status=g.get("status"),
+                confidence=g.get("confidence"),
+            )
+            for g in match.gaps
+        ],
         rechecked=details.get("rechecked", []),
     )
 

@@ -1981,6 +1981,20 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** match-explanations.md §2: a percentage looks more precise than the formula is. Logical properties keep the bar on the right in Arabic.
 - **Where:** `.match-card`, `.match-category`, `.match-strong` / `-partial` / `-weak` in `frontend/src/index.css`.
 
+### M8.1 · Gap analysis
+
+#### T-281 · Gaps are a fixed rule over the match's groups, the same for every system
+- **What:** `analyse_gaps` splits a match's skills into `missing`, `weak` (the screens' "to strengthen") and `satisfied` (matched, or covered by an alternative). Each list puts required skills first. Missing skills keep the posting's order; weak ones go weakest first (status × confidence, the matcher's value, T-261). `gaps()` gives one priority order across both: required missing, required weak, nice-to-have missing, nice-to-have weak, numbered from 1.
+- **Why:** the slice asks for missing / weak / satisfied with required first. Required missing before required weak because a missing skill has no evidence at all, while a weak one has something to build on. The posting's order stands in for "how much the posting cares" since postings list their main skills first. A rule rather than an agent: the split is already in the match, so there's nothing for an LLM to judge, and Systems A and C get the same gaps from their matches.
+- **Where:** `backend/app/skills/gaps.py`.
+- **Watch out:** it imports `FinalSkill` from `app/agents/matching.py`, so a rules module depends on an agent module's model. Moving `FinalSkill` to a neutral place would be cleaner if anything else needs it.
+
+#### T-282 · Gaps are saved with each match and returned by the match detail
+- **What:** `save_match` runs the gap analysis and saves `gaps()` in `matches.gaps` (the column the schema kept for M8.1), each gap with the posting's words, and for a weak one its status, confidence and evidence. `GET /matches/{id}` returns them as `gaps`, with names in en / fr / ar. To make this possible, every match skill now carries its `status` and `confidence` (`FinalSkill`, from the matching context).
+- **Why:** the Development Agent (M8.2) works from these gaps, and the report page (M8.4) shows them. Computing them once, when the match is saved, keeps them consistent with the match they came from.
+- **Where:** `save_match`, `GapView`, `MatchDetail.gaps` in `backend/app/services/matches.py`; `FinalSkill` in `backend/app/agents/matching.py`; `Gap` in `frontend/src/api/matches.ts`.
+- **Watch out:** matches saved before this change have no gaps until they're matched again (`POST /matches`). The match screen doesn't show the gaps yet (M8.4).
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

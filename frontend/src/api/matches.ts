@@ -74,12 +74,26 @@ export interface RulesExplanationItem {
   data: Record<string, unknown>;
 }
 
+/** One gap (backend/app/skills/gaps.py, M8.1): a skill missing or to strengthen. */
+export interface Gap extends SkillName {
+  /** 1 = most important: required missing, required weak, then nice to have. */
+  priority: number;
+  importance: "required" | "nice_to_have";
+  kind: "missing" | "weak";
+  /** The posting's own words asking for it. */
+  raw_text: string;
+  status: string | null;
+  confidence: string | null;
+}
+
 export interface MatchDetail extends MatchSummary {
   level_fits: "yes" | "no" | "unknown" | null;
   explanation: string | null;
   next_step: string | null;
   rules_explanation: RulesExplanationItem[] | null;
   skills: MatchedSkill[];
+  /** Missing and weak skills, most important first. */
+  gaps: Gap[];
 }
 
 /** Matches the user against every posting with the rules, and returns every match. */
