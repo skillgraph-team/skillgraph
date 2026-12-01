@@ -13,6 +13,7 @@
 import { vi } from "vitest";
 
 import type { User } from "../api/auth";
+import type { MatchDetail, MatchSummary } from "../api/matches";
 import type { Entry, EntryKind } from "../api/profile";
 import type { Run } from "../api/runs";
 import type { Skill } from "../api/skills";
@@ -34,6 +35,9 @@ interface Account {
   skills: Skill[];
   /** What POST /skills/build gives this account. */
   buildsTo: Skill[];
+  matches: MatchDetail[];
+  /** What POST /matches (the rules) gives this account. */
+  matchesTo: MatchDetail[];
 }
 
 /** The fields the endpoints read (each call sends only some of them). */
@@ -59,6 +63,13 @@ function json(body: unknown, status = 200): Response {
 }
 
 const error = (status: number, code: string) => json({ detail: { code } }, status);
+
+/** GET /matches gives the summary fields only. */
+function summary(match: MatchDetail): MatchSummary {
+  const { level_fits, explanation, next_step, rules_explanation, skills, ...rest } = match;
+  void [level_fits, explanation, next_step, rules_explanation, skills];
+  return rest;
+}
 
 export function fakeBackend() {
   const accounts = new Map<string, Account>();
@@ -87,6 +98,8 @@ export function fakeBackend() {
       runs: [],
       nextRun: null,
       skills: [],
+      matches: [],
+      matchesTo: [],
       buildsTo: [],
     });
     return user;
@@ -130,6 +143,27 @@ export function fakeBackend() {
         return json(skill);
       }
       return error(404, "not_found");
+    }
+
+    if (path === "/matches" || path.startsWith("/matches/")) {
+      if (!loggedIn) return error(401, "not_authenticated");
+      if (path === "/matches" && method === "GET") return json(loggedIn.matches.map(summary));
+      if (path === "/matches" && method === "POST") {
+        loggedIn.matches = structuredClone(loggedIn.matchesTo);
+        return json(loggedIn.matches.map(summary));
+      }
+      const agentRun = /^\/matches\/([^/]+)\/agent-run$/.exec(path);
+      if (agentRun && method === "POST") {
+        if (loggedIn.runs.some((r) => r.status === "running")) return error(409, "run_already_active");
+        if (!loggedIn.nextRun) return error(404, "not_found");
+        const started = structuredClone(loggedIn.nextRun);
+        loggedIn.runs.push(started);
+        loggedIn.nextRun = null;
+        return json({ id: started.id }, 202);
+      }
+      const id = decodeURIComponent(path.slice("/matches/".length));
+      const match = loggedIn.matches.find((m) => m.opportunity.id === id);
+      return match && method === "GET" ? json(match) : error(404, "not_found");
     }
 
     if (path === "/runs" && method === "POST") {
@@ -297,6 +331,14 @@ export function fakeBackend() {
       if (account) {
         account.skills = structuredClone(skills);
         account.buildsTo = structuredClone(buildsTo);
+      }
+    },
+    /** Gives the account these matches now (`matches`) or after POST /matches (`matchesTo`). */
+    setMatches(email: string, matches: MatchDetail[], matchesTo: MatchDetail[] = matches) {
+      const account = accounts.get(email);
+      if (account) {
+        account.matches = structuredClone(matches);
+        account.matchesTo = structuredClone(matchesTo);
       }
     },
     skillsOf(email: string) {

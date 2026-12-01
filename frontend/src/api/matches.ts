@@ -1,0 +1,109 @@
+/**
+ * Matches between the user and the postings (backend/app/api/matches.py): match with
+ * the rules (every posting, instant), ask the AI agents about one posting (a background
+ * run), list the saved matches and open one. Only the caller's own matches.
+ */
+import { request } from "./client";
+
+export type Category = "strong" | "partial" | "weak";
+export type Group =
+  | "matched"
+  | "to_strengthen"
+  | "missing"
+  | "covered_by_alternative";
+
+export interface SkillName {
+  skill_id: string;
+  names: { en: string; fr: string; ar: string };
+}
+
+export interface Opportunity {
+  id: string;
+  title: string;
+  organization: string;
+  kind: string;
+  location: string | null;
+  /** The posting's own language. */
+  language: string;
+  url: string | null;
+  posted_on: string | null;
+}
+
+export interface MatchSummary {
+  opportunity: Opportunity;
+  category: Category;
+  score: number | null;
+  produced_by: "rules" | "single_agent" | "multi_agent";
+  /** `agent`: show the sentences; `rules`: show `rules_explanation`. */
+  explained_by: "agent" | "rules";
+  /** The agent's one-sentence reason, in `language`; null for the rules. */
+  headline: string | null;
+  required_matched: number;
+  required_total: number;
+  top_matched: SkillName[];
+  /** Required skills missing or to strengthen. */
+  top_gaps: SkillName[];
+  agent_run_id: string | null;
+  language: "en" | "fr" | "ar";
+  updated_at: string;
+}
+
+export interface CitedEvidence {
+  id: string;
+  source_id: string | null;
+  type: string;
+  /** Exactly as written in the source, never translated. */
+  quote: string;
+  language: "en" | "fr" | "ar" | "other";
+}
+
+export interface MatchedSkill extends SkillName {
+  importance: "required" | "nice_to_have";
+  group: Group;
+  /** The posting's own words asking for it, in the posting's language. */
+  raw_text: string;
+  /** The narrower skill of the profile that covers it, e.g. postgresql for sql. */
+  via: string | null;
+  via_names: { en: string; fr: string; ar: string } | null;
+  alternative_id: string | null;
+  evidence: CitedEvidence | null;
+}
+
+export interface RulesExplanationItem {
+  code: string;
+  data: Record<string, unknown>;
+}
+
+export interface MatchDetail extends MatchSummary {
+  level_fits: "yes" | "no" | "unknown" | null;
+  explanation: string | null;
+  next_step: string | null;
+  rules_explanation: RulesExplanationItem[] | null;
+  skills: MatchedSkill[];
+}
+
+/** Matches the user against every posting with the rules, and returns every match. */
+export function matchWithRules(): Promise<MatchSummary[]> {
+  return request<MatchSummary[]>("POST", "/matches");
+}
+
+/** Starts the AI agents' match of one posting in the background; open /runs/{id}. */
+export function matchWithAgents(
+  opportunityId: string,
+): Promise<{ id: string }> {
+  return request<{ id: string }>(
+    "POST",
+    `/matches/${encodeURIComponent(opportunityId)}/agent-run`,
+  );
+}
+
+export function listMatches(): Promise<MatchSummary[]> {
+  return request<MatchSummary[]>("GET", "/matches");
+}
+
+export function getMatch(opportunityId: string): Promise<MatchDetail> {
+  return request<MatchDetail>(
+    "GET",
+    `/matches/${encodeURIComponent(opportunityId)}`,
+  );
+}

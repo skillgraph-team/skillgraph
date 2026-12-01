@@ -268,6 +268,7 @@ class MatchedSkillView(SkillName):
     """The posting's words asking for it."""
     via: str | None
     """The narrower skill of the profile that covers it (e.g. postgresql for sql)."""
+    via_names: dict[str, str] | None
     alternative_id: str | None
     evidence: CitedEvidence | None
     """The piece cited for it; None for a missing skill, or if the piece was removed."""
@@ -344,6 +345,7 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
                 group=s["group"],
                 raw_text=s.get("raw_text", ""),
                 via=s.get("via"),
+                via_names=_name(s["via"], names).names if s.get("via") else None,
                 alternative_id=s.get("alternative_id"),
                 evidence=CitedEvidence(
                     id=piece.id,

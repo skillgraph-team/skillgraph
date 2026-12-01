@@ -1962,6 +1962,25 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** quotes aren't copied into another table, so deleting a source or the account removes them everywhere (M3.9).
 - **Where:** `get_match` in `backend/app/services/matches.py`.
 
+### M7.7 · Opportunities and match screens
+
+#### T-278 · Two screens: the list of matches and one match; the layout follows the other pages
+- **What:** `/matches` lists the saved matches (`GET /matches`) with the category word, "Required skills covered: X of Y", the agents' headline when there is one, and the top skills you have and to work on; **Match me with the postings** runs the rules (`POST /matches`). `/matches/:opportunityId` shows the category, who made the match (with the run link), **Why** (the agents' sentences, or the rules' codes translated), the level when the agents judged it, every skill in four groups (matched, covered by an alternative, to strengthen, missing; required first), and **Ask the AI agents** (`POST /matches/{id}/agent-run`, then the run page). A finished `match_opportunity` run links back to its match. New menu item **Opportunities**.
+- **Why:** M7.7's tasks. No sketch exists (M2.7 is open), so, as for the skills and run screens, the layout follows the existing pages and match-explanations.md's order (category, reason, groups).
+- **Where:** `frontend/src/pages/MatchesPage.tsx`, `frontend/src/pages/MatchPage.tsx`, `frontend/src/api/matches.ts`, `frontend/src/pages/RunPage.tsx`, `frontend/src/App.tsx`, `frontend/src/components/AccountMenu.tsx`, locales `matches.*`, `nav.matches`, `runs.workflow.match_opportunity`, `runs.see_match`.
+- **Watch out:** the dashboard's "Opportunities" placeholder stays until M8.4 fills it. The screens weren't clicked through in a browser in this slice: they're tested with the fake backend, and the API they call was checked end to end with a test user.
+
+#### T-279 · The rules' explanation codes become sentences on the screen; skill names follow the interface language
+- **What:** each code in `rules_explanation` (T-263) has a sentence under `matches.explanation.<code>` in en / fr / ar; `skill_ids` become the skills' names in the interface language, joined with `Intl.ListFormat` ("Git, Docker and AWS", « Git, Docker et AWS », «Git وDocker وAWS»); the posting's words (`raw_text`) are shown after the sentence as a quote. The three `summary_*` sentences are the same (the category is already shown above). `useSkillNames` (new, `frontend/src/i18n/skillNames.ts`) picks names for the current language. The match detail API gives `via_names` so "Covered through PostgreSQL" is translated too.
+- **Why:** the backend returns codes plus data, never sentences (CLAUDE.md). The agents' sentences come already written in the language of their run, so they're shown as they are, with `lang` and `dir="auto"`.
+- **Where:** `RulesExplanation` in `frontend/src/pages/MatchPage.tsx`; `frontend/src/i18n/skillNames.ts`; `via_names` in `backend/app/services/matches.py`.
+- **Watch out:** an agent's explanation written in French stays French if the user switches the interface to English; asking the agents again rewrites it in the new language.
+
+#### T-280 · The category is a word with a coloured bar, never a number
+- **What:** the category shows as its localized word with a coloured bar on its start side (`border-inline-start`), green / amber / grey. The score isn't shown anywhere.
+- **Why:** match-explanations.md §2: a percentage looks more precise than the formula is. Logical properties keep the bar on the right in Arabic.
+- **Where:** `.match-card`, `.match-category`, `.match-strong` / `-partial` / `-weak` in `frontend/src/index.css`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

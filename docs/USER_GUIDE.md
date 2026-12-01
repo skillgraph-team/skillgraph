@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-11-30, after issue #138 (skills the AI couldn't check are judged by the rules)._
+_Last updated: 2026-12-01, after M7.7 (opportunities and matches)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -125,18 +125,33 @@ Open **Skills** in the menu.
 
 When SkillGraph's AI agents analyse something for you, each analysis is a **run**. The run screen shows what happened, step by step.
 
-- **Rebuild with the AI agents** on the skills screen starts a run (section 8). There's no list of your runs yet.
+- **Rebuild with the AI agents** on the skills screen (section 8) and **Ask the AI agents** on a match (section 10) start a run. There's no list of your runs yet.
 - **Summary**: the task, the system that did it ("Several agents", "One agent" or "Rules only"), the status ("Running", "Succeeded", "Failed" or "Stopped"), and, if it didn't simply succeed, **Why it ended**. For example: "The AI analysis reached its limit of requests and was stopped.", with the step where it happened. Then the start and finish times, how many **AI requests** it made, and its **Tokens (in / out)** (how much text the AI read and wrote).
 - **Timeline**: one row for each change in each step: which agent, the task, its status ("Waiting", "Working", "Done", "Failed", "Will retry"), the attempt number, and on the row that ends an attempt, its time, tokens and any error. "Will retry" means the AI service was busy or answered badly, and SkillGraph tries again after a short wait (at most 3 attempts).
 - A run keeps going in the background, so you can leave the page and come back: the timeline shows the steps done so far. You can have **one run at a time**. If the server restarts during a run, the run ends with "The AI analysis was cut off because the server restarted. Start it again."
 - You can only open your own runs. Any other address shows "This item no longer exists."
 
-## 10. Coming later
+## 10. Opportunities: how your profile matches each internship
+
+Open **Opportunities** in the menu.
+
+- **Match me with the postings** compares your profile with every internship in SkillGraph, using the fixed rules. It takes a moment. Press it again after your skills change.
+- Each internship shows its category: **Strong match**, **Partial match** or **Weak match** (never a percentage: the category helps you decide, it doesn't decide for you). Then **Required skills covered: 4 of 5**, the skills **You have**, and the ones **To work on**. The strongest matches come first.
+- Hidden skills, and skills you said are wrong, aren't used. A skill can still be covered by a narrower one you have: a Django project covers a posting asking for Python.
+- Click an internship to open its match:
+  - every skill the posting asks for, in four groups: **Matched**, **Covered by an alternative** (the posting accepts another skill you have, as in "Symfony, or Laravel"), **To strengthen** (you have it, but the evidence is weak) and **Missing**. Required skills come first; nice-to-have ones say so;
+  - for each skill you have, the evidence it rests on, quoted exactly as written; for each missing one, **The posting asks for:** and the posting's own words;
+  - **Why**: for the fixed rules, how many required and nice-to-have skills you have, which are missing, and the studies or experience the posting asks for;
+  - **See the posting** opens the original posting, when SkillGraph has its address.
+- **Ask the AI agents** has SkillGraph's AI agents look at this internship again. They take a second look at your weakest required skills, read the posting's "or" requirements and level, and write a short explanation and one next step in your language. It runs in the background and opens the run's page; when it succeeds, **See the match** brings you back to the match, now marked **Matched by the AI agents**, with their explanation and whether your level fits. It can take a minute, and you can run one analysis at a time.
+- Matching again with **Match me with the postings** replaces every match, including those the AI agents made.
+
+## 11. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
-- Matching your profile against curated internships, with an explanation of each match and each gap
+- A full explanation of each gap, on its own page
 - Recommendations for closing your skill gaps
 
 ---

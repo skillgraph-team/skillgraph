@@ -128,6 +128,8 @@ def test_the_detail_gives_each_skill_its_group_words_and_evidence(student: TestC
     assert python["names"] == {"en": "Python", "fr": "Python", "ar": "Python"}
     assert python["raw_text"], "the posting's own words"
     covering = python["via"] or "python"  # a Django project covers Python (T-262)
+    if python["via"]:
+        assert python["via_names"]["en"]
     own = {e["id"] for s in student.get("/skills").json() if s["skill_id"] == covering
            for e in s["evidence"]}  # fmt: skip
     assert python["evidence"]["id"] in own

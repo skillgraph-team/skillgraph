@@ -87,7 +87,8 @@
     "home": "Home",
     "profile": "Profile",
     "sources": "Sources",
-    "skills": "Skills"
+    "skills": "Skills",
+    "matches": "Opportunities"
   },
   "profile": {
     "title": "Your profile",
@@ -253,7 +254,8 @@
     },
     "workflow": {
       "build_profile": "Build profile",
-      "find_internships": "Find internships"
+      "find_internships": "Find internships",
+      "match_opportunity": "Match one posting"
     },
     "changes": {
       "title": "What changed",
@@ -264,7 +266,8 @@
       "unchanged": "Unchanged: {{count}}",
       "none": "Nothing changed since the last build."
     },
-    "see_skills": "See your skills"
+    "see_skills": "See your skills",
+    "see_match": "See the match"
   },
   "skills": {
     "title": "Your skills",
@@ -376,6 +379,59 @@
       "empty": "Nothing added yet.",
       "start": "Add a CV or GitHub",
       "all": "All sources"
+    }
+  },
+  "matches": {
+    "title": "Opportunities",
+    "intro": "Each internship is compared with the evidence in your profile: what you already show, what to strengthen, and what's missing. The category helps you decide; it doesn't decide for you.",
+    "match": "Match me with the postings",
+    "matching": "Matching…",
+    "loading": "Loading your matches…",
+    "empty": "No matches yet. Build your profile, then match yourself with the postings.",
+    "back": "All opportunities",
+    "see_posting": "See the posting",
+    "see_run": "See how the agents worked",
+    "why": "Why",
+    "nice_to_have": "nice to have",
+    "posting_asks": "The posting asks for:",
+    "ask_agents": "Ask the AI agents",
+    "agents_intro": "The AI agents take a second look at your weakest required skills, read the posting's “or” requirements and level, and explain the match in a few sentences. It can take a minute.",
+    "via": "Covered through {{skill}}",
+    "alternative": "The posting accepts {{skill}} instead",
+    "required_covered": "Required skills covered: {{matched}} of {{total}}",
+    "top_matched": "You have: {{skills}}",
+    "top_gaps": "To work on: {{skills}}",
+    "category": {
+      "strong": "Strong match",
+      "partial": "Partial match",
+      "weak": "Weak match"
+    },
+    "group": {
+      "matched": "Matched",
+      "covered_by_alternative": "Covered by an alternative",
+      "to_strengthen": "To strengthen",
+      "missing": "Missing"
+    },
+    "made_by": {
+      "rules": "Matched by the fixed rules",
+      "single_agent": "Matched by one AI agent",
+      "multi_agent": "Matched by the AI agents"
+    },
+    "level": {
+      "yes": "Your level fits what the posting asks for.",
+      "no": "Your level doesn't fit what the posting asks for."
+    },
+    "explanation": {
+      "summary_strong": "Required skills matched: {{required_matched}} of {{required_total}}. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",
+      "summary_partial": "Required skills matched: {{required_matched}} of {{required_total}}. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",
+      "summary_weak": "Required skills matched: {{required_matched}} of {{required_total}}. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",
+      "required_missing": "Required, not in your profile: {{skills}}.",
+      "required_to_strengthen": "Required, with weak evidence: {{skills}}.",
+      "required_matched": "Required, in your profile: {{skills}}.",
+      "nice_matched": "Nice to have, in your profile: {{skills}}.",
+      "nice_missing": "Nice to have, not in your profile: {{skills}}.",
+      "experience_asked": "Experience asked for:",
+      "qualification_asked": "Studies asked for:"
     }
   }
 }

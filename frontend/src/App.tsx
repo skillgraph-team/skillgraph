@@ -5,6 +5,8 @@
  * /profile the user's profile, lists and password (logged-in users only)
  * /sources CV upload, GitHub import, and the list of sources (logged-in users only)
  * /skills  the user's skills, each with its evidence (logged-in users only)
+ * /matches the postings, each with its match category (logged-in users only)
+ * /matches/:opportunityId  one match: skills, evidence and explanation (logged-in users only)
  * /runs/:runId  one agent run, step by step (logged-in users only)
  * /login   log in       /signup  sign up      (logged-in users are sent on)
  * /health  whether the backend and database work (anyone)
@@ -20,6 +22,8 @@ import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { HealthPage } from "./pages/HealthPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MatchesPage } from "./pages/MatchesPage";
+import { MatchPage } from "./pages/MatchPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
@@ -63,6 +67,22 @@ export function App() {
           element={
             <RequireLogin>
               <SkillsPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/matches"
+          element={
+            <RequireLogin>
+              <MatchesPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/matches/:opportunityId"
+          element={
+            <RequireLogin>
+              <MatchPage />
             </RequireLogin>
           }
         />

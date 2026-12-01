@@ -87,7 +87,8 @@
     "home": "Accueil",
     "profile": "Profil",
     "sources": "Sources",
-    "skills": "Compétences"
+    "skills": "Compétences",
+    "matches": "Offres"
   },
   "profile": {
     "title": "Votre profil",
@@ -253,7 +254,8 @@
     },
     "workflow": {
       "build_profile": "Construire le profil",
-      "find_internships": "Trouver des stages"
+      "find_internships": "Trouver des stages",
+      "match_opportunity": "Comparer une offre"
     },
     "changes": {
       "title": "Ce qui a changé",
@@ -264,7 +266,8 @@
       "unchanged": "Inchangées : {{count}}",
       "none": "Rien n'a changé depuis la dernière construction."
     },
-    "see_skills": "Voir vos compétences"
+    "see_skills": "Voir vos compétences",
+    "see_match": "Voir la correspondance"
   },
   "skills": {
     "title": "Vos compétences",
@@ -376,6 +379,59 @@
       "empty": "Rien n'a encore été ajouté.",
       "start": "Ajouter un CV ou GitHub",
       "all": "Toutes les sources"
+    }
+  },
+  "matches": {
+    "title": "Offres",
+    "intro": "Chaque stage est comparé aux preuves de votre profil : ce que vous montrez déjà, ce qui est à renforcer et ce qui manque. La catégorie vous aide à décider ; elle ne décide pas à votre place.",
+    "match": "Me comparer aux offres",
+    "matching": "Comparaison en cours…",
+    "loading": "Chargement de vos correspondances…",
+    "empty": "Aucune correspondance pour l'instant. Construisez votre profil, puis comparez-le aux offres.",
+    "back": "Toutes les offres",
+    "see_posting": "Voir l'offre",
+    "see_run": "Voir comment les agents ont travaillé",
+    "why": "Pourquoi",
+    "nice_to_have": "un plus",
+    "posting_asks": "L'offre demande :",
+    "ask_agents": "Demander aux agents IA",
+    "agents_intro": "Les agents IA réexaminent vos compétences requises les moins étayées, lisent les exigences « ou » et le niveau de l'offre, et expliquent la correspondance en quelques phrases. Cela peut prendre une minute.",
+    "via": "Couverte par {{skill}}",
+    "alternative": "L'offre accepte {{skill}} à la place",
+    "required_covered": "Compétences requises couvertes : {{matched}} sur {{total}}",
+    "top_matched": "Vous avez : {{skills}}",
+    "top_gaps": "À travailler : {{skills}}",
+    "category": {
+      "strong": "Forte correspondance",
+      "partial": "Correspondance partielle",
+      "weak": "Faible correspondance"
+    },
+    "group": {
+      "matched": "Présentes",
+      "covered_by_alternative": "Couvertes par une alternative",
+      "to_strengthen": "À renforcer",
+      "missing": "Manquantes"
+    },
+    "made_by": {
+      "rules": "Comparé par les règles fixes",
+      "single_agent": "Comparé par un agent IA",
+      "multi_agent": "Comparé par les agents IA"
+    },
+    "level": {
+      "yes": "Votre niveau correspond à ce que demande l'offre.",
+      "no": "Votre niveau ne correspond pas à ce que demande l'offre."
+    },
+    "explanation": {
+      "summary_strong": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences « un plus » présentes : {{nice_matched}} sur {{nice_total}}.",
+      "summary_partial": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences « un plus » présentes : {{nice_matched}} sur {{nice_total}}.",
+      "summary_weak": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences « un plus » présentes : {{nice_matched}} sur {{nice_total}}.",
+      "required_missing": "Requises, absentes de votre profil : {{skills}}.",
+      "required_to_strengthen": "Requises, avec des preuves faibles : {{skills}}.",
+      "required_matched": "Requises, présentes dans votre profil : {{skills}}.",
+      "nice_matched": "Un plus, présentes dans votre profil : {{skills}}.",
+      "nice_missing": "Un plus, absentes de votre profil : {{skills}}.",
+      "experience_asked": "Expérience demandée :",
+      "qualification_asked": "Études demandées :"
     }
   }
 }

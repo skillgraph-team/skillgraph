@@ -4,20 +4,30 @@
  * (components/RunTimeline.tsx). Another user's run, or an unknown id, shows "not found".
  * While a run is `running`, the page asks again every `REFRESH_MS`, so the timeline fills
  * in as steps end (M6.5). A "build_profile" run that ended shows what changed since the
- * last build, and a link to the skills. There is no list of runs yet.
+ * last build, and a link to the skills; a "match_opportunity" run that succeeded links to
+ * the match (M7.7). There is no list of runs yet.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { codeKey, type ErrorKey, errorKey } from "../api/errors";
-import { getRun, type ProfileChanges, type Run } from "../api/runs";
+import {
+  getRun,
+  type MatchRunResult,
+  type ProfileChanges,
+  type Run,
+} from "../api/runs";
 import { RunTimeline } from "../components/RunTimeline";
 import { formatDate, formatNumber } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
 
 const REFRESH_MS = 2000;
-const WORKFLOWS = ["build_profile", "find_internships"] as const;
+const WORKFLOWS = [
+  "build_profile",
+  "find_internships",
+  "match_opportunity",
+] as const;
 type KnownWorkflow = (typeof WORKFLOWS)[number];
 
 interface Loaded {
@@ -133,7 +143,16 @@ export function RunPage() {
             </dl>
           </section>
           {run.workflow === "build_profile" && run.result && (
-            <Changes changes={run.result} />
+            <Changes changes={run.result as ProfileChanges} />
+          )}
+          {run.workflow === "match_opportunity" && run.result && (
+            <p>
+              <Link
+                to={`/matches/${encodeURIComponent((run.result as MatchRunResult).opportunity_id)}`}
+              >
+                {t("runs.see_match")}
+              </Link>
+            </p>
           )}
           <section className="entry-section" aria-labelledby="section-timeline">
             <h2 id="section-timeline">{t("runs.timeline.title")}</h2>

@@ -229,3 +229,28 @@ main {
 .evidence-list li.weak q {
   color: #555;
 }
+
+/* Opportunities (M7.7): a match card stacks its lines; the category word stands out. */
+.match-card {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.25rem;
+}
+
+.match-category {
+  font-weight: 600;
+  padding-inline: 0.5rem;
+  border-inline-start: 0.25rem solid currentcolor;
+}
+
+.match-strong {
+  color: #1b5e20;
+}
+
+.match-partial {
+  color: #8a5a00;
+}
+
+.match-weak {
+  color: #6b6b6b;
+}

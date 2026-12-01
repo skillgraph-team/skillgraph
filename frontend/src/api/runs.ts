@@ -60,9 +60,17 @@ export interface Run {
   tokens_out: number;
   started_at: string;
   finished_at: string | null;
-  /** What the run produced; for "build_profile", the changes since the last build. */
-  result: ProfileChanges | null;
+  /** What the run produced: for "build_profile", the changes since the last build; for
+   * "match_opportunity", which posting was matched and how. */
+  result: ProfileChanges | MatchRunResult | null;
   timeline: TimelineEntry[];
+}
+
+/** "match_opportunity"'s result (backend/app/services/matching_workflow.py). */
+export interface MatchRunResult {
+  opportunity_id: string;
+  category: "strong" | "partial" | "weak";
+  explained_by: "agent" | "rules";
 }
 
 /** "build_profile"'s result (backend/app/services/agent_profile.py). Skill ids, not names. */
