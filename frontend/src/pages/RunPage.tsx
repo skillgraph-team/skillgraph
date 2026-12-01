@@ -26,6 +26,7 @@ const REFRESH_MS = 2000;
 const WORKFLOWS = [
   "build_profile",
   "find_internships",
+  "find_internships_single",
   "match_opportunity",
 ] as const;
 type KnownWorkflow = (typeof WORKFLOWS)[number];

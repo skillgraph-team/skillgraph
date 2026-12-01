@@ -256,6 +256,7 @@
     "workflow": {
       "build_profile": "بناء الملف الشخصي",
       "find_internships": "البحث عن تدريب",
+      "find_internships_single": "البحث عن تدريب (وكيل واحد)",
       "match_opportunity": "مقارنة عرض واحد"
     },
     "changes": {

@@ -182,7 +182,7 @@ def find_internships(
         )
 
     # 1-2. The Opportunity Agent reads the best-ranked postings it hasn't read yet.
-    candidates = _ranked(postings, profile, parents)[:MAX_READS]
+    candidates = rank_postings(postings, profile, parents)[:MAX_READS]
     unread = [p for p in candidates if not p.read_by_agent]
     read: dict[uuid.UUID, PostingRequirements] = {}
     if unread:
@@ -222,7 +222,7 @@ def find_internships(
 
     # 3-4. The best ones, matched by the agents (Evidence re-check, then Matching Agent).
     matched: list[tuple[PostingCandidate, AgentMatchRun]] = []
-    for k, p in enumerate(_ranked(candidates, profile, parents)[:MAX_MATCHES], start=1):
+    for k, p in enumerate(rank_postings(candidates, profile, parents)[:MAX_MATCHES], start=1):
         match = match_with_agents(
             skills,
             PostingInput(title=p.title, text=p.text, requirements=p.requirements),
@@ -332,7 +332,7 @@ def find_internships(
     )
 
 
-def _ranked(
+def rank_postings(
     postings: Sequence[PostingCandidate],
     profile: list[ProfileSkill],
     parents: Mapping[str, set[str]],
@@ -416,16 +416,17 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
     return run.outcome
 
 
-def posting_candidates(session: Session) -> list[PostingCandidate]:
-    """Every posting with requirements, with the Opportunity Agent's set if it has read
-    the posting, else the rules'. Postings no system has read are left out."""
+def posting_candidates(session: Session, system: System = "multi_agent") -> list[PostingCandidate]:
+    """Every posting with requirements, with `system`'s set if it has read the posting,
+    else the rules'. Postings no system has read are left out. System B passes `rules`:
+    it reads the postings itself and never uses System C's reading."""
     out = []
     for row in session.scalars(select(Opportunity).order_by(Opportunity.title, Opportunity.id)):
         try:
-            posting = posting_for_matching(session, row.id, "multi_agent")
+            posting = posting_for_matching(session, row.id, system)
         except NoRequirementsError:
             continue
-        read = bool(requirements_of(session, row.id, produced_by="multi_agent"))
+        read = system != "rules" and bool(requirements_of(session, row.id, produced_by=system))
         out.append(
             PostingCandidate(
                 id=row.id,

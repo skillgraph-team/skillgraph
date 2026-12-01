@@ -173,6 +173,22 @@ def test_ollama_uses_its_own_api_with_json_format_and_reads_tokens() -> None:
     assert (reply.prompt_tokens, reply.completion_tokens) == (40, 9)
 
 
+def ollama_ok() -> httpx.Response:
+    return httpx.Response(200, json={"message": {"role": "assistant", "content": "{}"}})
+
+
+@pytest.mark.parametrize(
+    ("characters", "window"),
+    [(30, 8192), (20_000, 8192), (40_000, 16384), (80_000, 32768), (500_000, 32768)],
+)
+def test_ollama_widens_the_window_only_for_long_requests(characters: int, window: int) -> None:
+    """A request that fits in 8k keeps 8k (System C's); a long one (System B's single
+    prompt) gets 16k or 32k instead of being cut off without an error (M8.5)."""
+    server = Server(ollama_ok())
+    ollama(server).complete([ChatMessage(role="user", content="x" * characters)])
+    assert json.loads(server.requests[0].content)["options"]["num_ctx"] == window
+
+
 def test_ollama_not_running_is_unavailable() -> None:
     server = Server(httpx.ConnectError("refused"))
 

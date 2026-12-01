@@ -256,6 +256,7 @@
     "workflow": {
       "build_profile": "Construire le profil",
       "find_internships": "Trouver des stages",
+      "find_internships_single": "Trouver des stages (un seul agent)",
       "match_opportunity": "Comparer une offre"
     },
     "changes": {

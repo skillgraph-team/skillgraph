@@ -43,7 +43,7 @@ from app.agents.runtime.orchestrator import Runner
 from app.agents.runtime.refs import EvidenceRef, SkillRef
 from app.db.values import EvidenceType, Judgement, SourceLanguage
 from app.llm.client import LLMClient
-from app.skills.status_rules import Link, compute, language_link_ok, validate
+from app.skills.status_rules import Link, SkillResult, compute, language_link_ok, validate
 
 PROMPT_FILE = (
     Path(__file__).resolve().parents[3]
@@ -157,10 +157,7 @@ def evidence_runner(llm: LLMClient) -> Runner:
             llm=llm,
             known_refs={"skill": [skill_id], "evidence": [e.evidence_id for e in evidence]},
         )
-        judgements, corrections = check_judgements(result.answer.judgements, evidence)
-        links = [_link(j, e) for j, e in zip(judgements, evidence, strict=True)]
-        computed = compute(links)
-        validate(links, computed.status, computed.confidence)  # evidence model §7
+        judgements, corrections, computed = judge_skill(result.answer.judgements, evidence)
         return {
             "skill_id": skill_id,
             "judgements": [j.model_dump(mode="json") for j in judgements],
@@ -171,6 +168,18 @@ def evidence_runner(llm: LLMClient) -> Runner:
         }
 
     return run
+
+
+def judge_skill(
+    judgements: list[LinkJudgement], evidence: list[EvidenceItem]
+) -> tuple[list[LinkJudgement], list[Correction], SkillResult]:
+    """Steps 3-4 for one skill: the safe judgements, their corrections, and the status,
+    confidence and reason the rules compute from them. Also used by System B (M8.5)."""
+    judgements, corrections = check_judgements(judgements, evidence)
+    links = [_link(j, e) for j, e in zip(judgements, evidence, strict=True)]
+    computed = compute(links)
+    validate(links, computed.status, computed.confidence)  # evidence model §7
+    return judgements, corrections, computed
 
 
 def check_judgements(

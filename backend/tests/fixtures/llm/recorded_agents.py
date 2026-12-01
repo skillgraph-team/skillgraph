@@ -9,6 +9,9 @@ reply built from the message's context, the way a well-behaved model would answe
   short sentences.
 - `suggest_next_steps` (Development Agent): one recommendation per gap, with the first
   resource offered for it.
+- `find_internship_match` (System B's single agent, M8.5): the four answers above in one,
+  for its one posting: the requirements read, the weak skills re-checked, the match, and
+  a next step for each requirement the rules put in missing or to strengthen.
 
 Sentences are written in the language the fake is made with (en or fr), so a test reads
 one language from start to end. `fail_tasks` makes the calls for those tasks fail as an
@@ -117,4 +120,22 @@ class RecordedAgents:
                 }
                 for gap in context["gaps"]
             ]
+        }
+
+    def find_internship_match(self, context: dict[str, Any]) -> dict[str, Any]:
+        rechecks = [
+            self.judge_skill({"skill_id": s["skill_id"], "evidence": s["evidence"]})
+            for s in context["profile"]
+            if s["status"] == "unverified" or s["confidence"] == "low"
+        ]
+        gaps = [
+            {"skill_id": r["skill_id"], "resources": context["resources"].get(r["skill_id"], [])}
+            for r in context["requirements"]
+            if r["rules_group"] != "matched"
+        ]
+        return {
+            "requirements": self.extract_requirements(context),
+            "rechecks": rechecks,
+            "match": self.explain_match(context),
+            "recommendations": self.suggest_next_steps({"gaps": gaps})["recommendations"],
         }

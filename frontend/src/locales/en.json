@@ -256,6 +256,7 @@
     "workflow": {
       "build_profile": "Build profile",
       "find_internships": "Find internships",
+      "find_internships_single": "Find internships (one agent)",
       "match_opportunity": "Match one posting"
     },
     "changes": {

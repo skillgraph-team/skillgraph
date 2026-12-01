@@ -42,6 +42,7 @@ Two kinds of entry:
 | D-034 | LLM providers: Gemini first, Ollama as fallback (supersedes D-005's choice) | Decided | M2.2 |
 | D-035 | Background runs: a thread pool inside the API process, not a separate worker | Decided | M5.7 |
 | D-036 | The evaluation's correct answers (labels) are written by Claude Code | Decided | M1.6 |
+| D-037 | How System B (one agent) does the same job as System C | Decided (Claude Code, autonomous mode; Rasen may overturn) | M8.5 |
 
 ---
 
@@ -250,6 +251,18 @@ Two kinds of entry:
   2. **Typed experience counts exactly like CV experience** (option B, chosen 2026-11-27 over "not evidence" and "claim only"). It uses the same evidence type, `cv_experience`, with a location saying it was typed in the app. A concrete description ("built a REST API with FastAPI") is work evidence; a vague one ("familiar with Docker") is a claim. One entry gives at most medium confidence, like one CV entry. An internship or work certificate (*attestation de stage*), once certificate upload exists, is `certificate` evidence and raises confidence.
 - **Why:** education: anyone can type a degree, so a certificate is what can be checked. Experience: code written for an employer is almost never public (the company owns it, private repos, confidentiality agreements), so asking for repos would leave most real work experience unbacked. A CV's experience section already counts as work (D-006, choice 3); the same words typed into the app shouldn't count for less. The first proposal, "experience is backed only by repos and projects", was dropped for these reasons.
 - **Consequences:** M4.11 reads typed experience as evidence, like M4.10 did for projects. It needs a source kind for a typed experience entry, which is a schema change for that slice to propose. M12.2 accepts certificates for education entries and for experience entries. CV sections are unchanged.
+
+### D-037 · How System B (one agent) does the same job as System C
+- **Status:** Decided by Claude Code on 2026-12-01 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it; M9's numbers depend on it.
+- **Question:** what "one agent with all the tools does the same job, with the same output format and the same limits" (M8.5) means in practice, so that the B-versus-C comparison measures the multi-agent design and nothing else.
+- **Options considered:**
+  1. *One agent, one conversation for the whole run, finding what it needs through the read tools* (`get_profile`, `get_evidence`, `get_opportunity`). The classic "single agent with tools". But System C's agents use no tools (they get everything in their context), `get_opportunity` mixes System A's and System C's requirements, and the tools need a database, so the evaluation couldn't run it on the labeled pairs. A test of tool use rather than of splitting the work.
+  2. *The same plan as C, with every step sent to one generalist agent.* Almost no difference from C: it would measure prompt specialization, not one agent versus several.
+  3. **Chosen: one agent call per shortlisted posting doing all four jobs in one answer** (read the requirements, re-check the weak evidence, match and explain, suggest next steps), with the same instructions (the four specialists' prompts, unchanged, after a short header), the same information (the union of what the four specialists get), and the same checks applied to each part of the answer.
+- **Why 3:** it differs from C exactly where the project's question is. One context and one answer instead of four focused ones; 1 call per posting instead of up to 7; no hand-off between steps, so no re-check before the match and no separate check of the requirements before the gaps. Everything else is shared: rules ranking, guardrails, gap analysis, fallbacks, report shape, run limits (80 calls, 600k tokens, 900 s), retries, run log.
+- **Known differences, on purpose:** B's shortlist comes from the rules' reading of every posting (it never uses C's reading). C reads 5 postings and picks 3; B can't read before choosing without extra calls. B's requirements aren't saved (it reads them again in its one answer).
+- **First live try** (qwen2.5:7b, 2026-12-01): one call took 173 s for ~12k tokens in and 1.35k out, against ~5–30 s for C's calls. The next posting's answer was invalid twice (~7 min per attempt, repair included), and the run stopped on the 900 s limit with no report. C's runs for the same user took ~70 s. This is an early data point for M9, not a result.
+- **Where:** `backend/app/agents/single.py`, `backend/app/services/single_agent_workflow.py`, `docs/design/prompts/single_agent.prompt.txt`.
 
 ### D-036 · The evaluation's correct answers are written by Claude Code
 - **Status:** Decided (Rasen, 2026-11-29). Changes M1.6, which asked for two people per profile.
@@ -2069,6 +2082,30 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** the three placeholder cards became `SkillsCard` (`GET /skills`), `MatchesCard` (`GET /matches`, top 3) and `NextStepsCard` (`GET /report`: the best match's first 3 next steps). Each loads separately and shows its own error, so one failing doesn't hide the others.
 - **Where:** `frontend/src/components/DashboardSections.tsx`, `frontend/src/pages/HomePage.tsx`.
 - **Watch out:** the agents' sentences on the dashboard and in the report are in the language of the run, not the current interface language. They're marked with `lang` and `dir="auto"`.
+
+### M8.5 · Single-agent version (System B)
+
+#### T-295 · System B's prompt is a header plus the four specialists' prompts, joined in code
+- **What:** `SINGLE_PROMPT` = `docs/design/prompts/single_agent.prompt.txt` (what the combined job and answer are, ~400 words) followed by the Opportunity, Evidence, Matching and Development prompts, each under a "PART n" heading, read from their files at import.
+- **Why:** "same instructions" can't drift: a change to a specialist's prompt reaches System B too. A test checks all four are in it unchanged.
+- **Where:** `backend/app/agents/single.py`.
+- **Watch out:** ~3,400 words of instructions. See T-298 for the context window that requires.
+
+#### T-296 · Each part of B's answer goes through C's own checks, in C's order
+- **What:** `check_single` runs `check_requirements` (fallback to the rules' reading if no skill is left), then `judge_skill` on re-checks of weak required skills only (at most 5, others ignored and listed), then the rules compare again and `check_answer`, then the gap analysis and `check_recommendations`. To share the code, three small public functions were added: `judge_skill` (evidence.py, now also used by the Evidence Agent's runner), `context_requirements` (matching.py) and `context_gaps` (development.py). A failed answer gives that posting the rules' result for every part (`rules_single_result`).
+- **Why:** both systems get the same guardrails, so a difference in quality comes from the design, not from looser checks.
+- **Where:** `backend/app/agents/single.py`, `backend/app/agents/evidence.py`, `backend/app/agents/matching.py`, `backend/app/agents/development.py`.
+
+#### T-297 · B is a separate workflow with the same report; ranking and candidates are shared
+- **What:** `find_internships_single` (system `single_agent`) is started with `POST /runs {"workflow": "find_internships_single"}`, writes the same `InternshipReport` as the run's result, and saves matches as `produced_by: "single_agent"`. `rank_postings` (made public) and `posting_candidates(session, system)` are shared with System C; B passes `rules`. The run screen names the workflow in en/fr/ar.
+- **Where:** `backend/app/services/single_agent_workflow.py`, `backend/app/services/find_internships_workflow.py`, `backend/app/services/workflows.py`, `frontend/src/pages/RunPage.tsx`, locales `runs.workflow.find_internships_single`.
+- **Watch out:** the Report page (M8.4) shows only System C's runs (`GET /report` reads `find_internships`). System B has no screen of its own: it exists to be measured (M9). B covers the "Find internships" job only; building the profile with one agent, needed for M9.1's extraction scores, isn't done yet.
+
+#### T-298 · Ollama's context window grows with the request
+- **What:** `num_ctx` is the smallest of 8k, 16k and 32k that holds the prompt (estimated at 3 characters a token) plus 2,048 tokens for the answer. Before, it was always 8k.
+- **Why:** System B's request is ~12k tokens. With 8k, Ollama silently cut off the start of the prompt, which would have made B fail for a reason unrelated to its design. System C's requests (checked: the Opportunity Agent with the skill list) still get 8k, so C's speed and results don't change.
+- **Where:** `context_window` in `backend/app/llm/providers/ollama.py`.
+- **Watch out:** 16k uses more memory than 8k. It ran fine during the live try on the dev machine; a smaller GPU may fall back to the CPU and be slower.
 
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
