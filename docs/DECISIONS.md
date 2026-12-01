@@ -2107,6 +2107,14 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `context_window` in `backend/app/llm/providers/ollama.py`.
 - **Watch out:** 16k uses more memory than 8k. It ran fine during the live try on the dev machine; a smaller GPU may fall back to the CPU and be slower.
 
+### M8.6 · End-to-end tests
+
+#### T-299 · One journey test through the real API, once per language, with recorded answers by task
+- **What:** `tests/api/test_journey.py` goes sign-up → CV upload → GitHub import (with consent) → profile built by the agents → rules matches → "Find internships" → `GET /report` → the saved match, for en (English CV), fr (French CV) and ar (English CV: CVs are en/fr only). The database, API, background runner and every service are real. GitHub is the saved fake (M3.6). The LLM is `RecordedAgents`, which answers each agent's task in the user's language; it gained the Profile Agent's task (`find_skills`) and Arabic sentences. It runs in the existing CI job (`pytest`), so `.github/` is unchanged.
+- **Why:** catches a break anywhere in the journey in one place. The by-task fake keeps it stable when prompts or rankings change (T-290). "Replay mode" here means recorded answers, not cassettes: cassettes are tied to exact prompts and would break at every prompt change.
+- **Where:** `backend/tests/api/test_journey.py`, `backend/tests/fixtures/llm/recorded_agents.py`.
+- **Watch out:** it checks the backend journey. The screens have their own tests (Vitest, with a fake backend); nothing drives a real browser in CI.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

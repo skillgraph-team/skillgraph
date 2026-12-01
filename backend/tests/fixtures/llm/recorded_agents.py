@@ -2,6 +2,8 @@
 a test can run the whole workflow without a model or the network. Each answer is a fixed
 reply built from the message's context, the way a well-behaved model would answer:
 
+- `find_skills` (Profile Agent): every listed skill whose English name is written in the
+  source, word for word, as a skills-list finding quoting that name.
 - `extract_requirements` (Opportunity Agent): every listed skill whose English name is
   written in the posting, word for word, as a required skill quoting that name.
 - `judge_skill` (Evidence Agent): each piece judged like the rules (`judge`, System A).
@@ -13,7 +15,7 @@ reply built from the message's context, the way a well-behaved model would answe
   for its one posting: the requirements read, the weak skills re-checked, the match, and
   a next step for each requirement the rules put in missing or to strengthen.
 
-Sentences are written in the language the fake is made with (en or fr), so a test reads
+Sentences are written in the language the fake is made with (en, fr or ar), so a test reads
 one language from start to end. `fail_tasks` makes the calls for those tasks fail as an
 unavailable model would; `requests` keeps every request's task, in order.
 """
@@ -45,6 +47,13 @@ SENTENCES = {
         "project_idea": "Réalisez un petit outil en ligne de commande avec cette compétence.",
         "how_to_show": "Publiez le code avec un court README qui explique ce qu'il fait.",
     },
+    "ar": {
+        "headline": "تذكر سيرتك الذاتية بعض المهارات التي يطلبها هذا العرض.",
+        "explanation": "المتوفرة: المهارات المذكورة في سيرتك الذاتية. ما زالت مهارات أخرى مفقودة.",
+        "next_step": "أظهر مهارة مفقودة في مشروع شخصي صغير.",
+        "project_idea": "أنشئ أداة صغيرة لسطر الأوامر تستخدم هذه المهارة من البداية إلى النهاية.",
+        "how_to_show": "انشر الشيفرة مع ملف README قصير يشرح ما تفعله.",
+    },
 }
 
 
@@ -74,13 +83,18 @@ class RecordedAgents:
             source="cassette",
         )
 
+    def find_skills(self, context: dict[str, Any]) -> dict[str, Any]:
+        findings = [
+            {"skill_id": skill_id, "evidence_type": "cv_skills_list", "quote": name}
+            for skill_id, name in _named(context["skill_list"], context["source"]["text"])
+        ]
+        return {"findings": findings}
+
     def extract_requirements(self, context: dict[str, Any]) -> dict[str, Any]:
-        text = context["posting"]["text"]
-        skills = []
-        for line in context["skill_list"]:
-            skill_id, name = line.split(": ", 1)
-            if len(name) > 2 and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text):
-                skills.append({"skill_id": skill_id, "importance": "required", "raw_text": name})
+        skills = [
+            {"skill_id": skill_id, "importance": "required", "raw_text": name}
+            for skill_id, name in _named(context["skill_list"], context["posting"]["text"])
+        ]
         return {"skills": skills, "experience": [], "qualifications": []}
 
     def judge_skill(self, context: dict[str, Any]) -> dict[str, Any]:
@@ -139,3 +153,13 @@ class RecordedAgents:
             "match": self.explain_match(context),
             "recommendations": self.suggest_next_steps({"gaps": gaps})["recommendations"],
         }
+
+
+def _named(skill_list: list[str], text: str) -> list[tuple[str, str]]:
+    """(id, English name) of each listed skill whose name is in the text, word for word."""
+    out = []
+    for line in skill_list:
+        skill_id, name = line.split(": ", 1)
+        if len(name) > 2 and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text):
+            out.append((skill_id, name))
+    return out
