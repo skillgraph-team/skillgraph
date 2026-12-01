@@ -1,0 +1,402 @@
+"""Matches between a user and the postings (M7.6): reading the inputs, matching with the
+rules, saving a result, and reading results back for the API.
+
+- `match_all_with_rules(session, user)` (System A): matches the user against every
+  posting that has rule requirements, at once, and saves each result.
+- The agents' match of one posting (System C) runs in the background:
+  `match_opportunity_workflow` in app/services/matching_workflow.py, which saves its
+  result with `save_match`.
+- `list_matches`, `get_match`: the user's saved matches, strongest first, and one with
+  its skills and the evidence each cites.
+
+Both systems save the same shape in `matches.details` (`explained_by`, `level_fits`,
+`skills`, `headline` / `explanation` / `next_step` or `rules_explanation`), so the
+screens read one format. One row per user and posting: the latest result wins,
+whichever system made it.
+
+What goes into matching: the user's skills with their evidence, **without hidden or
+disputed skills** (evidence model §8), and the posting's requirements from the system's
+own extractor (`multi_agent` falls back to the rules' set when the Opportunity Agent
+hasn't read the posting). Nothing here changes the profile: a re-check during matching
+only counts for that match. Like the other services this flushes but never commits.
+"""
+
+import uuid
+from collections.abc import Mapping, Sequence
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, JsonValue
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.agents.evidence import EvidenceItem
+from app.agents.matching import MatchSkill, background_of, matching_context, rules_result
+from app.agents.profile import load_catalogue
+from app.db.models import Evidence, Match, Opportunity, Skill, SkillRelation, User
+from app.db.values import Language, SourceLanguage, System
+from app.opportunities.requirements import (
+    ExperienceRequirement,
+    PostingRequirements,
+    QualificationRequirement,
+    SkillRequirement,
+)
+from app.services.opportunities import (
+    OpportunityNotFoundError,
+    OpportunitySummary,
+    requirements_of,
+)
+from app.services.skill_profile import list_skills
+from app.skills.posting_match import ProfileSkill, match_posting, parents_of
+
+CATEGORY_ORDER = {"strong": 0, "partial": 1, "weak": 2}
+SkillCatalogueNames = dict[str, dict[str, str]]
+"""Skill id -> its names in en / fr / ar."""
+TOP = 3
+"""Skills named per list in a match summary (matched, and missing or to strengthen)."""
+
+
+class MatchNotFoundError(Exception):
+    """No saved match of this user for this posting."""
+
+    code = "not_found"
+
+
+class NoRequirementsError(Exception):
+    """The posting has no requirements yet (run app.opportunities.extract)."""
+
+    code = "no_requirements"
+
+
+# --- inputs --------------------------------------------------------------------------------
+
+
+class PostingForMatching(BaseModel):
+    title: str
+    text: str
+    requirements: PostingRequirements
+
+
+def profile_for_matching(session: Session, user: User) -> list[MatchSkill]:
+    """The user's skills with their evidence, hidden and disputed ones left out."""
+    out = []
+    for skill in list_skills(session, user):
+        if skill.hidden or skill.disputed:
+            continue
+        evidence = [
+            EvidenceItem(
+                evidence_id=str(e.id),
+                source_id=str(e.source_id) if e.source_id else None,
+                type=e.type,
+                quote=e.quote,
+                language=e.language,
+                location=e.location,
+            )
+            for e in skill.evidence
+            if e.type != "assessment"  # nothing is assessed in the MVP (D-014)
+        ]
+        out.append(
+            MatchSkill(
+                skill_id=skill.skill_id,
+                status=skill.status,
+                confidence=skill.confidence,
+                evidence=evidence,
+            )
+        )
+    return out
+
+
+def posting_for_matching(
+    session: Session, opportunity_id: uuid.UUID, system: System
+) -> PostingForMatching:
+    """Raises `OpportunityNotFoundError`, or `NoRequirementsError` if no system has read
+    the posting's requirements."""
+    row = session.get(Opportunity, opportunity_id)
+    if row is None:
+        raise OpportunityNotFoundError
+    rows = requirements_of(session, opportunity_id, produced_by=system)
+    if not rows and system != "rules":
+        rows = requirements_of(session, opportunity_id, produced_by="rules")
+    if not rows:
+        raise NoRequirementsError
+    skills, experience, qualifications = [], [], []
+    for r in rows:
+        if r.kind == "skill" and r.skill_id:
+            skills.append(
+                SkillRequirement(skill_id=r.skill_id, importance=r.importance, raw_text=r.raw_text)
+            )
+        elif r.kind == "experience":
+            experience.append(
+                ExperienceRequirement(
+                    importance=r.importance, raw_text=r.raw_text, min_years=r.min_years
+                )
+            )
+        elif r.kind == "qualification":
+            qualifications.append(
+                QualificationRequirement(importance=r.importance, raw_text=r.raw_text)
+            )
+    return PostingForMatching(
+        title=row.title,
+        text=row.description,
+        requirements=PostingRequirements(
+            skills=skills, experience=experience, qualifications=qualifications
+        ),
+    )
+
+
+def skill_parents(session: Session) -> dict[str, set[str]]:
+    relations = session.execute(select(SkillRelation.child_id, SkillRelation.parent_id)).all()
+    return parents_of((child, parent) for child, parent in relations)
+
+
+# --- System A: the rules, for every posting -------------------------------------------------
+
+
+def match_all_with_rules(session: Session, user: User) -> list["MatchSummary"]:
+    skills = profile_for_matching(session, user)
+    profile = [
+        ProfileSkill(skill_id=s.skill_id, status=s.status, confidence=s.confidence) for s in skills
+    ]
+    by_id = {s.skill_id: s for s in skills}
+    parents = skill_parents(session)
+    catalogue = load_catalogue(session)
+    for opportunity_id in session.scalars(select(Opportunity.id)):
+        try:
+            posting = posting_for_matching(session, opportunity_id, "rules")
+        except NoRequirementsError:
+            continue
+        rules = match_posting(profile, posting.requirements, parents=parents)
+        context = matching_context(
+            title=posting.title,
+            text=posting.text,
+            rules=rules,
+            requirements=posting.requirements,
+            skills=by_id,
+            catalogue=catalogue,
+            background=background_of(skills),
+        )
+        save_match(
+            session,
+            user.id,
+            opportunity_id,
+            result=rules_result(rules, context),
+            requirements=posting.requirements,
+            score=rules.score,
+            produced_by="rules",
+            language=user.preferred_language,  # type: ignore[arg-type]
+        )
+    return list_matches(session, user)
+
+
+# --- saving --------------------------------------------------------------------------------
+
+
+def save_match(
+    session: Session,
+    user_id: uuid.UUID,
+    opportunity_id: uuid.UUID,
+    *,
+    result: Mapping[str, JsonValue],
+    requirements: PostingRequirements,
+    score: float | None,
+    produced_by: System,
+    language: Language,
+    agent_run_id: uuid.UUID | None = None,
+    rechecked: Sequence[Mapping[str, Any]] = (),
+) -> Match:
+    """Replaces the user's match for this posting. `result`: the Matching Agent's checked
+    answer or `rules_result` (app/agents/matching.py); each skill gets the posting's
+    words (`raw_text`) added, so the screen can quote them."""
+    raw_text = {r.skill_id: r.raw_text for r in requirements.skills}
+    skills = []
+    for s in result["skills"]:  # type: ignore[union-attr]
+        assert isinstance(s, dict)
+        skills.append(s | {"raw_text": raw_text.get(str(s["skill_id"]), "")})
+    details: dict[str, Any] = {
+        key: result.get(key)
+        for key in (
+            "explained_by",
+            "level_fits",
+            "headline",
+            "explanation",
+            "next_step",
+            "rules_explanation",
+            "corrections",
+        )
+    }
+    details["skills"] = skills
+    details["rechecked"] = list(rechecked)
+    row = session.scalars(
+        select(Match).where(Match.user_id == user_id, Match.opportunity_id == opportunity_id)
+    ).one_or_none()
+    if row is None:
+        row = Match(user_id=user_id, opportunity_id=opportunity_id)
+        session.add(row)
+    row.produced_by = produced_by
+    row.agent_run_id = agent_run_id
+    row.score = score
+    row.category = str(result["category"])
+    row.details = details
+    row.language = language
+    session.flush()
+    return row
+
+
+# --- reading -------------------------------------------------------------------------------
+
+
+class SkillName(BaseModel):
+    skill_id: str
+    names: dict[str, str]
+    """{"en": ..., "fr": ..., "ar": ...}."""
+
+
+class CitedEvidence(BaseModel):
+    id: uuid.UUID
+    source_id: uuid.UUID | None
+    type: str
+    quote: str
+    """As written, in its own language."""
+    language: SourceLanguage
+
+
+class MatchedSkillView(SkillName):
+    importance: str
+    group: str
+    """`matched`, `to_strengthen`, `missing` or `covered_by_alternative`."""
+    raw_text: str
+    """The posting's words asking for it."""
+    via: str | None
+    """The narrower skill of the profile that covers it (e.g. postgresql for sql)."""
+    alternative_id: str | None
+    evidence: CitedEvidence | None
+    """The piece cited for it; None for a missing skill, or if the piece was removed."""
+
+
+class MatchSummary(BaseModel):
+    opportunity: OpportunitySummary
+    category: str
+    score: float | None
+    produced_by: str
+    explained_by: str
+    """`agent`: the sentences are the Matching Agent's; `rules`: show the codes."""
+    headline: str | None
+    required_matched: int
+    required_total: int
+    top_matched: list[SkillName]
+    top_gaps: list[SkillName]
+    """Required skills missing or to strengthen, at most `TOP`."""
+    agent_run_id: uuid.UUID | None
+    language: str
+    updated_at: datetime
+
+
+class MatchDetail(MatchSummary):
+    level_fits: str | None
+    explanation: str | None
+    next_step: str | None
+    rules_explanation: list[dict[str, Any]] | None
+    """The rules' explanation codes (T-263), for `explained_by: "rules"`."""
+    skills: list[MatchedSkillView]
+    rechecked: list[dict[str, Any]]
+    """Skills the Evidence Agent looked at again for this match, before and after."""
+
+
+def list_matches(session: Session, user: User) -> list[MatchSummary]:
+    rows = session.execute(
+        select(Match, Opportunity)
+        .join(Opportunity, Opportunity.id == Match.opportunity_id)
+        .where(Match.user_id == user.id)
+    ).all()
+    names = _names(session)
+    out = [_summary(match, opportunity, names) for match, opportunity in rows]
+    return sorted(
+        out,
+        key=lambda m: (CATEGORY_ORDER.get(m.category, 9), -(m.score or 0), m.opportunity.title),
+    )
+
+
+def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchDetail:
+    row = session.execute(
+        select(Match, Opportunity)
+        .join(Opportunity, Opportunity.id == Match.opportunity_id)
+        .where(Match.user_id == user.id, Match.opportunity_id == opportunity_id)
+    ).one_or_none()
+    if row is None:
+        raise MatchNotFoundError
+    match, opportunity = row
+    names = _names(session)
+    details = match.details
+    cited_ids = [uuid.UUID(s["evidence_id"]) for s in details["skills"] if s.get("evidence_id")]
+    evidence = {
+        e.id: e
+        for e in session.scalars(
+            select(Evidence).where(Evidence.id.in_(cited_ids), Evidence.user_id == user.id)
+        )
+    }
+    skills = []
+    for s in details["skills"]:
+        piece = evidence.get(uuid.UUID(s["evidence_id"])) if s.get("evidence_id") else None
+        skills.append(
+            MatchedSkillView(
+                **_name(s["skill_id"], names).model_dump(),
+                importance=s["importance"],
+                group=s["group"],
+                raw_text=s.get("raw_text", ""),
+                via=s.get("via"),
+                alternative_id=s.get("alternative_id"),
+                evidence=CitedEvidence(
+                    id=piece.id,
+                    source_id=piece.source_id,
+                    type=piece.type,
+                    quote=piece.quote,
+                    language=piece.language,
+                )
+                if piece
+                else None,
+            )
+        )
+    return MatchDetail(
+        **_summary(match, opportunity, names).model_dump(),
+        level_fits=details.get("level_fits"),
+        explanation=details.get("explanation"),
+        next_step=details.get("next_step"),
+        rules_explanation=details.get("rules_explanation"),
+        skills=skills,
+        rechecked=details.get("rechecked", []),
+    )
+
+
+def _summary(match: Match, opportunity: Opportunity, names: SkillCatalogueNames) -> MatchSummary:
+    skills = match.details.get("skills", [])
+    required = [s for s in skills if s["importance"] == "required"]
+    covered = ("matched", "covered_by_alternative")
+    return MatchSummary(
+        opportunity=OpportunitySummary.model_validate(opportunity),
+        category=match.category or "weak",
+        score=match.score,
+        produced_by=match.produced_by,
+        explained_by=match.details.get("explained_by") or "rules",
+        headline=match.details.get("headline"),
+        required_matched=sum(1 for s in required if s["group"] in covered),
+        required_total=len(required),
+        top_matched=[_name(s["skill_id"], names) for s in required if s["group"] == "matched"][
+            :TOP
+        ],
+        top_gaps=[_name(s["skill_id"], names) for s in required if s["group"] not in covered][:TOP],
+        agent_run_id=match.agent_run_id,
+        language=match.language,
+        updated_at=match.updated_at,
+    )
+
+
+def _names(session: Session) -> SkillCatalogueNames:
+    return {
+        s.id: {"en": s.name_en, "fr": s.name_fr or s.name_en, "ar": s.name_ar or s.name_en}
+        for s in session.scalars(select(Skill))
+    }
+
+
+def _name(skill_id: str, names: SkillCatalogueNames) -> SkillName:
+    default = {"en": skill_id, "fr": skill_id, "ar": skill_id}
+    return SkillName(skill_id=skill_id, names=names.get(skill_id, default))

@@ -46,6 +46,7 @@
     "max_llm_calls": "The AI analysis reached its limit of requests and was stopped. Try again.",
     "max_tokens": "The AI analysis used up its allowance for this run and was stopped. Try again.",
     "max_time": "The AI analysis took too long and was stopped. Try again.",
+    "no_requirements": "This posting hasn't been read yet, so it can't be matched. Try again later.",
     "run_already_active": "An AI analysis is already running for you. Wait for it to finish, then try again.",
     "unknown_workflow": "This kind of analysis doesn't exist.",
     "run_crashed": "The AI analysis stopped because of an error on our side. Try again later.",

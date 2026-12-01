@@ -1937,6 +1937,31 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Results:** on qwen2.5:7b (local, $0), with `strong` counted as relevant: **precision 100 % (11 of 11), recall 35 %, accuracy 65 %**, next to the rules' 100 % / 39 % / 67 % (`matching-baseline.md`). With `strong` or `partial`: 72 % precision (rules 82 %), 100 % recall. 29 s and 1.6 calls a pair; 7 skills re-checked; 12 corrections (3 `strong` capped, 2 upgrades refused). 5 pairs fell back to the rules after their attempts all failed the wording check. A first run, before the evidence-id check (T-271), gave 100 % / 39 % with no fallbacks, but 15 explanations cited ids like "(e2)".
 - **Watch out (what the explanations show):** on this 7B model the agent doesn't beat the rules. It moves as many pairs the right way as the wrong way (p09×o08 and p13×o21 up to strong, p01×o01 and p07×o17 down to partial). It rarely uses `covered_by_alternative` (p12×o19 stays partial with Symfony "missing"). 9 of 16 French explanations still use English labels ("Matched:"). p05×o33 says "you are a second-year student", which the profile doesn't support. The checks keep the facts and the category safe, but not the sentences. The next things to try: a stronger model (Gemini, or a paid API, D-005), and a sentence-level check of the background claims. Not done here, because the same approach has been tuned twice already.
 
+### M7.6 · Matching API
+
+#### T-274 · Rules match every posting at once; the agents match one posting in the background
+- **What:** `POST /matches` runs System A against every posting that has rule requirements and answers with the saved list (instant). `POST /matches/{opportunity_id}/agent-run` starts System C for one posting as a background run (`match_opportunity`, M5.7 runner), answers 202 with the run id, and saves the match when the run succeeds. `GET /matches` and `GET /matches/{opportunity_id}` read the saved results. The workflow is built per request with the posting's id inside it (`match_opportunity_workflow(opportunity_id)`), so it isn't in `WORKFLOWS` and `POST /runs` can't start it.
+- **Why:** the agents take ~30 s a posting on the local model (T-273), so all 33 at once would be a 15-minute run; the rules take milliseconds. Building the workflow per request gave it its parameter without changing `BackgroundRuns` or `POST /runs`.
+- **Where:** `backend/app/api/matches.py`, `backend/app/services/matches.py`, `match_opportunity_workflow` in `backend/app/services/matching_workflow.py`.
+- **Watch out:** "find internships" for every posting with the agents is M8.3's workflow. The one-run-per-user rule applies: an agent match can't start while a profile build is running (409 `run_already_active`).
+
+#### T-275 · One saved shape for both systems; the latest result wins
+- **What:** `matches.details` holds `explained_by` (agent / rules), `level_fits`, `skills` (each with `importance`, `group`, `evidence_id`, `via`, `alternative_id`, and the posting's `raw_text`), `headline` / `explanation` / `next_step` (agent) or `rules_explanation` codes (rules), `corrections` and `rechecked`. The rules' result is built with the same `rules_result` the Matching Agent falls back to (T-272). One row per user and posting (the table's unique key): matching again, with either system, replaces it.
+- **Why:** the screens (M7.7) read one format whichever system made the match.
+- **Where:** `save_match` in `backend/app/services/matches.py`.
+- **Watch out:** running the rules after an agent match overwrites the agent's explanation. The list says which system made each match (`produced_by`).
+
+#### T-276 · What goes into a match: visible, undisputed skills; each system's own requirements
+- **What:** hidden and disputed skills are left out (evidence model §8). The rules use the rules' requirements; the agents use the Opportunity Agent's, or the rules' if the agent hasn't read the posting yet. A posting no system has read is skipped by `POST /matches` and refused by the agent run (409 `no_requirements`, translated in en / fr / ar). An Evidence Agent re-check during matching only counts for that match: the profile isn't changed.
+- **Why:** the matcher must not use what the user hid or contested; the profile is only changed by building it (M4.5, M6.4).
+- **Where:** `profile_for_matching`, `posting_for_matching` in `backend/app/services/matches.py`.
+- **Watch out:** a hidden skill's requirement can still be covered by a narrower visible skill (hide Python, keep a Django project: Python is matched `via: "django"`, T-262). The guidelines also say a disputed skill should be *mentioned* as disputed; it's only left out for now.
+
+#### T-277 · The detail looks up the cited evidence when it's read
+- **What:** a saved match keeps evidence ids only. `GET /matches/{id}` reads those pieces (only the user's own) and returns each one's quote, type, language and source; a piece removed since then comes back as `null`. Skill names come from the skill list in en / fr / ar.
+- **Why:** quotes aren't copied into another table, so deleting a source or the account removes them everywhere (M3.9).
+- **Where:** `get_match` in `backend/app/services/matches.py`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

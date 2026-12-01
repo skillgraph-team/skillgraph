@@ -25,10 +25,16 @@ How it works, step by step:
 
 Both plans share the run's budget (`LIMITS`) and id. A run limit reached in plan 1 stops
 the run (`stopped`, no result).
+
+In the app (M7.6), `match_opportunity_workflow(opportunity_id)` is the background run
+started by `POST /matches/{opportunity_id}/agent-run`: it reads the user's profile and the
+posting (app/services/matches.py), runs `match_with_agents` in the user's language, and
+saves the result as the user's match for that posting, with the run's id. A run that
+stopped on a limit saves nothing, so the previous match stays.
 """
 
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from pydantic import BaseModel, JsonValue
@@ -41,7 +47,7 @@ from app.agents.matching import (
     matching_runner,
     rules_result,
 )
-from app.agents.profile import SkillCatalogue
+from app.agents.profile import SkillCatalogue, load_catalogue
 from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.orchestrator import (
     Plan,
@@ -52,9 +58,21 @@ from app.agents.runtime.orchestrator import (
     combine_plans,
     run_plan,
 )
+from app.config import get_settings
+from app.db.models import User
 from app.db.values import Confidence, Language, Status
 from app.llm.client import LLMClient
+from app.llm.factory import build_provider
+from app.llm.types import Provider
 from app.opportunities.requirements import PostingRequirements
+from app.services import run_log
+from app.services.background_runs import Workflow, WorkflowContext
+from app.services.matches import (
+    posting_for_matching,
+    profile_for_matching,
+    save_match,
+    skill_parents,
+)
 from app.skills.posting_match import MatchResult, ProfileSkill, match_posting
 
 MAX_RECHECKS = 5
@@ -213,3 +231,67 @@ def _rules(
         for s in by_id.values()
     ]
     return match_posting(profile, posting.requirements, parents=parents)
+
+
+def match_opportunity_workflow(
+    opportunity_id: uuid.UUID, provider_factory: Callable[[], Provider] | None = None
+) -> Workflow:
+    """The background run for one posting. `provider_factory` gives the LLM provider
+    (default: the configured list); tests pass a fake one."""
+    make_provider = provider_factory or (lambda: build_provider(get_settings()))
+    return Workflow(
+        name="match_opportunity",
+        system="multi_agent",
+        run=lambda ctx: _run(ctx, opportunity_id, make_provider()),
+    )
+
+
+def _run(ctx: WorkflowContext, opportunity_id: uuid.UUID, provider: Provider) -> PlanResult:
+    with ctx.session_factory() as session:
+        user = session.get(User, ctx.user_id)
+        assert user is not None, "the run's user exists while it starts"
+        skills = profile_for_matching(session, user)
+        posting = posting_for_matching(session, opportunity_id, "multi_agent")
+        parents = skill_parents(session)
+        catalogue = load_catalogue(session)
+
+    budget = RunBudget(LIMITS)
+    run = match_with_agents(
+        skills,
+        PostingInput(title=posting.title, text=posting.text, requirements=posting.requirements),
+        parents=parents,
+        catalogue=catalogue,
+        llm=budget.client(provider),
+        budget=budget,
+        language=ctx.language,
+        run_id=ctx.run_id,
+        on_step=ctx.on_step,
+    )
+    if run.result is None:
+        return run.outcome
+    with ctx.session_factory() as session:
+        if session.get(User, ctx.user_id) is None:  # the account was deleted during the run
+            return run.outcome
+        save_match(
+            session,
+            ctx.user_id,
+            opportunity_id,
+            result=run.result,
+            requirements=posting.requirements,
+            score=run.rules.score,
+            produced_by="multi_agent",
+            language=ctx.language,
+            agent_run_id=ctx.run_id,
+            rechecked=[r.model_dump() for r in run.rechecked],
+        )
+        run_log.set_result(
+            session,
+            ctx.run_id,
+            {
+                "opportunity_id": str(opportunity_id),
+                "category": run.result["category"],
+                "explained_by": run.result["explained_by"],
+            },
+        )
+        session.commit()
+    return run.outcome

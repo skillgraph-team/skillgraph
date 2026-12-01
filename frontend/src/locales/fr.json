@@ -46,6 +46,7 @@
     "max_llm_calls": "L'analyse par IA a atteint sa limite de requêtes et a été arrêtée. Réessayez.",
     "max_tokens": "L'analyse par IA a épuisé sa limite pour cette exécution et a été arrêtée. Réessayez.",
     "max_time": "L'analyse par IA a pris trop de temps et a été arrêtée. Réessayez.",
+    "no_requirements": "Cette offre n'a pas encore été analysée, elle ne peut donc pas être comparée. Réessayez plus tard.",
     "run_already_active": "Une analyse par IA est déjà en cours pour vous. Attendez qu'elle se termine, puis réessayez.",
     "unknown_workflow": "Ce type d'analyse n'existe pas.",
     "run_crashed": "L'analyse par IA s'est arrêtée à cause d'une erreur de notre côté. Réessayez plus tard.",
