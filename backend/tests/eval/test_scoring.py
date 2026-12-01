@@ -1,8 +1,8 @@
 """Tests for eval/scoring.py (M4.7): precision, recall, F1 for skills, accuracy for
-status and confidence, on hand-made answers."""
+status and confidence, and precision@k for the matching (M9.1), on hand-made answers."""
 
 from eval.labels import ProfileLabels
-from eval.scoring import SystemSkill, score_profile, total
+from eval.scoring import SystemSkill, ranking_total, score_profile, score_ranking, total
 
 LINK = {
     "source": "cv",
@@ -80,3 +80,30 @@ def test_total_adds_counts_before_dividing() -> None:
     assert (t.tp, t.fp, t.fn) == (1, 1, 2)
     assert t.precision == 1 / 2 and t.recall == 1 / 3
     assert t.status_accuracy == 1.0
+
+
+# --- matching (M9.1) ------------------------------------------------------------------------
+
+RELEVANT = {"o1": True, "o2": False, "o3": True, "o4": False}
+
+
+def test_precision_at_k_is_the_relevant_share_of_the_top_k() -> None:
+    s = score_ranking("p00", ["o2", "o1", "o3"], ["strong", "strong", "partial"], RELEVANT)
+    assert (s.precision_at_1, s.precision_at_2) == (0.0, 0.5)
+    assert s.strong_precision == 0.5
+
+
+def test_a_short_or_empty_ranking_counts_the_missing_places_as_misses() -> None:
+    s = score_ranking("p00", ["o1"], ["weak"], RELEVANT)
+    assert (s.precision_at_1, s.precision_at_2) == (1.0, 0.5)
+    assert s.strong_precision is None
+    empty = score_ranking("p00", [], [], RELEVANT)
+    assert (empty.precision_at_1, empty.precision_at_2) == (0.0, 0.0)
+
+
+def test_ranking_total_adds_counts_before_dividing() -> None:
+    a = score_ranking("p00", ["o1", "o3"], ["strong", "partial"], RELEVANT)
+    b = score_ranking("p01", ["o2", "o4"], ["strong", "strong"], RELEVANT)
+    t = ranking_total([a, b])
+    assert (t.precision_at_1, t.precision_at_2) == (0.5, 0.5)
+    assert t.strong_precision == 1 / 3

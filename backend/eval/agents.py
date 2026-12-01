@@ -8,7 +8,8 @@ Evidence Agent on every skill. Status and confidence then come from the app's ru
 (`compute`), as `save_agent_profile` does. The run's language is the profile's (en / fr).
 
 `AgentSystem(provider)` is called like the baseline (`system(profile, index)`), and keeps
-each profile's LLM calls, tokens, time and ending in `runs`, for the cost table. A run
+each profile's LLM calls, tokens, time, agent steps and ending in `runs` (a `JobRun`,
+eval/jobs.py), for the operations table. A run
 that fails or stops gives no skills for that profile (it scores as all missed), and is
 counted in the report.
 
@@ -36,18 +37,9 @@ from app.skills.repo_finder import find_in_repo
 from app.skills.status_rules import Link, compute
 from app.skills.taxonomy import read_taxonomy
 from eval.baseline import EVAL_DATE
+from eval.jobs import JobRun
 from eval.profiles import TestProfile
 from eval.scoring import SystemSkill
-
-
-@dataclass(frozen=True)
-class RunCost:
-    profile_id: str
-    status: str
-    llm_calls: int
-    tokens_in: int
-    tokens_out: int
-    seconds: float
 
 
 @dataclass
@@ -56,7 +48,7 @@ class AgentSystem:
     catalogue: SkillCatalogue = field(
         default_factory=lambda: catalogue_from_taxonomy(read_taxonomy())
     )
-    runs: list[RunCost] = field(default_factory=list)
+    runs: list[JobRun] = field(default_factory=list)
 
     def __call__(self, profile: TestProfile, index: SkillIndex) -> list[SystemSkill]:
         sources, rule_findings = _sources(profile, index)
@@ -71,16 +63,8 @@ class AgentSystem:
             language=profile.language,
             run_id=uuid.uuid4(),
         )
-        used = budget.used
         self.runs.append(
-            RunCost(
-                profile_id=profile.id,
-                status=run.outcome.status,
-                llm_calls=used.llm_calls,
-                tokens_in=used.tokens_in,
-                tokens_out=used.tokens_out,
-                seconds=round(time.monotonic() - started, 1),
-            )
+            JobRun.of(profile.id, "profile", run.outcome, budget, time.monotonic() - started)
         )
         if run.outcome.status not in GOOD_ENDINGS:
             return []

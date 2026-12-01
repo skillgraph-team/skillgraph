@@ -43,6 +43,7 @@ Two kinds of entry:
 | D-035 | Background runs: a thread pool inside the API process, not a separate worker | Decided | M5.7 |
 | D-036 | The evaluation's correct answers (labels) are written by Claude Code | Decided | M1.6 |
 | D-037 | How System B (one agent) does the same job as System C | Decided (Claude Code, autonomous mode; Rasen may overturn) | M8.5 |
+| D-038 | What the three-system evaluation compares: shared inputs, precision@k on labeled postings, no extraction for System B | Decided (Claude Code, autonomous mode; Rasen may overturn) | M9.1 |
 
 ---
 
@@ -251,6 +252,18 @@ Two kinds of entry:
   2. **Typed experience counts exactly like CV experience** (option B, chosen 2026-11-27 over "not evidence" and "claim only"). It uses the same evidence type, `cv_experience`, with a location saying it was typed in the app. A concrete description ("built a REST API with FastAPI") is work evidence; a vague one ("familiar with Docker") is a claim. One entry gives at most medium confidence, like one CV entry. An internship or work certificate (*attestation de stage*), once certificate upload exists, is `certificate` evidence and raises confidence.
 - **Why:** education: anyone can type a degree, so a certificate is what can be checked. Experience: code written for an employer is almost never public (the company owns it, private repos, confidentiality agreements), so asking for repos would leave most real work experience unbacked. A CV's experience section already counts as work (D-006, choice 3); the same words typed into the app shouldn't count for less. The first proposal, "experience is backed only by repos and projects", was dropped for these reasons.
 - **Consequences:** M4.11 reads typed experience as evidence, like M4.10 did for projects. It needs a source kind for a typed experience entry, which is a schema change for that slice to propose. M12.2 accepts certificates for education entries and for experience entries. CV sections are unchanged.
+
+### D-038 · What the three-system evaluation compares
+- **Status:** Decided by Claude Code on 2026-12-01 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it; M9.2's numbers depend on it.
+- **Question:** M9.1 runs Systems A, B and C on the same test data. Which inputs does each job get, and how is "matching precision@k" scored when only 57 of the 561 profile × posting pairs are labeled?
+- **Choices:**
+  1. **Matching starts from the same profile for every system: System A's (the rules, with each skill's evidence).** Not each system's own profile. *Why:* System B has no profile job (2), and feeding C its own profile would mix the profile job's errors into the matching numbers. The matching numbers then compare the "Find internships" job alone, as `eval.match` already does (M7.3, M7.5). *Rejected:* end-to-end (C's profile into C's matching): closer to the app, but B and C would no longer start from the same thing.
+  2. **System B has no extraction numbers.** It does only the "Find internships" job (D-037); in the app, a B run reads the profile System C's agents built, so B's extraction *is* C's. The table says so instead of running the same agents twice. *Rejected:* a new single-agent profile builder (a new agent and prompt: its own slice, not an evaluation task).
+  3. **Each profile is ranked against its own labeled postings only (3 or 4), with the rules' reading of each posting as the starting requirements.** *Why:* every ranked posting then has a label. Ranking all 33 would mostly rank unlabeled postings, and "unknown" can't be scored. *Rejected:* label all 561 pairs (labels are protected ground truth, and it's a labeling task, not M9.1); score only the labeled ones among the top k (a system could score well by ranking unlabeled postings first).
+  4. **Precision@1 and precision@2 are the headline ranking numbers**, plus "strong precision" (of the ranked postings called `strong`, the share relevant). *Why:* most profiles have 3 labeled postings and every system reports 3 matches, so precision@3 would be the same for every system that finishes. A missing place (a run that stopped) counts as a miss.
+  5. **Arabic rows say why they're empty.** There are no Arabic CVs or postings (D-030), so "broken down by English, French and Arabic" gives English and French numbers and an Arabic row explaining the gap.
+- **Consequences:** the matching numbers don't show how errors in C's profile carry into its matches. Precision@k over 3–4 candidates is a coarse number (17 profiles, 1 or 2 places each), so M9.2's spread across runs matters. System A's high scores partly reflect that the same author wrote the rules and the labels (D-036); M9.4 must say so.
+- **Where:** `backend/eval/ranking.py`, `backend/eval/scoring.py`, `backend/eval/run.py`.
 
 ### D-037 · How System B (one agent) does the same job as System C
 - **Status:** Decided by Claude Code on 2026-12-01 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it; M9's numbers depend on it.
@@ -2114,6 +2127,25 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** catches a break anywhere in the journey in one place. The by-task fake keeps it stable when prompts or rankings change (T-290). "Replay mode" here means recorded answers, not cassettes: cassettes are tied to exact prompts and would break at every prompt change.
 - **Where:** `backend/tests/api/test_journey.py`, `backend/tests/fixtures/llm/recorded_agents.py`.
 - **Watch out:** it checks the backend journey. The screens have their own tests (Vitest, with a fake backend); nothing drives a real browser in CI.
+
+### M9.1 · Evaluation for all three systems
+
+#### T-300 · One command, three parts: skills found, matching, operations
+- **What:** `python -m eval.run --system baseline|single|multi|agents` now writes one report in three parts: skills found (as before), matching (precision@1, precision@2, strong precision) and operations (completion rate, failure rate, time, LLM calls, tokens, money, coordination overhead). The JSON report's keys changed: `total`, `by_language` and `profiles` moved under `extraction`, and `cost` became `operations`. `agents` is still System C's profile job alone (the M6 checkpoint); `multi` is the whole of System C.
+- **Why:** M9.1 asks for one command per system with every metric of SPEC point 5, and the M9.2 runs read one file per run.
+- **Where:** `backend/eval/run.py` (runs the jobs), `backend/eval/tables.py` (the markdown, split out to keep `run.py` short).
+- **Watch out:** the committed `eval/results/agents.*` still have the old shape until `--system agents` is run again (it needs a live model, ~50 min). `--profiles p01,p12` runs a subset and writes `<system>-subset.*`, so a quick check never overwrites full results.
+
+#### T-301 · A "job" is one workflow run for one profile, read from its `PlanResult`
+- **What:** `JobRun` (eval/jobs.py) keeps a profile job's or matching job's ending, LLM calls, tokens, seconds, agent steps (steps that ran: `succeeded` or `failed`), failed steps and postings matched. `JobRun.of` reads these from the run's `PlanResult` and budget. Completion rate = jobs ending `succeeded` or `partial` / jobs. Failure rate = failed agent steps / agent steps (`–` for System A, which has none). Coordination overhead = agent steps, LLM calls, tokens and seconds per matched posting, for matching jobs only. C's overhead is its row minus B's, because B makes one step per posting by design.
+- **Why:** completion and failure measure different things. A run that loses an optional step to the rules still completes (`partial`) but counts a failed step. Per-posting numbers make B and C comparable even if one finishes fewer postings. `eval/agents.py`'s `RunCost` became a `JobRun`, so both jobs are counted the same way.
+- **Where:** `backend/eval/jobs.py`, `backend/eval/agents.py`.
+
+#### T-302 · The systems' matching job is the app's own function, with fixed posting ids
+- **What:** `RulesRanking`, `SingleRanking`, `MultiRanking` (eval/ranking.py) call `rank_postings`, `find_internships_single` and `find_internships`, each with its own run budget (`LIMITS`), the profile's language and no database. Test postings get a fixed UUID (`uuid5` of `skillgraph-eval:<id>`) so a report's matches map back to `o01`… B and C are ranked in their report's order (the agents' category, then the rules' score).
+- **Why:** scoring the app's code, not a copy of it. Fixed ids keep runs comparable.
+- **Where:** `backend/eval/ranking.py`.
+- **Watch out:** System C's Opportunity Agent reads all 3–4 candidates (its limit is 5), so in the evaluation C reads before choosing for every profile.
 
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
