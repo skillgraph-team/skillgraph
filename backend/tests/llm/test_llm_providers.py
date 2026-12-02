@@ -205,3 +205,44 @@ def test_ollama_model_not_downloaded_is_a_config_error() -> None:
         ollama(server).complete(ASK)
 
     assert "ollama pull" in str(caught.value)
+
+
+def test_the_error_keeps_the_whole_wait_the_provider_asked_for() -> None:
+    server = Server(*[httpx.Response(429, headers={"Retry-After": "3600"})] * 2)
+
+    with pytest.raises(ProviderUnavailableError) as caught:
+        gemini(server, retries=1).complete(ASK)
+
+    assert caught.value.retry_after == 3600.0  # the retry itself still waited only 30 s
+
+
+def test_gemini_daily_quota_wait_is_read_from_the_answer() -> None:
+    # Gemini's OpenAI-style endpoint puts the wait in the body, in a list, as "<seconds>s"
+    quota = [
+        {
+            "error": {
+                "code": 429,
+                "message": "Generate content requests per day limit exceeded on Free Tier.",
+                "details": [
+                    {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "60215s"}
+                ],
+            }
+        }
+    ]
+    server = Server(httpx.Response(429, json=quota), httpx.Response(429, json=quota))
+    sleeps: list[float] = []
+
+    with pytest.raises(ProviderUnavailableError) as caught:
+        gemini(server, retries=1, sleeps=sleeps).complete(ASK)
+
+    assert caught.value.retry_after == 60215.0
+    assert sleeps == [30.0]
+
+
+def test_an_error_without_a_wait_has_none() -> None:
+    server = Server(httpx.Response(503, json={"error": "busy"}))
+
+    with pytest.raises(ProviderUnavailableError) as caught:
+        gemini(server, retries=0).complete(ASK)
+
+    assert caught.value.retry_after is None

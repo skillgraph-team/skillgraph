@@ -3,8 +3,11 @@
 - 429 (rate limit, quota), 5xx (busy, broken), timeout, no connection: retried up to
   `retries` times, then `ProviderUnavailableError`, so the fallback list can move on.
 - Any other 4xx (bad key, unknown model, bad request): `ProviderConfigError` at once.
-- Wait between retries: the provider's `Retry-After` if it sends one, otherwise 2, 4, 8 s;
-  never more than `MAX_WAIT_SECONDS`, so a daily quota doesn't block a request for hours.
+- Wait between retries: the wait the provider asks for (a `Retry-After` header, or
+  Gemini's `retryDelay` in the answer) if it gives one, otherwise 2, 4, 8 s; never more
+  than `MAX_WAIT_SECONDS`, so a daily quota doesn't block a request for hours. The error
+  keeps the whole wait asked for (`retry_after`), so the fallback list can skip this
+  provider until then (app/llm/fallback.py).
 
 Error messages carry the provider's own short error text, never the key or the prompt.
 """
@@ -67,8 +70,11 @@ def _post_once(
     status = response.status_code
     if status == 429 or status >= 500:
         reason: UnavailableReason = "rate_limited" if status == 429 else "server_error"
-        error = ProviderUnavailableError(provider, reason, f"HTTP {status} {_short(response)}")
-        raise _RetryableError(error, _retry_after(response))
+        asked = _asked_wait(response)
+        error = ProviderUnavailableError(
+            provider, reason, f"HTTP {status} {_short(response)}", retry_after=asked
+        )
+        raise _RetryableError(error, min(asked, MAX_WAIT_SECONDS) if asked is not None else None)
     if status >= 400:
         raise ProviderConfigError(
             f"{provider} answered HTTP {status}: {_short(response)}", status=status
@@ -80,12 +86,30 @@ def _post_once(
         raise _RetryableError(error) from err
 
 
-def _retry_after(response: httpx.Response) -> float | None:
+def _asked_wait(response: httpx.Response) -> float | None:
+    """Seconds the provider asks us to wait: `Retry-After`, or Gemini's `retryDelay`."""
     value = response.headers.get("Retry-After")
+    if value:
+        try:
+            return float(value)
+        except ValueError:  # an HTTP date instead of seconds: use our own wait
+            return None
     try:
-        return min(float(value), MAX_WAIT_SECONDS) if value else None
-    except ValueError:  # an HTTP date instead of seconds: use our own wait
+        body = response.json()
+    except ValueError:
         return None
+    errors = body if isinstance(body, list) else [body]
+    for item in errors:
+        error = item.get("error") if isinstance(item, dict) else None
+        details = error.get("details") if isinstance(error, dict) else None
+        for detail in details if isinstance(details, list) else []:
+            delay = detail.get("retryDelay") if isinstance(detail, dict) else None
+            if isinstance(delay, str) and delay.endswith("s"):
+                try:
+                    return float(delay[:-1])
+                except ValueError:
+                    return None
+    return None
 
 
 def _short(response: httpx.Response) -> str:

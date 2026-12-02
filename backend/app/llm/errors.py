@@ -22,10 +22,19 @@ class ProviderUnavailableError(LLMError):
 
     code = "llm_unavailable"
 
-    def __init__(self, provider: str, reason: UnavailableReason, detail: str = "") -> None:
+    def __init__(
+        self,
+        provider: str,
+        reason: UnavailableReason,
+        detail: str = "",
+        *,
+        retry_after: float | None = None,
+    ) -> None:
         super().__init__(f"{provider} can't answer now ({reason}){': ' + detail if detail else ''}")
         self.provider = provider
         self.reason = reason
+        self.retry_after = retry_after
+        """Seconds the provider asked us to wait (a used-up daily quota: hours), if it said."""
 
 
 class AllProvidersUnavailableError(LLMError):

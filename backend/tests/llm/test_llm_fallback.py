@@ -121,3 +121,54 @@ def test_replay_with_no_cassette_anywhere_names_the_first_missing_file(tmp_path:
         replay.complete(ASK)
 
     assert caught.value.path.name.startswith("gemini__")
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def test_a_provider_that_asked_to_wait_is_skipped_until_then() -> None:
+    clock = Clock()
+    first = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "rate_limited", "per day", retry_after=100.0)]
+        + ['{"ok": true}'],
+        name="gemini",
+    )
+    second = ScriptedProvider(['{"ok": 1}', '{"ok": 2}'], name="ollama")
+    fallback = FallbackProvider([first, second], now=clock)
+
+    assert fallback.complete(ASK).provider == "ollama"
+    clock.now = 99.0
+    assert fallback.complete(ASK).provider == "ollama"  # gemini not asked: still resting
+    assert len(first.requests) == 1
+    clock.now = 101.0
+    assert fallback.complete(ASK).provider == "gemini"  # asked again after the wait
+
+
+def test_a_provider_that_gave_no_wait_is_asked_again_next_time() -> None:
+    first = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "server_error"), '{"ok": true}'], name="gemini"
+    )
+    second = ScriptedProvider(['{"ok": 1}'], name="ollama")
+    fallback = FallbackProvider([first, second])
+
+    assert fallback.complete(ASK).provider == "ollama"
+    assert fallback.complete(ASK).provider == "gemini"
+
+
+def test_when_every_provider_is_resting_the_error_says_so() -> None:
+    clock = Clock()
+    only = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "rate_limited", retry_after=60.0)], name="gemini"
+    )
+    fallback = FallbackProvider([only], now=clock)
+    with pytest.raises(AllProvidersUnavailableError):
+        fallback.complete(ASK)
+    with pytest.raises(AllProvidersUnavailableError) as caught:
+        fallback.complete(ASK)  # not asked: resting
+    assert len(only.requests) == 1
+    assert caught.value.failures[0].reason == "rate_limited"
