@@ -163,3 +163,45 @@ def test_a_used_up_quota_stops_the_run_and_a_later_run_carries_on(
     assert main(args) == 0
     data = json.loads((runs / "single-1-subset.json").read_text(encoding="utf-8"))
     assert data["operations"]["jobs_completed"] == data["operations"]["jobs_run"] == 2
+
+
+def test_the_watch_counts_which_model_answered() -> None:
+    from app.llm.fallback import FallbackProvider
+
+    class Other(Flaky):
+        name = "other"
+        model = "small"
+
+        def complete(self, messages):  # type: ignore[no-untyped-def]
+            return Reply(provider="other", model="small", text="{}", source="cassette")
+
+    first = Flaky({2: ProviderUnavailableError("flaky", "rate_limited")})
+    watch = QuotaWatch(FallbackProvider([first, Other({})]))
+    for _ in range(3):
+        watch.complete(MESSAGES)
+    assert watch.answered_by == {"flaky:fixture": 2, "other:small": 1}
+    assert watch.rate_limited == 0  # the fallback answered: nothing to stop for
+
+
+def test_the_report_says_which_model_answered_each_call_even_after_a_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("eval.run.RETRY", NO_WAIT)
+    args = ["--system", "single", "--profiles", "p01,p03", "--run", "1", "--out", str(tmp_path)]
+    counter = QuotaAfter(10**6)
+    monkeypatch.setattr("eval.run.make_provider", lambda only: counter)
+    assert main([*args[:3], "p01", *args[4:], "--out", str(tmp_path / "probe")]) == 0
+    per_profile = counter.calls
+
+    monkeypatch.setattr("eval.run.make_provider", lambda only: QuotaAfter(per_profile + 1))
+    assert main(args) == QUOTA_STOPPED
+    monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedAgents("en"))
+    assert main(args) == 0
+
+    data = json.loads((tmp_path / "runs" / "single-1-subset.json").read_text(encoding="utf-8"))
+    answered = data["answered_by"]
+    model = f"{RecordedAgents('en').name}:{RecordedAgents('en').model}"
+    assert answered["profiles"]["p01"] == {model: per_profile}  # from the first try
+    assert answered["total"] == {model: sum(sum(p.values()) for p in answered["profiles"].values())}
+    md = (tmp_path / "runs" / "single-1-subset.md").read_text(encoding="utf-8")
+    assert "Answered by:" in md

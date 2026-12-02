@@ -24,6 +24,9 @@ def markdown(report: dict[str, Any], name: str) -> str:
         f"{report['profiles_scored']} profiles (`{name}`). Models: {report['models']}. "
         "How scores are computed: `eval/scoring.py`, `eval/jobs.py`.",
     ]
+    if report.get("answered_by"):
+        calls = ", ".join(f"{m} {n}" for m, n in report["answered_by"]["total"].items())
+        lines += ["", f"Answered by: {calls or 'no LLM call'} (LLM calls per `provider:model`)."]
     lines += _extraction(report)
     lines += _matching(report)
     lines += _operations(report["operations"])

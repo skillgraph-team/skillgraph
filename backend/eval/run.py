@@ -168,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         score = ranking = None
         jobs_now: list[JobRun] = []
         limited_before = watch.rate_limited if watch is not None else 0
+        answered_before = dict(watch.answered_by) if watch is not None else {}
         if extract is not None:
             skills, job = extract(profile, index)
             score = score_profile(labels[profile.id], skills)
@@ -186,10 +187,21 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return QUOTA_STOPPED
-        done[profile.id] = checkpoint.ProfileDone(profile.id, score, ranking, jobs_now)
+        answered = (
+            {
+                k: n - answered_before.get(k, 0)
+                for k, n in watch.answered_by.items()
+                if n > answered_before.get(k, 0)
+            }
+            if watch is not None
+            else {}
+        )
+        done[profile.id] = checkpoint.ProfileDone(profile.id, score, ranking, jobs_now, answered)
         checkpoint.save(partial, done[profile.id])
         if provider is not None:  # agents' runs take minutes: show progress
-            print(f"{profile.id}: {', '.join(f'{j.job} {j.status}' for j in jobs_now)}", flush=True)
+            jobs_text = ", ".join(f"{j.job} {j.status}" for j in jobs_now)
+            calls_text = ", ".join(f"{m} {n}" for m, n in answered.items())
+            print(f"{profile.id}: {jobs_text} ({calls_text})", flush=True)
 
     ordered = [done[p.id] for p in profiles]
     scores: list[ProfileScore] = [d.score for d in ordered if d.score is not None]
@@ -215,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
         "pacing": None
         if watch is None or not args.pace
         else {"seconds_between_calls": args.pace, "seconds_waited": round(watch.waited, 1)},
+        "answered_by": _answered_by(ordered, private=args.private)
+        if provider is not None
+        else None,
         "extraction": _extraction(scores, language, private=args.private) if scores else None,
         "matching": _matching(rankings, language, relevance) if rankings else None,
         "operations": operations(jobs, details=not args.private),
@@ -228,6 +243,18 @@ def main(argv: list[str] | None = None) -> int:
     partial.unlink(missing_ok=True)
     print(_headline(name, report) + f" -> {out / name}.md")
     return 0
+
+
+def _answered_by(done: list[checkpoint.ProfileDone], *, private: bool) -> dict[str, Any]:
+    """Which `provider:model` answered how many LLM calls, in total and per profile."""
+    total: dict[str, int] = {}
+    for d in done:
+        for model, n in d.answered_by.items():
+            total[model] = total.get(model, 0) + n
+    out: dict[str, Any] = {"total": dict(sorted(total.items()))}
+    if not private:
+        out["profiles"] = {d.profile_id: d.answered_by for d in done}
+    return out
 
 
 def _extractor(
