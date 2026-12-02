@@ -31,6 +31,10 @@ Other options:
   profiles have no relevance labels.
 - `--run N`: one of several runs of the same system (M9.2): written to
   `<out>/runs/<system>-<N>.*`; `python -m eval.summary` turns every run into `final.md`.
+- `--inject-failures RATE [--seed S]`: the agents' systems with a share of their LLM
+  calls failing (eval/faults.py), for the failure-recovery experiment (M9.3). Written as
+  `<system>-<N>-faults<RATE %>.*`; `python -m eval.recovery` compares them with the runs
+  without failures. `final.md` leaves them out.
 - `--out`: another folder for the results (tests use it).
 
 Each finished profile is saved as it goes (eval/checkpoint.py): started again with the
@@ -49,10 +53,12 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from app.agents.runtime.orchestrator import RetryPolicy
 from app.llm.types import Provider
 from app.skills.index import SkillIndex
 from eval import checkpoint
 from eval.baseline import run_baseline
+from eval.faults import FaultyProvider
 from eval.jobs import JobRun, operations
 from eval.labels import LABELS_DIR, PRIVATE_LABELS_DIR, load_labels
 from eval.opportunities import load_relevance
@@ -72,6 +78,8 @@ from eval.tables import markdown
 RESULTS_DIR = Path(__file__).parent / "results"
 SYSTEMS = ("agents", "baseline", "multi", "single")
 USES_LLM = ("agents", "multi", "single")
+RETRY: RetryPolicy | None = None
+"""The agents' steps' retry policy (None: the app's, 3 attempts). Tests remove the waits."""
 
 Extract = Callable[[TestProfile, SkillIndex], tuple[list[SystemSkill], JobRun]]
 Rank = Callable[[TestProfile], Ranking]
@@ -93,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)
     parser.add_argument("--only", choices=["gemini", "ollama"], help="agents: one provider")
     parser.add_argument("--run", type=int, help="run number: results go to <out>/runs/")
+    parser.add_argument(
+        "--inject-failures", type=float, metavar="RATE", help="fail this share of LLM calls"
+    )
+    parser.add_argument("--seed", type=int, default=0, help="which calls fail (with RATE)")
     args = parser.parse_args(argv)
 
     profiles = load_profiles(PRIVATE_PROFILES_DIR if args.private else PROFILES_DIR)
@@ -113,6 +125,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     provider = make_provider(args.only) if args.system in USES_LLM else None
+    faulty = None
+    if args.inject_failures is not None:
+        if provider is None:
+            print("--inject-failures needs a system with agents", file=sys.stderr)
+            return 1
+        provider = faulty = FaultyProvider(provider, rate=args.inject_failures, seed=args.seed)
     extract = _extractor(args.system, provider)
     rank = None if args.private else _ranker(args.system, provider)
     index = SkillIndex.from_csv()
@@ -122,6 +140,8 @@ def main(argv: list[str] | None = None) -> int:
 
     out = args.out / "runs" if args.run is not None else args.out
     name = args.system + (f"-{args.run}" if args.run is not None else "")
+    if faulty is not None:
+        name += f"-faults{round(100 * faulty.rate)}"
     name += ("-private" if args.private else "") + ("-subset" if args.profiles else "")
     partial = out / f"{name}.partial.jsonl"
     done = checkpoint.load(partial)
@@ -158,6 +178,14 @@ def main(argv: list[str] | None = None) -> int:
         "profiles_scored": len(profiles),
         "private": args.private,
         "models": _models(args.only) if provider is not None else "rules (no LLM)",
+        "faults": None
+        if faulty is None
+        else {
+            "rate": faulty.rate,
+            "seed": args.seed,
+            "calls": faulty.calls,
+            "injected": faulty.injected,
+        },
         "extraction": _extraction(scores, language, private=args.private) if scores else None,
         "matching": _matching(rankings, language, relevance) if rankings else None,
         "operations": operations(jobs, details=not args.private),
@@ -189,7 +217,7 @@ def _extractor(system: str, provider: Provider | None) -> Extract | None:
     from eval.agents import AgentSystem
 
     assert provider is not None
-    agents = AgentSystem(provider)
+    agents = AgentSystem(provider, retry=RETRY)
 
     def with_agents(profile: TestProfile, index: SkillIndex) -> tuple[list[SystemSkill], JobRun]:
         skills = agents(profile, index)
@@ -204,7 +232,8 @@ def _ranker(system: str, provider: Provider | None) -> Rank | None:
     if system == "baseline":
         return RulesRanking()
     assert provider is not None
-    return SingleRanking(provider) if system == "single" else MultiRanking(provider)
+    ranking = SingleRanking if system == "single" else MultiRanking
+    return ranking(provider, retry=RETRY)
 
 
 def _extraction(

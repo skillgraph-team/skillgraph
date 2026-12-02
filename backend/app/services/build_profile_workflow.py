@@ -52,6 +52,7 @@ from app.agents.runtime.orchestrator import (
     Plan,
     PlanResult,
     PlanStep,
+    RetryPolicy,
     Runner,
     RunStatus,
     StepCallback,
@@ -169,9 +170,11 @@ def run_profile_agents(
     language: Language,
     run_id: uuid.UUID,
     on_step: StepCallback | None = None,
+    retry: RetryPolicy | None = None,
 ) -> AgentProfileRun:
     """Steps 2-4 of the workflow, without a database: Plan 1, the merge, Plan 2. Also run
-    by the evaluation on the test profiles (eval/agents.py, M6.6)."""
+    by the evaluation on the test profiles (eval/agents.py, M6.6). `retry`: the steps'
+    retry policy (default: 3 attempts); the evaluation's tests pass one without waits."""
     # Plan 1: the Profile Agent on every CV and typed project.
     text_sources = [s for s in sources if s.kind in TEXT_KINDS and s.text]
     found: PlanResult | None = None
@@ -196,6 +199,7 @@ def run_profile_agents(
             budget=budget,
             run_id=run_id,
             on_step=on_step,
+            retry=retry,
         )
         if found.status == "stopped":
             return AgentProfileRun(outcome=found, drafts=[], links={})
@@ -236,6 +240,7 @@ def run_profile_agents(
             budget=budget,
             run_id=run_id,
             on_step=on_step,
+            retry=retry,
         )
 
     links: dict[str, list[JudgedLink]] = {}

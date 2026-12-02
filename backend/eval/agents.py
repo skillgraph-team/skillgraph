@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 
 from app.agents.profile import SkillCatalogue, catalogue_from_taxonomy
 from app.agents.runtime.limits import RunBudget
+from app.agents.runtime.orchestrator import RetryPolicy
 from app.llm.types import Provider
 from app.services.agent_profile import EvidenceDraft
 from app.services.build_profile_workflow import (
@@ -49,6 +50,7 @@ class AgentSystem:
         default_factory=lambda: catalogue_from_taxonomy(read_taxonomy())
     )
     runs: list[JobRun] = field(default_factory=list)
+    retry: RetryPolicy | None = None
 
     def __call__(self, profile: TestProfile, index: SkillIndex) -> list[SystemSkill]:
         sources, rule_findings = _sources(profile, index)
@@ -62,6 +64,7 @@ class AgentSystem:
             budget=budget,
             language=profile.language,
             run_id=uuid.uuid4(),
+            retry=self.retry,
         )
         self.runs.append(
             JobRun.of(profile.id, "profile", run.outcome, budget, time.monotonic() - started)

@@ -3,10 +3,10 @@
     cd backend && uv run python -m eval.summary
 
 Reads `eval/results/runs/<system>-<N>.json` (written by `python -m eval.run --system
-<system> --run N`), leaving out quick subsets (`-subset`) and real profiles (`-private`),
-and writes `eval/results/final.md` and `final.json`: for each system and each number,
-the **mean over its runs and the spread** (standard deviation and lowest–highest),
-for skills found, matching, operations and coordination overhead. The quality numbers
+<system> --run N`), leaving out quick subsets (`-subset`), real profiles (`-private`) and
+runs with injected failures (`-faults`, M9.3), and writes `eval/results/final.md` and
+`final.json`: for each system and each number, the **mean over its runs and the spread**
+(standard deviation and lowest–highest), for skills found, matching, operations and coordination overhead. The quality numbers
 are also given per CV language.
 
 Spread: the sample standard deviation (`statistics.stdev`, 0 with one run). A number a
@@ -75,7 +75,7 @@ def load_runs(runs_dir: Path) -> dict[str, list[dict[str, Any]]]:
     """Each system's full runs, in run order."""
     out: dict[str, list[dict[str, Any]]] = {}
     for path in sorted(runs_dir.glob("*.json")):
-        if "-subset" in path.stem or "-private" in path.stem:
+        if any(part in path.stem for part in ("-subset", "-private", "-faults")):
             continue
         report = json.loads(path.read_text(encoding="utf-8"))
         out.setdefault(report["system"], []).append(report)
