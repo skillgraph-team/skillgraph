@@ -1,0 +1,1405 @@
+{
+  "system": "multi",
+  "run": 1,
+  "date": "2026-12-02",
+  "profiles_scored": 17,
+  "private": false,
+  "models": "gemini,ollama (gemini-3.5-flash-lite, qwen2.5:7b)",
+  "faults": null,
+  "pacing": {
+    "seconds_between_calls": 5.0,
+    "seconds_waited": 126.6
+  },
+  "answered_by": {
+    "total": {
+      "gemini:gemini-3.5-flash-lite": 232,
+      "ollama:qwen2.5:7b": 290
+    },
+    "profiles": {
+      "p01": {
+        "gemini:gemini-3.5-flash-lite": 37
+      },
+      "p02": {
+        "gemini:gemini-3.5-flash-lite": 30
+      },
+      "p03": {
+        "gemini:gemini-3.5-flash-lite": 32
+      },
+      "p04": {
+        "gemini:gemini-3.5-flash-lite": 23
+      },
+      "p05": {
+        "gemini:gemini-3.5-flash-lite": 31
+      },
+      "p06": {
+        "gemini:gemini-3.5-flash-lite": 29
+      },
+      "p07": {
+        "gemini:gemini-3.5-flash-lite": 30
+      },
+      "p08": {
+        "gemini:gemini-3.5-flash-lite": 18,
+        "ollama:qwen2.5:7b": 4
+      },
+      "p09": {
+        "gemini:gemini-3.5-flash-lite": 2,
+        "ollama:qwen2.5:7b": 49
+      },
+      "p10": {
+        "ollama:qwen2.5:7b": 19
+      },
+      "p11": {
+        "ollama:qwen2.5:7b": 26
+      },
+      "p12": {
+        "ollama:qwen2.5:7b": 24
+      },
+      "p13": {
+        "ollama:qwen2.5:7b": 42
+      },
+      "p14": {
+        "ollama:qwen2.5:7b": 22
+      },
+      "p15": {
+        "ollama:qwen2.5:7b": 44
+      },
+      "p16": {
+        "ollama:qwen2.5:7b": 31
+      },
+      "p17": {
+        "ollama:qwen2.5:7b": 29
+      }
+    }
+  },
+  "extraction": {
+    "total": {
+      "tp": 238,
+      "fp": 23,
+      "fn": 5,
+      "precision": 0.9118773946360154,
+      "recall": 0.9794238683127572,
+      "f1": 0.9444444444444445,
+      "status_accuracy": 0.8949579831932774,
+      "confidence_accuracy": 0.8739495798319328
+    },
+    "by_language": {
+      "en": {
+        "tp": 160,
+        "fp": 18,
+        "fn": 2,
+        "precision": 0.898876404494382,
+        "recall": 0.9876543209876543,
+        "f1": 0.9411764705882353,
+        "status_accuracy": 0.88125,
+        "confidence_accuracy": 0.86875
+      },
+      "fr": {
+        "tp": 78,
+        "fp": 5,
+        "fn": 3,
+        "precision": 0.9397590361445783,
+        "recall": 0.9629629629629629,
+        "f1": 0.9512195121951219,
+        "status_accuracy": 0.9230769230769231,
+        "confidence_accuracy": 0.8846153846153846
+      }
+    },
+    "profiles": [
+      {
+        "profile_id": "p01",
+        "language": "en",
+        "tp": 22,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.88,
+        "recall": 1.0,
+        "f1": 0.9361702127659575,
+        "status_accuracy": 0.9545454545454546,
+        "confidence_accuracy": 0.9545454545454546,
+        "missed": [],
+        "wrong": [
+          "api-design",
+          "identity-access-management",
+          "unit-testing"
+        ],
+        "wrong_status": [
+          "backend-development: claimed → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p02",
+        "language": "en",
+        "tp": 17,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9444444444444444,
+        "recall": 1.0,
+        "f1": 0.9714285714285714,
+        "status_accuracy": 0.8235294117647058,
+        "confidence_accuracy": 0.8823529411764706,
+        "missed": [],
+        "wrong": [
+          "data-visualization"
+        ],
+        "wrong_status": [
+          "data-analysis: claimed → demonstrated",
+          "data-science: claimed → unverified",
+          "machine-learning: demonstrated → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p03",
+        "language": "en",
+        "tp": 17,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.85,
+        "recall": 1.0,
+        "f1": 0.9189189189189189,
+        "status_accuracy": 0.9411764705882353,
+        "confidence_accuracy": 0.9411764705882353,
+        "missed": [],
+        "wrong": [
+          "api-design",
+          "rest-api",
+          "testing"
+        ],
+        "wrong_status": [
+          "web-development: claimed → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p04",
+        "language": "en",
+        "tp": 13,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9285714285714286,
+        "f1": 0.962962962962963,
+        "status_accuracy": 0.9230769230769231,
+        "confidence_accuracy": 1.0,
+        "missed": [
+          "mobile-development"
+        ],
+        "wrong": [],
+        "wrong_status": [
+          "kotlin: claimed → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p05",
+        "language": "en",
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "status_accuracy": 0.9473684210526315,
+        "confidence_accuracy": 0.9473684210526315,
+        "missed": [],
+        "wrong": [],
+        "wrong_status": [
+          "software-engineering: unverified → claimed"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p06",
+        "language": "en",
+        "tp": 15,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "status_accuracy": 0.8,
+        "confidence_accuracy": 0.8,
+        "missed": [],
+        "wrong": [
+          "dotnet",
+          "llms",
+          "mlops"
+        ],
+        "wrong_status": [
+          "artificial-intelligence: claimed → unverified",
+          "computer-vision: demonstrated → unverified",
+          "nlp: demonstrated → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p07",
+        "language": "en",
+        "tp": 18,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1": 0.923076923076923,
+        "status_accuracy": 0.9444444444444444,
+        "confidence_accuracy": 0.8888888888888888,
+        "missed": [],
+        "wrong": [
+          "containerization",
+          "infrastructure-as-code",
+          "unit-testing"
+        ],
+        "wrong_status": [
+          "devops: claimed → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p08",
+        "language": "en",
+        "tp": 9,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8181818181818182,
+        "recall": 1.0,
+        "f1": 0.9,
+        "status_accuracy": 0.8888888888888888,
+        "confidence_accuracy": 0.8888888888888888,
+        "missed": [],
+        "wrong": [
+          "cloud-computing",
+          "identity-access-management"
+        ],
+        "wrong_status": [
+          "mobile-development: claimed → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p09",
+        "language": "en",
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "status_accuracy": 0.6923076923076923,
+        "confidence_accuracy": 0.5384615384615384,
+        "missed": [],
+        "wrong": [],
+        "wrong_status": [
+          "cybersecurity: claimed → unverified",
+          "it-support: claimed → demonstrated",
+          "penetration-testing: claimed → unverified",
+          "siem: unverified → claimed"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p10",
+        "language": "en",
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "status_accuracy": 1.0,
+        "confidence_accuracy": 1.0,
+        "missed": [
+          "embedded-systems"
+        ],
+        "wrong": [],
+        "wrong_status": [],
+        "ignored": []
+      },
+      {
+        "profile_id": "p11",
+        "language": "en",
+        "tp": 12,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.888888888888889,
+        "status_accuracy": 0.75,
+        "confidence_accuracy": 0.6666666666666666,
+        "missed": [],
+        "wrong": [
+          "api-design",
+          "rest-api",
+          "unit-testing"
+        ],
+        "wrong_status": [
+          "sql: unverified → claimed",
+          "test-automation: unverified → demonstrated",
+          "testing: claimed → demonstrated"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p12",
+        "language": "fr",
+        "tp": 13,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8666666666666667,
+        "recall": 1.0,
+        "f1": 0.9285714285714286,
+        "status_accuracy": 0.7692307692307693,
+        "confidence_accuracy": 0.7692307692307693,
+        "missed": [],
+        "wrong": [
+          "identity-access-management",
+          "unit-testing"
+        ],
+        "wrong_status": [
+          "english: unverified → claimed",
+          "javascript: unverified → claimed",
+          "web-development: unverified → demonstrated"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p13",
+        "language": "fr",
+        "tp": 15,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9375,
+        "recall": 0.9375,
+        "f1": 0.9375,
+        "status_accuracy": 0.8666666666666667,
+        "confidence_accuracy": 0.8666666666666667,
+        "missed": [
+          "data-visualization"
+        ],
+        "wrong": [
+          "tableau"
+        ],
+        "wrong_status": [
+          "big-data: claimed → unverified",
+          "data-engineering: unverified → demonstrated"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p14",
+        "language": "fr",
+        "tp": 5,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "f1": 0.8333333333333333,
+        "status_accuracy": 1.0,
+        "confidence_accuracy": 1.0,
+        "missed": [
+          "it-support",
+          "networking"
+        ],
+        "wrong": [],
+        "wrong_status": [],
+        "ignored": []
+      },
+      {
+        "profile_id": "p15",
+        "language": "fr",
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "status_accuracy": 1.0,
+        "confidence_accuracy": 0.8947368421052632,
+        "missed": [],
+        "wrong": [],
+        "wrong_status": [],
+        "ignored": []
+      },
+      {
+        "profile_id": "p16",
+        "language": "fr",
+        "tp": 9,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8181818181818182,
+        "recall": 1.0,
+        "f1": 0.9,
+        "status_accuracy": 1.0,
+        "confidence_accuracy": 1.0,
+        "missed": [],
+        "wrong": [
+          "c",
+          "ui-ux-design"
+        ],
+        "wrong_status": [],
+        "ignored": []
+      },
+      {
+        "profile_id": "p17",
+        "language": "fr",
+        "tp": 17,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "status_accuracy": 0.9411764705882353,
+        "confidence_accuracy": 0.8823529411764706,
+        "missed": [],
+        "wrong": [],
+        "wrong_status": [
+          "hibernate: claimed → demonstrated"
+        ],
+        "ignored": []
+      }
+    ]
+  },
+  "matching": {
+    "total": {
+      "profiles": 17,
+      "hits_at_1": 16,
+      "hits_at_2": 29,
+      "strong": 22,
+      "strong_relevant": 22,
+      "precision_at_1": 0.9411764705882353,
+      "precision_at_2": 0.8529411764705882,
+      "strong_precision": 1.0
+    },
+    "by_language": {
+      "en": {
+        "profiles": 11,
+        "hits_at_1": 11,
+        "hits_at_2": 20,
+        "strong": 17,
+        "strong_relevant": 17,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.9090909090909091,
+        "strong_precision": 1.0
+      },
+      "fr": {
+        "profiles": 6,
+        "hits_at_1": 5,
+        "hits_at_2": 9,
+        "strong": 5,
+        "strong_relevant": 5,
+        "precision_at_1": 0.8333333333333334,
+        "precision_at_2": 0.75,
+        "strong_precision": 1.0
+      }
+    },
+    "profiles": [
+      {
+        "profile_id": "p01",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o31",
+          "o01",
+          "o05"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p02",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o02",
+          "o25",
+          "o05"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p03",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o26",
+          "o03",
+          "o13"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p04",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 1,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.5,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o33",
+          "o01",
+          "o04"
+        ],
+        "categories": [
+          "strong",
+          "weak",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "profile_id": "p05",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o04",
+          "o24",
+          "o33"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p06",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o05",
+          "o18",
+          "o02"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p07",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 3,
+        "strong_relevant": 3,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o17",
+          "o06",
+          "o27"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "strong"
+        ],
+        "relevant": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "profile_id": "p08",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 1,
+        "strong": 0,
+        "strong_relevant": 0,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.5,
+        "strong_precision": null,
+        "ranked": [
+          "o07",
+          "o15",
+          "o11"
+        ],
+        "categories": [
+          "partial",
+          "weak",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "profile_id": "p09",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o28",
+          "o08",
+          "o03"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p10",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o32",
+          "o09",
+          "o14"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p11",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o30",
+          "o10",
+          "o01"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p12",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o20",
+          "o19",
+          "o21"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p13",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o12",
+          "o21",
+          "o25"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p14",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 0,
+        "hits_at_2": 1,
+        "strong": 0,
+        "strong_relevant": 0,
+        "precision_at_1": 0.0,
+        "precision_at_2": 0.5,
+        "strong_precision": null,
+        "ranked": [
+          "o08",
+          "o16",
+          "o23"
+        ],
+        "categories": [
+          "partial",
+          "partial",
+          "partial"
+        ],
+        "relevant": [
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "profile_id": "p15",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o13",
+          "o22",
+          "o03"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p16",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 1,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.5,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o15",
+          "o14",
+          "o29"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "profile_id": "p17",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 1,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.5,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o24",
+          "o04",
+          "o31"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "operations": {
+    "jobs_run": 34,
+    "jobs_completed": 34,
+    "completion_rate": 1.0,
+    "agent_steps": 212,
+    "failed_steps": 9,
+    "failure_rate": 0.04245283018867924,
+    "not_completed": [],
+    "usd": 0.0,
+    "seconds_total": 3533.5,
+    "seconds_per_profile": 207.9,
+    "llm_calls": 522,
+    "tokens_in": 1257251,
+    "tokens_out": 119146,
+    "by_job": {
+      "profile": {
+        "runs": 17,
+        "completed": 17,
+        "seconds_per_run": 106.9,
+        "llm_calls_per_run": 18.6,
+        "tokens_per_run": 39046.2
+      },
+      "matching": {
+        "runs": 17,
+        "completed": 17,
+        "seconds_per_run": 100.9,
+        "llm_calls_per_run": 12.1,
+        "tokens_per_run": 41918.4
+      }
+    },
+    "coordination": {
+      "postings_matched": 51,
+      "agent_steps_per_posting": 3.0,
+      "llm_calls_per_posting": 4.0,
+      "tokens_per_posting": 13972.8,
+      "seconds_per_posting": 33.6
+    },
+    "jobs": [
+      {
+        "profile_id": "p01",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 26,
+        "tokens_in": 46709,
+        "tokens_out": 3917,
+        "seconds": 39.7,
+        "agent_steps": 5,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p01",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 11,
+        "tokens_in": 36151,
+        "tokens_out": 5214,
+        "seconds": 29.3,
+        "agent_steps": 10,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p02",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 19,
+        "tokens_in": 35600,
+        "tokens_out": 3770,
+        "seconds": 28.9,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p02",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 11,
+        "tokens_in": 33171,
+        "tokens_out": 4652,
+        "seconds": 30.6,
+        "agent_steps": 11,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p03",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 22,
+        "tokens_in": 42678,
+        "tokens_out": 4789,
+        "seconds": 35.0,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p03",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 10,
+        "tokens_in": 32159,
+        "tokens_out": 5168,
+        "seconds": 21.0,
+        "agent_steps": 10,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p04",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 14,
+        "tokens_in": 24911,
+        "tokens_out": 1684,
+        "seconds": 15.8,
+        "agent_steps": 3,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p04",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 9,
+        "tokens_in": 26988,
+        "tokens_out": 4202,
+        "seconds": 20.3,
+        "agent_steps": 9,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p05",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 20,
+        "tokens_in": 35423,
+        "tokens_out": 3282,
+        "seconds": 20.2,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p05",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 11,
+        "tokens_in": 35572,
+        "tokens_out": 4805,
+        "seconds": 17.2,
+        "agent_steps": 10,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p06",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 19,
+        "tokens_in": 34784,
+        "tokens_out": 3383,
+        "seconds": 20.1,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p06",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 10,
+        "tokens_in": 30262,
+        "tokens_out": 3887,
+        "seconds": 13.9,
+        "agent_steps": 9,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p07",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 22,
+        "tokens_in": 40396,
+        "tokens_out": 4360,
+        "seconds": 25.0,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p07",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 8,
+        "tokens_in": 28756,
+        "tokens_out": 3905,
+        "seconds": 17.0,
+        "agent_steps": 8,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p08",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 12,
+        "tokens_in": 22755,
+        "tokens_out": 2035,
+        "seconds": 13.2,
+        "agent_steps": 3,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p08",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 10,
+        "tokens_in": 26970,
+        "tokens_out": 2958,
+        "seconds": 128.2,
+        "agent_steps": 10,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p09",
+        "job": "profile",
+        "status": "partial",
+        "llm_calls": 33,
+        "tokens_in": 58718,
+        "tokens_out": 4806,
+        "seconds": 459.1,
+        "agent_steps": 3,
+        "failed_steps": 1,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p09",
+        "job": "matching",
+        "status": "partial",
+        "llm_calls": 18,
+        "tokens_in": 61496,
+        "tokens_out": 4959,
+        "seconds": 247.9,
+        "agent_steps": 7,
+        "failed_steps": 2,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p10",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 7,
+        "tokens_in": 15671,
+        "tokens_out": 1452,
+        "seconds": 67.7,
+        "agent_steps": 2,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p10",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 12,
+        "tokens_in": 37581,
+        "tokens_out": 1846,
+        "seconds": 85.2,
+        "agent_steps": 7,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p11",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 18,
+        "tokens_in": 33391,
+        "tokens_out": 2334,
+        "seconds": 108.1,
+        "agent_steps": 3,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p11",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 8,
+        "tokens_in": 22842,
+        "tokens_out": 1715,
+        "seconds": 85.1,
+        "agent_steps": 8,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p12",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 16,
+        "tokens_in": 28947,
+        "tokens_out": 2735,
+        "seconds": 127.8,
+        "agent_steps": 3,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p12",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 8,
+        "tokens_in": 24006,
+        "tokens_out": 1940,
+        "seconds": 104.4,
+        "agent_steps": 8,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p13",
+        "job": "profile",
+        "status": "partial",
+        "llm_calls": 27,
+        "tokens_in": 65291,
+        "tokens_out": 6701,
+        "seconds": 334.5,
+        "agent_steps": 3,
+        "failed_steps": 1,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p13",
+        "job": "matching",
+        "status": "partial",
+        "llm_calls": 15,
+        "tokens_in": 45704,
+        "tokens_out": 3588,
+        "seconds": 200.4,
+        "agent_steps": 9,
+        "failed_steps": 1,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p14",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 7,
+        "tokens_in": 15228,
+        "tokens_out": 932,
+        "seconds": 47.6,
+        "agent_steps": 2,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p14",
+        "job": "matching",
+        "status": "partial",
+        "llm_calls": 15,
+        "tokens_in": 46928,
+        "tokens_out": 2954,
+        "seconds": 143.6,
+        "agent_steps": 10,
+        "failed_steps": 1,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p15",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 22,
+        "tokens_in": 45712,
+        "tokens_out": 4511,
+        "seconds": 217.5,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p15",
+        "job": "matching",
+        "status": "partial",
+        "llm_calls": 22,
+        "tokens_in": 76578,
+        "tokens_out": 7026,
+        "seconds": 347.7,
+        "agent_steps": 9,
+        "failed_steps": 2,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p16",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 12,
+        "tokens_in": 21619,
+        "tokens_out": 1638,
+        "seconds": 75.4,
+        "agent_steps": 3,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p16",
+        "job": "matching",
+        "status": "partial",
+        "llm_calls": 19,
+        "tokens_in": 59859,
+        "tokens_out": 2619,
+        "seconds": 128.5,
+        "agent_steps": 10,
+        "failed_steps": 1,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p17",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 20,
+        "tokens_in": 40055,
+        "tokens_out": 3568,
+        "seconds": 182.1,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p17",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 9,
+        "tokens_in": 24340,
+        "tokens_out": 1811,
+        "seconds": 95.5,
+        "agent_steps": 9,
+        "failed_steps": 0,
+        "postings_matched": 3
+      }
+    ]
+  }
+}
