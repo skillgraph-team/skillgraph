@@ -1,0 +1,24 @@
+# Kept out of the image (Dockerfile): secrets, real people's data, local files, build output.
+.env
+.env.*
+!.env.example
+.git
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+backend/.venv
+backend/storage
+backend/uploads
+# Real participants' CVs and labels (D-013): never in an image.
+backend/eval/data/private
+backend/eval/results
+backend/tests
+frontend/node_modules
+frontend/dist
+spikes
+# docs/ stays out, except the agents' prompts (the agents read them at run time).
+docs/*
+!docs/design
+docs/design/*
+!docs/design/prompts

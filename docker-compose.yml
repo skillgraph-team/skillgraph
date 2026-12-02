@@ -1,4 +1,7 @@
-# Local services for development. Start the database with: docker compose up -d db
+# Local services. Development: start only the database with `docker compose up -d db`.
+# The whole app on this laptop (D-008's backup for demos): `docker compose up --build app`,
+# then open http://localhost:8000. It reads GEMINI_API_KEY from .env and falls back to
+# Ollama running on this machine (D-034).
 # The values below are local-only defaults; override them in .env if you like.
 # They must match DATABASE_URL and TEST_DATABASE_URL in backend/app/config.py.
 
@@ -22,5 +25,26 @@ services:
       timeout: 5s
       retries: 15
 
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside Docker, the database is "db" and this laptop's Ollama is host.docker.internal.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-skillgraph}:${POSTGRES_PASSWORD:-skillgraph}@db:5432/${POSTGRES_DB:-skillgraph}
+      OLLAMA_URL: http://host.docker.internal:11434
+      LLM_MODE: live
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - uploads:/app/backend/storage
+
 volumes:
   pgdata:
+  uploads:

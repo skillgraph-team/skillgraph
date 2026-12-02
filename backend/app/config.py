@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     # Uploaded files (M3.5). Kept outside any folder the web server publishes; the
     # default `backend/storage/` is git-ignored.
     upload_dir: Path = BACKEND_DIR / "storage" / "uploads"
+    # The built website served by the production entry point (app/web.py, M10.1).
+    web_dir: Path = BACKEND_DIR.parent / "frontend" / "dist"
     # Largest CV file accepted, in bytes (default 5 MB).
     cv_max_bytes: int = Field(default=5 * 1024 * 1024, ge=1)
 

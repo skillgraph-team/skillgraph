@@ -1,0 +1,35 @@
+# Render blueprint (M10.1, D-008): one free web service built from the Dockerfile.
+# The database is Neon's free PostgreSQL, not Render's (Render deletes free databases
+# after 30 days). Setup steps: docs/deploy.md. Values marked `sync: false` are typed in
+# Render's dashboard, never written here.
+services:
+  - type: web
+    name: skillgraph
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: LLM_MODE
+        value: live
+      # No room for a local model on the free plan: Gemini only (D-008).
+      - key: LLM_PROVIDERS
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      # gemini-3.8-flash (the default) was overloaded for a whole day on 2026-12-02.
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_RETRIES
+        value: "3"
+      - key: GITHUB_TOKEN
+        sync: false
