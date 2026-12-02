@@ -48,7 +48,7 @@ def test_only_rate_limits_count_and_the_error_still_reaches_the_caller() -> None
         with pytest.raises(ProviderUnavailableError):
             watch.complete(MESSAGES)
     assert watch.complete(MESSAGES).text == "{}"
-    assert watch.rate_limited == 1
+    assert watch.rate_limited == 1 and "rate_limited" in watch.last_limit
     assert (watch.name, watch.model) == ("flaky", "fixture")
 
 

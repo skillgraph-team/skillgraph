@@ -46,6 +46,8 @@ class QuotaWatch:
         self.name = provider.name
         self.model = provider.model
         self.rate_limited = 0
+        self.last_limit = ""
+        """The provider's own text for the last rate limit (which limit: per minute, per day)."""
         self.waited = 0.0
 
     def clock(self) -> float:
@@ -59,10 +61,13 @@ class QuotaWatch:
         except ProviderUnavailableError as error:
             if error.reason == "rate_limited":
                 self.rate_limited += 1
+                self.last_limit = str(error)
             raise
         except AllProvidersUnavailableError as error:  # the app's fallback list (D-034)
-            if any(f.reason == "rate_limited" for f in error.failures):
+            limited = [f for f in error.failures if f.reason == "rate_limited"]
+            if limited:
                 self.rate_limited += 1
+                self.last_limit = str(limited[0])
             raise
 
     def _pace(self) -> None:

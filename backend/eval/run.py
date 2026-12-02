@@ -181,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
         if watch is not None and watch.rate_limited > limited_before:
             print(
                 f"{profile.id}: stopped, {watch.name} is rate limited (quota used up?). "
-                f"{len(done)} profiles kept; run the same command again later to carry on.",
+                f"{len(done)} profiles kept; run the same command again later to carry on. "
+                f"The provider said: {watch.last_limit}",
                 file=sys.stderr,
             )
             return QUOTA_STOPPED
