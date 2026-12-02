@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from app.agents.evidence import EvidenceItem
-from app.agents.matching import MatchSkill
+from app.agents.matching import FinalSkill, MatchSkill
 from app.skills.index import SkillIndex
 from app.skills.posting_finder import find_requirements
 from app.skills.posting_match import MatchResult, ProfileSkill, match_posting, parents_of
@@ -160,10 +160,13 @@ class _Agents:
         )
         used = budget.used
         result = run.result or {}
+        skills_out = result.get("skills") or []
+        assert isinstance(skills_out, list), "the match result's skills are a list"
+        final = [FinalSkill.model_validate(s) for s in skills_out]
         not_matched = [
-            s["skill_id"]
-            for s in result.get("skills", [])
-            if s["importance"] == "required" and s["group"] in ("to_strengthen", "missing")
+            s.skill_id
+            for s in final
+            if s.importance == "required" and s.group in ("to_strengthen", "missing")
         ]
         return {
             "profile_id": label.profile_id,
