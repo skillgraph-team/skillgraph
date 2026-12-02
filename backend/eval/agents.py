@@ -18,6 +18,7 @@ Needs a live model: `LLM_MODE=live` (or `record`) and Ollama or a Gemini key.
 
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.agents.profile import SkillCatalogue, catalogue_from_taxonomy
@@ -51,11 +52,13 @@ class AgentSystem:
     )
     runs: list[JobRun] = field(default_factory=list)
     retry: RetryPolicy | None = None
+    clock: Callable[[], float] = time.monotonic
+    """For the run limits and the time taken (eval/quota.py: without pacing waits)."""
 
     def __call__(self, profile: TestProfile, index: SkillIndex) -> list[SystemSkill]:
         sources, rule_findings = _sources(profile, index)
-        budget = RunBudget(LIMITS)
-        started = time.monotonic()
+        budget = RunBudget(LIMITS, clock=self.clock)
+        started = self.clock()
         run = run_profile_agents(
             sources,
             rule_findings,
@@ -67,7 +70,7 @@ class AgentSystem:
             retry=self.retry,
         )
         self.runs.append(
-            JobRun.of(profile.id, "profile", run.outcome, budget, time.monotonic() - started)
+            JobRun.of(profile.id, "profile", run.outcome, budget, self.clock() - started)
         )
         if run.outcome.status not in GOOD_ENDINGS:
             return []

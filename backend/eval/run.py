@@ -35,6 +35,9 @@ Other options:
   calls failing (eval/faults.py), for the failure-recovery experiment (M9.3). Written as
   `<system>-<N>-faults<RATE %>.*`; `python -m eval.recovery` compares them with the runs
   without failures. `final.md` leaves them out.
+- `--pace SECONDS`: start LLM calls at least this far apart, to stay under a hosted
+  model's per-minute limit (eval/quota.py). The waits are left out of the run limits and
+  the times, and the report says how long they were (`pacing`).
 - `--out`: another folder for the results (tests use it).
 
 Each finished profile is saved as it goes (eval/checkpoint.py): started again with the
@@ -110,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
         "--inject-failures", type=float, metavar="RATE", help="fail this share of LLM calls"
     )
     parser.add_argument("--seed", type=int, default=0, help="which calls fail (with RATE)")
+    parser.add_argument(
+        "--pace", type=float, default=0.0, metavar="SECONDS", help="start LLM calls this far apart"
+    )
     args = parser.parse_args(argv)
 
     profiles = load_profiles(PRIVATE_PROFILES_DIR if args.private else PROFILES_DIR)
@@ -129,7 +135,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No profiles, or profiles without labels: {unlabeled}", file=sys.stderr)
         return 1
 
-    watch = QuotaWatch(make_provider(args.only)) if args.system in USES_LLM else None
+    watch = (
+        QuotaWatch(make_provider(args.only), min_interval=args.pace)
+        if args.system in USES_LLM
+        else None
+    )
     provider: Provider | None = watch
     faulty = None
     if args.inject_failures is not None:
@@ -137,8 +147,9 @@ def main(argv: list[str] | None = None) -> int:
             print("--inject-failures needs a system with agents", file=sys.stderr)
             return 1
         provider = faulty = FaultyProvider(provider, rate=args.inject_failures, seed=args.seed)
-    extract = _extractor(args.system, provider)
-    rank = None if args.private else _ranker(args.system, provider)
+    clock = watch.clock if watch is not None else time.monotonic
+    extract = _extractor(args.system, provider, clock)
+    rank = None if args.private else _ranker(args.system, provider, clock)
     index = SkillIndex.from_csv()
     relevance: dict[str, dict[str, bool]] = {}
     for label in load_relevance():
@@ -200,6 +211,9 @@ def main(argv: list[str] | None = None) -> int:
             "calls": faulty.calls,
             "injected": faulty.injected,
         },
+        "pacing": None
+        if watch is None or not args.pace
+        else {"seconds_between_calls": args.pace, "seconds_waited": round(watch.waited, 1)},
         "extraction": _extraction(scores, language, private=args.private) if scores else None,
         "matching": _matching(rankings, language, relevance) if rankings else None,
         "operations": operations(jobs, details=not args.private),
@@ -215,7 +229,9 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _extractor(system: str, provider: Provider | None) -> Extract | None:
+def _extractor(
+    system: str, provider: Provider | None, clock: Callable[[], float]
+) -> Extract | None:
     if system == "single":
         return None
     if system == "baseline":
@@ -231,7 +247,7 @@ def _extractor(system: str, provider: Provider | None) -> Extract | None:
     from eval.agents import AgentSystem
 
     assert provider is not None
-    agents = AgentSystem(provider, retry=RETRY)
+    agents = AgentSystem(provider, retry=RETRY, clock=clock)
 
     def with_agents(profile: TestProfile, index: SkillIndex) -> tuple[list[SystemSkill], JobRun]:
         skills = agents(profile, index)
@@ -240,14 +256,14 @@ def _extractor(system: str, provider: Provider | None) -> Extract | None:
     return with_agents
 
 
-def _ranker(system: str, provider: Provider | None) -> Rank | None:
+def _ranker(system: str, provider: Provider | None, clock: Callable[[], float]) -> Rank | None:
     if system == "agents":
         return None
     if system == "baseline":
         return RulesRanking()
     assert provider is not None
     ranking = SingleRanking if system == "single" else MultiRanking
-    return ranking(provider, retry=RETRY)
+    return ranking(provider, retry=RETRY, clock=clock)
 
 
 def _extraction(

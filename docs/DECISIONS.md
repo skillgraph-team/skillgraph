@@ -2151,13 +2151,20 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** the three runs of B and C and the failure-recovery runs use `--only gemini` (the app's first provider, D-034). The one full run of C made with qwen2.5:7b on Ollama is kept in `eval/results/ollama/runs/`, out of `final.md`.
 - **Why:** Rasen's call (2026-12-02): on a 6 GB laptop GPU, qwen2.5:7b took about 6 minutes per profile for C, and B's long prompts sit near its 15-minute limit, so 3 runs of each would take about a day of the PC. Every run in `final.md` must use the same model, or the means and spreads compare models, not systems.
 - **Where:** `backend/eval/results/runs/` (Gemini), `backend/eval/results/ollama/runs/multi-1.*` (qwen2.5:7b).
-- **Watch out:** the free tier's daily quota may not cover a whole run in one day (C's Ollama run made 563 LLM calls); T-304 lets a run carry on the next day.
+- **Model:** `gemini-3.5-flash-lite`, set in the run script (`GEMINI_MODEL`), not in the app's settings. On 2026-12-02 Google answered `gemini-3.8-flash` (the app's default), `gemini-3.7-flash` and `gemini-flash-latest` with 503 "high demand" on every try; `gemini-3.5-flash-lite` is the model Google names for new keys and answered at once. A fixed version, not a `-latest` alias, so it can't change between runs.
+- **Watch out:** the free tier's daily quota may not cover a whole run in one day (C's Ollama run made 563 LLM calls); T-304 lets a run carry on the next day. The app itself still defaults to `gemini-3.8-flash`, then Ollama (D-034): if the eval shows `-lite` is good enough, switching the app's default is a one-line change in `app/config.py` and `.env.example`.
 
 #### T-304 · A used-up quota stops the run instead of scoring as agent failures
 - **What:** `QuotaWatch` (eval/quota.py) wraps the provider and counts rate-limit errors (`429`, after the HTTP layer's own retries). If a profile hit one, `eval.run` doesn't save that profile, prints how many it kept, and exits with code 2. The same command started later carries on from the checkpoint.
 - **Why:** a quota is a limit of the account, not of the system being measured. Without this, every call after the quota ran out would fail and score as missed, and the failure rate would measure the free tier.
 - **Where:** `backend/eval/quota.py`, `main` in `backend/eval/run.py`, `backend/tests/eval/test_quota.py`.
 - **Watch out:** only `rate_limited` counts. Timeouts and server errors are real failures and stay in the results. The agents still see the error (and retry), so the profile is thrown away whole rather than half-measured.
+
+#### T-305 · Paced LLM calls, with the waits left out of the times and run limits
+- **What:** `eval.run --pace SECONDS` starts LLM calls at least that far apart (`QuotaWatch`, eval/quota.py). The run script uses `--pace 5`. The agents' run budgets and the jobs' timers use `QuotaWatch.clock()`, the time without those waits; the report's `pacing` says how long they were.
+- **Why:** the first Gemini run stopped after 2 minutes on Gemini's per-minute limit: C's agents send calls in quick bursts. Leaving the waits in would push B's long jobs over its 15-minute limit and add a "time" C pays for more than B, so the time and overhead numbers would measure the free tier.
+- **Where:** `backend/eval/quota.py`, `--pace` in `backend/eval/run.py`, the `clock` of `AgentSystem` (`eval/agents.py`) and of `SingleRanking`/`MultiRanking` (`eval/ranking.py`), `backend/tests/eval/test_quota.py`.
+- **Watch out:** 5 s is a guess at the free tier's per-minute limit; if runs still pause on it, raise it. The HTTP layer's own waits after a 429 aren't taken out of the clock (rare with pacing). The orchestrator's retry waits are part of the system and stay in.
 
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 

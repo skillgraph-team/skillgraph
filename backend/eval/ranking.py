@@ -25,6 +25,7 @@ stops on a limit gives no ranking: its profile scores as all missed.
 
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 
@@ -149,9 +150,15 @@ class RulesRanking:
 
 
 class _AgentRanking:
-    def __init__(self, provider: Provider, retry: RetryPolicy | None = None) -> None:
+    def __init__(
+        self,
+        provider: Provider,
+        retry: RetryPolicy | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self.provider = provider
         self.retry = retry
+        self.clock = clock  # the run limits and time taken (eval/quota.py)
         self.inputs = _Inputs()
 
 
@@ -160,8 +167,8 @@ class MultiRanking(_AgentRanking):
 
     def __call__(self, profile: TestProfile) -> Ranking:
         skills, candidates = self.inputs.of(profile)
-        budget = RunBudget(LIMITS)
-        started = time.monotonic()
+        budget = RunBudget(LIMITS, clock=self.clock)
+        started = self.clock()
         run = find_internships(
             skills,
             candidates,
@@ -175,7 +182,7 @@ class MultiRanking(_AgentRanking):
         )
         matched = len(run.report.matches) if run.report else 0
         job = JobRun.of(
-            profile.id, "matching", run.outcome, budget, time.monotonic() - started, matched
+            profile.id, "matching", run.outcome, budget, self.clock() - started, matched
         )
         return self.inputs.ranking(profile, run.report, job)
 
@@ -185,8 +192,8 @@ class SingleRanking(_AgentRanking):
 
     def __call__(self, profile: TestProfile) -> Ranking:
         skills, candidates = self.inputs.of(profile)
-        budget = RunBudget(LIMITS)
-        started = time.monotonic()
+        budget = RunBudget(LIMITS, clock=self.clock)
+        started = self.clock()
         run = find_internships_single(
             skills,
             candidates,
@@ -200,6 +207,6 @@ class SingleRanking(_AgentRanking):
         )
         matched = len(run.report.matches) if run.report else 0
         job = JobRun.of(
-            profile.id, "matching", run.outcome, budget, time.monotonic() - started, matched
+            profile.id, "matching", run.outcome, budget, self.clock() - started, matched
         )
         return self.inputs.ranking(profile, run.report, job)

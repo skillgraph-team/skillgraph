@@ -63,6 +63,62 @@ def test_a_rate_limit_inside_the_fallback_list_counts_too() -> None:
     assert watch.rate_limited == 1
 
 
+class FakeTime:
+    def __init__(self) -> None:
+        self.now = 100.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+def test_pacing_spaces_calls_and_its_waits_leave_the_clock() -> None:
+    fake = FakeTime()
+    watch = QuotaWatch(Flaky({}), min_interval=4.0, now=fake, sleep=fake.sleep)
+    watch.complete(MESSAGES)  # the first call doesn't wait
+    fake.now += 1.0  # the agent works for 1 s
+    watch.complete(MESSAGES)  # waits 3 s
+    fake.now += 10.0
+    watch.complete(MESSAGES)  # already 10 s apart: no wait
+    assert watch.waited == 3.0
+    assert fake.now == 114.0
+    assert watch.clock() == 111.0  # the clock the run limits and timings use
+
+
+def test_without_pacing_nothing_waits() -> None:
+    fake = FakeTime()
+    watch = QuotaWatch(Flaky({}), now=fake, sleep=fake.sleep)
+    for _ in range(3):
+        watch.complete(MESSAGES)
+    assert watch.waited == 0.0 and watch.clock() == fake.now
+
+
+def test_a_paced_run_records_the_pause_and_keeps_it_out_of_the_times(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("eval.run.RETRY", NO_WAIT)
+    monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedAgents("en"))
+    fake = FakeTime()
+    sleeps: list[float] = []
+
+    def sleep(seconds: float) -> None:  # pacing without waiting: only the clock moves
+        sleeps.append(seconds)
+        fake.sleep(seconds)
+
+    monkeypatch.setattr("eval.quota.time.monotonic", fake)
+    monkeypatch.setattr("eval.quota.time.sleep", sleep)
+    args = ["--system", "multi", "--profiles", "p01", "--out", str(tmp_path), "--pace", "60"]
+    assert main(args) == 0
+    data = json.loads((tmp_path / "multi-subset.json").read_text(encoding="utf-8"))
+    assert data["pacing"]["seconds_between_calls"] == 60.0
+    assert len(sleeps) > 3 and data["pacing"]["seconds_waited"] == pytest.approx(sum(sleeps))
+    # a minute per call went by on the clock, but not in the jobs' times
+    assert fake.now - 100.0 >= 60 * len(sleeps)
+    assert data["operations"]["seconds_total"] == 0.0
+
+
 class QuotaAfter:
     """The recorded agents, until call `n`; from then on, every call is rate limited."""
 
