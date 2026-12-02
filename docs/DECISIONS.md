@@ -2147,6 +2147,18 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/eval/ranking.py`.
 - **Watch out:** System C's Opportunity Agent reads all 3–4 candidates (its limit is 5), so in the evaluation C reads before choosing for every profile.
 
+#### T-303 · The M9.2/M9.3 runs use Gemini; Ollama's one run is kept as a reference
+- **What:** the three runs of B and C and the failure-recovery runs use `--only gemini` (the app's first provider, D-034). The one full run of C made with qwen2.5:7b on Ollama is kept in `eval/results/ollama/runs/`, out of `final.md`.
+- **Why:** Rasen's call (2026-12-02): on a 6 GB laptop GPU, qwen2.5:7b took about 6 minutes per profile for C, and B's long prompts sit near its 15-minute limit, so 3 runs of each would take about a day of the PC. Every run in `final.md` must use the same model, or the means and spreads compare models, not systems.
+- **Where:** `backend/eval/results/runs/` (Gemini), `backend/eval/results/ollama/runs/multi-1.*` (qwen2.5:7b).
+- **Watch out:** the free tier's daily quota may not cover a whole run in one day (C's Ollama run made 563 LLM calls); T-304 lets a run carry on the next day.
+
+#### T-304 · A used-up quota stops the run instead of scoring as agent failures
+- **What:** `QuotaWatch` (eval/quota.py) wraps the provider and counts rate-limit errors (`429`, after the HTTP layer's own retries). If a profile hit one, `eval.run` doesn't save that profile, prints how many it kept, and exits with code 2. The same command started later carries on from the checkpoint.
+- **Why:** a quota is a limit of the account, not of the system being measured. Without this, every call after the quota ran out would fail and score as missed, and the failure rate would measure the free tier.
+- **Where:** `backend/eval/quota.py`, `main` in `backend/eval/run.py`, `backend/tests/eval/test_quota.py`.
+- **Watch out:** only `rate_limited` counts. Timeouts and server errors are real failures and stay in the results. The agents still see the error (and retry), so the profile is thrown away whole rather than half-measured.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

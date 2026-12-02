@@ -38,7 +38,9 @@ Other options:
 - `--out`: another folder for the results (tests use it).
 
 Each finished profile is saved as it goes (eval/checkpoint.py): started again with the
-same options, an interrupted run carries on where it stopped.
+same options, an interrupted run carries on where it stopped. If the hosted model's
+quota runs out mid-run, the run stops with exit code 2 and keeps only the profiles
+finished before it (eval/quota.py): a quota is an account limit, not an agent failure.
 
 A run that fails or stops scores as all missed (no skills, or no ranking), and is
 counted in the operations part. Money is $0: both models used are free (D-034).
@@ -63,6 +65,7 @@ from eval.jobs import JobRun, operations
 from eval.labels import LABELS_DIR, PRIVATE_LABELS_DIR, load_labels
 from eval.opportunities import load_relevance
 from eval.profiles import PRIVATE_PROFILES_DIR, PROFILES_DIR, TestProfile, load_profiles
+from eval.quota import QuotaWatch
 from eval.ranking import MultiRanking, Ranking, RulesRanking, SingleRanking
 from eval.scoring import (
     ProfileRanking,
@@ -78,6 +81,8 @@ from eval.tables import markdown
 RESULTS_DIR = Path(__file__).parent / "results"
 SYSTEMS = ("agents", "baseline", "multi", "single")
 USES_LLM = ("agents", "multi", "single")
+QUOTA_STOPPED = 2
+"""Exit code when the model's quota ran out (eval/quota.py): run again later."""
 RETRY: RetryPolicy | None = None
 """The agents' steps' retry policy (None: the app's, 3 attempts). Tests remove the waits."""
 
@@ -124,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No profiles, or profiles without labels: {unlabeled}", file=sys.stderr)
         return 1
 
-    provider = make_provider(args.only) if args.system in USES_LLM else None
+    watch = QuotaWatch(make_provider(args.only)) if args.system in USES_LLM else None
+    provider: Provider | None = watch
     faulty = None
     if args.inject_failures is not None:
         if provider is None:
@@ -150,6 +156,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         score = ranking = None
         jobs_now: list[JobRun] = []
+        limited_before = watch.rate_limited if watch is not None else 0
         if extract is not None:
             skills, job = extract(profile, index)
             score = score_profile(labels[profile.id], skills)
@@ -160,6 +167,13 @@ def main(argv: list[str] | None = None) -> int:
                 profile.id, ranked.posting_ids, ranked.categories, relevance[profile.id]
             )
             jobs_now.append(ranked.job)
+        if watch is not None and watch.rate_limited > limited_before:
+            print(
+                f"{profile.id}: stopped, {watch.name} is rate limited (quota used up?). "
+                f"{len(done)} profiles kept; run the same command again later to carry on.",
+                file=sys.stderr,
+            )
+            return QUOTA_STOPPED
         done[profile.id] = checkpoint.ProfileDone(profile.id, score, ranking, jobs_now)
         checkpoint.save(partial, done[profile.id])
         if provider is not None:  # agents' runs take minutes: show progress
