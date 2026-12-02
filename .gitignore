@@ -34,3 +34,6 @@ Thumbs.db
 
 # claude code personal settings (shared settings.json is committed)
 .claude/settings.local.json
+
+# Evaluation runs in progress (eval/checkpoint.py, M9.2)
+backend/eval/results/runs/*.partial.jsonl
