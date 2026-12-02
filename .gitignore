@@ -37,3 +37,4 @@ Thumbs.db
 
 # Evaluation runs in progress (eval/checkpoint.py, M9.2)
 backend/eval/results/runs/*.partial.jsonl
+.neon

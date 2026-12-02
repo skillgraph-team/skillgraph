@@ -2203,6 +2203,12 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `render.yaml`; setup steps in `docs/deploy.md`.
 - **Watch out:** use Neon's **direct** connection string with `postgresql+psycopg://` (a pooled one can break psycopg's prepared statements). The app's Gemini key should be in its own Google project, so evaluation runs don't use up the demo's 500 daily requests.
 
+#### T-310 · The Neon project is linked with Neon's CLI; the app keeps psycopg and the direct connection
+- **What:** `neon init` (Neon CLI 9.12) linked the repo to project `orange-smoke-31123103`, branch `production`: `neon.ts` (Postgres only, the starter branch policy: new non-default branches expire after 7 days), a root `package.json` with `@neon/config` and `@neon/env` (needed by `neon.ts`), and `.neon` (the link, git-ignored). `neon deploy --no-env-pull` applied it (no changes needed). The app's code is unchanged: SQLAlchemy with psycopg 3 and `pool_pre_ping=True` (already in `app/db/session.py`), which is what Neon's SQLAlchemy guide recommends; Neon's serverless JavaScript driver doesn't apply to a Python server.
+- **Why:** `--no-env-pull` because the CLI writes `DATABASE_URL` into `.env` when it exists, which would point local development and the evaluation at the online database. The direct connection (not `-pooler`), though Neon suggests pooled by default: one process with at most ~15 connections, migrations on every start (Neon advises direct for those), and pooled transaction mode can break psycopg's prepared statements.
+- **Where:** `neon.ts`, `package.json`, `package-lock.json`, `.gitignore`, `.dockerignore` (keeps them and the root `node_modules` out of the image); `docs/deploy.md` step 1.
+- **Watch out:** checked on 2026-12-02 by running the production image against Neon: migrations from empty, 245 skills, 33 postings and 342 requirements loaded; sign-up, login, CV upload and reading it back, postings, a website page, and account deletion all worked, and a direct query of Neon showed the rows. The test account was deleted afterwards (0 users). Neon's agent skills weren't installed: they need Node.js 22.20+, the machine has 22.11.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

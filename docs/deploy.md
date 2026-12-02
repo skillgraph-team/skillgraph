@@ -18,10 +18,16 @@ postings, then starts the server, so a new deploy needs no manual step.
 
 ## First setup (Rasen, once, about 20 minutes)
 
-1. **Database (Neon).** Sign up at neon.tech, create a project (region: Europe), and copy
-   its connection string. Use the **direct** one, not the "pooled" one (its host has no
-   `-pooler`). Change its start from `postgresql://` to `postgresql+psycopg://`, keep the rest
-   (including `?sslmode=require`).
+1. **Database (Neon).** Done on 2026-12-02: project `orange-smoke-31123103`, branch
+   `production`, linked to this repo by `neon init` (`neon.ts`: Postgres only; the root
+   `package.json` holds the Neon CLI's config packages). Get its **direct** connection string
+   (not the pooled one, whose host has `-pooler`) with
+   `neon connection-string production`, or Neon's **Connect** button with pooling off.
+   Change its start from `postgresql://` to `postgresql+psycopg://`, keep the rest
+   (`?sslmode=require&channel_binding=require`). Never run `neon env pull` in the repo: it
+   would write Neon's `DATABASE_URL` into `.env`, and local development would use the
+   online database. To try the image against Neon locally, put the string in `.env.neon`
+   (git-ignored) and `docker run --env-file .env.neon -e APP_ENV=prod -e SECRET_KEY=… -p 8000:8000 skillgraph`.
 2. **Gemini key for the app.** In Google AI Studio, create a key in a **new Google project**
    (for example "skillgraph-demo"). The quota is per project: evaluation runs on the other
    key then can't use up the demo's requests.

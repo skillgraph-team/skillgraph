@@ -14,7 +14,12 @@ backend/uploads
 backend/eval/data/private
 backend/eval/results
 backend/tests
+node_modules
 frontend/node_modules
+.neon
+neon.ts
+package.json
+package-lock.json
 frontend/dist
 spikes
 # docs/ stays out, except the agents' prompts (the agents read them at run time).
