@@ -1469,6 +1469,43 @@ A version others can use, real feedback, documentation and the final presentatio
 **Done when**
 - [ ] The final rehearsal fits the time limit
 
+### M10.7 · Visual design system
+`area:frontend` `size:M` `depends:M8.4`
+
+**Goal:** A small, written design system (colours, type, spacing, layout frame, and the shared buttons, form fields, cards, tables, badges, messages and navigation), so every screen can look like one product.
+
+**Why:** The screens still use the browser's default look (plain inputs, grey buttons). Examiners, demo viewers and feedback users judge the product partly by how it looks, and an unpolished interface makes good results seem less trustworthy. Do it before the demo (M10.3) and the feedback round (M10.4).
+
+**Read first:** `docs/design/localization.md` (right-to-left, logical properties); `frontend/src/index.css`; M9.5's accessibility findings in `docs/qa/`.
+
+**Tasks**
+- [ ] Choose how to style: plain CSS with design tokens (custom properties) or a UI/CSS library (a new dependency): 2 options + trade-offs, $0, recorded in DECISIONS
+- [ ] Tokens: colour palette (with status colours for claimed / demonstrated / assessed / unverified), type scale with fonts that cover Latin and Arabic, spacing, radii, shadows; contrast passes WCAG AA
+- [ ] Shared components: page frame and navigation, buttons (main, secondary, danger), form fields with labels, help and errors, cards, tables, badges, alerts, empty and loading states, progress
+- [ ] A style guide page (development only) that shows every component in en, fr and ar, right-to-left included
+- [ ] CSS logical properties only, so Arabic mirrors by itself; visible keyboard focus on everything
+
+**Done when**
+- [ ] The style guide page shows every component in all three languages, and contrast checks pass
+
+### M10.8 · Apply the design to every screen
+`area:frontend` `size:M` `depends:M10.7`
+
+**Goal:** Every screen uses the design system from M10.7: log in, sign up, dashboard, profile (education, experience, projects), sources, skills and one skill, opportunities and one match, report, a run, and the status page.
+
+**Why:** A design system only helps once the screens use it. One pass over all of them keeps the product consistent.
+
+**Read first:** the style guide page (M10.7); `docs/qa/09-accessibility.md`.
+
+**Tasks**
+- [ ] Restyle each screen with the shared components; remove one-off styles
+- [ ] Forms: clear grouping, required fields marked, errors next to the field; the education form says where a diploma will be added later (M12.2, D-033)
+- [ ] Check every screen in en, fr and ar (right-to-left), at phone and desktop width, keyboard only
+- [ ] Before and after screenshots of each screen in the issue
+
+**Done when**
+- [ ] No screen keeps the browser's default look; `docs/qa/09-accessibility.md` passes on every screen in all three languages
+
 ---
 
 ## M11 · Practical assessments
