@@ -2209,6 +2209,12 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `neon.ts`, `package.json`, `package-lock.json`, `.gitignore`, `.dockerignore` (keeps them and the root `node_modules` out of the image); `docs/deploy.md` step 1.
 - **Watch out:** checked on 2026-12-02 by running the production image against Neon: migrations from empty, 245 skills, 33 postings and 342 requirements loaded; sign-up, login, CV upload and reading it back, postings, a website page, and account deletion all worked, and a direct query of Neon showed the rows. The test account was deleted afterwards (0 users). Neon's agent skills weren't installed: they need Node.js 22.20+, the machine has 22.11.
 
+#### T-311 · When every provider rests for under a minute, the call waits instead of failing
+- **What:** `FallbackProvider` (app/llm/fallback.py): before asking anyone, if every provider is resting (T-306) and the shortest rest ends within `SHORT_WAIT_SECONDS` (60 s), it sleeps until then and asks again. A longer rest (a used-up daily quota) still fails at once; while any provider can be asked, nothing waits.
+- **Why:** found on the live Render site (2026-12-02): with Gemini as the only provider, one per-minute 429 made Gemini rest, and the Evidence Agent's next attempts failed in 1–2 ms each, so the whole profile run failed (`llm_unavailable` after 11 calls). Before T-306, those calls would have waited in the HTTP layer. T-306 was written with Ollama behind Gemini in mind.
+- **Where:** `backend/app/llm/fallback.py`; tests in `backend/tests/llm/test_llm_fallback.py`.
+- **Watch out:** a call can now take up to a minute longer when Gemini is the only provider. The agents' run time limits (5 minutes per job) still apply.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

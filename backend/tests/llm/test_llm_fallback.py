@@ -172,3 +172,54 @@ def test_when_every_provider_is_resting_the_error_says_so() -> None:
         fallback.complete(ASK)  # not asked: resting
     assert len(only.requests) == 1
     assert caught.value.failures[0].reason == "rate_limited"
+
+
+class SleepingClock(Clock):
+    def __init__(self) -> None:
+        super().__init__()
+        self.slept: list[float] = []
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.now += seconds
+
+
+def test_when_every_provider_rests_for_a_short_while_the_call_waits_instead_of_failing() -> None:
+    # Gemini alone (the cloud, D-008): a per-minute limit must not fail the run.
+    clock = SleepingClock()
+    only = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "rate_limited", retry_after=40.0), '{"ok": true}'],
+        name="gemini",
+    )
+    fallback = FallbackProvider([only], now=clock, sleep=clock.sleep)
+    with pytest.raises(AllProvidersUnavailableError):
+        fallback.complete(ASK)
+    clock.now = 10.0
+
+    assert fallback.complete(ASK).provider == "gemini"
+    assert clock.slept == [30.0]
+
+
+def test_a_long_rest_still_fails_at_once() -> None:
+    clock = SleepingClock()
+    only = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "rate_limited", retry_after=60_000.0)], name="gemini"
+    )
+    fallback = FallbackProvider([only], now=clock, sleep=clock.sleep)
+    with pytest.raises(AllProvidersUnavailableError):
+        fallback.complete(ASK)
+    with pytest.raises(AllProvidersUnavailableError):
+        fallback.complete(ASK)  # the daily quota: no point waiting hours
+    assert clock.slept == [] and len(only.requests) == 1
+
+
+def test_no_wait_while_another_provider_can_answer() -> None:
+    clock = SleepingClock()
+    first = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "rate_limited", retry_after=40.0)], name="gemini"
+    )
+    second = ScriptedProvider(['{"ok": 1}', '{"ok": 2}'], name="ollama")
+    fallback = FallbackProvider([first, second], now=clock, sleep=clock.sleep)
+    assert fallback.complete(ASK).provider == "ollama"
+    assert fallback.complete(ASK).provider == "ollama"
+    assert clock.slept == []
