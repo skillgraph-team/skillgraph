@@ -6,8 +6,8 @@ Reads `eval/results/runs/<system>-<N>.json` (written by `python -m eval.run --sy
 <system> --run N`), leaving out quick subsets (`-subset`), real profiles (`-private`) and
 runs with injected failures (`-faults`, M9.3), and writes `eval/results/final.md` and
 `final.json`: for each system and each number, the **mean over its runs and the spread**
-(standard deviation and lowest–highest), for skills found, matching, operations and coordination overhead. The quality numbers
-are also given per CV language.
+(standard deviation and lowest–highest), for skills found, matching, operations and
+coordination overhead. The quality numbers are also given per CV language.
 
 Spread: the sample standard deviation (`statistics.stdev`, 0 with one run). A number a
 run couldn't give (strong precision with nothing called strong, failure rate without
