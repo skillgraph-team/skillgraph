@@ -29,7 +29,12 @@ Other options:
   `<system>-private.*`, with totals only (no per-profile details), so the files hold
   scores and nothing from a real person and can be committed. No matching: the real
   profiles have no relevance labels.
+- `--run N`: one of several runs of the same system (M9.2): written to
+  `<out>/runs/<system>-<N>.*`; `python -m eval.summary` turns every run into `final.md`.
 - `--out`: another folder for the results (tests use it).
+
+Each finished profile is saved as it goes (eval/checkpoint.py): started again with the
+same options, an interrupted run carries on where it stopped.
 
 A run that fails or stops scores as all missed (no skills, or no ranking), and is
 counted in the operations part. Money is $0: both models used are free (D-034).
@@ -40,11 +45,13 @@ import json
 import sys
 import time
 from collections.abc import Callable, Mapping
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from app.llm.types import Provider
 from app.skills.index import SkillIndex
+from eval import checkpoint
 from eval.baseline import run_baseline
 from eval.jobs import JobRun, operations
 from eval.labels import LABELS_DIR, PRIVATE_LABELS_DIR, load_labels
@@ -85,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profiles", help="only these profile ids, comma-separated")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)
     parser.add_argument("--only", choices=["gemini", "ollama"], help="agents: one provider")
+    parser.add_argument("--run", type=int, help="run number: results go to <out>/runs/")
     args = parser.parse_args(argv)
 
     profiles = load_profiles(PRIVATE_PROFILES_DIR if args.private else PROFILES_DIR)
@@ -112,29 +120,41 @@ def main(argv: list[str] | None = None) -> int:
     for label in load_relevance():
         relevance.setdefault(label.profile_id, {})[label.posting_id] = label.relevant
 
-    scores: list[ProfileScore] = []
-    rankings: list[ProfileRanking] = []
-    jobs: list[JobRun] = []
+    out = args.out / "runs" if args.run is not None else args.out
+    name = args.system + (f"-{args.run}" if args.run is not None else "")
+    name += ("-private" if args.private else "") + ("-subset" if args.profiles else "")
+    partial = out / f"{name}.partial.jsonl"
+    done = checkpoint.load(partial)
     for profile in profiles:
+        if profile.id in done:
+            continue
+        score = ranking = None
+        jobs_now: list[JobRun] = []
         if extract is not None:
             skills, job = extract(profile, index)
-            scores.append(score_profile(labels[profile.id], skills))
-            jobs.append(job)
+            score = score_profile(labels[profile.id], skills)
+            jobs_now.append(job)
         if rank is not None:
-            ranking = rank(profile)
-            rankings.append(
-                score_ranking(
-                    profile.id, ranking.posting_ids, ranking.categories, relevance[profile.id]
-                )
+            ranked = rank(profile)
+            ranking = score_ranking(
+                profile.id, ranked.posting_ids, ranked.categories, relevance[profile.id]
             )
-            jobs.append(ranking.job)
+            jobs_now.append(ranked.job)
+        done[profile.id] = checkpoint.ProfileDone(profile.id, score, ranking, jobs_now)
+        checkpoint.save(partial, done[profile.id])
         if provider is not None:  # agents' runs take minutes: show progress
-            mine = [f"{j.job} {j.status}" for j in jobs if j.profile_id == profile.id]
-            print(f"{profile.id}: {', '.join(mine)}", flush=True)
+            print(f"{profile.id}: {', '.join(f'{j.job} {j.status}' for j in jobs_now)}", flush=True)
+
+    ordered = [done[p.id] for p in profiles]
+    scores: list[ProfileScore] = [d.score for d in ordered if d.score is not None]
+    rankings: list[ProfileRanking] = [d.ranking for d in ordered if d.ranking is not None]
+    jobs: list[JobRun] = [j for d in ordered for j in d.jobs]
 
     language = {p.id: p.language for p in profiles}
     report: dict[str, Any] = {
         "system": args.system,
+        "run": args.run,
+        "date": date.today().isoformat(),
         "profiles_scored": len(profiles),
         "private": args.private,
         "models": _models(args.only) if provider is not None else "rules (no LLM)",
@@ -143,13 +163,13 @@ def main(argv: list[str] | None = None) -> int:
         "operations": operations(jobs, details=not args.private),
     }
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    name = args.system + ("-private" if args.private else "") + ("-subset" if args.profiles else "")
-    (args.out / f"{name}.json").write_text(
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    (args.out / f"{name}.md").write_text(markdown(report, name), encoding="utf-8")
-    print(_headline(name, report) + f" -> {args.out / name}.md")
+    (out / f"{name}.md").write_text(markdown(report, name), encoding="utf-8")
+    partial.unlink(missing_ok=True)
+    print(_headline(name, report) + f" -> {out / name}.md")
     return 0
 
 
