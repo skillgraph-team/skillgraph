@@ -15,7 +15,7 @@ Two kinds of entry:
 | D-005 | Which free LLM (hosted free tier vs local) | Decided | M2.1 |
 | D-006 | Evidence model: types, statuses, confidence | Decided (contract) | M2.3 |
 | D-007 | Agent message envelope | Decided (contract) | M2.5 |
-| D-008 | Hosting for the demo | Open | M10.1 |
+| D-008 | Hosting for the demo: free cloud (Render + Neon), local Docker Compose as backup | Decided | M10.1 |
 | D-009 | GitHub: public username only vs OAuth | Decided | M3.6 |
 | D-010 | How work is split and claimed | Decided | — |
 | D-011 | Which tools people use | Decided | — |
@@ -107,7 +107,17 @@ Two kinds of entry:
 - **Fields:** task_id, parent_task_id, sender, recipient, task, context, expected_schema, status, result | error, attempt, language, created_at, updated_at (as in SPEC).
 
 ### D-008 · Hosting
-- **Status:** Open — decided in M10.1. Options: a free hosting tier (verify current limits then) vs a reproducible local demo (Docker Compose).
+- **Status:** Decided (Rasen, 2026-12-02, in M10.1).
+- **Rasen's rule:** "if the 500 gemini calls are enough during a presentation and a demo then we put it on a free cloud (I don't care about having clients right now); if it's not enough then local + tunnel."
+- **The check:** one full walkthrough (build the profile, then find internships) takes about 30–40 LLM calls (measured in M9.2: 18.6 for the profile job, 14.5 for matching). Gemini's free tier allows 500 requests per model per day, so about 12 walkthroughs a day: enough for a presentation, its rehearsals and a demo. Rule met: **free cloud.**
+- **Choice:** one **Render** free web service running the app from a Dockerfile (the built website and the API from the same address, so the login cookie works, D-015), and a **Neon** free PostgreSQL database (Render's free one is deleted after 30 days; Neon's doesn't expire). The same Dockerfile, in a **Docker Compose** file, runs the whole app on any laptop with one command: the backup for the presentation, with the Ollama fallback.
+- **Options considered:** local only, or local plus a Cloudflare Tunnel link (full app with the Ollama fallback, but the laptop must stay on); an Oracle Always Free server (2 ARM cores, 12 GB since Oracle's 2026 cut; sign-ups often refused, and we'd run the server ourselves).
+- **Consequences:**
+  - **No local-model fallback in the cloud** (512 MB of memory): when Gemini is out of requests or overloaded, agent runs there fail with "the AI service is unavailable". The hosted app uses `gemini-3.5-flash-lite`: `gemini-3.8-flash` (the default) answered 503 "high demand" all of 2026-12-02. On presentation day, present from the cloud with the laptop's Compose version ready.
+  - **The quota is per Google project and model:** evaluation runs with the same key use up the demo's requests. Give the hosted app its own key from a separate Google project, or run no evaluation on demo days.
+  - Render's free service sleeps after 15 minutes without visits; the first visit then takes about a minute. Open it a few minutes before a demo. It has 512 MB and a tenth of a CPU: fine for an app whose heavy work is the remote LLM.
+  - Uploaded CV files don't survive a restart (no free disk). Nothing reads them after upload (the text is in the database), so only the copy of the file is lost.
+  - An agent run in progress dies if the service restarts or goes to sleep (D-035: runs live in the API process); it's marked `interrupted`, and the user starts it again.
 
 ### D-009 · GitHub integration
 - **Status:** Decided in M3.6 (2026-11-26), recommendation taken under Rasen's standing instruction (autonomous mode); Rasen can overturn it.
