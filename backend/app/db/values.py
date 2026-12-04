@@ -16,7 +16,8 @@ Language = Literal["en", "fr", "ar"]
 SourceLanguage = Literal["en", "fr", "ar", "other"]
 """Detected language of a CV, repo text, quote or posting. Code counts as `other`."""
 
-SourceKind = Literal["cv", "github_repo", "certificate", "manual_project"]
+SourceKind = Literal["cv", "github_repo", "certificate", "manual_project", "manual_experience"]
+"""`manual_experience`: an experience entry typed into the profile (M4.11, D-033)."""
 
 EvidenceType = Literal[
     "cv_skills_list",

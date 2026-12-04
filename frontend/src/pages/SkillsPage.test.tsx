@@ -263,6 +263,28 @@ describe("the skills screen", () => {
   });
 });
 
+describe("typed experience (M4.11)", () => {
+  it("labels evidence typed into the profile as your experience, not the CV's", async () => {
+    open([
+      skill("redis", {
+        names: { en: "Redis", fr: "Redis", ar: "Redis" },
+        evidence: [
+          evidence("e1", {
+            type: "cv_experience",
+            quote: "Built a cache with Redis.",
+            location: { typed: true, experience_id: "x-1", field: "description", line: 1 },
+            reason_code: "concrete_work",
+          }),
+          evidence("e2", { type: "cv_experience", quote: "Used Redis at Acme." }),
+        ],
+      }),
+    ]);
+    const redis = await openSkill("Redis");
+    expect(redis.getByText(new RegExp(en.evidence.type.typed_experience))).toBeTruthy();
+    expect(redis.getByText(new RegExp(en.evidence.type.cv_experience))).toBeTruthy();
+  });
+});
+
 describe("the agents on the skills screen (M6.5)", () => {
   const AGENT_SKILL = skill("ci-cd", {
     names: { en: "CI/CD", fr: "CI/CD", ar: "CI/CD" },

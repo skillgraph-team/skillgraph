@@ -38,6 +38,7 @@ from app.db.models import Evidence, Profile, Skill, Source, User, UserSkill, Use
 from app.db.values import Confidence, EvidenceType, Judgement, SourceLanguage, Status
 from app.services.cv_evidence import save_cv_evidence
 from app.services.evidence_records import FoundEvidence
+from app.services.experience_evidence import save_experience_evidence
 from app.services.project_evidence import save_project_evidence
 from app.services.repo_evidence import save_repo_evidence
 from app.skills.index import load_index
@@ -159,6 +160,8 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
             found += save_cv_evidence(session, source, index)
         elif source.kind == "manual_project":
             found += save_project_evidence(session, source, index)
+        elif source.kind == "manual_experience":
+            found += save_experience_evidence(session, source, index)
         elif source.kind == "github_repo":
             found += save_repo_evidence(
                 session, source, index, github_username=username, today=today

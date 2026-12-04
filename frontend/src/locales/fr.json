@@ -338,7 +338,8 @@
       "repo_readme": "README du dépôt",
       "manual_project": "Votre projet",
       "user_added": "Ajoutée par vous",
-      "assessment": "Évaluation"
+      "assessment": "Évaluation",
+      "typed_experience": "Votre expérience"
     },
     "reason": {
       "concrete_work": "Décrit un travail concret réalisé avec cette compétence.",

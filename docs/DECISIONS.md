@@ -2289,6 +2289,14 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `scripts/demo_cvs.py`, `docs/demo/`.
 - **Watch out:** rehearsed through the API on 2026-12-04 (rules path: the results in the script's table). Still to do by a person: the full rehearsal on the live site with the AI agents, and the screen video.
 
+### M4.11 · Typed experience as evidence
+
+#### T-322 · Typed experience is a `manual_experience` source, like typed projects
+- **What:** Rasen's choice (2026-12-04, "mirror projects"): `SourceKind` gains `manual_experience`; `sources.experience_id` (FK `experience.id`, unique, ON DELETE CASCADE) with a check that it's set exactly for that kind; migration `eff4b6682553` (autogenerate missed the two CHECK constraints, written by hand; its downgrade deletes typed-experience sources first). `app/skills/experience_finder.py` finds skills in the role and each description sentence as `cv_experience` findings located `{"typed": true, "experience_id", "field", "line"}`; `app/services/experience_evidence.py` saves them; `app/services/manual_experience.py` keeps the source in sync on add, edit and delete and rebuilds the skills (the experience endpoints use it). The AI-agent build passes its rule findings to the Evidence Agents, like a repo's.
+- **Why:** D-033: an internship's description is often the only evidence of work done for an employer, and the same words already count on a CV. Same evidence type, so the rules, the agents and the Matching Agent's strength order treat it exactly like CV experience.
+- **Where:** the files above, `backend/app/db/values.py`, `backend/app/db/models/sources.py`, `_find_evidence` in `backend/app/services/skill_profile.py`, `_Inputs` in `backend/app/services/build_profile_workflow.py`, `backend/app/api/experience.py`; the "Your experience" label in `frontend/src/components/SkillCard.tsx` and the locales; tests in `backend/tests/api/test_experience_evidence.py`, `backend/tests/services/test_build_profile_workflow.py`, `frontend/src/pages/SkillsPage.test.tsx`.
+- **Watch out:** without the `_Inputs` branch, an AI-agent rebuild dropped every skill only typed experience backed (the new workflow test caught it). Typed experience isn't sent to the Profile Agent, so the agents can't find skills in it that the rules miss; only the rules' findings are judged.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

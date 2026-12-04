@@ -338,7 +338,8 @@
       "repo_readme": "ملف README للمستودع",
       "manual_project": "مشروعك",
       "user_added": "أضفتها بنفسك",
-      "assessment": "تقييم"
+      "assessment": "تقييم",
+      "typed_experience": "خبرتك"
     },
     "reason": {
       "concrete_work": "يصف عملًا ملموسًا أُنجز بهذه المهارة.",

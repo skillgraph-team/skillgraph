@@ -13,7 +13,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type ErrorKey, errorKey } from "../api/errors";
-import { correctSkill, type Skill, type SkillCorrection } from "../api/skills";
+import { correctSkill, type Evidence, type Skill, type SkillCorrection } from "../api/skills";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
 import en from "../locales/en.json";
 
@@ -97,7 +97,7 @@ export function SkillCard({ skill, onChanged }: Props) {
                   {item.quote}
                 </q>
                 <div className="dates">
-                  {t(`evidence.type.${item.type}`)} ·{" "}
+                  {t(evidenceTypeKey(item))} ·{" "}
                   {t(`evidence.judgement.${item.judgement}`)}
                 </div>
                 <div>{t(reasonKey(item.reason_code))}</div>
@@ -153,4 +153,13 @@ export function SkillCard({ skill, onChanged }: Props) {
       )}
     </li>
   );
+}
+
+/** The label of a piece of evidence's type. Typed experience (M4.11) has the CV
+ * experience type, but its location says it was typed in the app: "Your experience". */
+function evidenceTypeKey(item: Evidence) {
+  if (item.type === "cv_experience" && item.location["typed"] === true) {
+    return "evidence.type.typed_experience" as const;
+  }
+  return `evidence.type.${item.type}` as const;
 }

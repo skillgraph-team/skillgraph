@@ -338,7 +338,8 @@
       "repo_readme": "Repository README",
       "manual_project": "Your project",
       "user_added": "Added by you",
-      "assessment": "Assessment"
+      "assessment": "Assessment",
+      "typed_experience": "Your experience"
     },
     "reason": {
       "concrete_work": "Describes concrete work done with this skill.",

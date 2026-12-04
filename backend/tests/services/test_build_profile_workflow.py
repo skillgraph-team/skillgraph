@@ -199,6 +199,35 @@ def test_a_test_user_gets_a_saved_profile_built_by_the_agents(
     assert agents == {"profile", "evidence"}
 
 
+def test_a_typed_experience_entry_is_judged_by_the_agents_like_cv_experience(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    """M4.11: the rules find its skills, the Evidence Agents judge them; the location
+    still says it was typed in the app."""
+    from app.services.manual_experience import add_experience
+
+    entry = add_experience(
+        db_session,
+        student,
+        {"organization": "Acme", "role": "Intern", "description": "Built a cache with Redis."},
+    )
+    db_session.flush()
+
+    run_id = build(runs, student, RecordedLLM())
+
+    assert run_log.get_run(db_session, student, run_id).status == "succeeded"
+    redis = skills(db_session, student)["redis"]
+    assert (redis.status, redis.confidence) == ("demonstrated", "medium")
+    link = db_session.scalars(
+        select(UserSkillEvidence).where(UserSkillEvidence.user_skill_id == redis.id)
+    ).one()
+    evidence = db_session.get(Evidence, link.evidence_id)
+    assert evidence is not None and evidence.type == "cv_experience"
+    assert evidence.location["typed"] is True
+    assert evidence.location["experience_id"] == str(entry.id)
+    assert link.explanation is not None  # judged by an Evidence Agent, not the rules
+
+
 def test_building_again_keeps_the_corrections_and_reports_no_changes(
     db_session: Session, student: User, runs: BackgroundRuns
 ) -> None:

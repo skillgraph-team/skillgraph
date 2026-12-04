@@ -26,6 +26,7 @@ class Source(Base):
     - `text`: the plain text we read, in its original language: a CV's text (M3.5) or a
       repo's README (M3.6). Skill extraction (M4, M6) reads this, not the file.
     - `manual_project_id`: set exactly when `kind` is `manual_project`.
+    - `experience_id`: set exactly when `kind` is `manual_experience` (M4.11, D-033).
     """
 
     __tablename__ = "sources"
@@ -35,6 +36,10 @@ class Source(Base):
         CheckConstraint(
             "(kind = 'manual_project') = (manual_project_id IS NOT NULL)",
             name="manual_project_id_iff_kind",
+        ),
+        CheckConstraint(
+            "(kind = 'manual_experience') = (experience_id IS NOT NULL)",
+            name="experience_id_iff_kind",
         ),
     )
 
@@ -48,6 +53,9 @@ class Source(Base):
     text: Mapped[str | None] = mapped_column(Text)
     manual_project_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("manual_projects.id", ondelete="CASCADE"), unique=True
+    )
+    experience_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("experience.id", ondelete="CASCADE"), unique=True
     )
     created_at: Mapped[created_at]
 

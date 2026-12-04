@@ -7,6 +7,9 @@ PUT    /profile/experience/{entry_id}  → 200 the entry, every field replaced
 DELETE /profile/experience/{entry_id}  → 204
 
 Only the caller's own entries: any other id answers 404 `not_found`.
+
+Each entry is also an evidence source, like a CV's experience section (M4.11, D-033):
+adding, editing or deleting one rebuilds the skills (app/services/manual_experience.py).
 """
 
 import uuid
@@ -19,7 +22,7 @@ from app.api._fields import DateRange, EntryIn, OptionalLongText, OptionalShortT
 from app.api.current_user import CurrentUser
 from app.db.models import Experience
 from app.db.session import DbSession
-from app.services import profiles
+from app.services import manual_experience, profiles
 
 router = APIRouter(prefix="/profile/experience", tags=["profile"])
 
@@ -54,7 +57,7 @@ def list_experience(user: CurrentUser, session: DbSession) -> list[ExperienceOut
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def add_experience(body: ExperienceIn, user: CurrentUser, session: DbSession) -> ExperienceOut:
-    entry = profiles.add_entry(session, user, Experience, body.model_dump())
+    entry = manual_experience.add_experience(session, user, body.model_dump())
     session.commit()
     return ExperienceOut.model_validate(entry)
 
@@ -64,7 +67,7 @@ def replace_experience(
     entry_id: uuid.UUID, body: ExperienceIn, user: CurrentUser, session: DbSession
 ) -> ExperienceOut:
     try:
-        entry = profiles.replace_entry(session, user, Experience, entry_id, body.model_dump())
+        entry = manual_experience.replace_experience(session, user, entry_id, body.model_dump())
     except profiles.EntryNotFoundError:
         raise _not_found() from None
     session.commit()
@@ -74,7 +77,7 @@ def replace_experience(
 @router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_experience(entry_id: uuid.UUID, user: CurrentUser, session: DbSession) -> None:
     try:
-        profiles.delete_entry(session, user, Experience, entry_id)
+        manual_experience.delete_experience(session, user, entry_id)
     except profiles.EntryNotFoundError:
         raise _not_found() from None
     session.commit()
