@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-04, after M10.8 (the design on every screen), M10.7 and M10.1 (online version)._
+_Last updated: 2026-12-04, after M10.2 (login limits), M10.8 (the design on every screen), M10.7 and M10.1 (online version)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -45,6 +45,8 @@ Everything except the status page (section 7) needs an account. If you aren't lo
 4. Click **Sign up**. You're logged in right away. Your account gets the language the page is in.
 
 **Logging in:** enter your email and password and click **Log in**. If you tried to open a page before logging in, you're taken back to it.
+
+After **5 wrong passwords in 15 minutes** for one email (or 30 failed logins from one connection), SkillGraph says "Too many failed attempts. Wait 15 minutes, then try again." and refuses logins for that email until then, even with the right password. This slows down anyone trying to guess passwords.
 
 **Logging out:** click **Log out** at the top of the page.
 

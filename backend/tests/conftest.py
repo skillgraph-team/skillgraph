@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
+from app.auth.rate_limit import get_login_limiter
 from app.config import get_settings
 from app.db.session import get_session
 from app.main import app
@@ -56,6 +57,14 @@ def db_session(test_engine: Engine) -> Iterator[Session]:
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture(autouse=True)
+def fresh_login_limiter() -> Iterator[None]:
+    """Failed logins counted in one test never block another (M10.2)."""
+    get_login_limiter.cache_clear()
+    yield
+    get_login_limiter.cache_clear()
 
 
 @pytest.fixture

@@ -121,6 +121,72 @@ def test_unknown_email_gets_the_same_answer_as_a_wrong_password(client: TestClie
     assert error_code(response) == "invalid_credentials"
 
 
+# --- too many failed logins (M10.2) ------------------------------------------
+
+
+def wrong_login(client: TestClient, email: str):  # type: ignore[no-untyped-def]
+    return client.post("/auth/login", json={"email": email, "password": "not the password"})
+
+
+def test_five_wrong_passwords_block_that_email_even_with_the_right_one(
+    client: TestClient,
+) -> None:
+    sign_up(client, email="guessed@example.com")
+    client.cookies.clear()
+    for _ in range(5):
+        assert wrong_login(client, "guessed@example.com").status_code == 401
+
+    response = client.post(
+        "/auth/login", json={"email": "guessed@example.com", "password": PASSWORD}
+    )
+
+    assert response.status_code == 429
+    assert error_code(response) == "too_many_attempts"
+    assert 0 < int(response.headers["retry-after"]) <= 15 * 60
+    assert COOKIE_NAME not in client.cookies
+
+
+def test_the_block_is_per_email(client: TestClient) -> None:
+    sign_up(client, email="other@example.com")
+    client.cookies.clear()
+    for _ in range(5):
+        wrong_login(client, "target@example.com")
+
+    response = client.post("/auth/login", json={"email": "other@example.com", "password": PASSWORD})
+
+    assert response.status_code == 200
+
+
+def test_an_unknown_email_is_blocked_the_same_way(client: TestClient) -> None:
+    """Otherwise the limit would tell which emails have an account."""
+    for _ in range(5):
+        assert wrong_login(client, "nobody@example.com").status_code == 401
+    assert wrong_login(client, "nobody@example.com").status_code == 429
+
+
+def test_a_successful_login_clears_the_count(client: TestClient) -> None:
+    sign_up(client, email="forgetful@example.com")
+    client.cookies.clear()
+    for _ in range(4):
+        wrong_login(client, "forgetful@example.com")
+    ok = client.post("/auth/login", json={"email": "forgetful@example.com", "password": PASSWORD})
+    assert ok.status_code == 200
+    client.cookies.clear()
+
+    for _ in range(4):
+        assert wrong_login(client, "forgetful@example.com").status_code == 401
+
+
+def test_many_failures_from_one_address_block_it_for_every_email(client: TestClient) -> None:
+    for n in range(30):
+        wrong_login(client, f"spray{n}@example.com")
+
+    response = wrong_login(client, "fresh@example.com")
+
+    assert response.status_code == 429
+    assert error_code(response) == "too_many_attempts"
+
+
 # --- the current-user check --------------------------------------------------
 
 

@@ -54,7 +54,8 @@
     "github_error": "Something went wrong while reading GitHub.",
     "backend_unreachable": "SkillGraph can't be reached right now. Try again in a moment.",
     "invalid_input": "Some of what was entered isn't valid.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "too_many_attempts": "Too many failed attempts. Wait 15 minutes, then try again."
   },
   "auth": {
     "checking": "Checking your login…",

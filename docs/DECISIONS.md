@@ -2268,6 +2268,19 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `docs/qa/screenshots/m10.8/`.
 - **Watch out:** the language of a logged-in screenshot follows the account's saved language, not the browser's (USER_GUIDE §2). Not checked by this: a screen reader and Lighthouse scores (`docs/qa/09-accessibility.md`), which need a person.
 
+### M10.2 · Privacy and security check
+
+#### T-319 · Failed logins are limited in memory, per email and per address
+- **What:** `FailureLimiter` (app/auth/rate_limit.py) counts failures per key in a sliding window, with a lock. `POST /auth/login` checks two keys before checking the password: the email (5 failures in 15 minutes) and the client address (30). Over either, it answers 429 `too_many_attempts` with `Retry-After` (seconds until the oldest failure leaves the window), even for the right password. A wrong password, or an unknown email, counts against both; a success clears the email's count. Limits are settings (`LOGIN_MAX_FAILURES`, `LOGIN_MAX_FAILURES_PER_ADDRESS`, `LOGIN_WINDOW_SECONDS`).
+- **Why:** the demo is public, and without a limit a password can be guessed as fast as the server answers. Per email stops guessing one account; per address stops trying one password on many. An unknown email is limited the same way, so the limit doesn't reveal which emails have an account. In memory and no new library, because the API is one process (D-035).
+- **Where:** `backend/app/auth/rate_limit.py`, `login` in `backend/app/api/auth.py`, settings in `backend/app/config.py` and `.env.example`, `errors.too_many_attempts` in the three locale files; tests in `backend/tests/auth/test_rate_limit.py` and `backend/tests/api/test_auth.py`; `tests/conftest.py` resets the limiter for every test.
+- **Watch out:** a restart forgets the counts (fine for slowing guesses). The address is right only behind a proxy that sets `X-Forwarded-For` with uvicorn's `--proxy-headers` (docker/start.sh does); several students on one school network share an address, hence the higher limit of 30. Signing up, changing the password and deleting the account aren't limited (the last two need a login already).
+
+#### T-320 · Dependency audit: pip-audit and npm audit, run as one-off tools
+- **What:** `uvx pip-audit` on `uv export --no-dev` (114 backend packages) and `npm audit` (frontend, root): no known vulnerabilities in anything shipped. One critical advisory in a development tool (`cross-spawn` 7.0.6 under ESLint, argument injection on Windows) was fixed by `npm audit fix` (7.1.2, lock file only).
+- **Why:** the M10.2 checklist; tools run with `uvx` / `npm` add nothing to the project.
+- **Where:** `frontend/package-lock.json`. Re-run before each deploy: `cd backend && uv export --frozen --no-dev --no-hashes --format requirements-txt > /tmp/r.txt && uvx pip-audit -r /tmp/r.txt`, and `cd frontend && npm audit`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

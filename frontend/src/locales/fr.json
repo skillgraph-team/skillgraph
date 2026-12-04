@@ -54,7 +54,8 @@
     "github_error": "Un problème est survenu pendant la lecture de GitHub.",
     "backend_unreachable": "SkillGraph est injoignable pour le moment. Réessayez dans un instant.",
     "invalid_input": "Certaines informations saisies ne sont pas valides.",
-    "unknown": "Un problème est survenu. Réessayez."
+    "unknown": "Un problème est survenu. Réessayez.",
+    "too_many_attempts": "Trop de tentatives échouées. Attendez 15 minutes, puis réessayez."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

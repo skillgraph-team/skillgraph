@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     # Login (D-015): a signed token in an HttpOnly cookie.
     secret_key: str = Field(default=_DEV_SECRET_KEY, min_length=32)
     login_lifetime_hours: int = Field(default=24, ge=1)
+    # Failed logins (M10.2, app/auth/rate_limit.py): an email is refused after this many
+    # failures in the window, a client address after the second number.
+    login_max_failures: int = Field(default=5, ge=1)
+    login_max_failures_per_address: int = Field(default=30, ge=1)
+    login_window_seconds: int = Field(default=15 * 60, ge=1)
     # True when the site is served over HTTPS (production): the browser then only sends
     # the login cookie over HTTPS. False for http://localhost.
     cookie_secure: bool = False

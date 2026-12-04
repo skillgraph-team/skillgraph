@@ -8,9 +8,11 @@ POST /auth/password {current_password, new_password}     → 204 (needs a login,
                     the user stays logged in
 
 Errors: 409 `email_taken`, 401 `invalid_credentials` (same for unknown email and wrong
-password), 403 `wrong_password` (wrong current password when changing it; a 403, not a
-401, so the frontend doesn't take it for "logged out"), 422 for invalid input (FastAPI's
-standard validation answer).
+password), 429 `too_many_attempts` with `Retry-After` (5 failed logins for that email, or
+30 from that address, in 15 minutes: app/auth/rate_limit.py; an unknown email counts the
+same, so the limit can't tell which emails have an account), 403 `wrong_password`
+(wrong current password when changing it; a 403, not a 401, so the frontend doesn't take
+it for "logged out"), 422 for invalid input (FastAPI's standard validation answer).
 """
 
 import re
@@ -18,11 +20,12 @@ import uuid
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.api.current_user import CurrentUser
 from app.auth.cookies import clear_login_cookie, set_login_cookie
+from app.auth.rate_limit import get_login_limiter
 from app.auth.tokens import create_token
 from app.config import get_settings
 from app.db.models import User
@@ -110,13 +113,26 @@ def signup(body: SignUpRequest, session: DbSession, response: Response) -> UserO
 
 
 @router.post("/login")
-def login(body: LogInRequest, session: DbSession, response: Response) -> UserOut:
+def login(body: LogInRequest, session: DbSession, request: Request, response: Response) -> UserOut:
+    limiter = get_login_limiter()
+    email = f"email:{body.email}"
+    # Behind Render's proxy, uvicorn's --proxy-headers makes this the visitor's address.
+    address = f"address:{request.client.host if request.client else 'unknown'}"
+    wait = limiter.wait(email, address)
+    if wait is not None:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={"code": "too_many_attempts"},
+            headers={"Retry-After": str(max(1, round(wait)))},
+        )
     try:
         user = log_in(session, email=body.email, password=body.password)
     except InvalidCredentialsError:
+        limiter.fail(email, address)
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED, detail={"code": "invalid_credentials"}
         ) from None
+    limiter.succeed(email)
     return _log_in_response(response, user)
 
 
