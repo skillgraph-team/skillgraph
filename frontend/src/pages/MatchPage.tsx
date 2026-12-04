@@ -180,11 +180,11 @@ export function MatchPage() {
         <Link to="/matches">{t("matches.back")}</Link>
       </p>
       {failure && (
-        <p className="form-error" role="alert">
+        <p className="alert alert-error" role="alert">
           {t(failure)}
         </p>
       )}
-      {!match && !failure && <p role="status">{t("matches.loading")}</p>}
+      {!match && !failure && <p className="loading" role="status">{t("matches.loading")}</p>}
       {match && o && (
         <>
           <h1>
@@ -229,7 +229,7 @@ export function MatchPage() {
             )}
           </p>
 
-          <section className="entry-section" aria-labelledby="match-why">
+          <section className="card entry-section" aria-labelledby="match-why">
             <h2 id="match-why">{t("matches.why")}</h2>
             {match.explained_by === "agent" ? (
               <div lang={match.language} dir="auto">
@@ -262,7 +262,7 @@ export function MatchPage() {
             return (
               <section
                 key={group}
-                className="entry-section"
+                className="card entry-section"
                 aria-labelledby={`group-${group}`}
               >
                 <h2 id={`group-${group}`}>{title}</h2>
@@ -281,7 +281,7 @@ export function MatchPage() {
           })}
 
           <div className="buttons">
-            <button type="button" onClick={() => void askAgents()}>
+            <button className="primary" type="button" onClick={() => void askAgents()}>
               {t("matches.ask_agents")}
             </button>
           </div>

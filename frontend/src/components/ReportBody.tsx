@@ -45,15 +45,15 @@ function SkillsSection() {
 
   const shown = (skills ?? []).filter((s) => !s.hidden && !s.disputed);
   return (
-    <section className="entry-section" aria-labelledby="report-skills">
+    <section className="card entry-section" aria-labelledby="report-skills">
       <h2 id="report-skills">{t("report.skills.title")}</h2>
       {failure && (
         <p className="form-error" role="alert">
           {t(failure)}
         </p>
       )}
-      {!skills && !failure && <p role="status">{t("report.skills.loading")}</p>}
-      {skills && shown.length === 0 && <p>{t("report.skills.empty")}</p>}
+      {!skills && !failure && <p className="loading" role="status">{t("report.skills.loading")}</p>}
+      {skills && shown.length === 0 && <p className="empty-state">{t("report.skills.empty")}</p>}
       {STATUS_ORDER.map((status) => {
         const group = shown.filter((s) => s.status === status);
         if (group.length === 0) return null;
@@ -180,14 +180,14 @@ export function ReportBody({ report }: { report: Report }) {
   return (
     <>
       <SkillsSection />
-      <section className="entry-section" aria-labelledby="report-matches">
+      <section className="card entry-section" aria-labelledby="report-matches">
         <h2 id="report-matches">{t("report.matches.title")}</h2>
         <p className="dates">
           {t("report.matches.considered", {
             count: report.postings_considered,
           })}
         </p>
-        {report.matches.length === 0 && <p>{t("report.matches.empty")}</p>}
+        {report.matches.length === 0 && <p className="empty-state">{t("report.matches.empty")}</p>}
         {report.matches.map((match) => (
           <MatchBlock
             key={match.opportunity.id}

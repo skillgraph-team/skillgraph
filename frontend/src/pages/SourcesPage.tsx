@@ -30,22 +30,22 @@ export function SourcesPage() {
   return (
     <main className="profile-page">
       <h1>{t("sources.title")}</h1>
-      <section className="entry-section" aria-labelledby="section-cv">
+      <section className="card entry-section" aria-labelledby="section-cv">
         <h2 id="section-cv">{t("sources.cv.title")}</h2>
         <CvUpload onUploaded={reload} />
       </section>
-      <section className="entry-section" aria-labelledby="section-github">
+      <section className="card entry-section" aria-labelledby="section-github">
         <h2 id="section-github">{t("sources.github.title")}</h2>
         <GitHubConnect onChanged={reload} />
       </section>
-      <section className="entry-section" aria-labelledby="section-list">
+      <section className="card entry-section" aria-labelledby="section-list">
         <h2 id="section-list">{t("sources.list.title")}</h2>
         {failure && (
-          <p className="form-error" role="alert">
+          <p className="alert alert-error" role="alert">
             {t(failure)}
           </p>
         )}
-        {!sources && !failure && <p role="status">{t("sources.list.loading")}</p>}
+        {!sources && !failure && <p className="loading" role="status">{t("sources.list.loading")}</p>}
         {sources && (
           <SourceList
             sources={sources}

@@ -81,13 +81,13 @@ export function SkillsPage() {
       <h1>{t("skills.title")}</h1>
       <p>{t("skills.intro")}</p>
       <div className="buttons">
-        <button type="button" disabled={building} onClick={build}>
+        <button className="primary" type="button" disabled={building} onClick={build}>
           {t("skills.build")}
         </button>
         <button type="button" onClick={() => void buildWithAgents()}>
           {t("skills.rebuild_agents")}
         </button>
-        {building && <span role="status">{t("skills.building")}</span>}
+        {building && <span className="loading" role="status">{t("skills.building")}</span>}
       </div>
       <p className="dates">{t("skills.agents_intro")}</p>
       {builtBy && (
@@ -104,16 +104,16 @@ export function SkillsPage() {
         </p>
       )}
       {failure && (
-        <p className="form-error" role="alert">
+        <p className="alert alert-error" role="alert">
           {t(failure)}
         </p>
       )}
-      {!skills && !failure && <p role="status">{t("skills.loading")}</p>}
-      {skills && skills.length === 0 && <p>{t("skills.empty")}</p>}
+      {!skills && !failure && <p className="loading" role="status">{t("skills.loading")}</p>}
+      {skills && skills.length === 0 && <p className="empty-state">{t("skills.empty")}</p>}
       {groups.map((g) => (
         <section
           key={g.key}
-          className="entry-section"
+          className={`card entry-section skill-group skill-group-${g.key}`}
           aria-labelledby={`group-${g.key}`}
         >
           <h2 id={`group-${g.key}`}>{`${g.title} (${g.items.length})`}</h2>

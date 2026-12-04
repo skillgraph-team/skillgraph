@@ -88,18 +88,18 @@ export function MatchesPage() {
       <h1>{t("matches.title")}</h1>
       <p>{t("matches.intro")}</p>
       <div className="buttons">
-        <button type="button" disabled={matching} onClick={match}>
+        <button className="primary" type="button" disabled={matching} onClick={match}>
           {t("matches.match")}
         </button>
-        {matching && <span role="status">{t("matches.matching")}</span>}
+        {matching && <span className="loading" role="status">{t("matches.matching")}</span>}
       </div>
       {failure && (
-        <p className="form-error" role="alert">
+        <p className="alert alert-error" role="alert">
           {t(failure)}
         </p>
       )}
-      {!matches && !failure && <p role="status">{t("matches.loading")}</p>}
-      {matches && matches.length === 0 && <p>{t("matches.empty")}</p>}
+      {!matches && !failure && <p className="loading" role="status">{t("matches.loading")}</p>}
+      {matches && matches.length === 0 && <p className="empty-state">{t("matches.empty")}</p>}
       {matches && matches.length > 0 && (
         <ul className="entries" aria-label={t("matches.title")}>
           {matches.map((m) => (

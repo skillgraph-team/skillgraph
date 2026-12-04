@@ -73,9 +73,8 @@ export function EntryForm({ spec, entry, onSave, onCancel }: Props) {
     };
     return (
       <div className="field" key={field.name}>
-        <label htmlFor={inputId}>
+        <label htmlFor={inputId} className={field.required ? "required" : undefined}>
           {t(`profile.fields.${field.name}`)}
-          {field.required && <span aria-hidden="true"> *</span>}
         </label>
         {field.type === "long" ? (
           <textarea {...common} dir="auto" rows={4} maxLength={MAX_LENGTH.long} />
@@ -99,13 +98,14 @@ export function EntryForm({ spec, entry, onSave, onCancel }: Props) {
   return (
     <form className="entry-form" noValidate onSubmit={(event) => void submit(event)}>
       {spec.fields.map(input)}
+      {spec.kind === "education" && <p className="hint">{t("profile.education.diploma_hint")}</p>}
       {(formProblem || failure) && (
         <p className="form-error" role="alert">
           {t(formProblem ?? failure ?? "errors.unknown")}
         </p>
       )}
       <div className="buttons">
-        <button type="submit" disabled={sending}>
+        <button className="primary" type="submit" disabled={sending}>
           {t("profile.save")}
         </button>
         <button type="button" onClick={onCancel}>

@@ -85,14 +85,14 @@ export function RunPage() {
     <main className="run-page">
       <h1>{t("runs.title")}</h1>
       {failure && (
-        <p className="form-error" role="alert">
+        <p className="alert alert-error" role="alert">
           {t(failure)}
         </p>
       )}
-      {!run && !failure && <p role="status">{t("runs.loading")}</p>}
+      {!run && !failure && <p className="loading" role="status">{t("runs.loading")}</p>}
       {run && (
         <>
-          <section className="entry-section" aria-labelledby="section-summary">
+          <section className="card entry-section" aria-labelledby="section-summary">
             <h2 id="section-summary">{t("runs.summary.title")}</h2>
             <dl className="run-summary">
               <dt>{t("runs.summary.workflow")}</dt>
@@ -155,7 +155,7 @@ export function RunPage() {
               </Link>
             </p>
           )}
-          <section className="entry-section" aria-labelledby="section-timeline">
+          <section className="card entry-section" aria-labelledby="section-timeline">
             <h2 id="section-timeline">{t("runs.timeline.title")}</h2>
             <RunTimeline entries={run.timeline} language={language} />
           </section>
@@ -172,7 +172,7 @@ function Changes({ changes }: { changes: ProfileChanges }) {
   const nothing =
     !changes.added.length && !changes.removed.length && !changed.length;
   return (
-    <section className="entry-section" aria-labelledby="section-changes">
+    <section className="card entry-section" aria-labelledby="section-changes">
       <h2 id="section-changes">{t("runs.changes.title")}</h2>
       {nothing && <p>{t("runs.changes.none")}</p>}
       {changes.added.length > 0 && (

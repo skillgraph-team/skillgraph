@@ -76,9 +76,9 @@ export function EntrySection({ spec, entries, onChange }: Props) {
   }
 
   return (
-    <section className="entry-section" aria-labelledby={headingId}>
+    <section className="card entry-section" aria-labelledby={headingId}>
       <h2 id={headingId}>{t(`profile.${spec.kind}.title`)}</h2>
-      {entries.length === 0 && editing !== "new" && <p>{t(`profile.${spec.kind}.empty`)}</p>}
+      {entries.length === 0 && editing !== "new" && <p className="empty-state">{t(`profile.${spec.kind}.empty`)}</p>}
       <ul className="entries">
         {entries.map((entry) =>
           editing === entry.id ? (
@@ -90,7 +90,10 @@ export function EntrySection({ spec, entries, onChange }: Props) {
               <div>
                 <strong dir="auto">{text(entry, spec.titleField)}</strong>
                 {text(entry, spec.subtitleField) && (
-                  <span dir="auto"> · {text(entry, spec.subtitleField)}</span>
+                  <>
+                    {" · "}
+                    <span dir="auto">{text(entry, spec.subtitleField)}</span>
+                  </>
                 )}
                 {(entry.start_date || entry.end_date) && (
                   <div className="dates">
@@ -102,7 +105,7 @@ export function EntrySection({ spec, entries, onChange }: Props) {
               {confirming === entry.id ? (
                 <div className="buttons" role="group" aria-label={t("profile.confirm_delete")}>
                   <span>{t("profile.confirm_delete")}</span>
-                  <button type="button" onClick={() => void remove(entry.id)}>
+                  <button className="danger" type="button" onClick={() => void remove(entry.id)}>
                     {t("profile.delete_yes")}
                   </button>
                   <button type="button" onClick={() => setConfirming(null)}>

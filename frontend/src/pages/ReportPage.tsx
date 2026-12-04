@@ -49,7 +49,7 @@ function Progress({ run }: { run: ReportRun }) {
   const { t } = useTranslation();
   const states = phaseStates(run);
   return (
-    <section className="entry-section" aria-labelledby="report-progress">
+    <section className="card entry-section" aria-labelledby="report-progress">
       <h2 id="report-progress">{t("report.progress.title")}</h2>
       <ol className="report-phases">
         {PHASES.map((phase, i) => (
@@ -118,6 +118,7 @@ export function ReportPage() {
   );
   const startButton = (
     <button
+      className="primary"
       type="button"
       onClick={start}
       disabled={starting || running}
@@ -131,12 +132,12 @@ export function ReportPage() {
     <main className="report-page">
       <h1>{t("report.title")}</h1>
       {failure && (
-        <p className="form-error" role="alert">
+        <p className="alert alert-error" role="alert">
           {t(failure)}
         </p>
       )}
       {!view && !never && !failure && (
-        <p role="status">{t("report.loading")}</p>
+        <p className="loading" role="status">{t("report.loading")}</p>
       )}
 
       {never && (
@@ -155,7 +156,7 @@ export function ReportPage() {
 
       {run && (run.status === "failed" || run.status === "stopped") && (
         <>
-          <p className="form-error" role="alert">
+          <p className="alert alert-error" role="alert">
             {t("report.ended", { status: t(`runs.status.${run.status}`) })}{" "}
             {t(codeKey(run.stop_reason ?? run.error?.code ?? "unknown"))}
           </p>

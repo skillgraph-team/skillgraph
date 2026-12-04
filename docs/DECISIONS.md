@@ -2243,6 +2243,31 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `frontend/src/App.tsx`, `frontend/src/pages/StyleGuidePage.tsx` (+ test), `frontend/src/locales/{en,fr,ar}.json`.
 - **Watch out:** the style guide shows token names (`color-primary`…) as code, not translated text. Checked with headless Chrome screenshots in English and Arabic: the Arabic page mirrors fully (menu, badges, table, progress, alert stripes).
 
+### M10.8 · Apply the design to every screen
+
+#### T-315 · One rule per kind of message, applied to every screen
+- **What:** the main action of each form or page is `button.primary` (log in / sign up, save, upload CV, allow GitHub, import, build profile, match, find internships, change password, ask the agents, save note); "Yes, delete" and "Yes, withdraw" are `button.danger`; everything else stays the secondary button. Waiting messages (`*.loading`, matching, building, reading, importing) get `.loading` (a spinner); done messages (saved, password changed, CV added, repositories imported, note saved) are `.alert.alert-success`; a page that fails to load shows `.alert.alert-error` (field errors keep `.form-error`); empty lists are `.empty-state`; each section (`.entry-section`), the login and sign-up form and the name/headline form are `.card`; skill groups carry their status colour on the heading (`.skill-group-<status>`).
+- **Why:** the same kind of thing looks the same everywhere, which is what makes the design system pay off; the rules are mechanical, so a script applied them (66 lines in 20 files) and the diff is easy to check.
+- **Where:** `frontend/src/pages/*.tsx`, `frontend/src/components/*.tsx`, page rules in `frontend/src/index.css`.
+- **Watch out:** a button used as a toggle (`.skill-toggle`) must set its own alignment: the base button centres its content (that's how the skills list came out centred at first; the screenshots caught it).
+
+#### T-316 · Typed text in a line is isolated; separators stay outside
+- **What:** in a profile entry's line, " · " now sits between the title and the `dir="auto"` subtitle, not inside it. A test checks it.
+- **Why:** in the Arabic interface, "Université de Lyon · Licence" showed as "· LicenceUniversité de Lyon": a separator inside an isolated Latin run is drawn at that run's far side.
+- **Where:** `frontend/src/components/EntrySection.tsx`; test in `frontend/src/pages/ProfilePage.test.tsx`.
+- **Watch out:** the same rule for any new line that mixes the interface's text with typed or quoted text: isolate the typed part (`dir="auto"` or `<bdi>`) and keep punctuation outside it.
+
+#### T-317 · The required mark and the diploma hint
+- **What:** the profile forms mark required fields with `label.required` (CSS adds the `*`) instead of a hidden `*` span. The education form shows `profile.education.diploma_hint` (en, fr, ar): a degree counts as evidence once a diploma backs it, coming later (D-033, M12.2).
+- **Why:** one way to mark a required field across the app; and Rasen asked, on seeing the plain Degree field, where documents would go.
+- **Where:** `frontend/src/components/EntryForm.tsx`, `frontend/src/locales/*.json`, tests in `frontend/src/pages/ProfilePage.test.tsx`.
+
+#### T-318 · Screens checked with headless Chrome; screenshots kept in docs/qa
+- **What:** each logged-in screen was captured with headless Chrome driven over its DevTools protocol (a throwaway Node script, outside the repo), with a test account on the local backend, in English and Arabic at 1280 px and in French at phone width (390 px). The Arabic and phone shots are in `docs/qa/screenshots/m10.8/`.
+- **Why:** the slice asks for before/after screenshots; the "before" is the browser's default look (Rasen's screenshot of the education form, 2026-12-02).
+- **Where:** `docs/qa/screenshots/m10.8/`.
+- **Watch out:** the language of a logged-in screenshot follows the account's saved language, not the browser's (USER_GUIDE §2). Not checked by this: a screen reader and Lighthouse scores (`docs/qa/09-accessibility.md`), which need a person.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

@@ -108,7 +108,8 @@
     "education": {
       "title": "Formation",
       "empty": "Aucune formation ajoutée pour l'instant.",
-      "add": "Ajouter une formation"
+      "add": "Ajouter une formation",
+      "diploma_hint": "Une formation compte comme preuve quand un diplôme ou un certificat la confirme. L'envoi de ces documents arrivera dans une prochaine version."
     },
     "experience": {
       "title": "Expérience",

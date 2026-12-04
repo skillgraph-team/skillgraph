@@ -26,7 +26,7 @@ export function RunTimeline({ entries, language }: Props) {
       maximumFractionDigits: 1,
     });
 
-  if (entries.length === 0) return <p>{t("runs.timeline.empty")}</p>;
+  if (entries.length === 0) return <p className="empty-state">{t("runs.timeline.empty")}</p>;
 
   return (
     <table className="run-timeline" aria-labelledby="section-timeline">

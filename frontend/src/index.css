@@ -39,7 +39,33 @@
 }
 
 .entry-section {
-  margin-block: 2rem;
+  margin-block: var(--space-5);
+}
+
+.entry-form.profile-details {
+  background: var(--color-surface);
+}
+
+/* Skills (M10.8): each status group's heading carries its status colour. */
+.skill-group h2 {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--color-border-strong);
+}
+
+.skill-group-assessed h2 {
+  border-inline-start-color: var(--status-assessed);
+}
+
+.skill-group-demonstrated h2 {
+  border-inline-start-color: var(--status-demonstrated);
+}
+
+.skill-group-claimed h2 {
+  border-inline-start-color: var(--status-claimed);
+}
+
+.skill-group-unverified h2 {
+  border-inline-start-color: var(--status-unverified);
 }
 
 .entries {
@@ -51,20 +77,28 @@
 .entry {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.5rem;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
   border-block-end: 1px solid var(--color-border);
 }
 
+.entry:last-child {
+  border-block-end: none;
+}
+
 .dates {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .entry-form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-block: 0.5rem 1rem;
+  gap: var(--space-3);
+  margin-block: var(--space-2) var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius);
 }
 
 .dashboard-grid {
@@ -74,8 +108,8 @@
 }
 
 .card h2 {
-  margin-block: 0.5rem;
-  font-size: 1.125rem;
+  margin-block: 0 var(--space-3);
+  font-size: var(--text-lg);
 }
 
 .run-page {
@@ -115,14 +149,22 @@
 .skill-toggle {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-start;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: var(--space-3);
   inline-size: 100%;
+  min-block-size: auto;
   text-align: start;
+  font-weight: inherit;
+  color: var(--color-text);
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
+}
+
+.skill-toggle strong {
+  color: var(--color-link);
 }
 
 .skill {

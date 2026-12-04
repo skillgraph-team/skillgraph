@@ -62,7 +62,7 @@ export function AuthForm({ mode, onSubmit, children }: Props) {
   }
 
   return (
-    <form className="auth-form" noValidate onSubmit={(event) => void submit(event)}>
+    <form className="card auth-form" noValidate onSubmit={(event) => void submit(event)}>
       <label htmlFor={`${id}-email`}>{t("auth.email")}</label>
       <input
         id={`${id}-email`}
@@ -93,7 +93,7 @@ export function AuthForm({ mode, onSubmit, children }: Props) {
           {t(problem)}
         </p>
       )}
-      <button type="submit" disabled={sending}>
+      <button className="primary" type="submit" disabled={sending}>
         {t(mode === "login" ? "auth.log_in" : "auth.sign_up")}
       </button>
     </form>

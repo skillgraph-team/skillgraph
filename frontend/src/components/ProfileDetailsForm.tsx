@@ -38,7 +38,7 @@ export function ProfileDetailsForm({ profile, onSaved }: Props) {
   }
 
   return (
-    <form className="entry-form" noValidate onSubmit={(event) => void submit(event)}>
+    <form className="card entry-form profile-details" noValidate onSubmit={(event) => void submit(event)}>
       <div className="field">
         <label htmlFor={`${id}-name`}>{t("profile.fields.display_name")}</label>
         <input
@@ -59,14 +59,14 @@ export function ProfileDetailsForm({ profile, onSaved }: Props) {
           onChange={(event) => setHeadline(event.target.value)}
         />
       </div>
-      {result === "saved" && <p role="status">{t("profile.saved")}</p>}
+      {result === "saved" && <p className="alert alert-success" role="status">{t("profile.saved")}</p>}
       {result && result !== "saved" && (
         <p className="form-error" role="alert">
           {t(result)}
         </p>
       )}
       <div className="buttons">
-        <button type="submit" disabled={sending}>
+        <button className="primary" type="submit" disabled={sending}>
           {t("profile.save")}
         </button>
       </div>

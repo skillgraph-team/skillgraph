@@ -34,7 +34,7 @@ export function ProfilePage() {
     return (
       <main>
         <h1>{t("profile.title")}</h1>
-        <p className="form-error" role="alert">
+        <p className="alert alert-error" role="alert">
           {t(failure)}
         </p>
       </main>
@@ -44,7 +44,7 @@ export function ProfilePage() {
     return (
       <main>
         <h1>{t("profile.title")}</h1>
-        <p role="status">{t("profile.loading")}</p>
+        <p className="loading" role="status">{t("profile.loading")}</p>
       </main>
     );
   }
@@ -64,7 +64,7 @@ export function ProfilePage() {
           onChange={setList(spec.kind)}
         />
       ))}
-      <section className="entry-section" aria-labelledby="section-password">
+      <section className="card entry-section" aria-labelledby="section-password">
         <h2 id="section-password">{t("password.title")}</h2>
         <ChangePasswordForm />
       </section>

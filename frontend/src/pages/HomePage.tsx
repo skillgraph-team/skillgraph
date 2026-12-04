@@ -44,12 +44,12 @@ function RecentActivity() {
 
   if (failure) {
     return (
-      <p className="form-error" role="alert">
+      <p className="alert alert-error" role="alert">
         {t(failure)}
       </p>
     );
   }
-  if (!sources) return <p role="status">{t("sources.list.loading")}</p>;
+  if (!sources) return <p className="loading" role="status">{t("sources.list.loading")}</p>;
   if (sources.length === 0) {
     return (
       <p>

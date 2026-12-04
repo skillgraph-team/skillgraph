@@ -139,10 +139,10 @@ export function SkillCard({ skill, onChanged }: Props) {
             />
           </div>
           <div className="buttons">
-            <button type="button" onClick={() => void saveNote()}>
+            <button className="primary" type="button" onClick={() => void saveNote()}>
               {t("skills.save_note")}
             </button>
-            {noteSaved && <span role="status">{t("skills.note_saved")}</span>}
+            {noteSaved && <span className="alert alert-success" role="status">{t("skills.note_saved")}</span>}
           </div>
           {failure && (
             <p className="form-error" role="alert">

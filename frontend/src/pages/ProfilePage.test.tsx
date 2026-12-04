@@ -106,6 +106,40 @@ describe("ProfilePage", () => {
     expect(backend.lists(EMAIL)?.projects[0]?.url).toBe("https://github.com/example/library");
   });
 
+  it("says on the education form that a diploma will make it evidence (D-033)", async () => {
+    await openProfile();
+    click(section(en.profile.education.title), en.profile.education.add);
+    expect(screen.getByText(en.profile.education.diploma_hint)).toBeTruthy();
+
+    click(section(en.profile.projects.title), en.profile.projects.add);
+    expect(screen.getAllByText(en.profile.education.diploma_hint)).toHaveLength(1);
+  });
+
+  it("marks required fields on the label, without changing the field's name", async () => {
+    await openProfile();
+    const list = section(en.profile.education.title);
+    click(list, en.profile.education.add);
+    const school = list.getByLabelText(F.institution) as HTMLInputElement;
+    const degree = list.getByLabelText(F.degree) as HTMLInputElement;
+    expect(school.labels?.[0]?.className).toBe("required");
+    expect(degree.labels?.[0]?.className).toBe("");
+  });
+
+  it("keeps the separator outside the typed text, so mixed directions read in order", async () => {
+    await openProfile();
+    const list = section(en.profile.education.title);
+    click(list, en.profile.education.add);
+    type(list, F.institution, "Université de Lyon");
+    type(list, F.degree, "Licence");
+    click(list, en.profile.save);
+
+    const degree = await list.findByText("Licence");
+    // each typed part is isolated in its own direction; " · " sits between them
+    expect(degree.getAttribute("dir")).toBe("auto");
+    expect(degree.textContent).toBe("Licence");
+    expect(degree.parentElement?.textContent).toContain("Université de Lyon · Licence");
+  });
+
   it("cancelling a delete keeps the entry", async () => {
     await openProfile();
     const list = section(en.profile.projects.title);

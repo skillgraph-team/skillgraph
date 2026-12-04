@@ -92,7 +92,7 @@ export function GitHubConnect({ onChanged }: Props) {
         {t(result)}
       </p>
     ) : (
-      <p role="status">{t("sources.github.imported", { count: result.imported })}</p>
+      <p className="alert alert-success" role="status">{t("sources.github.imported", { count: result.imported })}</p>
     );
 
   if (!consent) return message;
@@ -107,7 +107,7 @@ export function GitHubConnect({ onChanged }: Props) {
         </div>
         {message}
         <div className="buttons">
-          <button type="button" disabled={busy} onClick={() => void allow()}>
+          <button className="primary" type="button" disabled={busy} onClick={() => void allow()}>
             {t("sources.github.consent.allow")}
           </button>
         </div>
@@ -129,16 +129,16 @@ export function GitHubConnect({ onChanged }: Props) {
           onChange={(event) => setUsername(event.target.value)}
         />
       </div>
-      {busy && <p role="status">{t("sources.github.importing")}</p>}
+      {busy && <p className="loading" role="status">{t("sources.github.importing")}</p>}
       {message}
       <div className="buttons">
-        <button type="submit" disabled={busy}>
+        <button className="primary" type="submit" disabled={busy}>
           {t("sources.github.import")}
         </button>
         {confirming ? (
           <span className="buttons" role="group" aria-label={t("sources.github.confirm_withdraw")}>
             <span>{t("sources.github.confirm_withdraw")}</span>
-            <button type="button" onClick={() => void withdraw()}>
+            <button className="danger" type="button" onClick={() => void withdraw()}>
               {t("sources.github.withdraw_yes")}
             </button>
             <button type="button" onClick={() => setConfirming(false)}>

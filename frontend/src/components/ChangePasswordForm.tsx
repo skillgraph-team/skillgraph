@@ -72,14 +72,14 @@ export function ChangePasswordForm() {
           {t("auth.password_hint", { min: PASSWORD_MIN })}
         </p>
       </div>
-      {result === "saved" && <p role="status">{t("password.changed")}</p>}
+      {result === "saved" && <p className="alert alert-success" role="status">{t("password.changed")}</p>}
       {result && result !== "saved" && (
         <p className="form-error" role="alert">
           {t(result)}
         </p>
       )}
       <div className="buttons">
-        <button type="submit" disabled={sending}>
+        <button className="primary" type="submit" disabled={sending}>
           {t("password.change")}
         </button>
       </div>

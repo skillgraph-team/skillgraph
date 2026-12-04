@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-04, after M10.7 (the visual design) and M10.1 (online version)._
+_Last updated: 2026-12-04, after M10.8 (the design on every screen), M10.7 and M10.1 (online version)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -74,8 +74,9 @@ Click **Profile** at the top of the page.
 
 - **Name and headline:** fill them in and click **Save**. A headline is one line about you, such as "Computer science student looking for a data internship".
 - **Education, Experience, Projects:** click **Add education** (or **Add experience**, **Add a project**), fill in the form and click **Save**. Fields marked * are required. A project needs a title and a description; its link must start with `http://` or `https://`.
+- **Education and evidence:** a typed degree isn't evidence of a skill on its own; it will count once a diploma or certificate backs it. Uploading them comes in a later version (the education form says so).
 - **Editing:** click **Edit** next to an entry, change it, and click **Save** (or **Cancel**).
-- **Deleting:** click **Delete** next to an entry, then **Yes, delete**. This can't be undone.
+- **Deleting:** click **Delete** next to an entry, then **Yes, delete** (the red button). This can't be undone.
 - If something isn't right, a message shows under the field, for example "The end date is before the start date."
 - Dates are shown as month and year. An entry with no end date shows "present".
 - You can write entries in any language; each text is shown in its own direction, also in the Arabic interface.

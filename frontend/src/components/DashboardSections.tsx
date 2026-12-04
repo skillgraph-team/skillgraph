@@ -77,7 +77,7 @@ export function SkillsCard() {
     data && data !== "none" ? data.filter((s) => !s.hidden && !s.disputed) : [];
   return (
     <Card id="skills" title={t("dashboard.skills.title")} failure={failure}>
-      {data === null && <p role="status">{t("dashboard.loading")}</p>}
+      {data === null && <p className="loading" role="status">{t("dashboard.loading")}</p>}
       {data !== null && skills.length === 0 && (
         <p>
           {t("dashboard.skills.empty")}{" "}
@@ -107,7 +107,7 @@ export function MatchesCard() {
       title={t("dashboard.opportunities.title")}
       failure={failure}
     >
-      {data === null && <p role="status">{t("dashboard.loading")}</p>}
+      {data === null && <p className="loading" role="status">{t("dashboard.loading")}</p>}
       {data !== null && matches.length === 0 && (
         <p>
           {t("dashboard.opportunities.empty")}{" "}
@@ -145,7 +145,7 @@ export function NextStepsCard() {
   const best = report?.matches.find((m) => m.recommendations.length > 0);
   return (
     <Card id="gaps" title={t("dashboard.gaps.title")} failure={failure}>
-      {data === null && <p role="status">{t("dashboard.loading")}</p>}
+      {data === null && <p className="loading" role="status">{t("dashboard.loading")}</p>}
       {data === "none" && <p>{t("dashboard.gaps.never")}</p>}
       {data && data !== "none" && data.run.status === "running" && (
         <p>{t("dashboard.gaps.running")}</p>

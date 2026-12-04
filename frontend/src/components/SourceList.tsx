@@ -34,7 +34,7 @@ export function SourceList({ sources, onDeleted }: Props) {
     setConfirming(null);
   }
 
-  if (sources.length === 0) return <p>{t("sources.list.empty")}</p>;
+  if (sources.length === 0) return <p className="empty-state">{t("sources.list.empty")}</p>;
 
   return (
     <>
@@ -59,7 +59,7 @@ export function SourceList({ sources, onDeleted }: Props) {
             {confirming === source.id ? (
               <div className="buttons" role="group" aria-label={t("sources.list.confirm_delete")}>
                 <span>{t("sources.list.confirm_delete")}</span>
-                <button type="button" onClick={() => void remove(source.id)}>
+                <button className="danger" type="button" onClick={() => void remove(source.id)}>
                   {t("profile.delete_yes")}
                 </button>
                 <button type="button" onClick={() => setConfirming(null)}>

@@ -108,7 +108,8 @@
     "education": {
       "title": "Education",
       "empty": "No education added yet.",
-      "add": "Add education"
+      "add": "Add education",
+      "diploma_hint": "Education counts as evidence once a diploma or certificate backs it. Uploading them comes in a later version."
     },
     "experience": {
       "title": "Experience",

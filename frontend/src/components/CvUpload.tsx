@@ -66,15 +66,15 @@ export function CvUpload({ onUploaded }: Props) {
           aria-valuetext={`${Math.round(stage.sent * 100)}%`}
         />
       )}
-      {stage.name === "reading" && <p role="status">{t("sources.cv.reading")}</p>}
-      {result === "done" && <p role="status">{t("sources.cv.done")}</p>}
+      {stage.name === "reading" && <p className="loading" role="status">{t("sources.cv.reading")}</p>}
+      {result === "done" && <p className="alert alert-success" role="status">{t("sources.cv.done")}</p>}
       {result && result !== "done" && (
         <p className="form-error" role="alert">
           {t(result)}
         </p>
       )}
       <div className="buttons">
-        <button type="submit" disabled={busy}>
+        <button className="primary" type="submit" disabled={busy}>
           {t("sources.cv.upload")}
         </button>
       </div>
