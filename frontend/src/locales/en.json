@@ -89,7 +89,8 @@
     "sources": "Sources",
     "skills": "Skills",
     "matches": "Opportunities",
-    "report": "Report"
+    "report": "Report",
+    "skip": "Skip to content"
   },
   "profile": {
     "title": "Your profile",
@@ -499,5 +500,28 @@
       "title": "Next steps",
       "rules": "Suggested resources from SkillGraph's list."
     }
+  },
+  "style_guide": {
+    "title": "Style guide",
+    "intro": "Every shared component of SkillGraph's interface, in the current language. Development only.",
+    "colours": "Colours",
+    "typography": "Text",
+    "sample_heading": "A section heading",
+    "sample_text": "SkillGraph links every skill to the evidence behind it, such as a project that uses Python and Docker.",
+    "buttons": "Buttons",
+    "forms": "Form fields",
+    "example_field": "School or university",
+    "example_help": "The full name, as on your diploma.",
+    "example_error": "Fill in the school or university.",
+    "cards": "Cards",
+    "card_text": "A card groups one subject, like a dashboard section.",
+    "badges": "Statuses and categories",
+    "alerts": "Messages",
+    "example_info": "Your profile is being built. This takes a few minutes.",
+    "example_error_alert": "The file couldn't be uploaded. Try again.",
+    "states": "Empty and loading",
+    "tables": "Tables",
+    "table_step": "Step",
+    "progress": "Progress"
   }
 }

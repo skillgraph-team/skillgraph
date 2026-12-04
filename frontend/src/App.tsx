@@ -11,10 +11,12 @@
  * /report  the printable report: skills, best matches, gaps, next steps (logged-in users only)
  * /login   log in       /signup  sign up      (logged-in users are sent on)
  * /health  whether the backend and database work (anyone)
+ * /style-guide  every shared component (M10.7), in development only (`npm run dev`)
  *
  * The router itself (BrowserRouter) is added in main.tsx, so tests can use a MemoryRouter.
  */
-import { Navigate, Route, Routes } from "react-router";
+import { useTranslation } from "react-i18next";
+import { Link, Navigate, Route, Routes } from "react-router";
 
 import { AuthProvider } from "./auth/AuthProvider";
 import { AnonymousOnly, RequireLogin } from "./auth/guards";
@@ -31,14 +33,23 @@ import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { SourcesPage } from "./pages/SourcesPage";
+import { StyleGuidePage } from "./pages/StyleGuidePage";
 
 export function App() {
+  const { t } = useTranslation();
   return (
     <AuthProvider>
+      <a className="skip-link" href="#content">
+        {t("nav.skip")}
+      </a>
       <header className="app-header">
-        <LanguageSwitcher />
+        <Link className="brand" to="/">
+          {t("app.name")}
+        </Link>
         <AccountMenu />
+        <LanguageSwitcher />
       </header>
+      <div id="content" tabIndex={-1}>
       <Routes>
         <Route
           path="/"
@@ -121,8 +132,10 @@ export function App() {
           }
         />
         <Route path="/health" element={<HealthPage />} />
+        {import.meta.env.DEV && <Route path="/style-guide" element={<StyleGuidePage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
     </AuthProvider>
   );
 }

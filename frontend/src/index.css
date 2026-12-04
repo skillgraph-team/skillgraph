@@ -1,44 +1,13 @@
 /*
- * Global styles. Use CSS logical properties only (margin-inline-start, padding-block,
- * text-align: start), never left/right, so the layout mirrors by itself in Arabic.
+ * Global styles. The design system (M10.7, D-039) comes first: tokens (colours, type,
+ * spacing), element defaults, then the shared components. The rules below are each
+ * page's own layout; M10.8 moves them onto the shared components.
+ * Use CSS logical properties only (margin-inline-start, padding-block, text-align: start),
+ * never left/right, so the layout mirrors by itself in Arabic (styles.test.ts checks).
  */
-
-:root {
-  /* Noto Sans for Latin letters; characters it lacks (Arabic) fall through to Noto Sans Arabic. */
-  font-family: "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
-  line-height: 1.5;
-}
-
-body {
-  margin: 0;
-}
-
-/* Form controls don't inherit the page font by default; make them use Noto too. */
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-.app-header {
-  display: flex;
-  justify-content: flex-end;
-  padding-block: 0.5rem;
-  padding-inline: 1rem;
-}
-
-.language-switcher select {
-  margin-inline-start: 0.5rem;
-}
-
-main {
-  padding-inline: 1rem;
-}
-
-.app-header {
-  gap: 1rem;
-}
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
 
 .auth-page {
   max-inline-size: 28rem;
@@ -47,22 +16,12 @@ main {
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .auth-form button {
   align-self: flex-start;
-  margin-block-start: 0.5rem;
-}
-
-.hint {
-  margin-block: 0;
-  font-size: 0.875rem;
-}
-
-.form-error {
-  margin-block: 0;
-  color: #b00020;
+  margin-block-start: var(--space-2);
 }
 
 .privacy-notice h2 {
@@ -73,16 +32,6 @@ main {
 .privacy-notice ul {
   margin-block: 0.25rem;
   padding-inline-start: 1.25rem;
-}
-
-.account-menu {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.account-menu a.active {
-  font-weight: 700;
 }
 
 .profile-page {
@@ -104,7 +53,7 @@ main {
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.5rem;
-  border-block-end: 1px solid #ddd;
+  border-block-end: 1px solid var(--color-border);
 }
 
 .dates {
@@ -118,30 +67,10 @@ main {
   margin-block: 0.5rem 1rem;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   gap: 1rem;
-}
-
-.card {
-  padding-block: 0.5rem 1rem;
-  padding-inline: 1rem;
-  border: 1px solid #ddd;
-  border-radius: 0.5rem;
 }
 
 .card h2 {
@@ -166,7 +95,7 @@ main {
 .run-status.failed,
 .run-status.stopped,
 .run-timeline tr.failed {
-  color: #a40000;
+  color: var(--color-danger);
 }
 
 .run-timeline {
@@ -179,7 +108,7 @@ main {
 .run-timeline td {
   padding-block: 0.25rem;
   padding-inline: 0.5rem;
-  border-block-end: 1px solid #ddd;
+  border-block-end: 1px solid var(--color-border);
   text-align: start;
 }
 
@@ -201,7 +130,7 @@ main {
 }
 
 .skill-flag {
-  color: #a40000;
+  color: var(--color-danger);
   font-size: 0.875rem;
 }
 
@@ -227,7 +156,7 @@ main {
 }
 
 .evidence-list li.weak q {
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 /* Opportunities (M7.7): a match card stacks its lines; the category word stands out. */
@@ -241,18 +170,6 @@ main {
   font-weight: 600;
   padding-inline: 0.5rem;
   border-inline-start: 0.25rem solid currentcolor;
-}
-
-.match-strong {
-  color: #1b5e20;
-}
-
-.match-partial {
-  color: #8a5a00;
-}
-
-.match-weak {
-  color: #6b6b6b;
 }
 
 /* Report (M8.4): one page, printable. Logical properties only, so Arabic prints right to left. */
@@ -285,7 +202,7 @@ main {
 }
 
 .report-phases .phase-done {
-  color: #1b5e20;
+  color: var(--color-success);
 }
 
 .report-phases .phase-current {
@@ -293,7 +210,35 @@ main {
 }
 
 .report-phases .phase-waiting {
-  color: #6b6b6b;
+  color: var(--color-text-muted);
+}
+
+/* Style guide (M10.7, dev only): colour swatches. */
+.style-guide section {
+  margin-block-end: var(--space-6);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatches li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 @media print {
@@ -310,7 +255,7 @@ main {
   /* Keep a match on one page when it fits, and show where each link goes on paper. */
   .report-match {
     break-inside: avoid;
-    border-color: #999;
+    border-color: var(--color-border-strong);
   }
 
   .report-resources a::after {

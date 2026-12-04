@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-01, after M8.4 (the report)._
+_Last updated: 2026-12-04, after M10.7 (the visual design) and M10.1 (online version)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -10,12 +10,18 @@ _Last updated: 2026-12-01, after M8.4 (the report)._
 
 ## 1. Opening SkillGraph
 
-SkillGraph isn't online yet (hosting is decided in M10.1). For now it runs on your own computer. The first-time setup (tools, cloning the repo, `.env`) is in the README, under "Getting started". After that, each time:
+**Online:** open **https://skillgraph-qzec.onrender.com**. If nobody has used it for a while, the first page takes about a minute to appear while the server wakes up. The online version uses Google's Gemini only: if Gemini's free daily allowance is used up, building a profile fails until the next day.
+
+**On your own computer** (also the backup for demos), with Docker Desktop and `.env` set up: `docker compose up --build app`, then open **http://localhost:8000**.
+
+**For development** (first-time setup in the README, under "Getting started"):
 
 1. Start the database: `docker compose up -d db`
 2. Start the backend: `cd backend && uv run uvicorn app.main:app --reload`
 3. In a second terminal, start the frontend: `cd frontend && npm run dev`
 4. Open **http://localhost:5173** in your browser.
+
+**The top bar** has the SkillGraph name (it takes you to your dashboard), the menu of pages once you're logged in, and the **Language** menu. Using the keyboard, the first **Tab** on a page shows a **Skip to content** link that jumps past the menu.
 
 ## 2. Choosing your language
 

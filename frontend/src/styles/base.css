@@ -1,0 +1,181 @@
+/*
+ * Element defaults (M10.7): how plain HTML looks before any class is added, so every
+ * screen gets the design even where it uses no component class. Wrapped in :where() so
+ * they have no specificity: any class (components.css, a page's own rule) wins.
+ * Logical properties only: Arabic mirrors by itself.
+ */
+
+:where(html) {
+  font-family: var(--font-sans);
+  line-height: var(--leading);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(body) {
+  margin: 0;
+  min-block-size: 100vh;
+}
+
+:where(h1, h2, h3, h4) {
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-bold);
+  margin-block: var(--space-5) var(--space-3);
+}
+
+:where(h1) {
+  font-size: var(--text-2xl);
+  margin-block-start: 0;
+}
+
+:where(h2) {
+  font-size: var(--text-xl);
+}
+
+:where(h3) {
+  font-size: var(--text-lg);
+}
+
+:where(h4) {
+  font-size: var(--text-base);
+}
+
+:where(p) {
+  margin-block: 0 var(--space-3);
+}
+
+:where(a) {
+  color: var(--color-link);
+  text-underline-offset: 0.15em;
+}
+
+:where(a:hover) {
+  text-decoration-thickness: 2px;
+}
+
+/* Keyboard focus is always visible (docs/qa/09-accessibility.md, check 2). */
+:where(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+:where(code, kbd) {
+  font-size: 0.9em;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+:where(hr) {
+  border: none;
+  border-block-start: 1px solid var(--color-border);
+  margin-block: var(--space-5);
+}
+
+/* Form controls: the page font, a clear border, room to tap. */
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+    select,
+    textarea
+  ) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+:where(textarea) {
+  min-block-size: 6rem;
+  resize: vertical;
+}
+
+:where(input, select, textarea):where(:hover) {
+  border-color: var(--color-text-muted);
+}
+
+:where(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--color-primary);
+}
+
+:where(input[type="file"]) {
+  max-inline-size: 100%;
+}
+
+:where(label) {
+  font-weight: var(--weight-medium);
+}
+
+/* Buttons: secondary by default; add .primary or .danger (components.css). */
+:where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+:where(button:hover:not(:disabled)) {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+:where(button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Tables */
+:where(table) {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+
+:where(th, td) {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--color-border);
+}
+
+:where(th) {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  background: var(--color-surface-sunken);
+}
+
+:where(progress) {
+  inline-size: 100%;
+  block-size: 0.5rem;
+  accent-color: var(--color-primary);
+}
+
+:where(dl) {
+  margin: 0;
+}

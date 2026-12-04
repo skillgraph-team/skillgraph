@@ -89,7 +89,8 @@
     "sources": "Sources",
     "skills": "Compétences",
     "matches": "Offres",
-    "report": "Rapport"
+    "report": "Rapport",
+    "skip": "Aller au contenu"
   },
   "profile": {
     "title": "Votre profil",
@@ -499,5 +500,28 @@
       "title": "Prochaines étapes",
       "rules": "Ressources proposées depuis la liste de SkillGraph."
     }
+  },
+  "style_guide": {
+    "title": "Guide de style",
+    "intro": "Tous les composants partagés de l'interface de SkillGraph, dans la langue choisie. Développement uniquement.",
+    "colours": "Couleurs",
+    "typography": "Texte",
+    "sample_heading": "Un titre de section",
+    "sample_text": "SkillGraph relie chaque compétence à ses preuves, comme un projet qui utilise Python et Docker.",
+    "buttons": "Boutons",
+    "forms": "Champs de formulaire",
+    "example_field": "École ou université",
+    "example_help": "Le nom complet, comme sur votre diplôme.",
+    "example_error": "Indiquez l'école ou l'université.",
+    "cards": "Cartes",
+    "card_text": "Une carte regroupe un sujet, comme une section du tableau de bord.",
+    "badges": "Statuts et catégories",
+    "alerts": "Messages",
+    "example_info": "Votre profil est en cours de création. Cela prend quelques minutes.",
+    "example_error_alert": "Le fichier n'a pas pu être envoyé. Réessayez.",
+    "states": "Vide et chargement",
+    "tables": "Tableaux",
+    "table_step": "Étape",
+    "progress": "Progression"
   }
 }

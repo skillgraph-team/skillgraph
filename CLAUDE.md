@@ -90,6 +90,7 @@ backend/eval  (labeled dataset, harness, results)
 - Errors: raise domain exceptions in services; map to HTTP errors only in `app/api`. Never swallow exceptions silently.
 - Agent limits are explicit: max steps, max retries, max tokens per run. No unbounded loops.
 - **Three languages** (en, fr, ar; Arabic is right-to-left). No user-visible text hard-coded: interface text goes in `frontend/src/locales/{en,fr,ar}.json`, all three at once; the backend returns codes plus data, never sentences; agents write in the language passed to them; quotes from CVs and repos stay in their original language. CSS logical properties only (`margin-inline-start`, not `margin-left`). Terms and rules: `docs/design/localization.md`.
+- **Styling (D-039):** colours, type and spacing only from `frontend/src/styles/tokens.css` (`var(--…)`, no raw values); reuse the shared classes in `frontend/src/styles/components.css` (see `/style-guide` in `npm run dev`) and add page rules only for layout.
 - Config from environment variables (see `.env.example`). Secrets never in code, tests, logs or commits.
 - Dependencies: add only when the slice needs them, and say so in the report.
 - Tests next to the code they test under `backend/tests/` mirroring `app/`. Use factories and fixtures, not real CVs of real people.

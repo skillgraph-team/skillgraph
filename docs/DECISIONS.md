@@ -44,6 +44,7 @@ Two kinds of entry:
 | D-036 | The evaluation's correct answers (labels) are written by Claude Code | Decided | M1.6 |
 | D-037 | How System B (one agent) does the same job as System C | Decided (Claude Code, autonomous mode; Rasen may overturn) | M8.5 |
 | D-038 | What the three-system evaluation compares: shared inputs, precision@k on labeled postings, no extraction for System B | Decided (Claude Code, autonomous mode; Rasen may overturn) | M9.1 |
+| D-039 | How the interface is styled: plain CSS with design tokens, no UI library | Decided (Claude Code, autonomous mode; Rasen may overturn) | M10.7 |
 
 ---
 
@@ -311,6 +312,13 @@ Two kinds of entry:
   - **M2.2** builds a fallback list behind the provider interface: an ordered list of providers, each with its own key, timeout and retries; the switch to the next one happens only on errors that mean "this provider can't answer now", never on a bad answer. Every call records which provider and model answered. Cassettes include provider and model in their key.
   - **Eval runs never fall back.** Each run names one provider and model and stops if it fails, so results stay comparable. With Gemini's ~20 requests a day, full eval runs use Ollama unless Gemini runs are spread over several days with record/replay.
   - **Data:** with Gemini first, CV text leaves the machine. The sign-up privacy notice (T-125) must name Google as the AI service.
+
+### D-039 · How the interface is styled
+- **Status:** Decided (2026-12-04, Claude Code in autonomous mode, by recommendation; Rasen may overturn). Raised by M10.7.
+- **Options:** (A) **plain CSS with design tokens**: CSS custom properties for colours, type and spacing, element defaults, and a few shared classes; no new dependency. (B) **a utility-CSS framework** (Tailwind CSS): fast to style, but a build step, long class lists in every component, and its left/right utilities need care for Arabic. (C) **a component library** (e.g. MUI): ready-made widgets, but a large dependency, its own look to override, and right-to-left needs extra setup.
+- **Choice:** A.
+- **Why:** $0 and nothing to install; logical properties make Arabic mirror by themselves (already the rule, `docs/design/localization.md`); teammates who paste files into a chatbot see ordinary CSS and class names; the app has about a dozen screens, which a small set of tokens and classes covers.
+- **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
 
@@ -2214,6 +2222,26 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** found on the live Render site (2026-12-02): with Gemini as the only provider, one per-minute 429 made Gemini rest, and the Evidence Agent's next attempts failed in 1–2 ms each, so the whole profile run failed (`llm_unavailable` after 11 calls). Before T-306, those calls would have waited in the HTTP layer. T-306 was written with Ollama behind Gemini in mind.
 - **Where:** `backend/app/llm/fallback.py`; tests in `backend/tests/llm/test_llm_fallback.py`.
 - **Watch out:** a call can now take up to a minute longer when Gemini is the only provider. The agents' run time limits (5 minutes per job) still apply.
+
+### M10.7 · Visual design system
+
+#### T-312 · Three stylesheets: tokens, element defaults, components
+- **What:** `frontend/src/styles/tokens.css` (custom properties: colours including the four evidence statuses and the three match categories, type scale, a 4 px spacing scale, radii, shadows, widths), `base.css` (how plain HTML looks: headings, links, visible keyboard focus, inputs, buttons, tables, progress), `components.css` (the page frame and header bar, `.primary` / `.danger` buttons, `.field` `.hint` `.form-error` `label.required`, `.card`, `.badge-<status>`, `.match-<category>`, `.alert-<kind>`, `.empty-state`, `.loading`, `.buttons`, `.stack`). `index.css` imports them first, then keeps each page's own layout rules (now on tokens).
+- **Why:** one place per kind of thing. Element defaults give every screen the design before M10.8 touches it; components cover what plain HTML can't say (a status, a main action).
+- **Where:** `frontend/src/styles/`, `frontend/src/index.css`.
+- **Watch out:** the element defaults are inside `:where()`, so they have no specificity and any class wins (a page's `.skill-toggle` button stays unstyled). A plain `<button>` is the secondary style; the main action needs `className="primary"`. The required `*` is CSS (`label.required`), so a label's text stays the field's name for screen readers.
+
+#### T-313 · Colours checked by a test; left/right properties refused by a test
+- **What:** `frontend/src/styles/styles.test.ts` computes the WCAG contrast ratio of 23 text/background token pairs (each must be ≥ 4.5:1) and scans every `.css` file under `src/` for `margin|padding|border-left/right`, `left:`/`right:`, `text-align`/`float` left/right.
+- **Why:** contrast is M9.5's accessibility check 4, and mirrored layouts are a project rule; a test catches both before a reviewer has to.
+- **Where:** `frontend/src/styles/styles.test.ts`.
+- **Watch out:** a new colour pair must be added to `PAIRS`, or it isn't checked. The left/right check was proven by planting a `margin-left` (it failed as it should).
+
+#### T-314 · Page frame: skip link, brand, menu, language; style guide at /style-guide in development only
+- **What:** `App.tsx` adds a "Skip to content" link (to `#content`, which wraps the pages), the SkillGraph name linking home, then the menu and the language switcher in a dark header bar. `StyleGuidePage` shows every component in the current language; its route exists only when `import.meta.env.DEV` (the built app has no `/style-guide`). New text: `nav.skip` and `style_guide.*` in en, fr and ar.
+- **Why:** the skip link lets keyboard users jump past the menu (accessibility check 1); a style guide is where a design system is reviewed, in all three languages at once.
+- **Where:** `frontend/src/App.tsx`, `frontend/src/pages/StyleGuidePage.tsx` (+ test), `frontend/src/locales/{en,fr,ar}.json`.
+- **Watch out:** the style guide shows token names (`color-primary`…) as code, not translated text. Checked with headless Chrome screenshots in English and Arabic: the Arabic page mirrors fully (menu, badges, table, progress, alert stripes).
 
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
