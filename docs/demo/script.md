@@ -1,0 +1,62 @@
+# Demo script (M10.3)
+
+About **8 minutes**, three personas, with a fallback for every step that can fail live.
+The CVs are in `docs/demo/cvs/` (made-up evaluation test profiles; regenerate with
+`cd backend && uv run python ../scripts/demo_cvs.py`).
+
+## The personas
+
+| | CV | Who | What the demo shows | Expected result (rehearsed 2026-12-04, rules) |
+|---|---|---|---|---|
+| **A** | `persona-a-devops-en.docx` (English) | Final-year cloud and network student, AWS certificate, Terraform repo | The happy path: skills with their evidence, strong matches | 15 skills (6 demonstrated); **3 strong matches**: Cloud Engineer Intern (AWS), DevOps Intern, Stage – Ingénieur DevOps |
+| **B** | `persona-b-web-php-fr.docx` (French) | Licence pro web, PHP/Laravel in an internship | French CV, then the **Arabic** interface: screens switch, quotes stay in French | 13 skills; **1 strong** (Développeur web Laravel), 2 partial (PHP/Symfony, software internship) |
+| **C** | `persona-c-mobile-en.docx` (English) | Third-year student, Flutter repo, Kotlin only from a course | Few matches: **gaps and next steps** are the story | 10 skills; **1 partial** (Mobile Developer Intern, Flutter), the rest weak |
+
+The numbers come from the rules (System A). The AI agents (System C) give similar
+matches; their measured quality is in `backend/eval/results/` (M9.2).
+
+## The day before
+
+1. On the demo site (https://skillgraph-qzec.onrender.com, or the laptop backup), create
+   the three accounts (`demo-a@…`, `demo-b@…`, `demo-c@…`, a password you'll remember).
+   For each: upload its CV, click **Build my profile**, then **Rebuild with the AI agents**,
+   and on **Report**, **Find internships**. Wait for both runs to finish.
+   These finished accounts are the **recorded runs**: if anything fails live, log into
+   them and show the result (and the run page's step-by-step timeline).
+2. Set persona B's account language to French.
+3. Record a screen video of the whole path once (Windows: **Win+Alt+R** starts and stops
+   the Xbox Game Bar recorder) as the last fallback.
+4. Don't run evaluations with the demo's Gemini key that day (D-008: 500 requests a day).
+5. Have the laptop backup ready: `docker compose up --build app` → http://localhost:8000.
+
+## On the day
+
+- Open the site **5 minutes early** (the free service sleeps; the first visit takes a minute).
+- Check `/api/health` says `"status":"ok"`.
+- Log out of everything; open a private window for the live part.
+
+## The path
+
+| Time | Do | Say | If it fails |
+|---|---|---|---|
+| 0:00 | Open the site; show the **Log in** page; switch the language menu to Français and back | "Three languages, Arabic right-to-left." | — |
+| 0:30 | **Sign up** as a new user (persona A) | "Only an email and password; the privacy notice says what's stored." | Log into prepared account A. |
+| 1:00 | **Sources** → upload `persona-a-devops-en.docx` | "SkillGraph reads the CV in its language." | Use account A (CV already there). |
+| 1:30 | **Skills** → **Build my profile** (rules, instant). Open a skill under **Demonstrated**: show the quote and the status | "Every skill points to its evidence: *demonstrated* when there's work behind it, *claimed* when it's only listed." | — |
+| 2:30 | **Rebuild with the AI agents**; open the run page while it works | "A Profile Agent finds the skills and Evidence Agents judge each quote; every step is logged with its time and tokens." | Open account A's finished run page (the recorded run). |
+| 3:30 | **Opportunities** → the three strong matches; open one | "Each match says which required skills are shown, which are only claimed, and what's missing." | Account A. |
+| 4:30 | Log into prepared account **B**; switch to **العربية** | "The whole interface is right-to-left, but quotes from the French CV stay in French." | Laptop backup. |
+| 5:30 | Log into prepared account **C**; **Report** | "Only one partial match: the report says which gaps matter most and gives concrete next steps." | Screenshot / video. |
+| 6:30 | Back to slides: the evaluation results (M9.4) | "We measured whether the multi-agent design is worth it, against rules and a single agent." | — |
+
+## Fallbacks, in order
+
+1. **A prepared account** (the run already finished: the "recorded run").
+2. **The laptop backup** (`docker compose up --build app`): no sleep, and Ollama answers when Gemini can't.
+3. **The screen video** from the day before.
+4. **Screenshots**: `docs/qa/screenshots/m10.8/`.
+
+## After the demo
+
+Delete the live account (Profile → no button yet: `POST /api/account/delete` from
+`/api/docs`, USER_GUIDE §12), or leave it: the free database is the project's own.

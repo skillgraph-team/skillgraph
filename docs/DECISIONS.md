@@ -2281,6 +2281,14 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** the M10.2 checklist; tools run with `uvx` / `npm` add nothing to the project.
 - **Where:** `frontend/package-lock.json`. Re-run before each deploy: `cd backend && uv export --frozen --no-dev --no-hashes --format requirements-txt > /tmp/r.txt && uvx pip-audit -r /tmp/r.txt`, and `cd frontend && npm audit`.
 
+### M10.3 · Demo data and script
+
+#### T-321 · Demo personas are evaluation test profiles; prepared accounts are the recorded run
+- **What:** three personas from the made-up test profiles: A = p07 (English, DevOps: 3 strong matches), B = p12 (French, web/PHP: 1 strong, 2 partial; shown in the Arabic interface), C = p08 (English, mobile: 1 partial, the gaps story). `scripts/demo_cvs.py` writes their CVs as Word files in `docs/demo/cvs/`. `docs/demo/script.md` has the timed path, what to say, and a fallback per step. The "fallback recording" is three accounts prepared the day before with finished agent runs (their run pages replay every step), then the laptop backup, a screen video, and the M10.8 screenshots.
+- **Why:** outcomes already measured by the evaluation, no real person's data, CVs only in English and French (Arabic is interface-only). A prepared account shows real results even when Gemini is out of requests, which a cassette replay couldn't guarantee on the live site.
+- **Where:** `scripts/demo_cvs.py`, `docs/demo/`.
+- **Watch out:** rehearsed through the API on 2026-12-04 (rules path: the results in the script's table). Still to do by a person: the full rehearsal on the live site with the AI agents, and the screen video.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
