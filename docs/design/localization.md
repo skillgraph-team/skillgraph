@@ -139,6 +139,7 @@ Statuses and confidence are written as adjectives that agree with "compétence" 
 | Term | English | French | Arabic | Notes |
 |---|---|---|---|---|
 | assessment | assessment | évaluation | تقييم | Matches `assessed` / évaluée / مُقيَّمة |
+| self-test | self-test | auto-évaluation | اختبار ذاتي | An assessment taken alone, as practice (D-040). Never "assessed" |
 | quiz | quiz | quiz | اختبار قصير | |
 | practical task | practical task | exercice pratique | مهمة تطبيقية | |
 | passed | passed | réussie | ناجح | |

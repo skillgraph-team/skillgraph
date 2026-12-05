@@ -16,8 +16,12 @@ Language = Literal["en", "fr", "ar"]
 SourceLanguage = Literal["en", "fr", "ar", "other"]
 """Detected language of a CV, repo text, quote or posting. Code counts as `other`."""
 
-SourceKind = Literal["cv", "github_repo", "certificate", "manual_project", "manual_experience"]
-"""`manual_experience`: an experience entry typed into the profile (M4.11, D-033)."""
+SourceKind = Literal[
+    "cv", "github_repo", "certificate", "manual_project", "manual_experience", "self_test"
+]
+"""`manual_experience`: an experience entry typed into the profile (M4.11, D-033).
+`self_test`: one assessment a user took alone, as practice (M11.8, D-040); its evidence
+is one record per finished attempt."""
 
 EvidenceType = Literal[
     "cv_skills_list",
@@ -32,8 +36,11 @@ EvidenceType = Literal[
     "repo_readme",
     "manual_project",
     "user_added",
+    "self_test",
     "assessment",
 ]
+"""`self_test`: a self-service quiz or task result, a claim type (D-040). `assessment`:
+a person's confirmation, the only way to `assessed` (D-040, M11.12)."""
 
 Judgement = Literal["supports", "weak"]
 Status = Literal["unverified", "claimed", "demonstrated", "assessed"]

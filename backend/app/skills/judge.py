@@ -18,8 +18,11 @@ The agents (Systems B and C) make the same judgement their own way (M6.3).
   `language_share_low`, checked in that order. **Repo code:** supports
   `code_uses_skill` unless forked or not owned.
 - **Certificate:** supports `certificate_match` (the finder only links a skill the
-  certificate names). **User added:** supports `added_by_user`. **Assessment:**
-  supports `assessment_passed` if `location["passed"]`, else weak `assessment_failed`.
+  certificate names). **User added:** supports `added_by_user`. **Self-test** (D-040):
+  supports `self_test_passed` if `location["passed"]`, else weak `self_test_incomplete`
+  (`location["incomplete"]`) or `self_test_not_passed`. **Assessment:** supports
+  `assessment_passed` if `location["passed"]`, else weak `assessment_failed` (nothing
+  creates it until a person's confirmation exists, M11.12).
 
 The phrase lists are matched after `normalize` (no accents, lowercase), as whole words.
 They are English and French only (D-030).
@@ -217,6 +220,12 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
             return _judged("supports", "certificate_match")
         case "user_added":
             return _judged("supports", "added_by_user")
+        case "self_test":
+            if location.get("passed") is True:
+                return _judged("supports", "self_test_passed")
+            if location.get("incomplete") is True:
+                return _judged("weak", "self_test_incomplete")
+            return _judged("weak", "self_test_not_passed")
         case "assessment":
             if location.get("passed") is True:
                 return _judged("supports", "assessment_passed")

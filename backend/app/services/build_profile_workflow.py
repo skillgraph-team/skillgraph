@@ -13,6 +13,8 @@ How it works, step by step:
    pairs the rules missed (a finding with the same quote and type gets the skill added).
    Repos come from the rules only (the Profile Agent reads text). Every piece gets a
    short draft id ("e1", "e2", ...) for the agents to cite.
+   Self-test results (M11.8, D-040) come from the rules too, and are never sent to an
+   agent: step 4 skips them and adds the rules' judgement (`RULES_ONLY_TYPES`).
 4. Plan 2, one optional step per batch of `BATCH_SIZE` skills: the Evidence Agent (M6.3)
    judges each skill's evidence, one call per skill. A batch that still fails after its
    retries falls back to the rules' judgement (`judge`, as System A) for its skills, so
@@ -72,6 +74,7 @@ from app.services.cv_evidence import cv_findings
 from app.services.experience_evidence import experience_findings
 from app.services.project_evidence import project_findings
 from app.services.repo_evidence import repo_findings
+from app.services.self_test_evidence import self_test_findings
 from app.services.skill_profile import SkillListNotLoadedError
 from app.skills.findings import Finding
 from app.skills.index import load_index
@@ -212,7 +215,14 @@ def run_profile_agents(
             agent_findings[source.id] = _FindResult.model_validate(step_result).findings
 
     drafts = _drafts(sources, rule_findings, agent_findings)
-    evidence_by_skill = _evidence_by_skill(drafts)
+    all_evidence = _evidence_by_skill(drafts)
+    # Self-test and assessment evidence is judged from the result alone, never by an
+    # agent (D-040): only the other pieces go to the Evidence Agent.
+    evidence_by_skill = {
+        skill_id: agent_items
+        for skill_id, items in all_evidence.items()
+        if (agent_items := [i for i in items if i.type not in RULES_ONLY_TYPES])
+    }
 
     # Plan 2: the Evidence Agent on every skill, in batches.
     judged: PlanResult | None = None
@@ -260,12 +270,20 @@ def run_profile_agents(
                     for skill_id in batch_ids:
                         links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
                         judged_by_rules.append(skill_id)
+    for skill_id, items in all_evidence.items():
+        fixed = [i for i in items if i.type in RULES_ONLY_TYPES]
+        if fixed:
+            links[skill_id] = links.get(skill_id, []) + _rules_judgements(fixed)
     return AgentProfileRun(
         outcome=combine_plans(run_id, found, judged),
         drafts=drafts,
         links=links,
         judged_by_rules=tuple(judged_by_rules),
     )
+
+
+RULES_ONLY_TYPES = frozenset({"self_test", "assessment"})
+"""Evidence types no agent ever judges (D-040): the result alone decides."""
 
 
 def _rules_judgements(items: list[EvidenceItem]) -> list[JudgedLink]:
@@ -347,6 +365,9 @@ class _Inputs:
                 self.rule_findings[row.id] = repo_findings(
                     row, index, github_username=username, today=today
                 )
+            elif row.kind == "self_test":
+                # Self-test results (M11.8, D-040): kept, judged by the rules only.
+                self.rule_findings[row.id] = self_test_findings(session, row)
 
 
 def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:

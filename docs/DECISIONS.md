@@ -2423,6 +2423,30 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `docker/start.sh`; command in CLAUDE.md.
 - **Watch out:** a bank file that fails the check, or a removed question that attempts drew, stops the start, like a broken skill list does. The tests catch the first case before a deploy.
 
+### M11.8 · Self-test results as evidence
+
+#### T-338 · Self-test attempts are re-read like a source: one `self_test` source per assessment, rebuilt from the attempts table
+- **What:** the first finished attempt at an assessment creates a `sources` row of kind `self_test` (`details.assessment_id`). Its "finder", `self_test_findings`, reads the user's finished attempts and gives one `self_test` finding each: quote `Quiz 5/6`, location with the attempt's facts, language = the content language. `build_profile` (System A) runs it like the CV and repo finders, so a rebuild recreates the same evidence instead of losing it.
+- **Why:** `build_profile` replaces every source's evidence each time. Treating attempts as one more stored input keeps "the same inputs give the same profile" and needs no special case in the linking code. One source per assessment makes a repeated quiz count once for confidence (assessments.md §5).
+- **Where:** `backend/app/services/self_test_evidence.py`, `skill_profile._find_evidence`, migration `2026_12_06-f5bbc8d15a21`.
+
+#### T-339 · A finished attempt rebuilds the profile with the rules, like saving a typed project
+- **What:** when an attempt finishes (submitted, late, or closed after its time ran out), `record_self_test` makes sure the source exists and runs `build_profile`.
+- **Why:** the result should show on the profile at once, and typed projects already work this way (M4.10).
+- **Where:** `backend/app/services/assessments.py` (`submit_attempt`, `get_attempt`, `_attempts`).
+- **Watch out:** like a typed project, this replaces an agent-built profile (System C) with the rules' version (`produced_by` becomes `rules`) until the next agent build.
+
+#### T-340 · No agent ever judges self-test or assessment evidence
+- **What:** System C adds self-test findings to the rules' findings (so its save step keeps them), but never sends them to the Evidence Agent: `RULES_ONLY_TYPES` pieces are judged by `judge` and added to the agent's links. The matching code doesn't show them to the Matching or single agent either; the skill's status already counts them.
+- **Why:** D-040 (and D-020 before it): a result is judged by the result alone. An agent could otherwise turn a failed quiz into support.
+- **Where:** `backend/app/services/build_profile_workflow.py` (`RULES_ONLY_TYPES`), `backend/app/services/matches.py`.
+
+#### T-341 · A self-test that isn't a pass is still linked to its skill
+- **What:** every finished attempt is linked to the assessment's skill, weak when it isn't a pass. If the student had no other evidence for that skill, the skill appears as **unverified · low** with the reason "Self-test not passed".
+- **Why:** the evidence model's rule: every link is stored and explained, and weak links never lower anything. Hiding failed attempts would make the profile less honest.
+- **Where:** `backend/app/services/self_test_evidence.py`.
+- **Watch out:** the student can hide such a skill (the usual correction). If students find this off-putting, a later change could link non-passing attempts only to skills that have other evidence.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

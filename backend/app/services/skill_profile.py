@@ -2,9 +2,9 @@
 reads them back with their evidence.
 
 `build_profile(session, user)` does, in order:
-1. For each of the user's CVs, GitHub repos and manual projects, run its finder and
-   replace that source's evidence records (app/services/cv_evidence.py,
-   repo_evidence.py, project_evidence.py).
+1. For each of the user's CVs, GitHub repos, manual projects and self-tests, run its
+   finder and replace that source's evidence records (app/services/cv_evidence.py,
+   repo_evidence.py, project_evidence.py, self_test_evidence.py).
 2. Judge every link (evidence × skill) with `judge` (app/skills/judge.py).
 3. For each skill, compute status and confidence from its links (app/skills/status_rules.py)
    and save the `user_skills` row and its `user_skill_evidence` links.
@@ -41,6 +41,7 @@ from app.services.evidence_records import FoundEvidence
 from app.services.experience_evidence import save_experience_evidence
 from app.services.project_evidence import save_project_evidence
 from app.services.repo_evidence import save_repo_evidence
+from app.services.self_test_evidence import save_self_test_evidence
 from app.skills.index import load_index
 from app.skills.judge import judge
 from app.skills.status_rules import CONFIDENCE_ORDER, STATUS_ORDER, Link, compute
@@ -166,6 +167,8 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
             found += save_repo_evidence(
                 session, source, index, github_username=username, today=today
             )
+        elif source.kind == "self_test":
+            found += save_self_test_evidence(session, source)
     return found
 
 

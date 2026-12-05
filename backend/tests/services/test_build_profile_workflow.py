@@ -39,6 +39,7 @@ from app.skills.index import load_index
 from app.skills.judge import judge
 from app.skills.taxonomy import load_taxonomy
 from tests.db.factories import make_profile, make_source, make_user
+from tests.services.test_self_test_evidence import make_quiz, take_quiz
 
 PIPELINE = "Set up the pipeline that builds and deploys the app on every push."
 CV = (
@@ -62,6 +63,7 @@ class RecordedLLM:
         self.judging_fails = judging_fails
         self.failing_skills = failing_skills
         self.tasks: list[str] = []
+        self.judged_types: set[str] = set()
         self.lock = threading.Lock()
 
     def complete(self, messages: Sequence[ChatMessage]) -> Reply:
@@ -87,6 +89,7 @@ class RecordedLLM:
                 raise ProviderUnavailableError("recorded", "rate_limited")
             judgements = []
             for e in context["evidence"]:
+                self.judged_types.add(e["type"])
                 judged = judge(e["type"], e["quote"], e["location"])
                 judgements.append(
                     {
@@ -341,3 +344,23 @@ def test_when_every_batch_fails_nothing_falls_back(
     assert run is not None and run.status == "failed"
     assert run.error is not None and run.error["step"] == "judge_1"
     assert skills(db_session, student) == {}
+
+
+def test_a_self_test_is_kept_and_never_judged_by_the_agents(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    """D-040 / M11.8: self-test evidence goes through System C judged by the rules only."""
+    take_quiz(db_session, student, make_quiz(db_session, "git"), right=6)
+    llm = RecordedLLM()
+
+    build(runs, student, llm)
+
+    git = skills(db_session, student)["git"]
+    assert (git.status, git.produced_by) == ("claimed", "multi_agent")
+    links = db_session.scalars(
+        select(UserSkillEvidence).where(UserSkillEvidence.user_skill_id == git.id)
+    ).all()
+    assert [(link.judgement, link.reason_code) for link in links] == [
+        ("supports", "self_test_passed")
+    ]
+    assert "self_test" not in llm.judged_types

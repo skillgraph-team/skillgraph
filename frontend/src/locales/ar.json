@@ -344,6 +344,7 @@
       "repo_readme": "ملف README للمستودع",
       "manual_project": "مشروعك",
       "user_added": "أضفتها بنفسك",
+      "self_test": "اختبار ذاتي",
       "assessment": "تقييم",
       "typed_experience": "خبرتك"
     },
@@ -366,6 +367,9 @@
       "education_only": "اسم مقرر أو وحدة دراسية فقط.",
       "added_by_user": "أضفتها بنفسك.",
       "inferred_from_related": "مستنتجة من مهارات قريبة.",
+      "self_test_passed": "اجتياز اختبار ذاتي على SkillGraph (تدريب دون إشراف).",
+      "self_test_not_passed": "لم يُجتز الاختبار الذاتي. تحتفظ المهارة بحالتها.",
+      "self_test_incomplete": "لم يكتمل الاختبار الذاتي في الوقت المحدد. تحتفظ المهارة بحالتها.",
       "assessment_passed": "تم اجتياز التقييم.",
       "assessment_failed": "لم يتم اجتياز التقييم.",
       "not_judged": "لم يحكم التحليل على هذا الدليل، لذلك لا يُحتسب.",

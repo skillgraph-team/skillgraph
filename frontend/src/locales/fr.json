@@ -344,6 +344,7 @@
       "repo_readme": "README du dépôt",
       "manual_project": "Votre projet",
       "user_added": "Ajoutée par vous",
+      "self_test": "Auto-évaluation",
       "assessment": "Évaluation",
       "typed_experience": "Votre expérience"
     },
@@ -366,6 +367,9 @@
       "education_only": "Seulement le nom d'un cours ou d'un module.",
       "added_by_user": "Vous l'avez ajoutée vous-même.",
       "inferred_from_related": "Déduite de compétences proches.",
+      "self_test_passed": "Auto-évaluation SkillGraph réussie (entraînement, non surveillé).",
+      "self_test_not_passed": "Auto-évaluation non réussie. La compétence garde son statut.",
+      "self_test_incomplete": "Auto-évaluation non terminée à temps. La compétence garde son statut.",
       "assessment_passed": "Évaluation réussie.",
       "assessment_failed": "Évaluation non réussie.",
       "not_judged": "L'analyse n'a pas jugé cette preuve, elle ne compte donc pas.",

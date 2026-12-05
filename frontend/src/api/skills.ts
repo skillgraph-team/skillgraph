@@ -21,6 +21,7 @@ export type EvidenceType =
   | "repo_readme"
   | "manual_project"
   | "user_added"
+  | "self_test"
   | "assessment";
 
 export interface Evidence {

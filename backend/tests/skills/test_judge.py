@@ -146,3 +146,19 @@ def test_other_types() -> None:
     assert verdict("user_added") == ("supports", "added_by_user")
     assert verdict("assessment", passed=True) == ("supports", "assessment_passed")
     assert verdict("assessment", passed=False) == ("weak", "assessment_failed")
+
+
+def test_a_self_test_is_judged_from_its_result_alone() -> None:
+    """D-040: a self-test is practice. Passed → supports; not passed or incomplete → weak."""
+    assert verdict("self_test", "Quiz 5/6", passed=True, incomplete=False) == (
+        "supports",
+        "self_test_passed",
+    )
+    assert verdict("self_test", "Quiz 2/6", passed=False, incomplete=False) == (
+        "weak",
+        "self_test_not_passed",
+    )
+    assert verdict("self_test", "Quiz 6/6", passed=False, incomplete=True) == (
+        "weak",
+        "self_test_incomplete",
+    )

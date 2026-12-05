@@ -220,3 +220,41 @@ def test_a_wrong_status_or_confidence_is_refused() -> None:
 def test_assessed_is_refused_in_the_mvp() -> None:
     links = [link("assessment", "supports", "assessment_passed", "assessment-1")]
     assert violation(links, "assessed", "medium") == "assessed_not_allowed"
+
+
+# --- self-tests (D-040) -----------------------------------------------------------------------
+
+SELF_TEST = "self-test-python"
+
+
+def test_a_passed_self_test_alone_gives_claimed_medium() -> None:
+    assert result(link("self_test", "supports", "self_test_passed", SELF_TEST)) == (
+        "claimed",
+        "medium",
+    )
+
+
+def test_a_passed_self_test_never_gives_demonstrated_or_assessed() -> None:
+    passed = link("self_test", "supports", "self_test_passed", SELF_TEST)
+    assert result(passed, link("cv_skills_list", "supports", "named_in_list")) == (
+        "claimed",
+        "high",
+    )
+    assert result(passed, link("cv_project", "supports", "concrete_work")) == (
+        "demonstrated",
+        "high",
+    )
+
+
+def test_a_self_test_that_isnt_a_pass_changes_nothing() -> None:
+    work = link("cv_project", "supports", "concrete_work")
+    for reason in ("self_test_not_passed", "self_test_incomplete"):
+        weak = link("self_test", "weak", reason, SELF_TEST)
+        assert result(work, weak) == result(work)
+        assert result(weak) == ("unverified", "low")
+
+
+def test_repeating_the_same_self_test_counts_once() -> None:
+    first = link("self_test", "supports", "self_test_passed", SELF_TEST)
+    again = link("self_test", "supports", "self_test_passed", SELF_TEST)
+    assert result(first, again) == ("claimed", "medium")

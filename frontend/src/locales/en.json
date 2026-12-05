@@ -344,6 +344,7 @@
       "repo_readme": "Repository README",
       "manual_project": "Your project",
       "user_added": "Added by you",
+      "self_test": "Self-test",
       "assessment": "Assessment",
       "typed_experience": "Your experience"
     },
@@ -366,6 +367,9 @@
       "education_only": "Only the name of a course or module.",
       "added_by_user": "You added it yourself.",
       "inferred_from_related": "Guessed from related skills.",
+      "self_test_passed": "Passed a SkillGraph self-test (practice, not supervised).",
+      "self_test_not_passed": "Self-test not passed. The skill keeps its status.",
+      "self_test_incomplete": "Self-test not finished in time. The skill keeps its status.",
       "assessment_passed": "Assessment passed.",
       "assessment_failed": "Assessment not passed.",
       "not_judged": "The analysis didn't judge this piece, so it doesn't count.",

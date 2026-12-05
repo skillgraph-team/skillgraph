@@ -100,7 +100,9 @@ def profile_for_matching(session: Session, user: User) -> list[MatchSkill]:
                 location=e.location,
             )
             for e in skill.evidence
-            if e.type != "assessment"  # nothing is assessed in the MVP (D-014)
+            # Agents never re-judge self-test or assessment results (D-040); the
+            # skill's status already counts them.
+            if e.type not in ("self_test", "assessment")
         ]
         out.append(
             MatchSkill(

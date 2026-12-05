@@ -408,3 +408,20 @@ def test_another_users_attempt_is_not_found(
     assert seen.status_code == 404
     assert error_code(seen) == "not_found"
     assert submitted.status_code == 404
+
+
+# --- results as evidence (M11.8, D-040) ----------------------------------------------
+
+
+def test_a_passed_quiz_shows_the_skill_as_claimed_never_assessed(
+    student: TestClient, db_session: Session, quiz: Assessment
+) -> None:
+    take(student, db_session, quiz, right=5)
+
+    skills = student.get("/skills").json()
+
+    [skill] = [s for s in skills if s["skill_id"] == "quiz-skill"]
+    assert (skill["status"], skill["confidence"]) == ("claimed", "medium")
+    assert skill["reason"]["code"] == "self_test_passed"
+    [evidence] = skill["evidence"]
+    assert (evidence["type"], evidence["quote"]) == ("self_test", "Quiz 5/6")

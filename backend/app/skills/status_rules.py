@@ -8,8 +8,9 @@ result, so no system picks a status freely.
 - **Status**, the highest step reached:
   - `assessed`: an `assessment` link that supports;
   - `demonstrated`: a work-type link that supports;
-  - `claimed`: a claim-type link that supports, or a weak `cv_experience` /
-    `cv_project` link that isn't inferred (a vague mention is still the person's claim);
+  - `claimed`: a claim-type link that supports (a self-test pass counts, D-040), or a
+    weak `cv_experience` / `cv_project` link that isn't inferred (a vague mention is
+    still the person's claim);
   - `unverified`: anything else, including no links at all.
 - **Confidence**: count the supporting links of a work, claim or assessment type, once
   per distinct (source, type). 0 → low, 1 → medium, 2 or more → high.
@@ -31,8 +32,10 @@ WORK_TYPES: frozenset[str] = frozenset(
     {"cv_experience", "cv_project", "repo_language", "repo_code", "manual_project"}
 )
 CLAIM_TYPES: frozenset[str] = frozenset(
-    {"cv_skills_list", "cv_summary", "certificate", "user_added"}
+    {"cv_skills_list", "cv_summary", "certificate", "user_added", "self_test"}
 )
+"""`self_test` is a claim type (D-040): a self-service quiz can make a skill claimed and
+add confidence, never demonstrated or assessed."""
 CONTEXT_TYPES: frozenset[str] = frozenset({"cv_education", "repo_dependency", "repo_readme"})
 ASSESSMENT_TYPE = "assessment"
 VAGUE_CLAIM_TYPES: frozenset[str] = frozenset({"cv_experience", "cv_project"})

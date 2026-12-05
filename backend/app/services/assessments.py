@@ -14,8 +14,10 @@ Everything that decides a result happens here, on the server:
 - **Limits** (§3): 3 attempts per assessment in a rolling 30 days, and 24 hours of waiting
   after a result that isn't a pass. Passing never blocks a retake.
 
-Evidence from results is M11.8's; practical tasks are M11.6's (only quizzes are listed and
-started here). Like the other services this flushes but never commits.
+Every attempt that finishes (submitted, late or timed out) becomes `self_test` evidence
+and the profile is rebuilt (app/services/self_test_evidence.py, M11.8, D-040).
+Practical tasks are M11.6's (only quizzes are listed and started here). Like the other
+services this flushes but never commits.
 """
 
 import random
@@ -38,6 +40,7 @@ from app.db.models import (
     User,
 )
 from app.db.values import AssessmentFormat, ContentLanguage, QuestionDifficulty
+from app.services.self_test_evidence import record_self_test
 
 _random = random.SystemRandom()  # draws must not be predictable from earlier draws
 
@@ -240,7 +243,9 @@ def get_attempt(
 ) -> AttemptView:
     now = now or _now()
     attempt, assessment = _own_attempt(session, user, attempt_id)
-    _close_if_expired(attempt, now)
+    if _close_if_expired(attempt, now):
+        session.flush()
+        record_self_test(session, user.id, assessment)
     return _view(session, attempt, assessment, now)
 
 
@@ -274,6 +279,7 @@ def submit_attempt(
     attempt.incomplete = late
     attempt.passed = not late and attempt.score >= rules.QUIZ_PASS_MARK
     session.flush()
+    record_self_test(session, user.id, assessment)
 
     view = _view(session, attempt, assessment, now)
     if late:
@@ -302,9 +308,10 @@ def _attempts(
             .order_by(AssessmentAttempt.started_at)
         )
     )
-    for attempt in attempts:
-        _close_if_expired(attempt, now)
+    closed = [attempt for attempt in attempts if _close_if_expired(attempt, now)]
     session.flush()
+    if closed:
+        record_self_test(session, user_id, assessment)
     return attempts
 
 
@@ -312,14 +319,16 @@ def _open(attempts: list[AssessmentAttempt]) -> AssessmentAttempt | None:
     return next((a for a in attempts if a.finished_at is None), None)
 
 
-def _close_if_expired(attempt: AssessmentAttempt, now: datetime) -> None:
+def _close_if_expired(attempt: AssessmentAttempt, now: datetime) -> bool:
     """An open attempt past its deadline ends incomplete, at the deadline, with no answers
-    counted (none were submitted)."""
+    counted (none were submitted). True if it was closed just now."""
     if attempt.finished_at is None and now > attempt.deadline_at + rules.SUBMIT_GRACE:
         attempt.finished_at = attempt.deadline_at
         attempt.score = 0
         attempt.passed = False
         attempt.incomplete = True
+        return True
+    return False
 
 
 def _next_attempt_at(
