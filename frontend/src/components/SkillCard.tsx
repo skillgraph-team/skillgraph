@@ -1,7 +1,8 @@
 /**
  * One skill on the skills screen: its name, confidence and "disputed" flag; opened, the
  * reason for its status, every piece of evidence (quote, type, judgement, reason), and
- * the user's corrections: say it's wrong, hide it, or keep a note.
+ * the user's corrections: say it's wrong, hide it, or keep a note. A link opens the
+ * skill's self-test (M11.5); the self-test page says when the skill has none yet.
  *
  * When an agent judged a piece (System C, M6.5), its explanation is shown under it, in its
  * own direction (`dir="auto"`): it's written in the language of the run.
@@ -11,6 +12,7 @@
  */
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { correctSkill, type Evidence, type Skill, type SkillCorrection } from "../api/skills";
@@ -111,6 +113,14 @@ export function SkillCard({ skill, onChanged }: Props) {
             ))}
           </ul>
 
+          <p>
+            <Link
+              to={`/skills/${encodeURIComponent(skill.skill_id)}/self-test`}
+              state={{ name }}
+            >
+              {t("self_test.take")}
+            </Link>
+          </p>
           <div className="buttons">
             <button
               type="button"

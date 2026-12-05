@@ -5,6 +5,7 @@
  * /profile the user's profile, lists and password (logged-in users only)
  * /sources CV upload, GitHub import, and the list of sources (logged-in users only)
  * /skills  the user's skills, each with its evidence (logged-in users only)
+ * /skills/:skillId/self-test  a skill's quiz, taken alone as practice (logged-in users only)
  * /matches the postings, each with its match category (logged-in users only)
  * /matches/:opportunityId  one match: skills, evidence and explanation (logged-in users only)
  * /runs/:runId  one agent run, step by step (logged-in users only)
@@ -31,6 +32,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { ReportPage } from "./pages/ReportPage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
+import { SelfTestPage } from "./pages/SelfTestPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { StyleGuidePage } from "./pages/StyleGuidePage";
@@ -80,6 +82,14 @@ export function App() {
           element={
             <RequireLogin>
               <SkillsPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/skills/:skillId/self-test"
+          element={
+            <RequireLogin>
+              <SelfTestPage />
             </RequireLogin>
           }
         />

@@ -255,6 +255,48 @@
   color: var(--color-text-muted);
 }
 
+/* Self-test (M11.5): questions keep their line breaks; code blocks scroll sideways. */
+.self-test-page {
+  max-inline-size: 48rem;
+}
+
+.quiz-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.quiz-timer {
+  margin-block: 0;
+  font-weight: var(--weight-medium);
+}
+
+.quiz-text {
+  white-space: pre-wrap;
+}
+
+.quiz-code {
+  overflow-x: auto;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+.quiz-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.quiz-correct {
+  color: var(--color-success);
+}
+
+.quiz-incorrect {
+  color: var(--color-danger);
+}
+
 /* Style guide (M10.7, dev only): colour swatches. */
 .style-guide section {
   margin-block-end: var(--space-6);

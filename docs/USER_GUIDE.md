@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-05, after M9.6 (French and Arabic wording, skill names on the run screen)._
+_Last updated: 2026-12-06, after M11.5 (self-tests: practising a skill with a short quiz)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -173,12 +173,25 @@ Open **Opportunities** in the menu.
 - If a run doesn't finish, the page says why and lets you try again. Your previous matches stay as they were.
 - The matches it made also appear in **Opportunities**, marked **Matched by the AI agents**.
 
-## 12. Coming later
+## 12. Self-tests: practising a skill
+
+On **Skills**, open a skill and click **Take a self-test**. Self-tests exist for the 20 skills internships ask for most (Python, SQL, Docker, Git and others); for other skills the page says there isn't one yet.
+
+- **Before you start**, the page shows the rules: 6 questions chosen at random (2 easy, 2 medium, 2 hard), **9 minutes** in total, and you pass with **at least 5 correct answers**. You can make 3 attempts in 30 days; after a result that isn't a pass, the next attempt is possible 24 hours later.
+- **Choose the language of the questions**: English or French (questions don't exist in Arabic). If SkillGraph is in English or French, that language is chosen for you; in Arabic, you pick one. Everything around the questions stays in your interface language.
+- **Answer** by choosing one option per question (the keyboard works too: Tab between questions, arrow keys between options). A timer shows the time left. The clock is kept by the server: leaving or reloading the page doesn't stop it, and **Continue the self-test** brings you back to the same questions. At zero, your answers are sent by themselves.
+- **Your result** shows **Passed** or **Not passed**, your score, and for each question your answer, whether it was right and an explanation. It doesn't show which option was right when you were wrong, so the questions keep their value for later attempts.
+- **What it does to your profile:** a self-test is **practice, not supervised**. A pass adds a **Self-test** piece of evidence: the skill becomes at least **Claimed** and gains confidence, but never **Demonstrated** or **Assessed**. A result that isn't a pass never lowers anything ("The skill keeps its status"). Only a person from an employer or a university will be able to confirm a skill as **Assessed** (coming later).
+- Answers sent after the time ran out count as not passed ("Time's up").
+
+## 13. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
 - A full explanation of each gap, on its own page
+- Practical tasks (writing code that automated tests check), as a second kind of self-test
+- An employer or a university confirming a skill as **Assessed**, using SkillGraph's assessments
 
 ---
 

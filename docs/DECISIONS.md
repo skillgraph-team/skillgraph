@@ -2447,6 +2447,29 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `backend/app/services/self_test_evidence.py`.
 - **Watch out:** the student can hide such a skill (the usual correction). If students find this off-putting, a later change could link non-passing attempts only to skills that have other evidence.
 
+### M11.5 · Quiz screens
+
+#### T-342 · The self-test is its own page, linked from every skill
+- **What:** `/skills/:skillId/self-test` holds the rules, the questions and the result. Every opened skill card has **Take a self-test**. The page says when the skill has no quiz, rather than the card checking first.
+- **Why:** checking each skill's quiz from the card would mean one request per skill on the skills screen. The skill's name travels in the link's state; opened directly, the page shows the skill id.
+- **Where:** `frontend/src/pages/SelfTestPage.tsx`, `components/SkillCard.tsx`, `App.tsx`.
+- **Watch out:** for the ~225 skills without a quiz, the link leads to "no self-test yet". When M11.10 recommends self-tests, a list endpoint can tell the card which skills have one.
+
+#### T-343 · All six questions on one page, as native radio groups; interface labels outside the content's language
+- **What:** each question is a `<fieldset>` whose legend ("Question 2 of 6") is in the interface language. Its prompt and options sit in a block with `lang` set to the content language and `dir="ltr"`. One "Submit my answers" button.
+- **Why:** native radios give keyboard use (Tab, arrow keys) and screen-reader grouping with no extra code. Keeping interface words outside the `lang="fr"` block means Arabic labels stay right to left while French or English questions read left to right.
+- **Where:** `frontend/src/components/QuizForm.tsx`, `QuizResult.tsx`.
+
+#### T-344 · The timer corrects for the computer's clock once, and sends the answers at zero
+- **What:** the gap between `server_now` and the computer's clock is measured when the attempt arrives. The countdown to `deadline_at` uses it, and at zero the form submits whatever was answered. If the server answers `assessment_expired`, the page reads the attempt back and shows its result with "Time's up".
+- **Why:** the server's deadline is the one that counts (M11.4). Correcting once keeps a wrong computer clock from showing the wrong time.
+- **Where:** `frontend/src/components/QuizForm.tsx`, `pages/SelfTestPage.tsx`.
+
+#### T-345 · Question text is plain text with backticks for code; a 20-line component renders it, no Markdown library
+- **What:** `QuizText` turns `` `x` `` into `<code>` and ```` ``` ```` blocks into `<pre>` (always left to right); line breaks are kept.
+- **Why:** that's all the question bank format uses (M11.3). A Markdown library would be a new dependency, and could render HTML from data.
+- **Where:** `frontend/src/components/QuizText.tsx`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
