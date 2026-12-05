@@ -1,0 +1,125 @@
+{
+  "sha": "a0397216298988d4296e5fa75dbc341d798b5aaf",
+  "node_id": "C_kwDOWICUaNoAKGEwMzk3MjE2Mjk4OTg4ZDQyOTZlNWZhNzVkYmMzNDFkNzk4YjVhYWY",
+  "commit": {
+    "author": {
+      "name": "rimRasen",
+      "email": "hany.sohi@gmail.com",
+      "date": "2026-12-05T15:30:24Z"
+    },
+    "committer": {
+      "name": "rimRasen",
+      "email": "hany.sohi@gmail.com",
+      "date": "2026-12-05T15:30:24Z"
+    },
+    "message": "Restore the template's line endings; resubmit (passing)",
+    "tree": {
+      "sha": "01f793d4ccc70f6758037ae86d135d62fd25a635",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/trees/01f793d4ccc70f6758037ae86d135d62fd25a635"
+    },
+    "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/commits/a0397216298988d4296e5fa75dbc341d798b5aaf",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/commits/a0397216298988d4296e5fa75dbc341d798b5aaf",
+  "html_url": "https://github.com/skillgraph-team/spike-submission-passing/commit/a0397216298988d4296e5fa75dbc341d798b5aaf",
+  "comments_url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/commits/a0397216298988d4296e5fa75dbc341d798b5aaf/comments",
+  "author": {
+    "login": "rimRasen",
+    "id": 118452910,
+    "node_id": "U_kgDOBw9yrg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/118452910?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/rimRasen",
+    "html_url": "https://github.com/rimRasen",
+    "followers_url": "https://api.github.com/users/rimRasen/followers",
+    "following_url": "https://api.github.com/users/rimRasen/following{/other_user}",
+    "gists_url": "https://api.github.com/users/rimRasen/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/rimRasen/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/rimRasen/subscriptions",
+    "organizations_url": "https://api.github.com/users/rimRasen/orgs",
+    "repos_url": "https://api.github.com/users/rimRasen/repos",
+    "events_url": "https://api.github.com/users/rimRasen/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/rimRasen/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "rimRasen",
+    "id": 118452910,
+    "node_id": "U_kgDOBw9yrg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/118452910?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/rimRasen",
+    "html_url": "https://github.com/rimRasen",
+    "followers_url": "https://api.github.com/users/rimRasen/followers",
+    "following_url": "https://api.github.com/users/rimRasen/following{/other_user}",
+    "gists_url": "https://api.github.com/users/rimRasen/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/rimRasen/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/rimRasen/subscriptions",
+    "organizations_url": "https://api.github.com/users/rimRasen/orgs",
+    "repos_url": "https://api.github.com/users/rimRasen/repos",
+    "events_url": "https://api.github.com/users/rimRasen/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/rimRasen/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "f70353291489ae9ac69fb78baa653e64e64ef3de",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/commits/f70353291489ae9ac69fb78baa653e64e64ef3de",
+      "html_url": "https://github.com/skillgraph-team/spike-submission-passing/commit/f70353291489ae9ac69fb78baa653e64e64ef3de"
+    }
+  ],
+  "stats": {
+    "total": 124,
+    "additions": 62,
+    "deletions": 62
+  },
+  "files": [
+    {
+      "sha": "d35f5e7997e0508490d2b1a41dddb59d9b95e72d",
+      "filename": ".github/workflows/skillgraph-check.yml",
+      "status": "modified",
+      "additions": 34,
+      "deletions": 34,
+      "changes": 68,
+      "blob_url": "https://github.com/skillgraph-team/spike-submission-passing/blob/a0397216298988d4296e5fa75dbc341d798b5aaf/.github%2Fworkflows%2Fskillgraph-check.yml",
+      "raw_url": "https://github.com/skillgraph-team/spike-submission-passing/raw/a0397216298988d4296e5fa75dbc341d798b5aaf/.github%2Fworkflows%2Fskillgraph-check.yml",
+      "contents_url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/contents/.github%2Fworkflows%2Fskillgraph-check.yml?ref=a0397216298988d4296e5fa75dbc341d798b5aaf",
+      "patch": "@@ -1,34 +1,34 @@\n-# SkillGraph practical task check (spike, M11.2). Runs the task's tests on GitHub's\r\n-# machines on every push. SkillGraph reads only this workflow's result, and only when this\r\n-# file and tests/ are unchanged from the task's originals.\r\n-name: skillgraph-check\r\n-\r\n-on:\r\n-  push:\r\n-  workflow_dispatch:\r\n-\r\n-permissions:\r\n-  contents: read # the run can read the code, nothing else\r\n-\r\n-jobs:\r\n-  tests:\r\n-    runs-on: ubuntu-latest\r\n-    timeout-minutes: 5\r\n-    steps:\r\n-      - uses: actions/checkout@v4\r\n-      - uses: actions/setup-python@v5\r\n-        with:\r\n-          python-version: \"3.12\"\r\n-      - run: pip install pytest==8.3.4\r\n-      - name: Run the tests\r\n-        run: python -m pytest tests -p no:cacheprovider --junitxml=report.xml\r\n-      - name: Check every test ran\r\n-        if: always()\r\n-        run: |\r\n-          python - <<'EOF'\r\n-          import sys, xml.etree.ElementTree as ET\r\n-          suite = ET.parse(\"report.xml\").getroot().find(\"testsuite\")\r\n-          tests, failures, errors, skipped = (int(suite.get(k)) for k in (\"tests\", \"failures\", \"errors\", \"skipped\"))\r\n-          print(f\"tests={tests} failures={failures} errors={errors} skipped={skipped}\")\r\n-          sys.exit(0 if tests == 5 and failures == errors == skipped == 0 else 1)\r\n-          EOF\r\n+# SkillGraph practical task check (spike, M11.2). Runs the task's tests on GitHub's\n+# machines on every push. SkillGraph reads only this workflow's result, and only when this\n+# file and tests/ are unchanged from the task's originals.\n+name: skillgraph-check\n+\n+on:\n+  push:\n+  workflow_dispatch:\n+\n+permissions:\n+  contents: read # the run can read the code, nothing else\n+\n+jobs:\n+  tests:\n+    runs-on: ubuntu-latest\n+    timeout-minutes: 5\n+    steps:\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n+        with:\n+          python-version: \"3.12\"\n+      - run: pip install pytest==8.3.4\n+      - name: Run the tests\n+        run: python -m pytest tests -p no:cacheprovider --junitxml=report.xml\n+      - name: Check every test ran\n+        if: always()\n+        run: |\n+          python - <<'EOF'\n+          import sys, xml.etree.ElementTree as ET\n+          suite = ET.parse(\"report.xml\").getroot().find(\"testsuite\")\n+          tests, failures, errors, skipped = (int(suite.get(k)) for k in (\"tests\", \"failures\", \"errors\", \"skipped\"))\n+          print(f\"tests={tests} failures={failures} errors={errors} skipped={skipped}\")\n+          sys.exit(0 if tests == 5 and failures == errors == skipped == 0 else 1)\n+          EOF"
+    },
+    {
+      "sha": "afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4",
+      "filename": "README.md",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 5,
+      "changes": 10,
+      "blob_url": "https://github.com/skillgraph-team/spike-submission-passing/blob/a0397216298988d4296e5fa75dbc341d798b5aaf/README.md",
+      "raw_url": "https://github.com/skillgraph-team/spike-submission-passing/raw/a0397216298988d4296e5fa75dbc341d798b5aaf/README.md",
+      "contents_url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/contents/README.md?ref=a0397216298988d4296e5fa75dbc341d798b5aaf",
+      "patch": "@@ -1,5 +1,5 @@\n-# SkillGraph practical task (spike): `slugify`\r\n-\r\n-**English.** Write the `slugify` function in `solution.py` so that every test in `tests/` passes. Push your code: GitHub runs the tests (tab **Actions**), and SkillGraph reads the result. Don't change `tests/` or `.github/`, or the result won't count.\r\n-\r\n-**Fran\u00e7ais.** \u00c9crivez la fonction `slugify` dans `solution.py` pour que tous les tests de `tests/` r\u00e9ussissent. Poussez votre code : GitHub lance les tests (onglet **Actions**) et SkillGraph lit le r\u00e9sultat. Ne modifiez pas `tests/` ni `.github/`, sinon le r\u00e9sultat ne compte pas.\r\n+# SkillGraph practical task (spike): `slugify`\n+\n+**English.** Write the `slugify` function in `solution.py` so that every test in `tests/` passes. Push your code: GitHub runs the tests (tab **Actions**), and SkillGraph reads the result. Don't change `tests/` or `.github/`, or the result won't count.\n+\n+**Fran\u00e7ais.** \u00c9crivez la fonction `slugify` dans `solution.py` pour que tous les tests de `tests/` r\u00e9ussissent. Poussez votre code : GitHub lance les tests (onglet **Actions**) et SkillGraph lit le r\u00e9sultat. Ne modifiez pas `tests/` ni `.github/`, sinon le r\u00e9sultat ne compte pas."
+    },
+    {
+      "sha": "f87df9500d95f1a6ecfbba446e412c7144f90d65",
+      "filename": "tests/test_solution.py",
+      "status": "modified",
+      "additions": 23,
+      "deletions": 23,
+      "changes": 46,
+      "blob_url": "https://github.com/skillgraph-team/spike-submission-passing/blob/a0397216298988d4296e5fa75dbc341d798b5aaf/tests%2Ftest_solution.py",
+      "raw_url": "https://github.com/skillgraph-team/spike-submission-passing/raw/a0397216298988d4296e5fa75dbc341d798b5aaf/tests%2Ftest_solution.py",
+      "contents_url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/contents/tests%2Ftest_solution.py?ref=a0397216298988d4296e5fa75dbc341d798b5aaf",
+      "patch": "@@ -1,23 +1,23 @@\n-\"\"\"The task's tests. SkillGraph only counts a run where this file is unchanged.\"\"\"\r\n-\r\n-from solution import slugify\r\n-\r\n-\r\n-def test_lowercase_and_hyphens() -> None:\r\n-    assert slugify(\"Hello World\") == \"hello-world\"\r\n-\r\n-\r\n-def test_punctuation_is_dropped() -> None:\r\n-    assert slugify(\"Hello, World!\") == \"hello-world\"\r\n-\r\n-\r\n-def test_spaces_collapse() -> None:\r\n-    assert slugify(\"  many   spaces  \") == \"many-spaces\"\r\n-\r\n-\r\n-def test_digits_are_kept() -> None:\r\n-    assert slugify(\"Python 3 in 2026\") == \"python-3-in-2026\"\r\n-\r\n-\r\n-def test_empty_text() -> None:\r\n-    assert slugify(\"\") == \"\"\r\n+\"\"\"The task's tests. SkillGraph only counts a run where this file is unchanged.\"\"\"\n+\n+from solution import slugify\n+\n+\n+def test_lowercase_and_hyphens() -> None:\n+    assert slugify(\"Hello World\") == \"hello-world\"\n+\n+\n+def test_punctuation_is_dropped() -> None:\n+    assert slugify(\"Hello, World!\") == \"hello-world\"\n+\n+\n+def test_spaces_collapse() -> None:\n+    assert slugify(\"  many   spaces  \") == \"many-spaces\"\n+\n+\n+def test_digits_are_kept() -> None:\n+    assert slugify(\"Python 3 in 2026\") == \"python-3-in-2026\"\n+\n+\n+def test_empty_text() -> None:\n+    assert slugify(\"\") == \"\""
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# SkillGraph practical task check (spike, M11.2). Runs the task's tests on GitHub's
+# machines on every push. SkillGraph reads only this workflow's result, and only when this
+# file and tests/ are unchanged from the task's originals.
+name: skillgraph-check
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read # the run can read the code, nothing else
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest==8.3.4
+      - name: Run the tests
+        run: python -m pytest tests -p no:cacheprovider --junitxml=report.xml
+      - name: Check every test ran
+        if: always()
+        run: |
+          python - <<'EOF'
+          import sys, xml.etree.ElementTree as ET
+          suite = ET.parse("report.xml").getroot().find("testsuite")
+          tests, failures, errors, skipped = (int(suite.get(k)) for k in ("tests", "failures", "errors", "skipped"))
+          print(f"tests={tests} failures={failures} errors={errors} skipped={skipped}")
+          sys.exit(0 if tests == 5 and failures == errors == skipped == 0 else 1)
+          EOF

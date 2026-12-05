@@ -28,7 +28,7 @@ Two kinds of entry:
 | D-018 | Only Rasen's review gates teammates' work; no code-explanation rules | Decided | — |
 | D-019 | Database schema v1 conventions (ids, fixed values, sub-records, skill names) | Decided (contract) | M2.4 |
 | D-020 | Assessments: formats, passing, how "assessed" is produced (supersedes D-014) | Decided (contract) | M11.1 |
-| D-021 | Where students' submitted code runs | Open | M11.2 |
+| D-021 | Where students' submitted code runs | Decided | M11.2 |
 | D-022 | Where opportunities come from beyond hand curation | Open | M13.1 |
 | D-023 | Roles and organizations | Open (contract) | M13.2 |
 | D-024 | Email provider | Open | M13.9 |
@@ -209,8 +209,11 @@ Two kinds of entry:
 - **Consequences:** evidence-model.md updated (type row, `assessment_incomplete`, §4, guardrail 5). The code still refuses `assessed` everywhere (`status_rules.py`, `agents/evidence.py`, `services/matches.py`, with D-014 comments) until **M11.8** opens it for supporting assessment links only. `judge.py` needs `assessment_incomplete` from `location["incomplete"]` (M11.8). M11.4 adds the error codes `attempt_limit_reached`, `attempt_too_soon` and `assessment_expired`.
 
 ### D-021 · Where students' submitted code runs
-- **Status:** Open — decided in M11.2, after a spike.
-- **Options to compare:** (a) GitHub Actions in a repo the student creates from our template, with us reading only the result; (b) a locked-down container on our own host; (c) no code execution (quizzes only). Must cost $0 and never run untrusted code next to our secrets.
+- **Status:** Decided (Rasen, 2026-12-05), after the M11.2 spike.
+- **Options compared:** (a) GitHub Actions in a repo the student creates from our template, with us reading only the result; (b) a locked-down container on our own host; (c) no code execution (quizzes only). Must cost $0 and never run untrusted code next to our secrets.
+- **Choice: (a).** Students' code runs only on GitHub's machines. SkillGraph reads the result through the GitHub API and counts it only when the repo belongs to the student's profile account, every file except the solution is identical to the template (git blob hashes), and our workflow's run for the latest commit succeeded.
+- **Why:** it's the only option where untrusted code never reaches our server; standard runners are free on public repos; it works on the free host (D-008), where (b) can't start containers. The spike showed GitHub's green tick alone can be faked by editing the tests, and that the file check catches it.
+- **Details and limits:** `docs/spikes/code-execution.md` (what a student could fake and what M11.6 must add).
 
 ### D-022 · Where opportunities come from
 - **Status:** Open — decided in M13.1.
@@ -2357,6 +2360,20 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** the D-020 numbers (6 questions as 2/2/2, 90 s each, 5 to pass, 24 h wait, 3 attempts in a rolling 30 days counted by start time) live in `app/assessments/rules.py`. The list and start endpoints serve only `quiz` rows until M11.6 adds practical tasks. Questions are drawn with `random.SystemRandom` and shown easy, medium, hard. When both the wait and the 30-day limit apply, `next_attempt_at` is the later of the two and the error is `attempt_limit_reached`.
 - **Why:** one place to read the rules; draws that can't be predicted from earlier draws; a gentle start for the student.
 - **Where:** `backend/app/assessments/rules.py`, `backend/app/services/assessments.py`.
+
+### M11.2 · How to run students' code safely
+
+#### T-332 · The spike's task, reader and recordings live in `spikes/code_execution/`; repos under `skillgraph-team` with a `spike-` prefix
+- **What:** `template/` is the task template (a `slugify` task, 5 tests, the check workflow); `submissions/` holds the passing, failing and edited-tests solutions; `read_result.py` reads a result with the standard library only; `recordings/` keeps the GitHub API answers. On GitHub: `skillgraph-team/spike-task-slugify` (template) and three `spike-submission-*` repos, all public.
+- **Why:** no new dependency, and recorded answers let M11.6 test without the network. The org is where real task templates will live.
+- **Where:** `spikes/code_execution/`, `docs/spikes/code-execution.md`.
+- **Watch out:** the four spike repos can be deleted once M11.6 has its own templates and tests.
+
+#### T-333 · A submission counts only if every file except `solution.py` has the template's git blob hash
+- **What:** the reader compares the file tree of the latest commit with the template's tree; any changed, added or removed file other than `solution.py` gives `files_changed`. The workflow also requires a JUnit report with exactly the expected number of tests passed.
+- **Why:** the student owns the repo, so they can edit tests or workflows; the spike's edited-tests submission got a green run from GitHub. Comparing hashes uses the tree we fetch anyway (no extra calls) and catches every edit.
+- **Where:** `spikes/code_execution/read_result.py` (`changed_files`), `template/.github/workflows/skillgraph-check.yml`.
+- **Watch out:** line endings change the hash. A Windows student whose git converts to CRLF could fail without cheating. M11.6 decides between a clear instruction and normalizing before comparing.
 
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 

@@ -1,0 +1,60 @@
+{
+  "sha": "0f7413619d11b256d9b41ddd74a2e5e00c8279c4",
+  "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/0f7413619d11b256d9b41ddd74a2e5e00c8279c4",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c9af00b780a980e8fc8ceb6f681c81595d8e090d",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/c9af00b780a980e8fc8ceb6f681c81595d8e090d"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "da748cc71ca687de89147332884e142ce74954c8",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/da748cc71ca687de89147332884e142ce74954c8"
+    },
+    {
+      "path": ".github/workflows/skillgraph-check.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35f5e7997e0508490d2b1a41dddb59d9b95e72d",
+      "size": 1223,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/d35f5e7997e0508490d2b1a41dddb59d9b95e72d"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4",
+      "size": 587,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4"
+    },
+    {
+      "path": "solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "449072a47cbd3ff2b8156691480da73b99a178f1",
+      "size": 138,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/449072a47cbd3ff2b8156691480da73b99a178f1"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8a04255bf4e68bc89cf3a4e77d3dd064c4ef3870",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/8a04255bf4e68bc89cf3a4e77d3dd064c4ef3870"
+    },
+    {
+      "path": "tests/test_solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f87df9500d95f1a6ecfbba446e412c7144f90d65",
+      "size": 562,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/f87df9500d95f1a6ecfbba446e412c7144f90d65"
+    }
+  ],
+  "truncated": false
+}
