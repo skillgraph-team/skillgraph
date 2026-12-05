@@ -42,11 +42,12 @@ A fixed list. Every evidence record has exactly one type. The **level** column s
 | `repo_readme` | The repo's README mentions the skill | context only (never raises status) | repo, file path, lines |
 | `manual_project` | A project the user described in the app (not on the CV) | work | manual project id |
 | `user_added` | The user added the skill by hand (section 8) | claim | — (the user's action) |
-| `assessment` | Result of a SkillGraph assessment: a quiz or a practical task (`docs/design/assessments.md`, D-020). One record per finished attempt. | assessment | the assessment taken (one source per user per assessment) and the attempt id |
+| `self_test` | Result of a SkillGraph assessment the student took alone, as practice: a quiz or a practical task (`docs/design/assessments.md`, D-040). One record per finished attempt. | claim | the assessment taken (a `self_test` source, one per user per assessment) and the attempt id |
+| `assessment` | A person from a verified organization confirmed the skill using a SkillGraph assessment (D-040, M11.12). | assessment | the confirmation (who, which organization, which assessment, when) |
 
 Groups used by the rules:
 - **Work types:** `cv_experience`, `cv_project`, `repo_language`, `repo_code`, `manual_project`
-- **Claim types:** `cv_skills_list`, `cv_summary`, `certificate`, `user_added`
+- **Claim types:** `cv_skills_list`, `cv_summary`, `certificate`, `user_added`, `self_test`
 - **Context types:** `cv_education`, `repo_dependency`, `repo_readme`. They are stored because they help explain a skill and point to where to look, but they never raise a status or confidence. Their links are always `weak`. A validator rejects `supports` on them.
 - **Assessment type:** `assessment`
 
@@ -74,7 +75,8 @@ This is the only judgement a rule or an agent makes. Judge **this one piece of e
 | `manual_project` | Same test as `cv_project`. | Same as `cv_project`. |
 | `user_added` | Always `supports` (it's the person's own claim). | — |
 | `cv_education`, `repo_dependency`, `repo_readme` | Never. | Always. |
-| `assessment` | The person passed the assessment for this skill. Set from the result alone, never by an agent. | Not passed (`assessment_failed`) or not finished in time (`assessment_incomplete`). |
+| `self_test` | The person passed the self-test (`self_test_passed`). Set from the result alone, never by an agent. | Not passed (`self_test_not_passed`) or not finished in time (`self_test_incomplete`). |
+| `assessment` | A person confirmed the skill (`assessment_confirmed`, M11.12). Never set by an agent. | — |
 
 "Owned by the person's GitHub account" means the repo's owner is the GitHub username the person gave us. In the MVP this doesn't prove the account is theirs (see D-009).
 
@@ -84,7 +86,7 @@ A skill that doesn't appear anywhere, but follows from others ("Python + REST AP
 ### 3.4 Reason codes
 Each link carries a short reason code so the UI can explain it in the user's language (the backend never returns sentences). The starting list; M4.4 and M6.3 may add codes but must not reuse one for a different meaning:
 
-`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `assessment_passed`, `assessment_failed`, `assessment_incomplete` (D-020).
+`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `self_test_passed`, `self_test_not_passed`, `self_test_incomplete` (D-040), `assessment_confirmed` (M11.12). `assessment_passed` and `assessment_failed` were D-020's codes; nothing produces them since D-040.
 
 ---
 
@@ -102,7 +104,7 @@ unverified    otherwise   (only weak links, only inferred links, or no links at 
 ```
 
 - An **empty** list of links gives `unverified`. Skill records never have an empty list, but the same rules are used for job requirements, where "no evidence" is the normal case.
-- **`assessed` comes only from a supporting `assessment` link** (D-020, `docs/design/assessments.md`). Agents never judge assessment links and never output `assessed` themselves. A result that isn't a pass is a `weak` link, so it never lowers a status.
+- **`assessed` comes only from a supporting `assessment` link**, which only a person's confirmation creates (D-040, `docs/design/assessments.md` §8). A self-test is a claim type. Agents never judge self-test or assessment links and never output `assessed` themselves. A self-test that isn't a pass is a `weak` link, so it never lowers a status.
 - The rules are deterministic: the same links always give the same status. An agent that reports a status must report the one these rules give for its own judgements. If not, the validator rejects it.
 
 ---

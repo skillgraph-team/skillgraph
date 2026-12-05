@@ -45,6 +45,7 @@ Two kinds of entry:
 | D-037 | How System B (one agent) does the same job as System C | Decided (Claude Code, autonomous mode; Rasen may overturn) | M8.5 |
 | D-038 | What the three-system evaluation compares: shared inputs, precision@k on labeled postings, no extraction for System B | Decided (Claude Code, autonomous mode; Rasen may overturn) | M9.1 |
 | D-039 | How the interface is styled: plain CSS with design tokens, no UI library | Decided (Claude Code, autonomous mode; Rasen may overturn) | M10.7 |
+| D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
 ---
 
@@ -197,6 +198,7 @@ Two kinds of entry:
   4. **Skill names in three columns:** `name_en`, `name_fr`, `name_ar`. *Why:* matches the skills.csv plan and needs no join. *Rejected:* a translations table (any number of languages, but joins and easy-to-miss gaps).
 
 ### D-020 · Assessments (contract)
+- **Amended by D-040 (2026-12-05):** self-service quizzes and practical tasks no longer produce `assessed`. Read D-040 first; the rules below about formats, timing and attempts still hold.
 - **Status:** Decided by Claude Code on 2026-12-05 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it. Supersedes D-014. Full rules: `docs/design/assessments.md`.
 - **Already set (Rasen, 2026-11-25):** assessment content is in English and French only, not Arabic. With the interface in Arabic, the student picks English or French for the assessment.
 - **Question:** which assessment formats exist, which of them can produce `assessed` and which only add confidence, what passing means, attempt limits, expiry, and how honest the product is about unproctored tests.
@@ -331,6 +333,18 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-040 · Self-service assessments are practice; a person confirms `assessed` (contract, amends D-020)
+- **Status:** Decided (Rasen, 2026-12-05). Amends D-020: the formats, timing, attempt limits and grading of D-020 still hold; what a result *means* changes.
+- **Why it came up:** an unsupervised quiz can be answered by a chatbot in seconds, and questions spread online. Neither a time limit nor a bigger question bank stops a chatbot. D-020 let such a quiz produce `assessed`, the strongest status, which then meant little.
+- **Options considered:**
+  1. *Keep D-020 (self-service quizzes give `assessed`).* *For:* students reach `assessed` alone, today. *Against:* the strongest status could be earned by pasting questions into a chatbot.
+  2. **Chosen: self-service results are practice evidence at claim level; only a person from a verified organization (an employer or a university) can confirm a skill as `assessed`.** SkillGraph gives that person access to the assessments (questions, tasks and their answer keys) and, when the student agrees, to the student's attempts. **How they check is up to them** (a live session, questions about the answers, their own tools). *For:* `assessed` then means a person checked. *Against:* nobody reaches `assessed` until organization accounts exist (M13, D-023), and what recruiters may see is still open (D-025).
+- **What changes:**
+  - A finished self-service attempt becomes evidence of the new type **`self_test`**, a **claim** type: a pass is `supports` (`self_test_passed`) and can make a skill **claimed** and add one to its confidence, like a CV skills list. A result that isn't a pass is `weak` (`self_test_not_passed` / `self_test_incomplete`) and never lowers anything. Judged from the result only, never by an agent (M11.8).
+  - Shown as **"Self-tested"** (with the format and date), never "Assessed".
+  - The `assessment` evidence type is kept for a **person's confirmation**, the only way to `assessed`. The code keeps refusing `assessed` until that confirmation is built (new slice M11.12, after M13.2 and M14.1).
+- **Where:** `docs/design/assessments.md` and `docs/design/evidence-model.md` updated; M11.8 and M11.10 reworded, M11.12 added in `docs/MILESTONES.md`.
 
 ## Technical choices log
 

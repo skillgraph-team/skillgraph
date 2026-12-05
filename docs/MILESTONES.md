@@ -1638,22 +1638,24 @@ Students prove a skill by taking an assessment: a timed quiz or a practical codi
 **Done when**
 - [ ] Works end to end against recorded results; the page follows the interface language and shows the task statement in English or French; frontend checks pass
 
-### M11.8 · Assessment results as evidence
+### M11.8 · Self-test results as evidence
 `area:ai` `size:M` `depends:M11.4, M4.4`
 
-**Goal:** A passed assessment creates `assessment` evidence, and the existing status and confidence rules turn it into **assessed**, in all three systems.
+**Goal:** A finished self-test (a quiz taken alone) creates `self_test` evidence, a claim type, and the existing status and confidence rules use it, in the systems that build profiles (A and C). Nothing reaches `assessed` (D-040).
 
-**Why:** This connects assessments to the rest of SkillGraph: profiles, matching and gaps start using the strongest status.
+**Why:** Self-tests are practice, but a pass is still the student's claim, backed by a result. It should show on the profile without pretending to be proof (D-040).
 
-**Read first:** `docs/design/evidence-model.md`; `docs/design/assessments.md`; status rules code (M4.4).
+**Read first:** `docs/design/evidence-model.md`; `docs/design/assessments.md` (sections 5 and 8); D-040; status rules code (M4.4).
 
 **Tasks**
-- [ ] A service turns a graded attempt into an evidence record and a link (`supports` / `weak` by result) and rebuilds the user's profile
-- [ ] Update the validator: `assessed` is now allowed, but **only** when the skill has a supporting `assessment` link. Agents still never decide `assessed` on their own
-- [ ] Property tests: a failed attempt never lowers a status; passing always gives `assessed`; removing the assessment evidence removes `assessed`
+- [ ] Migration: evidence type `self_test`, source kind `self_test` (one per user per assessment)
+- [ ] A finished attempt (submitted, late or timed out) becomes one evidence record; the rules judge it from the result alone (`self_test_passed` → `supports`; `self_test_not_passed` / `self_test_incomplete` → `weak`), then the user's profile is rebuilt
+- [ ] The rebuild keeps self-test evidence (System A), and System C passes it through without asking an agent to judge it
+- [ ] `assessed` stays refused everywhere (it needs a person's confirmation, M11.12)
+- [ ] Interface labels for the new type and reason codes in en, fr and ar
 
 **Done when**
-- [ ] All rule and property tests pass; a test user who passes a quiz shows the skill as assessed through the API
+- [ ] Rule tests: a pass gives at least `claimed` and raises confidence, never `demonstrated` or `assessed`; a result that isn't a pass never lowers anything; a test user who passes a quiz shows the skill as claimed with the self-test as its evidence through the API
 
 ### M11.9 · Assessment Agent: drafting questions with human approval
 `area:agents` `size:M` `depends:M11.3, M5.3`
@@ -1675,7 +1677,7 @@ Students prove a skill by taking an assessment: a timed quiz or a practical codi
 ### M11.10 · Assessments in matching and recommendations
 `area:ai` `size:S` `depends:M11.8, M8.2`
 
-**Goal:** The Development Agent recommends a specific assessment when a skill is only claimed or weak, and matching treats assessed skills as the strongest evidence.
+**Goal:** The Development Agent recommends a specific self-test when a skill is only claimed or weak, and matching treats self-tested skills as claims and person-confirmed (`assessed`) skills as the strongest evidence (D-040).
 
 **Why:** Assessments only help students if the product points them to the right one at the right time.
 
@@ -1683,7 +1685,7 @@ Students prove a skill by taking an assessment: a timed quiz or a practical codi
 
 **Tasks**
 - [ ] Recommendations can name an available assessment for a gap; never one that doesn't exist (tested)
-- [ ] The rule-based matcher and the Matching Agent's explanation account for `assessed`
+- [ ] The rule-based matcher and the Matching Agent's explanation account for self-tests and `assessed`
 
 **Done when**
 - [ ] Tests on example profiles pass in all three languages
@@ -1703,6 +1705,25 @@ Students prove a skill by taking an assessment: a timed quiz or a practical codi
 
 **Done when**
 - [ ] `docs/research/assessment-pilot.md` committed; flagged questions fixed or removed
+
+### M11.12 · A person confirms a skill (hirer access to assessments)
+`area:backend` `size:L` `depends:M11.8, M13.2, M14.1` `contract:yes`
+
+**Goal:** A member of a verified organization (employer or university) can use SkillGraph's assessments to check a student, however they choose, and confirm the skill. The confirmation is the only thing that makes a skill **assessed** (D-040).
+
+**Why:** An unsupervised test can be answered by a chatbot. A person who checks the student live, or with their own tools, makes `assessed` mean something.
+
+**Read first:** D-040; `docs/design/assessments.md` section 8; D-023 (roles), D-025 (what recruiters may see).
+
+**Tasks**
+- [ ] Organization members can open the assessments: questions, practical tasks and answer keys
+- [ ] With the student's consent, they can see the student's self-test attempts (answers, submitted code)
+- [ ] "Confirm this skill": creates a supporting `assessment` evidence record (`assessment_confirmed`) with who, which organization, which assessment and when; the student is told and can delete it like any evidence
+- [ ] Open `assessed` in the status rules and validator, only for a supporting `assessment` link; agents still never decide it
+- [ ] Screens in en, fr and ar ("Assessed · confirmed by <organization> · <date>")
+
+**Done when**
+- [ ] Tests: only an organization member can confirm; a confirmation gives `assessed`; removing it removes `assessed`; attempts are never shown without consent
 
 ---
 
