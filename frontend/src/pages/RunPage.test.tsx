@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../App";
 import type { Run, TimelineEntry } from "../api/runs";
+import type { Skill } from "../api/skills";
 import { i18n } from "../i18n";
 import ar from "../locales/ar.json";
 import en from "../locales/en.json";
@@ -105,6 +106,25 @@ async function openRun(
   return backend;
 }
 
+/** A profile skill with only the fields the run screen reads. */
+function skill(id: string, names: Skill["names"]): Skill {
+  return {
+    id: `us-${id}`,
+    skill_id: id,
+    names,
+    category: null,
+    status: "claimed",
+    confidence: "medium",
+    reason: { code: "named_in_list", evidence_id: null },
+    hidden: false,
+    disputed: false,
+    note: null,
+    produced_by: "rules",
+    agent_run_id: null,
+    evidence: [],
+  };
+}
+
 const region = (name: string) => within(screen.getByRole("region", { name }));
 
 describe("the run screen", () => {
@@ -189,7 +209,7 @@ describe("the run screen", () => {
     expect(summary.getByText(en.errors.optional_steps_failed)).toBeTruthy();
     expect(
       summary.getByText(
-        T.optional_failed.replace("{{steps}}", "questionable, advice"),
+        T.optional_failed.replace("{{steps}}", "questionable and advice"),
       ),
     ).toBeTruthy();
   });
@@ -289,9 +309,37 @@ describe("a build_profile run (M6.5)", () => {
     );
     expect(
       changes.getByText(
-        T.changes.judged_by_rules.replace("{{skills}}", "docker, python"),
+        T.changes.judged_by_rules.replace("{{skills}}", "docker and python"),
       ),
     ).toBeTruthy();
+  });
+
+  it("names the skills in the interface language, joined the Arabic way (M9.6)", async () => {
+    const backend = fakeBackend();
+    backend.addUser(EMAIL, "a long enough password", "ar");
+    backend.addRun(EMAIL, {
+      ...BUILT,
+      result: { added: ["python", "sql"], removed: ["excel"], changed: [], unchanged: 0 },
+    });
+    // excel is gone from the profile, so only its id is known.
+    backend.setSkills(EMAIL, [
+      skill("python", { en: "Python", fr: "Python", ar: "Python" }),
+      skill("sql", { en: "Databases", fr: "Bases de données", ar: "قواعد البيانات" }),
+    ]);
+    backend.logIn(EMAIL);
+    await i18n.changeLanguage("ar");
+    render(
+      <MemoryRouter initialEntries={["/runs/run-1"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    const A = ar.runs.changes;
+    const changes = within(await screen.findByRole("region", { name: A.title }));
+    expect(
+      await changes.findByText(A.added.replace("{{skills}}", "Python وقواعد البيانات")),
+    ).toBeTruthy();
+    expect(changes.getByText(A.removed.replace("{{skills}}", "excel"))).toBeTruthy();
+    await i18n.changeLanguage("en");
   });
 
   it("says when nothing changed", async () => {

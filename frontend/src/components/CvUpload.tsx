@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { uploadCv } from "../api/sources";
+import { formatNumber } from "../i18n/format";
+import { useInterfaceLanguage } from "../i18n/skillNames";
 
 type Stage = { name: "idle" } | { name: "sending"; sent: number } | { name: "reading" };
 
@@ -16,6 +18,7 @@ interface Props {
 
 export function CvUpload({ onUploaded }: Props) {
   const { t } = useTranslation();
+  const language = useInterfaceLanguage();
   const id = useId();
   const [file, setFile] = useState<File | null>(null);
   const [stage, setStage] = useState<Stage>({ name: "idle" });
@@ -63,7 +66,9 @@ export function CvUpload({ onUploaded }: Props) {
           max={1}
           value={stage.sent}
           aria-label={t("sources.cv.sending")}
-          aria-valuetext={`${Math.round(stage.sent * 100)}%`}
+          aria-valuetext={formatNumber(stage.sent, language, {
+            style: "percent",
+          })}
         />
       )}
       {stage.name === "reading" && <p className="loading" role="status">{t("sources.cv.reading")}</p>}

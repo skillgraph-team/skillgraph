@@ -89,7 +89,7 @@
     "profile": "Profil",
     "sources": "Sources",
     "skills": "Compétences",
-    "matches": "Offres",
+    "matches": "Opportunités",
     "report": "Rapport",
     "skip": "Aller au contenu"
   },
@@ -215,8 +215,8 @@
       "llm_calls": "Requêtes à l'IA",
       "tokens": "Jetons (entrée / sortie)"
     },
-    "failed_step": "Étape : {{step}}",
-    "optional_failed": "Étapes non faites : {{steps}}",
+    "failed_step": "Étape : {{step}}",
+    "optional_failed": "Étapes non faites : {{steps}}",
     "timeline": {
       "title": "Chronologie",
       "empty": "Aucune étape pour l'instant.",
@@ -264,11 +264,11 @@
     },
     "changes": {
       "title": "Ce qui a changé",
-      "added": "Nouvelles compétences : {{skills}}",
-      "removed": "Compétences plus trouvées : {{skills}}",
-      "changed": "Statut ou confiance modifiés : {{skills}}",
-      "judged_by_rules": "Évaluées par les règles fixes, car l'analyse par IA n'a pas pu les vérifier : {{skills}}",
-      "unchanged": "Inchangées : {{count}}",
+      "added": "Nouvelles compétences : {{skills}}",
+      "removed": "Compétences plus trouvées : {{skills}}",
+      "changed": "Statut ou confiance modifiés : {{skills}}",
+      "judged_by_rules": "Évaluées par les règles fixes, car l'analyse par IA n'a pas pu les vérifier : {{skills}}",
+      "unchanged": "Inchangées : {{count}}",
       "none": "Rien n'a changé depuis la dernière construction."
     },
     "see_skills": "Voir vos compétences",
@@ -280,7 +280,7 @@
     "empty": "Aucune compétence pour l'instant. Ajoutez un CV ou GitHub, puis construisez votre profil.",
     "build": "Construire mon profil",
     "building": "Construction de votre profil…",
-    "intro": "Chaque compétence montre les preuves qui l'appuient. Le statut découle de ces preuves : vous ne pouvez pas le choisir, mais vous pouvez contester une compétence, la masquer ou ajouter une note.",
+    "intro": "Chaque compétence montre les preuves qui l'appuient. Le statut découle de ces preuves : vous ne pouvez pas le choisir, mais vous pouvez contester une compétence, la masquer ou ajouter une note.",
     "group": {
       "demonstrated": "Démontrées",
       "claimed": "Déclarées",
@@ -299,7 +299,7 @@
       "medium": "moyenne",
       "high": "élevée"
     },
-    "confidence_label": "Confiance : {{level}}",
+    "confidence_label": "Confiance : {{level}}",
     "disputed": "Vous l'avez contestée",
     "why": "Pourquoi",
     "evidence": "Preuves",
@@ -318,7 +318,7 @@
       "multi_agent": "Construites par les agents IA"
     },
     "see_run": "Voir comment les agents ont travaillé",
-    "agent_says": "Agent IA :"
+    "agent_says": "Agent IA :"
   },
   "evidence": {
     "judgement": {
@@ -371,14 +371,14 @@
     "skills": {
       "title": "Compétences",
       "empty": "Aucune compétence pour l'instant.",
-      "count": "Compétences : {{count}}",
+      "count": "Compétences : {{count}}",
       "all": "Toutes les compétences"
     },
     "opportunities": {
       "title": "Opportunités",
       "empty": "Aucune correspondance pour l'instant.",
       "go": "Comparer mon profil aux offres",
-      "all": "Toutes les offres"
+      "all": "Toutes les opportunités"
     },
     "gaps": {
       "title": "Écarts et prochaines étapes",
@@ -397,17 +397,17 @@
     "loading": "Chargement…"
   },
   "matches": {
-    "title": "Offres",
+    "title": "Opportunités",
     "intro": "Chaque stage est comparé aux preuves de votre profil : ce que vous montrez déjà, ce qui est à renforcer et ce qui manque. La catégorie vous aide à décider ; elle ne décide pas à votre place.",
     "match": "Me comparer aux offres",
     "matching": "Comparaison en cours…",
     "loading": "Chargement de vos correspondances…",
     "empty": "Aucune correspondance pour l'instant. Construisez votre profil, puis comparez-le aux offres.",
-    "back": "Toutes les offres",
+    "back": "Toutes les opportunités",
     "see_posting": "Voir l'offre",
     "see_run": "Voir comment les agents ont travaillé",
     "why": "Pourquoi",
-    "nice_to_have": "un plus",
+    "nice_to_have": "souhaitée",
     "posting_asks": "L'offre demande :",
     "ask_agents": "Demander aux agents IA",
     "agents_intro": "Les agents IA réexaminent vos compétences requises les moins étayées, lisent les exigences « ou » et le niveau de l'offre, et expliquent la correspondance en quelques phrases. Cela peut prendre une minute.",
@@ -437,14 +437,14 @@
       "no": "Votre niveau ne correspond pas à ce que demande l'offre."
     },
     "explanation": {
-      "summary_strong": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences « un plus » présentes : {{nice_matched}} sur {{nice_total}}.",
-      "summary_partial": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences « un plus » présentes : {{nice_matched}} sur {{nice_total}}.",
-      "summary_weak": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences « un plus » présentes : {{nice_matched}} sur {{nice_total}}.",
+      "summary_strong": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
+      "summary_partial": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
+      "summary_weak": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
       "required_missing": "Requises, absentes de votre profil : {{skills}}.",
       "required_to_strengthen": "Requises, avec des preuves faibles : {{skills}}.",
       "required_matched": "Requises, présentes dans votre profil : {{skills}}.",
-      "nice_matched": "Un plus, présentes dans votre profil : {{skills}}.",
-      "nice_missing": "Un plus, absentes de votre profil : {{skills}}.",
+      "nice_matched": "Souhaitées, présentes dans votre profil : {{skills}}.",
+      "nice_missing": "Souhaitées, absentes de votre profil : {{skills}}.",
       "experience_asked": "Expérience demandée :",
       "qualification_asked": "Études demandées :"
     }
@@ -452,11 +452,11 @@
   "report": {
     "title": "Rapport",
     "loading": "Chargement du rapport…",
-    "intro": "Les agents IA de SkillGraph comparent votre profil aux stages, réexaminent vos compétences requises les moins appuyées et proposent des prochaines étapes concrètes pour les meilleures correspondances. Cela se fait en arrière-plan et peut prendre quelques minutes.",
+    "intro": "Les agents IA de SkillGraph comparent votre profil aux stages, réexaminent vos compétences requises les moins étayées et proposent des prochaines étapes concrètes pour les meilleures correspondances. Cela se fait en arrière-plan et peut prendre quelques minutes.",
     "start": "Trouver des stages",
     "start_again": "Relancer la recherche de stages",
     "see_run": "Voir chaque étape de l'exécution",
-    "ended": "La dernière exécution s'est terminée : {{status}}.",
+    "ended": "La dernière exécution s'est terminée : {{status}}.",
     "made_on": "Rapport du {{date}}",
     "print": "Imprimer",
     "see_match": "Voir la correspondance",
@@ -480,20 +480,20 @@
       "loading": "Chargement de vos compétences…",
       "empty": "Aucune compétence pour l'instant.",
       "status": {
-        "assessed": "Évaluées ({{count}}) :",
-        "demonstrated": "Démontrées ({{count}}) :",
-        "claimed": "Déclarées ({{count}}) :",
-        "unverified": "Non vérifiées ({{count}}) :"
+        "assessed": "Évaluées ({{count}}) :",
+        "demonstrated": "Démontrées ({{count}}) :",
+        "claimed": "Déclarées ({{count}}) :",
+        "unverified": "Non vérifiées ({{count}}) :"
       }
     },
     "matches": {
       "title": "Vos meilleures correspondances",
-      "considered": "Offres comparées : {{count}}",
+      "considered": "Offres comparées : {{count}}",
       "empty": "Aucune offre n'a encore pu être comparée."
     },
     "gaps": {
       "title": "Écarts",
-      "none": "Aucun écart : votre profil couvre toutes les compétences demandées par cette offre.",
+      "none": "Aucun écart : votre profil couvre toutes les compétences demandées par cette offre.",
       "kind": {
         "missing": "manquante",
         "weak": "à renforcer"

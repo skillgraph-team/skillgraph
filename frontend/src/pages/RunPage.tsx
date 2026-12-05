@@ -18,9 +18,11 @@ import {
   type ProfileChanges,
   type Run,
 } from "../api/runs";
+import { listSkills, type Skill } from "../api/skills";
 import { RunTimeline } from "../components/RunTimeline";
 import { formatDate, formatNumber } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
+import { useInterfaceLanguage, useSkillNames } from "../i18n/skillNames";
 
 const REFRESH_MS = 2000;
 const WORKFLOWS = [
@@ -122,7 +124,9 @@ export function RunPage() {
                     {run.error.steps.length > 0 && (
                       <div>
                         {t("runs.optional_failed", {
-                          steps: run.error.steps.join(", "),
+                          steps: new Intl.ListFormat(language, {
+                            type: "conjunction",
+                          }).format(run.error.steps),
                         })}
                       </div>
                     )}
@@ -165,9 +169,15 @@ export function RunPage() {
   );
 }
 
-/** What a "build_profile" run changed (skill ids, kept as codes), and a link to the skills. */
+/**
+ * What a "build_profile" run changed, and a link to the skills. The run stores skill ids;
+ * the names in the interface language come from the profile's skills (GET /skills). A
+ * removed skill is no longer there, so it keeps its id (Latin, in `dir="auto"` text).
+ */
 function Changes({ changes }: { changes: ProfileChanges }) {
   const { t } = useTranslation();
+  const names = useProfileSkillNames();
+  const ids = (list: readonly string[] | undefined) => names(list ?? []);
   const changed = changes.changed.map((c) => c.skill_id);
   const nothing =
     !changes.added.length && !changes.removed.length && !changed.length;
@@ -177,17 +187,17 @@ function Changes({ changes }: { changes: ProfileChanges }) {
       {nothing && <p>{t("runs.changes.none")}</p>}
       {changes.added.length > 0 && (
         <p dir="auto">
-          {t("runs.changes.added", { skills: changes.added.join(", ") })}
+          {t("runs.changes.added", { skills: ids(changes.added) })}
         </p>
       )}
       {changes.removed.length > 0 && (
         <p dir="auto">
-          {t("runs.changes.removed", { skills: changes.removed.join(", ") })}
+          {t("runs.changes.removed", { skills: ids(changes.removed) })}
         </p>
       )}
       {changed.length > 0 && (
         <p dir="auto">
-          {t("runs.changes.changed", { skills: changed.join(", ") })}
+          {t("runs.changes.changed", { skills: ids(changed) })}
         </p>
       )}
       {!nothing && (
@@ -196,7 +206,7 @@ function Changes({ changes }: { changes: ProfileChanges }) {
       {(changes.judged_by_rules?.length ?? 0) > 0 && (
         <p dir="auto">
           {t("runs.changes.judged_by_rules", {
-            skills: changes.judged_by_rules?.join(", "),
+            skills: ids(changes.judged_by_rules),
           })}
         </p>
       )}
@@ -205,4 +215,27 @@ function Changes({ changes }: { changes: ProfileChanges }) {
       </p>
     </section>
   );
+}
+
+/**
+ * `names(ids)`: the skills' names in the interface language, joined the way it lists
+ * things. Until GET /skills answers, or if it fails, the ids are shown instead: the
+ * changes are still readable, only less friendly.
+ */
+function useProfileSkillNames() {
+  const language = useInterfaceLanguage();
+  const { name } = useSkillNames();
+  const [skills, setSkills] = useState<Map<string, Skill>>(new Map());
+  useEffect(() => {
+    listSkills()
+      .then((list) => setSkills(new Map(list.map((s) => [s.skill_id, s]))))
+      .catch(() => setSkills(new Map()));
+  }, []);
+  return (ids: readonly string[]) => {
+    const shown = ids.map((id) => {
+      const skill = skills.get(id);
+      return skill ? name(skill) : id;
+    });
+    return new Intl.ListFormat(language, { type: "conjunction" }).format(shown);
+  };
 }

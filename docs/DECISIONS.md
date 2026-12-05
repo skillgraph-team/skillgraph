@@ -2297,6 +2297,26 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** the files above, `backend/app/db/values.py`, `backend/app/db/models/sources.py`, `_find_evidence` in `backend/app/services/skill_profile.py`, `_Inputs` in `backend/app/services/build_profile_workflow.py`, `backend/app/api/experience.py`; the "Your experience" label in `frontend/src/components/SkillCard.tsx` and the locales; tests in `backend/tests/api/test_experience_evidence.py`, `backend/tests/services/test_build_profile_workflow.py`, `frontend/src/pages/SkillsPage.test.tsx`.
 - **Watch out:** without the `_Inputs` branch, an AI-agent rebuild dropped every skill only typed experience backed (the new workflow test caught it). Typed experience isn't sent to the Profile Agent, so the agents can't find skills in it that the rules miss; only the rules' findings are judged.
 
+### M9.6 · Language and right-to-left review
+
+#### T-323 · A test checks the three translation files
+- **What:** `frontend/src/locales/locales.test.ts` checks that fr.json and ar.json have exactly en.json's keys, that each translation keeps the English text's `{{placeholders}}`, and that no text is empty or contains control characters. It also checks the typography: French has a narrow no-break space (U+202F) before `? ! ; :`, and Arabic uses «، ؛ ؟» rather than `, ; ?` (placeholders and links are ignored).
+- **Why:** the review found 18 French texts with an ordinary space before `:`, all added after M2.8. Until now these rules (localization.md §1 and §3) were only checked by eye.
+- **Where:** `frontend/src/locales/locales.test.ts`.
+- **Watch out:** a new French text written with a plain space before `:` fails `npm test`. Use U+202F. When editing the JSON by script on this machine, write the character itself, not the escape `\u202f`: Git Bash heredocs and the editing tools turned escapes into other characters during this slice.
+
+#### T-324 · The run screen names skills in the interface language
+- **What:** a "build_profile" run's result stores skill ids. The run screen now looks up their names in the interface language from the user's skills (`GET /skills`) and joins them the way the language lists things (`Intl.ListFormat`: "A and B", « A et B », «A وB»). Skills that are no longer in the profile, i.e. the "removed" ones, keep their id. The failed steps' ids are joined the same way and stay codes, like the task codes in the timeline.
+- **Why:** the screen showed raw ids joined by an English comma in every language. Looking names up on the screen avoids changing the stored run result or the runs API (a contract).
+- **Where:** `useProfileSkillNames` and `Changes` in `frontend/src/pages/RunPage.tsx`.
+- **Watch out:** until `GET /skills` answers, or if it fails, the ids are shown. Two existing test expectations changed from "docker, python" to "docker and python" (and "questionable and advice") because of the list format.
+
+#### T-325 · Wording follows the term list; Arabic doesn't give orders
+- **What:** French "Offres" for *opportunities* became « Opportunités » (four labels), and "un plus" for *nice to have* became « souhaitée », as in the term list. In Arabic, *nice to have* is «مرغوب فيها» (was «إضافية» / «ميزة إضافية»), and nine texts that used a masculine imperative (انتظر، حاول، اعثر، انتقل، اطّلع، أضف…) now use «يرجى» + verbal noun or an impersonal form (localization.md §3). The upload progress is read out with the language's percent format (`50 %` in French).
+- **Why:** localization.md says a word that differs from the term list is a bug, and that Arabic shouldn't assume the user's gender.
+- **Where:** `frontend/src/locales/fr.json`, `ar.json`; `frontend/src/components/CvUpload.tsx`.
+- **Watch out:** this is Claude's review. A fluent French speaker and a fluent Arabic speaker on the team still need to read the screens once (localization.md §5). Agent text problems found in the live check are filed as #141 (English skill names inside fr/ar text, Arabic imperatives) and #142 (no `lang` on the Evidence Agent's sentence). #141 waits until the M9.2/M9.3 runs end, because changing a prompt or context during the runs would make them inconsistent with each other.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

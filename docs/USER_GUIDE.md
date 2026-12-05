@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-04, after M4.11 (typed experience as evidence), M10.2 (login limits), M10.8 (the design on every screen), M10.7 and M10.1 (online version)._
+_Last updated: 2026-12-05, after M9.6 (French and Arabic wording, skill names on the run screen)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -130,7 +130,7 @@ Open **Skills** in the menu.
   - **Hide**: the skill moves to **Hidden skills** and isn't used. **Show again** brings it back.
   - **Your note**: write a note and press **Save note**.
 - Building again keeps what you hid, disputed or noted.
-- **Rebuild with the AI agents** builds your profile with SkillGraph's AI agents instead of the fixed rules. They read your CV and projects, find skills the rules miss (for example a skill you describe without naming it), and judge each piece of evidence. It runs in the background and opens the run's page, which fills in step by step; when it ends, **What changed** lists the new skills, the ones no longer found and the ones whose status or confidence moved, with **See your skills**. If the AI couldn't check some skills (for example the model stopped answering), the rest of the analysis is still saved: those skills are judged by the fixed rules instead, and **What changed** lists them. You can run one analysis at a time.
+- **Rebuild with the AI agents** builds your profile with SkillGraph's AI agents instead of the fixed rules. They read your CV and projects, find skills the rules miss (for example a skill you describe without naming it), and judge each piece of evidence. It runs in the background and opens the run's page, which fills in step by step; when it ends, **What changed** lists, by name in your language, the new skills, the ones no longer found (shown by their short code, since they're no longer in your profile) and the ones whose status or confidence moved, with **See your skills**. If the AI couldn't check some skills (for example the model stopped answering), the rest of the analysis is still saved: those skills are judged by the fixed rules instead, and **What changed** lists them. You can run one analysis at a time.
 - The skills screen says who built your skills (**Built by the fixed rules** or **Built by the AI agents**), with **See how the agents worked** to open the run. Under each piece of evidence the agents judged, **AI agent:** gives their one-sentence explanation.
 
 ## 9. Following an AI analysis step by step

@@ -11,7 +11,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { ApiError } from "../api/client";
 import * as sourcesApi from "../api/sources";
+import { i18n } from "../i18n";
 import en from "../locales/en.json";
+import fr from "../locales/fr.json";
 import { fakeBackend } from "../test/fakeBackend";
 
 const EMAIL = "me@example.com";
@@ -44,6 +46,35 @@ function chooseFile(name = "cv.pdf") {
 }
 
 describe("the CV upload", () => {
+  it("reads the progress out the French way (M9.6)", async () => {
+    const backend = fakeBackend();
+    backend.addUser(EMAIL, "a long enough password", "fr");
+    backend.logIn(EMAIL);
+    await i18n.changeLanguage("fr");
+    render(
+      <MemoryRouter initialEntries={["/sources"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { name: fr.sources.title });
+    let report: (sent: number) => void = () => {};
+    vi.spyOn(sourcesApi, "uploadCv").mockImplementation((_file, onProgress) => {
+      report = onProgress ?? report;
+      return new Promise(() => {});
+    });
+    const file = new File(["%PDF-1.7"], "cv.pdf", { type: "application/pdf" });
+    fireEvent.change(region(fr.sources.cv.title).getByLabelText(fr.sources.cv.file), {
+      target: { files: [file] },
+    });
+    fireEvent.click(region(fr.sources.cv.title).getByRole("button", { name: fr.sources.cv.upload }));
+    act(() => report(0.5));
+    // French puts a no-break space before "%" (the browser picks U+00A0 or U+202F).
+    expect(
+      region(fr.sources.cv.title).getByRole("progressbar").getAttribute("aria-valuetext"),
+    ).toMatch(new RegExp(`^50[${String.fromCharCode(0xa0, 0x202f)}]%$`));
+    await i18n.changeLanguage("en");
+  });
+
   it("shows the progress, then adds the CV to the list", async () => {
     const backend = await openSources();
     let report: (sent: number) => void = () => {};
