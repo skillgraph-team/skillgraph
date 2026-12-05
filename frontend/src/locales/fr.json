@@ -55,7 +55,13 @@
     "backend_unreachable": "SkillGraph est injoignable pour le moment. Réessayez dans un instant.",
     "invalid_input": "Certaines informations saisies ne sont pas valides.",
     "unknown": "Un problème est survenu. Réessayez.",
-    "too_many_attempts": "Trop de tentatives échouées. Attendez 15 minutes, puis réessayez."
+    "too_many_attempts": "Trop de tentatives échouées. Attendez 15 minutes, puis réessayez.",
+    "assessment_unavailable": "Cette évaluation n'est pas encore prête : elle n'a pas assez de questions.",
+    "attempt_too_soon": "Vous pourrez repasser cette évaluation 24 heures après votre dernier résultat.",
+    "attempt_limit_reached": "Vous avez utilisé les 3 tentatives autorisées sur 30 jours pour cette évaluation.",
+    "attempt_finished": "Cette tentative est déjà terminée.",
+    "assessment_expired": "Le temps était écoulé quand vos réponses sont arrivées. Cette tentative compte comme non réussie.",
+    "invalid_answers": "Certaines réponses ne correspondent pas aux questions de cette tentative. Rechargez la page et réessayez."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

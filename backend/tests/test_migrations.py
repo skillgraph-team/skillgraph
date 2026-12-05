@@ -30,6 +30,14 @@ SCHEMA_V1_TABLES = {
     "agent_messages",
 }
 
+# Added by later migrations.
+ASSESSMENT_TABLES = {  # M11.4
+    "assessments",
+    "assessment_questions",
+    "assessment_attempts",
+    "assessment_answers",
+}
+
 
 def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine: Engine) -> None:
     command.downgrade(alembic_config, "base")
@@ -37,7 +45,9 @@ def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine
 
     command.upgrade(alembic_config, "head")
 
-    assert set(inspect(test_engine).get_table_names()) == SCHEMA_V1_TABLES | {"alembic_version"}
+    assert set(inspect(test_engine).get_table_names()) == SCHEMA_V1_TABLES | ASSESSMENT_TABLES | {
+        "alembic_version"
+    }
 
 
 def test_models_match_the_migrations(test_engine: Engine) -> None:

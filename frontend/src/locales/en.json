@@ -55,7 +55,13 @@
     "backend_unreachable": "SkillGraph can't be reached right now. Try again in a moment.",
     "invalid_input": "Some of what was entered isn't valid.",
     "unknown": "Something went wrong. Try again.",
-    "too_many_attempts": "Too many failed attempts. Wait 15 minutes, then try again."
+    "too_many_attempts": "Too many failed attempts. Wait 15 minutes, then try again.",
+    "assessment_unavailable": "This assessment isn't ready yet: it doesn't have enough questions.",
+    "attempt_too_soon": "You can take this assessment again 24 hours after your last result.",
+    "attempt_limit_reached": "You've used all 3 attempts allowed in 30 days for this assessment.",
+    "attempt_finished": "This attempt has already ended.",
+    "assessment_expired": "The time ran out before your answers arrived. This attempt counts as not passed.",
+    "invalid_answers": "Some answers don't match the questions of this attempt. Reload the page and try again."
   },
   "auth": {
     "checking": "Checking your login…",

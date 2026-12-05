@@ -52,6 +52,14 @@ RequirementKind = Literal["skill", "experience", "qualification"]
 experience, or a qualification (degree, year of study, certificate)."""
 
 
+AssessmentFormat = Literal["quiz", "practical_task"]
+"""The two kinds of assessment (D-020, docs/design/assessments.md §1)."""
+
+QuestionDifficulty = Literal["easy", "medium", "hard"]
+ContentLanguage = Literal["en", "fr"]
+"""Assessment content exists in English and French only (D-020)."""
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

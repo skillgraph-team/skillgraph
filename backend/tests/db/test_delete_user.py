@@ -12,6 +12,10 @@ from app.db.base import Base
 from app.db.models import (
     AgentMessage,
     AgentRun,
+    Assessment,
+    AssessmentAnswer,
+    AssessmentAttempt,
+    AssessmentQuestion,
     Education,
     Evidence,
     Experience,
@@ -42,10 +46,18 @@ USER_TABLES: list[type[Base]] = [
     Match,
     AgentRun,
     AgentMessage,
+    AssessmentAttempt,
+    AssessmentAnswer,
 ]
 
 
-def build_full_user(session: Session, skill: Skill, opportunity: Opportunity) -> User:
+def build_full_user(
+    session: Session,
+    skill: Skill,
+    opportunity: Opportunity,
+    assessment: Assessment,
+    question: AssessmentQuestion,
+) -> User:
     """A user with exactly one row in every personal-data table (three evidence rows and links)."""
     user = f.make_user(session)
     profile = f.make_profile(session, user, github_username="example-student")
@@ -65,6 +77,7 @@ def build_full_user(session: Session, skill: Skill, opportunity: Opportunity) ->
     f.make_match(session, user, opportunity, gaps=[{"skill_id": skill.id}])
     run = f.make_run(session, user)
     f.make_message(session, run)
+    f.make_answer(session, f.make_attempt(session, user, assessment), question)
     return user
 
 
@@ -76,8 +89,10 @@ def test_deleting_a_user_removes_all_their_rows(db_session: Session) -> None:
     skill = f.make_skill(db_session)
     opportunity = f.make_opportunity(db_session)
     f.make_requirement(db_session, opportunity, skill_id=skill.id)
-    user = build_full_user(db_session, skill, opportunity)
-    other = build_full_user(db_session, skill, opportunity)
+    assessment = f.make_assessment(db_session, skill)
+    question = f.make_question(db_session, assessment)
+    user = build_full_user(db_session, skill, opportunity, assessment, question)
+    other = build_full_user(db_session, skill, opportunity, assessment, question)
     before = {model.__tablename__: count(db_session, model) for model in USER_TABLES}
     assert all(n >= 2 for n in before.values()), before
 
@@ -92,6 +107,8 @@ def test_deleting_a_user_removes_all_their_rows(db_session: Session) -> None:
     assert db_session.get(Skill, skill.id) is not None
     assert db_session.get(Opportunity, opportunity.id) is not None
     assert count(db_session, OpportunityRequirement) == 1
+    assert db_session.get(Assessment, assessment.id) is not None
+    assert db_session.get(AssessmentQuestion, question.id) is not None
 
 
 def test_deleting_a_manual_project_removes_its_source_and_evidence(db_session: Session) -> None:

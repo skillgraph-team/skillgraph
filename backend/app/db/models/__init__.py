@@ -6,6 +6,12 @@ Diagram and notes: docs/design/schema.md.
 
 from app.db.base import Base
 from app.db.models.agent_runs import AgentMessage, AgentRun
+from app.db.models.assessments import (
+    Assessment,
+    AssessmentAnswer,
+    AssessmentAttempt,
+    AssessmentQuestion,
+)
 from app.db.models.opportunities import Match, Opportunity, OpportunityRequirement
 from app.db.models.skills import Skill, SkillAlias, SkillRelation
 from app.db.models.sources import Evidence, Source
@@ -15,6 +21,10 @@ from app.db.models.users import Education, Experience, ManualProject, Profile, U
 __all__ = [
     "AgentMessage",
     "AgentRun",
+    "Assessment",
+    "AssessmentAnswer",
+    "AssessmentAttempt",
+    "AssessmentQuestion",
     "Base",
     "Education",
     "Evidence",

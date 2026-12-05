@@ -32,6 +32,12 @@ erDiagram
     agent_runs ||--o{ agent_messages : "in order"
     agent_runs ||--o{ user_skills : "computed by (optional)"
     agent_runs ||--o{ matches : "computed by (optional)"
+    skills ||--o{ assessments : "tested by"
+    assessments ||--o{ assessment_questions : ""
+    users ||--o{ assessment_attempts : "takes"
+    assessments ||--o{ assessment_attempts : ""
+    assessment_attempts ||--o{ assessment_answers : "drew"
+    assessment_questions ||--o{ assessment_answers : ""
 ```
 
 ## The tables in plain words
@@ -54,6 +60,10 @@ erDiagram
 | | **matches** | latest match of one user with one posting | `score` 0–1, `category`, `details`, `gaps`, `recommendations` (JSON), `language` of the explanations |
 | Run log | **agent_runs** | one workflow run by one system | user optional (evaluation runs have none); counters for LLM calls and tokens; `stop_reason`; `result` (JSON) = what it produced, e.g. build_profile's changes (M6.4) |
 | | **agent_messages** | one message in a run | `sequence` orders them; full `envelope` as JSON until D-007 is decided |
+| Assessments (M11.4) | assessments | one quiz (later: practical task) for one skill | `format` quiz / practical_task; at most one of each per skill; shared |
+| | assessment_questions | one multiple-choice question | `difficulty` easy / medium / hard; `prompt_*`, `options_*`, `explanation_*` in **both** en and fr (all required); `correct_option` = the answer key, never sent to the browser |
+| | **assessment_attempts** | one try by one user | `content_language` en / fr; `started_at`, `deadline_at` from the server clock; once finished: `finished_at`, `score` / `max_score`, `passed`, `incomplete` (time ran out) |
+| | **assessment_answers** | one drawn question of an attempt | `position` = screen order; `chosen_option` and `correct` filled when graded |
 
 ## Rules the database enforces
 
@@ -64,6 +74,7 @@ erDiagram
 - An evidence quote is at most 300 characters. Evidence has a source unless it is `user_added`.
 - A `sources` row has `manual_project_id` exactly when its kind is `manual_project`. Deleting the project deletes its source and evidence.
 - Skill ids are lowercase slugs; aliases are lowercase; a skill can't be its own parent; `score` is between 0 and 1.
+- An attempt is finished exactly when it has a result (`finished_at` set ⇔ `passed` set); an incomplete attempt is never passed. A user has at most one open attempt per assessment (partial unique index). Both language versions of a question have the same number of options, and `correct_option` points to one of them.
 - A user has at most one `running` agent run (partial unique index, M5.7 / D-035); evaluation runs have no user and aren't limited.
 - Deleting a skill that a profile or posting uses is refused (RESTRICT). Deleting a run keeps the skills and matches it computed (their `agent_run_id` becomes empty).
 
@@ -72,7 +83,8 @@ erDiagram
 - Every `user_skills` row has at least one link ("no skill without a source").
 - Status and confidence are exactly what the evidence-model rules compute from the links.
 - `supports` is never used on `cv_education`, `repo_dependency` or `repo_readme`, nor on a `repo_language` link that fails the 10 % / owned / not-a-fork test.
-- `assessed` is written only for a skill with a supporting `assessment` link (D-020, `docs/design/assessments.md`); tables for assessments come in M11.4.
+- `assessed` is written only for a skill with a supporting `assessment` link (D-020, `docs/design/assessments.md`); turning attempts into evidence is M11.8.
+- Quiz rules (6 questions, 9 minutes, 5 to pass, 24 h wait, 3 attempts in 30 days): `app/assessments/rules.py`, applied by `app/services/assessments.py`.
 - A manual project's source belongs to the same user as the project.
 
 These need data from several rows, which plain CHECK constraints can't see. Triggers could do it, but they'd hide logic where few people look.

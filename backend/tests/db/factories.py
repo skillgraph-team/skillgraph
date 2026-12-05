@@ -5,6 +5,7 @@ its id and the database checks its constraints) and returns it. Pass keyword
 arguments to override any column. Never put real people's data here.
 """
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -12,6 +13,10 @@ from sqlalchemy.orm import Session
 from app.db.models import (
     AgentMessage,
     AgentRun,
+    Assessment,
+    AssessmentAnswer,
+    AssessmentAttempt,
+    AssessmentQuestion,
     Education,
     Evidence,
     Experience,
@@ -176,3 +181,57 @@ def make_message(session: Session, run: AgentRun, **overrides: Any) -> AgentMess
         "envelope": {},
     }
     return _save(session, AgentMessage(**(values | overrides)))
+
+
+def make_assessment(session: Session, skill: Skill, **overrides: Any) -> Assessment:
+    values: dict[str, Any] = {"skill_id": skill.id, "format": "quiz"}
+    return _save(session, Assessment(**(values | overrides)))
+
+
+def make_question(session: Session, assessment: Assessment, **overrides: Any) -> AssessmentQuestion:
+    """A made-up question with three options; option 1 ("B") is the right one."""
+    n = _next()
+    values: dict[str, Any] = {
+        "assessment_id": assessment.id,
+        "difficulty": "easy",
+        "prompt_en": f"Question {n}?",
+        "prompt_fr": f"Question {n} ?",
+        "options_en": ["A", "B", "C"],
+        "options_fr": ["A", "B", "C"],
+        "correct_option": 1,
+        "explanation_en": f"Because B ({n}).",
+        "explanation_fr": f"Parce que B ({n}).",
+    }
+    return _save(session, AssessmentQuestion(**(values | overrides)))
+
+
+def make_attempt(
+    session: Session, user: User, assessment: Assessment, **overrides: Any
+) -> AssessmentAttempt:
+    """A finished, passed attempt unless overridden."""
+    now = datetime.now(UTC)
+    values: dict[str, Any] = {
+        "user_id": user.id,
+        "assessment_id": assessment.id,
+        "content_language": "en",
+        "started_at": now - timedelta(minutes=5),
+        "deadline_at": now + timedelta(minutes=4),
+        "finished_at": now,
+        "score": 6,
+        "max_score": 6,
+        "passed": True,
+    }
+    return _save(session, AssessmentAttempt(**(values | overrides)))
+
+
+def make_answer(
+    session: Session, attempt: AssessmentAttempt, question: AssessmentQuestion, **overrides: Any
+) -> AssessmentAnswer:
+    values: dict[str, Any] = {
+        "attempt_id": attempt.id,
+        "question_id": question.id,
+        "position": 1,
+        "chosen_option": 1,
+        "correct": True,
+    }
+    return _save(session, AssessmentAnswer(**(values | overrides)))

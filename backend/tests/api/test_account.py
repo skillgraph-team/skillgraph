@@ -65,6 +65,9 @@ def fill_account(client: TestClient, session: Session, email: str) -> User:
     f.make_link(session, f.make_user_skill(session, user, skill), evidence)
     f.make_match(session, user, f.make_opportunity(session))
     f.make_message(session, f.make_run(session, user))
+    assessment = f.make_assessment(session, skill)
+    question = f.make_question(session, assessment)
+    f.make_answer(session, f.make_attempt(session, user, assessment), question)
     return user
 
 

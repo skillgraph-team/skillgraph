@@ -2324,6 +2324,40 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `frontend/src/locales/fr.json`, `ar.json`; `frontend/src/components/CvUpload.tsx`.
 - **Watch out:** this is Claude's review. A fluent French speaker and a fluent Arabic speaker on the team still need to read the screens once (localization.md §5). Agent text problems found in the live check are filed as #141 (English skill names inside fr/ar text, Arabic imperatives) and #142 (no `lang` on the Evidence Agent's sentence). #141 waits until the M9.2/M9.3 runs end, because changing a prompt or context during the runs would make them inconsistent with each other.
 
+### M11.4 · Assessment tables and API
+
+#### T-326 · Four assessment tables; questions hold both languages as columns; one open attempt at a time
+- **What:** `assessments` (one per skill and format), `assessment_questions` (`prompt_en`/`prompt_fr`, `options_en`/`options_fr` as JSON lists, `explanation_en`/`explanation_fr`, `correct_option` = 0-based index), `assessment_attempts` (personal: user, content language, server `started_at`/`deadline_at`, then `finished_at`, `score`, `passed`, `incomplete`) and `assessment_answers` (the drawn questions of an attempt, in screen order, with the chosen option once graded). A partial unique index allows at most one open attempt per user and assessment. Attempts and answers are deleted with the user; a question or assessment that attempts used can't be deleted (RESTRICT), so old results stay readable.
+- **Why:** separate en/fr columns make "every question has both versions" a database rule (NOT NULL, same number of options, a valid answer index), which M11.3's bank needs. Storing the draw as answer rows at start means the server, not the browser, decides which questions belong to an attempt.
+- **Where:** `backend/app/db/models/assessments.py`, migration `2026_12_05-ef96bf7f60a1_assessment_tables.py`, `docs/design/schema.md`.
+- **Watch out:** nothing loads questions yet. Until M11.3 adds the bank and its loader, the list is empty outside the tests.
+
+#### T-327 · The answer key never leaves the service; a result says only whether the chosen option was right
+- **What:** responses never contain `correct_option`. Before grading, a question has its prompt and options only. After grading, each question adds the student's `chosen_option`, `correct` (true/false) and the explanation in the content language. A test checks every response of a full attempt.
+- **Why:** the slice's rule ("the answer key never appears in any response") and the cheating limits of assessments.md §4: sending the right option after each attempt would let students build the key over a few attempts. The explanation is still shown (§2), because students should learn from a result. Writers of explanations (M11.3) should explain the idea, not just say "the answer is B".
+- **Where:** `backend/app/services/assessments.py` (`AttemptQuestion`, `_view`).
+
+#### T-328 · A 5-second grace after the deadline
+- **What:** a submission received up to 5 seconds after `deadline_at` still counts as in time.
+- **Why:** the screen's timer stops at the real deadline, but the request still has to travel to the server. Without a grace, a student who pressed "submit" at 0:01 could be graded incomplete. 5 seconds is too short to look anything up.
+- **Where:** `backend/app/assessments/rules.py` (`SUBMIT_GRACE`).
+
+#### T-329 · Attempts that run out of time are closed when next read, not by a background job
+- **What:** an open attempt past its deadline (plus grace) is closed as incomplete (score 0, finished at the deadline) the next time the list, start or get endpoint reads it.
+- **Why:** nothing needs the result before someone reads it, and a scheduler would be a new moving part (D-035 keeps the backend one process). The result is the same either way.
+- **Where:** `backend/app/services/assessments.py` (`_close_if_expired`).
+- **Watch out:** M11.8 (evidence from results) has to close expired attempts the same way before reading them, or call these functions.
+
+#### T-330 · A late submission is stored, then refused with `assessment_expired`
+- **What:** answers that arrive after the time are graded and stored (so the score is visible) but the attempt is marked incomplete and not passed; the API commits that and then answers 409 `assessment_expired`. Starting while an attempt is open gives back that attempt (200, same questions, same language) instead of an error.
+- **Why:** the design lists `assessment_expired` as the error for "submitted after the time", but the attempt must still end, or it would stay open. Giving back the open attempt makes a page reload safe.
+- **Where:** `backend/app/api/assessments.py`, `backend/app/services/assessments.py`.
+
+#### T-331 · Quiz rules as constants; only quizzes are served; questions drawn with `SystemRandom`, easy first
+- **What:** the D-020 numbers (6 questions as 2/2/2, 90 s each, 5 to pass, 24 h wait, 3 attempts in a rolling 30 days counted by start time) live in `app/assessments/rules.py`. The list and start endpoints serve only `quiz` rows until M11.6 adds practical tasks. Questions are drawn with `random.SystemRandom` and shown easy, medium, hard. When both the wait and the 30-day limit apply, `next_attempt_at` is the later of the two and the error is `attempt_limit_reached`.
+- **Why:** one place to read the rules; draws that can't be predicted from earlier draws; a gentle start for the student.
+- **Where:** `backend/app/assessments/rules.py`, `backend/app/services/assessments.py`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
