@@ -1,0 +1,230 @@
+{
+  "skill_id": "backend-development",
+  "questions": [
+    {
+      "id": "backend-development-001",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "What is the main job of a web application's backend?",
+        "options": [
+          "Drawing the page in the browser",
+          "Choosing the site's fonts",
+          "Compressing images on the user's phone",
+          "Handling requests, applying the business rules and storing data"
+        ],
+        "explanation": "The backend runs on the server: it receives requests, decides what's allowed, reads and writes data and sends responses."
+      },
+      "fr": {
+        "prompt": "Quel est le rôle principal du back-end d'une application web ?",
+        "options": [
+          "Dessiner la page dans le navigateur",
+          "Choisir les polices du site",
+          "Compresser les images sur le téléphone de l'utilisateur",
+          "Traiter les requêtes, appliquer les règles métier et stocker les données"
+        ],
+        "explanation": "Le back-end tourne sur le serveur : il reçoit les requêtes, décide de ce qui est permis, lit et écrit les données et envoie les réponses."
+      }
+    },
+    {
+      "id": "backend-development-002",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Why store password hashes instead of the passwords themselves?",
+        "options": [
+          "To make logging in faster",
+          "Because databases can't store text",
+          "So a stolen database doesn't reveal users' passwords",
+          "So administrators can read them easily"
+        ],
+        "explanation": "A slow, salted hash (bcrypt, Argon2) lets the server check a password without being able to give it back."
+      },
+      "fr": {
+        "prompt": "Pourquoi stocker des empreintes (hash) de mots de passe plutôt que les mots de passe eux-mêmes ?",
+        "options": [
+          "Pour accélérer la connexion",
+          "Parce que les bases ne peuvent pas stocker de texte",
+          "Pour qu'une base volée ne révèle pas les mots de passe des utilisateurs",
+          "Pour que les administrateurs puissent les lire facilement"
+        ],
+        "explanation": "Une empreinte lente et salée (bcrypt, Argon2) permet au serveur de vérifier un mot de passe sans pouvoir le retrouver."
+      }
+    },
+    {
+      "id": "backend-development-003",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "Where should settings like the database password come from?",
+        "options": [
+          "Written directly in the source code",
+          "Environment variables or a secret store, not the code",
+          "A comment in the code",
+          "The frontend's JavaScript"
+        ],
+        "explanation": "Code is shared and versioned; secrets put in it leak. Keeping configuration outside also lets the same code run in several environments."
+      },
+      "fr": {
+        "prompt": "D'où doivent venir des réglages comme le mot de passe de la base de données ?",
+        "options": [
+          "Écrits directement dans le code source",
+          "Des variables d'environnement ou d'un coffre à secrets, pas du code",
+          "D'un commentaire dans le code",
+          "Du JavaScript du front-end"
+        ],
+        "explanation": "Le code est partagé et versionné : un secret qu'on y met finit par fuir. Garder la configuration à part permet aussi d'exécuter le même code dans plusieurs environnements."
+      }
+    },
+    {
+      "id": "backend-development-004",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Why validate input on the server even if the browser already checks it?",
+        "options": [
+          "Requests can be sent without the browser, so browser checks can be bypassed",
+          "Browsers can't run validation",
+          "Server-side checks are faster",
+          "It's only needed for file uploads"
+        ],
+        "explanation": "Anyone can send a request with a script or a tool like curl. Browser checks are for comfort; server checks are for safety."
+      },
+      "fr": {
+        "prompt": "Pourquoi valider les données sur le serveur même si le navigateur les vérifie déjà ?",
+        "options": [
+          "On peut envoyer des requêtes sans navigateur, donc ses vérifications peuvent être contournées",
+          "Les navigateurs ne savent pas valider",
+          "Les vérifications côté serveur sont plus rapides",
+          "Ce n'est nécessaire que pour l'envoi de fichiers"
+        ],
+        "explanation": "N'importe qui peut envoyer une requête avec un script ou un outil comme curl. Les vérifications du navigateur servent au confort ; celles du serveur à la sécurité."
+      }
+    },
+    {
+      "id": "backend-development-005",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What does a database index mainly speed up?",
+        "options": [
+          "Inserting new rows",
+          "Dropping the table",
+          "Making backups",
+          "Finding rows by the indexed columns"
+        ],
+        "explanation": "An index works like a book's index: lookups and sorts on those columns get faster, while each insert or update has a little more work to do."
+      },
+      "fr": {
+        "prompt": "Qu'accélère surtout un index de base de données ?",
+        "options": [
+          "L'insertion de nouvelles lignes",
+          "La suppression de la table",
+          "Les sauvegardes",
+          "La recherche de lignes par les colonnes indexées"
+        ],
+        "explanation": "Un index fonctionne comme l'index d'un livre : les recherches et les tris sur ces colonnes vont plus vite, mais chaque insertion ou mise à jour a un peu plus de travail."
+      }
+    },
+    {
+      "id": "backend-development-006",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What is the \"N+1 queries\" problem?",
+        "options": [
+          "A query that returns one row too many",
+          "Using N databases plus a backup",
+          "Running one query for a list, then one more query for each item in it",
+          "A loop that never ends"
+        ],
+        "explanation": "Loading 100 orders and then each order's customer separately makes 101 queries. A join or a batched query does it in one or two."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce que le problème des « N+1 requêtes » ?",
+        "options": [
+          "Une requête qui renvoie une ligne de trop",
+          "Utiliser N bases de données plus une sauvegarde",
+          "Faire une requête pour une liste, puis une requête de plus pour chacun de ses éléments",
+          "Une boucle qui ne se termine jamais"
+        ],
+        "explanation": "Charger 100 commandes puis le client de chaque commande séparément fait 101 requêtes. Une jointure ou une requête groupée le fait en une ou deux."
+      }
+    },
+    {
+      "id": "backend-development-007",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Why use a connection pool for the database?",
+        "options": [
+          "It encrypts the queries",
+          "Reusing open connections avoids paying the cost of opening one for every request",
+          "It gives each request unlimited connections",
+          "It removes the need for indexes"
+        ],
+        "explanation": "Opening a connection (network, authentication) is slow. A pool keeps a limited number open and lends them out, which also protects the database from too many connections."
+      },
+      "fr": {
+        "prompt": "Pourquoi utiliser un pool de connexions à la base de données ?",
+        "options": [
+          "Il chiffre les requêtes",
+          "Réutiliser des connexions ouvertes évite d'en ouvrir une à chaque requête",
+          "Il donne à chaque requête un nombre illimité de connexions",
+          "Il évite d'avoir besoin d'index"
+        ],
+        "explanation": "Ouvrir une connexion (réseau, authentification) est lent. Un pool en garde un nombre limité ouvertes et les prête, ce qui protège aussi la base d'un excès de connexions."
+      }
+    },
+    {
+      "id": "backend-development-008",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Why move slow work, like sending emails, to a background job queue?",
+        "options": [
+          "So the web request answers quickly, and the work can be retried if it fails",
+          "Queues make the work use less CPU",
+          "Browsers require it",
+          "So errors don't need handling"
+        ],
+        "explanation": "The user doesn't wait for the slow part, and a failed job can run again later without the user repeating their action."
+      },
+      "fr": {
+        "prompt": "Pourquoi confier un travail lent, comme l'envoi d'e-mails, à une file de tâches en arrière-plan ?",
+        "options": [
+          "Pour que la requête web réponde vite, et que le travail puisse être relancé s'il échoue",
+          "Les files font consommer moins de processeur",
+          "Les navigateurs l'exigent",
+          "Pour ne pas avoir à gérer les erreurs"
+        ],
+        "explanation": "L'utilisateur n'attend pas la partie lente, et une tâche échouée peut être relancée plus tard sans qu'il refasse son action."
+      }
+    },
+    {
+      "id": "backend-development-009",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "Two requests read `stock = 1` at the same time and both sell the last item. What is this?",
+        "options": [
+          "A deadlock",
+          "A memory leak",
+          "An N+1 query problem",
+          "A race condition"
+        ],
+        "explanation": "The result depends on timing between concurrent operations. An atomic update (`UPDATE ... SET stock = stock - 1 WHERE stock > 0`) or a lock prevents it."
+      },
+      "fr": {
+        "prompt": "Deux requêtes lisent `stock = 1` en même temps et vendent toutes deux le dernier article. Comment appelle-t-on cela ?",
+        "options": [
+          "Un interblocage (deadlock)",
+          "Une fuite de mémoire",
+          "Un problème de N+1 requêtes",
+          "Une situation de concurrence (race condition)"
+        ],
+        "explanation": "Le résultat dépend de l'ordre exact d'opérations simultanées. Une mise à jour atomique (`UPDATE ... SET stock = stock - 1 WHERE stock > 0`) ou un verrou l'évite."
+      }
+    }
+  ]
+}

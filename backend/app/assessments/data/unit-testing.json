@@ -1,0 +1,230 @@
+{
+  "skill_id": "unit-testing",
+  "questions": [
+    {
+      "id": "unit-testing-001",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "What does a unit test check?",
+        "options": [
+          "The whole application through its interface",
+          "One small piece of code, such as a function, on its own",
+          "The server's speed under heavy load",
+          "How a page looks"
+        ],
+        "explanation": "Unit tests isolate a small unit so a failure points straight at it. Whole-application and load tests are other kinds of tests."
+      },
+      "fr": {
+        "prompt": "Que vérifie un test unitaire ?",
+        "options": [
+          "Toute l'application à travers son interface",
+          "Un petit morceau de code, comme une fonction, isolé du reste",
+          "La vitesse du serveur sous forte charge",
+          "L'apparence d'une page"
+        ],
+        "explanation": "Les tests unitaires isolent une petite unité pour qu'un échec la désigne directement. Les tests de toute l'application ou de charge sont d'autres types de tests."
+      }
+    },
+    {
+      "id": "unit-testing-002",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "In the Arrange–Act–Assert pattern, what happens in \"Assert\"?",
+        "options": [
+          "Checking that the result is what was expected",
+          "Preparing the input data",
+          "Calling the code under test",
+          "Deleting the test data"
+        ],
+        "explanation": "Arrange sets things up, Act runs the code under test, Assert compares the outcome with the expectation."
+      },
+      "fr": {
+        "prompt": "Dans le schéma Arrange–Act–Assert, que se passe-t-il à l'étape « Assert » ?",
+        "options": [
+          "On vérifie que le résultat est celui attendu",
+          "On prépare les données d'entrée",
+          "On appelle le code testé",
+          "On supprime les données de test"
+        ],
+        "explanation": "Arrange prépare, Act exécute le code testé, Assert compare le résultat avec ce qui est attendu."
+      }
+    },
+    {
+      "id": "unit-testing-003",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "A test fails right after you change some code. What should you do first?",
+        "options": [
+          "Delete the test",
+          "Mark the test as skipped",
+          "Run it again until it passes",
+          "Read the failure to see whether the code or the test is wrong"
+        ],
+        "explanation": "A failing test is information: either the change broke expected behavior, or the expectation itself must change on purpose."
+      },
+      "fr": {
+        "prompt": "Un test échoue juste après une modification du code. Que faire en premier ?",
+        "options": [
+          "Supprimer le test",
+          "Marquer le test comme ignoré",
+          "Le relancer jusqu'à ce qu'il réussisse",
+          "Lire l'échec pour savoir si c'est le code ou le test qui est faux"
+        ],
+        "explanation": "Un test en échec est une information : soit la modification a cassé un comportement attendu, soit l'attente elle-même doit changer volontairement."
+      }
+    },
+    {
+      "id": "unit-testing-004",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What is a mock (a test double) used for?",
+        "options": [
+          "Running tests in production",
+          "Measuring code coverage",
+          "Replacing a dependency, like a network call, with a controlled fake",
+          "Generating random input"
+        ],
+        "explanation": "A double makes the test fast and repeatable, and lets you check how the code uses its dependency."
+      },
+      "fr": {
+        "prompt": "À quoi sert un mock (une doublure de test) ?",
+        "options": [
+          "À lancer les tests en production",
+          "À mesurer la couverture du code",
+          "À remplacer une dépendance, comme un appel réseau, par une imitation contrôlée",
+          "À générer des entrées aléatoires"
+        ],
+        "explanation": "Une doublure rend le test rapide et reproductible, et permet de vérifier comment le code utilise sa dépendance."
+      }
+    },
+    {
+      "id": "unit-testing-005",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "Why shouldn't unit tests depend on the order they run in?",
+        "options": [
+          "Test runners always run tests alphabetically",
+          "Each test should pass alone, so a failure points to one cause",
+          "It raises code coverage",
+          "Tests that run later are always slower"
+        ],
+        "explanation": "Tests that share state fail in confusing ways when run alone, in parallel or in a different order."
+      },
+      "fr": {
+        "prompt": "Pourquoi les tests unitaires ne doivent-ils pas dépendre de leur ordre d'exécution ?",
+        "options": [
+          "Les outils de test les lancent toujours par ordre alphabétique",
+          "Chaque test doit réussir seul, pour qu'un échec désigne une seule cause",
+          "Cela augmente la couverture du code",
+          "Les tests lancés plus tard sont toujours plus lents"
+        ],
+        "explanation": "Des tests qui partagent un état échouent de façon déroutante quand on les lance seuls, en parallèle ou dans un autre ordre."
+      }
+    },
+    {
+      "id": "unit-testing-006",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "What does 100% line coverage tell you?",
+        "options": [
+          "Every line ran during the tests, not that every behavior is checked",
+          "The code has no bugs",
+          "Every possible input was tested",
+          "Every condition was tested both true and false"
+        ],
+        "explanation": "Coverage measures what ran, not what was verified. A line can run in a test that asserts nothing about it."
+      },
+      "fr": {
+        "prompt": "Que vous apprend une couverture de lignes de 100 % ?",
+        "options": [
+          "Chaque ligne a été exécutée pendant les tests, pas que chaque comportement est vérifié",
+          "Le code n'a aucun bogue",
+          "Toutes les entrées possibles ont été testées",
+          "Chaque condition a été testée vraie et fausse"
+        ],
+        "explanation": "La couverture mesure ce qui a été exécuté, pas ce qui a été vérifié. Une ligne peut s'exécuter dans un test qui ne vérifie rien à son sujet."
+      }
+    },
+    {
+      "id": "unit-testing-007",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "A test passes or fails at random, with no code change (a \"flaky\" test). What's a common cause?",
+        "options": [
+          "It has too many assertions",
+          "Its name is too long",
+          "It uses a mock",
+          "It depends on the current time, randomness or state shared with other tests"
+        ],
+        "explanation": "Fix flaky tests by controlling those inputs: a fixed clock, a seeded random generator, fresh data for each test."
+      },
+      "fr": {
+        "prompt": "Un test réussit ou échoue au hasard, sans changement de code (un test « instable »). Quelle en est une cause fréquente ?",
+        "options": [
+          "Il a trop d'assertions",
+          "Son nom est trop long",
+          "Il utilise un mock",
+          "Il dépend de l'heure, du hasard ou d'un état partagé avec d'autres tests"
+        ],
+        "explanation": "On corrige un test instable en contrôlant ces entrées : une horloge fixe, un générateur aléatoire initialisé, des données neuves pour chaque test."
+      }
+    },
+    {
+      "id": "unit-testing-008",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What's the cycle of test-driven development (TDD)?",
+        "options": [
+          "Write all the code, then all the tests",
+          "Write tests only when a bug is reported",
+          "Write a failing test, write just enough code to pass it, then refactor",
+          "Refactor first, then write the tests"
+        ],
+        "explanation": "\"Red, green, refactor\": the failing test proves it checks something, and refactoring is safe because the tests stay green."
+      },
+      "fr": {
+        "prompt": "Quel est le cycle du développement piloté par les tests (TDD) ?",
+        "options": [
+          "Écrire tout le code, puis tous les tests",
+          "N'écrire des tests que lorsqu'un bogue est signalé",
+          "Écrire un test qui échoue, écrire juste assez de code pour le faire réussir, puis remanier",
+          "Remanier d'abord, puis écrire les tests"
+        ],
+        "explanation": "« Rouge, vert, remaniement » : le test qui échoue prouve qu'il vérifie quelque chose, et le remaniement est sûr car les tests restent au vert."
+      }
+    },
+    {
+      "id": "unit-testing-009",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Why test edge cases such as empty input and boundary values?",
+        "options": [
+          "Edge cases run faster",
+          "Bugs often hide at limits like 0, an empty list or the maximum value",
+          "Typical cases are already checked by the compiler",
+          "They raise line coverage the most"
+        ],
+        "explanation": "Off-by-one errors and missing empty checks only show at the limits, so typical inputs alone miss them."
+      },
+      "fr": {
+        "prompt": "Pourquoi tester les cas limites comme une entrée vide ou des valeurs aux bornes ?",
+        "options": [
+          "Les cas limites s'exécutent plus vite",
+          "Les bogues se cachent souvent aux limites : 0, une liste vide, la valeur maximale",
+          "Les cas typiques sont déjà vérifiés par le compilateur",
+          "Ils augmentent le plus la couverture de lignes"
+        ],
+        "explanation": "Les erreurs de décalage d'une unité et les cas vides oubliés n'apparaissent qu'aux limites : des entrées typiques seules ne les trouvent pas."
+      }
+    }
+  ]
+}

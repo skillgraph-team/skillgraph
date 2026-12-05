@@ -1,0 +1,230 @@
+{
+  "skill_id": "rest-api",
+  "questions": [
+    {
+      "id": "rest-api-001",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which HTTP method is meant to read a resource without changing it?",
+        "options": [
+          "`POST`",
+          "`DELETE`",
+          "`PATCH`",
+          "`GET`"
+        ],
+        "explanation": "`GET` is a safe method: it retrieves data and must not change anything on the server."
+      },
+      "fr": {
+        "prompt": "Quelle méthode HTTP sert à lire une ressource sans la modifier ?",
+        "options": [
+          "`POST`",
+          "`DELETE`",
+          "`PATCH`",
+          "`GET`"
+        ],
+        "explanation": "`GET` est une méthode sûre : elle récupère des données et ne doit rien modifier sur le serveur."
+      }
+    },
+    {
+      "id": "rest-api-002",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which status code means the requested resource wasn't found?",
+        "options": [
+          "200",
+          "500",
+          "404",
+          "301"
+        ],
+        "explanation": "4xx codes are client errors; 404 says nothing exists at that URL. 500 is a server error, 301 a redirect."
+      },
+      "fr": {
+        "prompt": "Quel code de statut signifie que la ressource demandée n'a pas été trouvée ?",
+        "options": [
+          "200",
+          "500",
+          "404",
+          "301"
+        ],
+        "explanation": "Les codes 4xx sont des erreurs du client ; 404 indique que rien n'existe à cette URL. 500 est une erreur du serveur, 301 une redirection."
+      }
+    },
+    {
+      "id": "rest-api-003",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "Which status code usually answers a `POST` that created a resource?",
+        "options": [
+          "302",
+          "201",
+          "400",
+          "204"
+        ],
+        "explanation": "201 Created says a new resource exists, often with a `Location` header pointing to it. 204 means success with no body."
+      },
+      "fr": {
+        "prompt": "Quel code de statut répond en général à un `POST` qui a créé une ressource ?",
+        "options": [
+          "302",
+          "201",
+          "400",
+          "204"
+        ],
+        "explanation": "201 Created indique qu'une nouvelle ressource existe, souvent avec un en-tête `Location` qui pointe vers elle. 204 signifie succès sans contenu."
+      }
+    },
+    {
+      "id": "rest-api-004",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "A client sends a request whose JSON body is missing a required field. Which status code fits?",
+        "options": [
+          "400",
+          "500",
+          "201",
+          "304"
+        ],
+        "explanation": "The client sent something wrong, so it's a 4xx error. 500 would blame the server for the client's mistake."
+      },
+      "fr": {
+        "prompt": "Un client envoie une requête dont le corps JSON n'a pas un champ obligatoire. Quel code de statut convient ?",
+        "options": [
+          "400",
+          "500",
+          "201",
+          "304"
+        ],
+        "explanation": "Le client a envoyé une requête incorrecte : c'est une erreur 4xx. 500 rejetterait sur le serveur une erreur du client."
+      }
+    },
+    {
+      "id": "rest-api-005",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What does \"stateless\" mean in REST?",
+        "options": [
+          "The server never stores data in a database",
+          "Responses can never be cached",
+          "The client isn't allowed to keep any data",
+          "Each request carries everything the server needs; the server keeps no session between requests"
+        ],
+        "explanation": "Statelessness is about requests: any server can handle any request because no conversation state is kept between them. Stored data is a separate thing."
+      },
+      "fr": {
+        "prompt": "Que signifie « sans état » (stateless) en REST ?",
+        "options": [
+          "Le serveur ne stocke jamais de données en base",
+          "Les réponses ne peuvent jamais être mises en cache",
+          "Le client n'a le droit de garder aucune donnée",
+          "Chaque requête contient tout ce dont le serveur a besoin ; le serveur ne garde pas de session entre les requêtes"
+        ],
+        "explanation": "L'absence d'état concerne les requêtes : n'importe quel serveur peut traiter n'importe quelle requête, car aucun état de conversation n'est gardé entre elles. Les données stockées sont une autre question."
+      }
+    },
+    {
+      "id": "rest-api-006",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What's the difference between `PUT` and `PATCH`?",
+        "options": [
+          "`PUT` creates a resource; `PATCH` deletes one",
+          "There's no difference",
+          "`PUT` replaces the whole resource; `PATCH` changes only the fields sent",
+          "`PATCH` is only for uploading files"
+        ],
+        "explanation": "With `PUT`, fields you leave out are reset or removed. `PATCH` sends a partial change."
+      },
+      "fr": {
+        "prompt": "Quelle est la différence entre `PUT` et `PATCH` ?",
+        "options": [
+          "`PUT` crée une ressource ; `PATCH` en supprime une",
+          "Il n'y a aucune différence",
+          "`PUT` remplace toute la ressource ; `PATCH` ne modifie que les champs envoyés",
+          "`PATCH` sert seulement à envoyer des fichiers"
+        ],
+        "explanation": "Avec `PUT`, les champs omis sont réinitialisés ou supprimés. `PATCH` envoie une modification partielle."
+      }
+    },
+    {
+      "id": "rest-api-007",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Which methods are idempotent by definition in HTTP?",
+        "options": [
+          "`POST` and `PATCH`",
+          "`GET`, `PUT` and `DELETE`",
+          "Only `GET`",
+          "`POST`, `PUT` and `DELETE`"
+        ],
+        "explanation": "Idempotent means repeating the request has the same effect as sending it once. Two identical `POST`s usually create two resources."
+      },
+      "fr": {
+        "prompt": "Quelles méthodes sont idempotentes par définition en HTTP ?",
+        "options": [
+          "`POST` et `PATCH`",
+          "`GET`, `PUT` et `DELETE`",
+          "Seulement `GET`",
+          "`POST`, `PUT` et `DELETE`"
+        ],
+        "explanation": "Idempotent signifie que répéter la requête a le même effet que l'envoyer une fois. Deux `POST` identiques créent en général deux ressources."
+      }
+    },
+    {
+      "id": "rest-api-008",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "What's the difference between 401 and 403?",
+        "options": [
+          "401: the client isn't authenticated; 403: it is, but isn't allowed",
+          "401: not allowed; 403: not authenticated",
+          "Both are server errors",
+          "401 is for pages that moved"
+        ],
+        "explanation": "401 Unauthorized asks for valid credentials. 403 Forbidden means the server knows who you are and still refuses."
+      },
+      "fr": {
+        "prompt": "Quelle est la différence entre 401 et 403 ?",
+        "options": [
+          "401 : le client n'est pas authentifié ; 403 : il l'est, mais n'a pas le droit",
+          "401 : pas le droit ; 403 : pas authentifié",
+          "Ce sont deux erreurs du serveur",
+          "401 concerne les pages déplacées"
+        ],
+        "explanation": "401 Unauthorized demande des identifiants valides. 403 Forbidden signifie que le serveur sait qui vous êtes et refuse quand même."
+      }
+    },
+    {
+      "id": "rest-api-009",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "What do an `ETag` and an `If-None-Match` request header let a client do?",
+        "options": [
+          "Lock the resource so nobody else can change it",
+          "Encrypt the response",
+          "Ask for the response in another language",
+          "Get 304 Not Modified instead of the whole body when the resource hasn't changed"
+        ],
+        "explanation": "The `ETag` identifies a version of the resource. Sending it back with `If-None-Match` lets the server answer \"unchanged\" without resending the data."
+      },
+      "fr": {
+        "prompt": "Que permettent un `ETag` et un en-tête de requête `If-None-Match` ?",
+        "options": [
+          "Verrouiller la ressource pour que personne d'autre ne la modifie",
+          "Chiffrer la réponse",
+          "Demander la réponse dans une autre langue",
+          "Recevoir 304 Not Modified au lieu de tout le contenu quand la ressource n'a pas changé"
+        ],
+        "explanation": "L'`ETag` identifie une version de la ressource. Le renvoyer avec `If-None-Match` permet au serveur de répondre « inchangé » sans renvoyer les données."
+      }
+    }
+  ]
+}

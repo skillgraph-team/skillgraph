@@ -1,0 +1,230 @@
+{
+  "skill_id": "html",
+  "questions": [
+    {
+      "id": "html-001",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which element creates a link to another page?",
+        "options": [
+          "`<a>`",
+          "`<link>`",
+          "`<href>`",
+          "`<url>`"
+        ],
+        "explanation": "`<a href=\"...\">` makes a clickable link. `<link>` connects resources such as stylesheets in the `<head>`; `href` is an attribute, not an element."
+      },
+      "fr": {
+        "prompt": "Quel élément crée un lien vers une autre page ?",
+        "options": [
+          "`<a>`",
+          "`<link>`",
+          "`<href>`",
+          "`<url>`"
+        ],
+        "explanation": "`<a href=\"...\">` crée un lien cliquable. `<link>` relie des ressources comme les feuilles de style dans le `<head>` ; `href` est un attribut, pas un élément."
+      }
+    },
+    {
+      "id": "html-002",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which attribute gives an image a text alternative?",
+        "options": [
+          "`title`",
+          "`src`",
+          "`name`",
+          "`alt`"
+        ],
+        "explanation": "`alt` is read by screen readers and shown when the image can't load. `src` is the image's address."
+      },
+      "fr": {
+        "prompt": "Quel attribut donne une alternative textuelle à une image ?",
+        "options": [
+          "`title`",
+          "`src`",
+          "`name`",
+          "`alt`"
+        ],
+        "explanation": "`alt` est lu par les lecteurs d'écran et affiché quand l'image ne se charge pas. `src` est l'adresse de l'image."
+      }
+    },
+    {
+      "id": "html-003",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which element holds the main heading shown on the page?",
+        "options": [
+          "`<header>`",
+          "`<head>`",
+          "`<h1>`",
+          "`<title>`"
+        ],
+        "explanation": "`<h1>` is the top-level heading. `<title>` is the text in the browser tab, `<head>` holds metadata, and `<header>` is an introductory section."
+      },
+      "fr": {
+        "prompt": "Quel élément contient le titre principal affiché dans la page ?",
+        "options": [
+          "`<header>`",
+          "`<head>`",
+          "`<h1>`",
+          "`<title>`"
+        ],
+        "explanation": "`<h1>` est le titre de premier niveau. `<title>` est le texte de l'onglet du navigateur, `<head>` contient les métadonnées et `<header>` est une section d'introduction."
+      }
+    },
+    {
+      "id": "html-004",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "Why should a form field have a `<label>`?",
+        "options": [
+          "It makes the form submit faster",
+          "Screen readers announce it, and clicking it puts the focus in the field",
+          "Browsers refuse fields without a label",
+          "It checks what the user typed"
+        ],
+        "explanation": "A label linked with `for` and `id` (or wrapping the field) names the field for everyone, including people who can't see the layout."
+      },
+      "fr": {
+        "prompt": "Pourquoi un champ de formulaire doit-il avoir un `<label>` ?",
+        "options": [
+          "Le formulaire s'envoie plus vite",
+          "Les lecteurs d'écran l'annoncent, et un clic dessus place le curseur dans le champ",
+          "Les navigateurs refusent les champs sans étiquette",
+          "Il vérifie ce que l'utilisateur a saisi"
+        ],
+        "explanation": "Une étiquette reliée par `for` et `id` (ou qui entoure le champ) nomme le champ pour tout le monde, y compris pour qui ne voit pas la mise en page."
+      }
+    },
+    {
+      "id": "html-005",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "How do you tell browsers that a page is in Arabic and written right to left?",
+        "options": [
+          "`<html lang=\"ar\" dir=\"rtl\">`",
+          "`<html lang=\"rtl\">`",
+          "`<body align=\"right\">`",
+          "`<meta direction=\"ar\">`"
+        ],
+        "explanation": "`lang` sets the language (for fonts, hyphenation and screen readers) and `dir=\"rtl\"` sets the direction for the whole page."
+      },
+      "fr": {
+        "prompt": "Comment indiquer aux navigateurs qu'une page est en arabe et s'écrit de droite à gauche ?",
+        "options": [
+          "`<html lang=\"ar\" dir=\"rtl\">`",
+          "`<html lang=\"rtl\">`",
+          "`<body align=\"right\">`",
+          "`<meta direction=\"ar\">`"
+        ],
+        "explanation": "`lang` donne la langue (pour les polices, la césure et les lecteurs d'écran) et `dir=\"rtl\"` fixe le sens pour toute la page."
+      }
+    },
+    {
+      "id": "html-006",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "Why use a `<button>` rather than a `<div>` with a click handler?",
+        "options": [
+          "A `<div>` responds faster",
+          "Buttons can't run JavaScript",
+          "There's no difference",
+          "A button can be reached with the keyboard and is announced as a button, without extra code"
+        ],
+        "explanation": "Native elements come with focus, Enter and Space key handling and the right role for assistive technology; a `<div>` has none of these."
+      },
+      "fr": {
+        "prompt": "Pourquoi utiliser un `<button>` plutôt qu'un `<div>` avec un gestionnaire de clic ?",
+        "options": [
+          "Un `<div>` réagit plus vite",
+          "Les boutons ne peuvent pas exécuter de JavaScript",
+          "Il n'y a aucune différence",
+          "Un bouton est accessible au clavier et annoncé comme bouton, sans code en plus"
+        ],
+        "explanation": "Les éléments natifs gèrent le focus, les touches Entrée et Espace et le bon rôle pour les technologies d'assistance ; un `<div>` n'a rien de tout cela."
+      }
+    },
+    {
+      "id": "html-007",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "Why use `<nav>`, `<main>` and `<footer>` instead of plain `<div>` elements?",
+        "options": [
+          "They load faster",
+          "CSS only works on them",
+          "They describe the page's structure in a way assistive technologies and search engines understand",
+          "`<div>` is deprecated"
+        ],
+        "explanation": "Semantic elements create landmarks: a screen reader user can jump straight to the main content or the navigation."
+      },
+      "fr": {
+        "prompt": "Pourquoi utiliser `<nav>`, `<main>` et `<footer>` plutôt que de simples `<div>` ?",
+        "options": [
+          "Ils se chargent plus vite",
+          "Le CSS ne fonctionne que sur eux",
+          "Ils décrivent la structure de la page d'une façon que comprennent les technologies d'assistance et les moteurs de recherche",
+          "`<div>` est obsolète"
+        ],
+        "explanation": "Les éléments sémantiques créent des repères : une personne qui utilise un lecteur d'écran peut aller directement au contenu principal ou à la navigation."
+      }
+    },
+    {
+      "id": "html-008",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "What does `defer` do in `<script src=\"app.js\" defer></script>`?",
+        "options": [
+          "Runs the script only when the user clicks",
+          "Downloads the script during parsing and runs it after the HTML is fully parsed",
+          "Skips the script on slow connections",
+          "Runs the script before the page starts loading"
+        ],
+        "explanation": "Without `defer`, the browser stops parsing HTML to download and run the script. Deferred scripts don't block, and run in order once the document is ready."
+      },
+      "fr": {
+        "prompt": "Que fait `defer` dans `<script src=\"app.js\" defer></script>` ?",
+        "options": [
+          "Il exécute le script seulement quand l'utilisateur clique",
+          "Il télécharge le script pendant l'analyse et l'exécute une fois le HTML entièrement analysé",
+          "Il ignore le script sur les connexions lentes",
+          "Il exécute le script avant le début du chargement de la page"
+        ],
+        "explanation": "Sans `defer`, le navigateur interrompt l'analyse du HTML pour télécharger et exécuter le script. Les scripts différés ne bloquent pas et s'exécutent dans l'ordre quand le document est prêt."
+      }
+    },
+    {
+      "id": "html-009",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "What's the risk of putting a user's text into a page with `innerHTML`?",
+        "options": [
+          "The text can contain HTML or scripts that then run in other users' browsers (XSS)",
+          "The page loads more slowly",
+          "Accented characters are lost",
+          "It only fails on mobile phones"
+        ],
+        "explanation": "`innerHTML` treats the text as markup. Use `textContent`, or escape the text, so it's shown as text and never run."
+      },
+      "fr": {
+        "prompt": "Quel est le risque d'insérer le texte d'un utilisateur dans une page avec `innerHTML` ?",
+        "options": [
+          "Le texte peut contenir du HTML ou des scripts qui s'exécutent ensuite chez d'autres utilisateurs (XSS)",
+          "La page se charge plus lentement",
+          "Les caractères accentués sont perdus",
+          "Le problème n'existe que sur téléphone"
+        ],
+        "explanation": "`innerHTML` interprète le texte comme du balisage. Avec `textContent`, ou un texte échappé, il est affiché comme texte et jamais exécuté."
+      }
+    }
+  ]
+}

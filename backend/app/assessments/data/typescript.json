@@ -1,0 +1,230 @@
+{
+  "skill_id": "typescript",
+  "questions": [
+    {
+      "id": "typescript-001",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "What does TypeScript add to JavaScript?",
+        "options": [
+          "Static types, checked before the code runs",
+          "A new runtime that replaces Node.js",
+          "Built-in database access",
+          "Faster execution in the browser"
+        ],
+        "explanation": "TypeScript finds type mistakes at compile time, then outputs plain JavaScript that runs as usual."
+      },
+      "fr": {
+        "prompt": "Qu'apporte TypeScript à JavaScript ?",
+        "options": [
+          "Des types statiques, vérifiés avant l'exécution du code",
+          "Un nouvel environnement d'exécution qui remplace Node.js",
+          "Un accès intégré aux bases de données",
+          "Une exécution plus rapide dans le navigateur"
+        ],
+        "explanation": "TypeScript trouve les erreurs de type à la compilation, puis produit du JavaScript ordinaire qui s'exécute comme d'habitude."
+      }
+    },
+    {
+      "id": "typescript-002",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "How do you declare that a variable holds a number?",
+        "options": [
+          "`let age = number(20);`",
+          "`number age = 20;`",
+          "`let age as number = 20;`",
+          "`let age: number = 20;`"
+        ],
+        "explanation": "A type annotation comes after the name, separated by a colon."
+      },
+      "fr": {
+        "prompt": "Comment déclarer qu'une variable contient un nombre ?",
+        "options": [
+          "`let age = number(20);`",
+          "`number age = 20;`",
+          "`let age as number = 20;`",
+          "`let age: number = 20;`"
+        ],
+        "explanation": "Une annotation de type se place après le nom, séparée par deux-points."
+      }
+    },
+    {
+      "id": "typescript-003",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "What happens to type annotations when TypeScript is compiled to JavaScript?",
+        "options": [
+          "They become checks that run in the program",
+          "They are kept as comments",
+          "They are removed",
+          "They make the program stop"
+        ],
+        "explanation": "Types exist only for the compiler. The JavaScript it outputs has no trace of them."
+      },
+      "fr": {
+        "prompt": "Que deviennent les annotations de type quand TypeScript est compilé en JavaScript ?",
+        "options": [
+          "Elles deviennent des vérifications à l'exécution",
+          "Elles sont gardées en commentaires",
+          "Elles sont supprimées",
+          "Elles arrêtent le programme"
+        ],
+        "explanation": "Les types n'existent que pour le compilateur. Le JavaScript produit n'en garde aucune trace."
+      }
+    },
+    {
+      "id": "typescript-004",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "What does the type `string | undefined` mean?",
+        "options": [
+          "A string that is never `undefined`",
+          "The value is either a string or `undefined`",
+          "An array of strings",
+          "A string converted to `undefined`"
+        ],
+        "explanation": "`|` makes a union type: the value can be any one of the listed types, so code must handle both cases."
+      },
+      "fr": {
+        "prompt": "Que signifie le type `string | undefined` ?",
+        "options": [
+          "Une chaîne qui n'est jamais `undefined`",
+          "La valeur est soit une chaîne, soit `undefined`",
+          "Un tableau de chaînes",
+          "Une chaîne convertie en `undefined`"
+        ],
+        "explanation": "`|` crée un type union : la valeur peut être n'importe lequel des types listés, et le code doit traiter les deux cas."
+      }
+    },
+    {
+      "id": "typescript-005",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Given `interface User { name: string; age?: number }`, which object is a valid `User`?",
+        "options": [
+          "`{ name: \"Lina\" }`",
+          "`{ age: 20 }`",
+          "`{ name: 20 }`",
+          "`{ name: \"Lina\", age: \"20\" }`"
+        ],
+        "explanation": "`name` is required and must be a string; `age?` is optional, but when present it must be a number."
+      },
+      "fr": {
+        "prompt": "Avec `interface User { name: string; age?: number }`, quel objet est un `User` valide ?",
+        "options": [
+          "`{ name: \"Lina\" }`",
+          "`{ age: 20 }`",
+          "`{ name: 20 }`",
+          "`{ name: \"Lina\", age: \"20\" }`"
+        ],
+        "explanation": "`name` est obligatoire et doit être une chaîne ; `age?` est facultatif, mais s'il est présent il doit être un nombre."
+      }
+    },
+    {
+      "id": "typescript-006",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "Why prefer `unknown` to `any` for a value whose type you don't know yet?",
+        "options": [
+          "`unknown` runs faster",
+          "`any` isn't valid TypeScript",
+          "`unknown` accepts fewer values",
+          "`unknown` makes you check the type before using the value"
+        ],
+        "explanation": "Both accept any value, but `any` switches type checking off, while `unknown` refuses property access until you narrow it."
+      },
+      "fr": {
+        "prompt": "Pourquoi préférer `unknown` à `any` pour une valeur dont on ne connaît pas encore le type ?",
+        "options": [
+          "`unknown` s'exécute plus vite",
+          "`any` n'est pas du TypeScript valide",
+          "`unknown` accepte moins de valeurs",
+          "`unknown` oblige à vérifier le type avant d'utiliser la valeur"
+        ],
+        "explanation": "Les deux acceptent n'importe quelle valeur, mais `any` désactive la vérification de types, alors que `unknown` refuse l'accès aux propriétés tant qu'on n'a pas précisé le type."
+      }
+    },
+    {
+      "id": "typescript-007",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "With `function first<T>(items: T[]): T | undefined`, what is the type of `first([\"a\", \"b\"])`?",
+        "options": [
+          "`any`",
+          "`string[]`",
+          "`string | undefined`",
+          "`T`"
+        ],
+        "explanation": "TypeScript infers `T` as `string` from the argument, so the return type becomes `string | undefined`."
+      },
+      "fr": {
+        "prompt": "Avec `function first<T>(items: T[]): T | undefined`, quel est le type de `first([\"a\", \"b\"])` ?",
+        "options": [
+          "`any`",
+          "`string[]`",
+          "`string | undefined`",
+          "`T`"
+        ],
+        "explanation": "TypeScript déduit `T` = `string` à partir de l'argument : le type de retour devient `string | undefined`."
+      }
+    },
+    {
+      "id": "typescript-008",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "In `function f(x: string | number) { if (typeof x === \"string\") { /* here */ } }`, what is the type of `x` at `here`?",
+        "options": [
+          "`string | number`",
+          "`string`",
+          "`number`",
+          "`unknown`"
+        ],
+        "explanation": "This is narrowing: after the `typeof` check, the compiler knows that only the `string` case can reach that block."
+      },
+      "fr": {
+        "prompt": "Dans `function f(x: string | number) { if (typeof x === \"string\") { /* ici */ } }`, quel est le type de `x` à `ici` ?",
+        "options": [
+          "`string | number`",
+          "`string`",
+          "`number`",
+          "`unknown`"
+        ],
+        "explanation": "C'est le rétrécissement de type (narrowing) : après le test `typeof`, le compilateur sait que seul le cas `string` peut atteindre ce bloc."
+      }
+    },
+    {
+      "id": "typescript-009",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Does `const user = (await res.json()) as User;` check the server's answer?",
+        "options": [
+          "No: `as` only informs the compiler; nothing is checked when the program runs",
+          "Yes, `as` validates the JSON",
+          "Yes, when strict mode is on",
+          "Only in the browser"
+        ],
+        "explanation": "Type assertions disappear at compile time. To trust outside data, validate it at run time, for example with a schema library."
+      },
+      "fr": {
+        "prompt": "`const user = (await res.json()) as User;` vérifie-t-il la réponse du serveur ?",
+        "options": [
+          "Non : `as` informe seulement le compilateur ; rien n'est vérifié à l'exécution",
+          "Oui, `as` valide le JSON",
+          "Oui, quand le mode strict est activé",
+          "Seulement dans le navigateur"
+        ],
+        "explanation": "Les assertions de type disparaissent à la compilation. Pour faire confiance à des données externes, il faut les valider à l'exécution, par exemple avec une bibliothèque de schémas."
+      }
+    }
+  ]
+}

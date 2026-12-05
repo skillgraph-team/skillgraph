@@ -1,0 +1,230 @@
+{
+  "skill_id": "api-design",
+  "questions": [
+    {
+      "id": "api-design-001",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which URL follows the usual resource naming for an HTTP API?",
+        "options": [
+          "`/users/42/orders`",
+          "`/getUserOrders?id=42`",
+          "`/users/42/getOrders`",
+          "`/Orders_For_User/42`"
+        ],
+        "explanation": "Resource-style URLs use plural nouns and nesting; the HTTP method (GET, POST...) says the action, so verbs don't belong in the path."
+      },
+      "fr": {
+        "prompt": "Quelle URL suit la façon habituelle de nommer les ressources d'une API HTTP ?",
+        "options": [
+          "`/users/42/orders`",
+          "`/getUserOrders?id=42`",
+          "`/users/42/getOrders`",
+          "`/Orders_For_User/42`"
+        ],
+        "explanation": "Les URL orientées ressources utilisent des noms au pluriel et l'imbrication ; la méthode HTTP (GET, POST...) indique l'action, donc pas de verbe dans le chemin."
+      }
+    },
+    {
+      "id": "api-design-002",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Why give an API a version, such as `/v1/`?",
+        "options": [
+          "To make responses faster",
+          "Because HTTP requires it",
+          "To hide the API from search engines",
+          "So existing clients keep working when the API changes in incompatible ways"
+        ],
+        "explanation": "A version lets you publish a changed API alongside the old one, so clients move when they are ready."
+      },
+      "fr": {
+        "prompt": "Pourquoi donner une version à une API, comme `/v1/` ?",
+        "options": [
+          "Pour accélérer les réponses",
+          "Parce que HTTP l'exige",
+          "Pour cacher l'API aux moteurs de recherche",
+          "Pour que les clients existants continuent de fonctionner quand l'API change de façon incompatible"
+        ],
+        "explanation": "Une version permet de publier une API modifiée à côté de l'ancienne, pour que les clients migrent quand ils sont prêts."
+      }
+    },
+    {
+      "id": "api-design-003",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "What should an API's error response give the client?",
+        "options": [
+          "Status 500 for every kind of error",
+          "The server's stack trace",
+          "A matching HTTP status and a stable error code the client can act on",
+          "Status 200 with an empty body"
+        ],
+        "explanation": "A meaningful status (400, 404, 409...) plus a machine-readable code lets clients react correctly. Stack traces leak internal details."
+      },
+      "fr": {
+        "prompt": "Que doit donner une réponse d'erreur d'API au client ?",
+        "options": [
+          "Le statut 500 pour toute erreur",
+          "La pile d'appels du serveur",
+          "Un statut HTTP adapté et un code d'erreur stable sur lequel le client peut agir",
+          "Le statut 200 avec un corps vide"
+        ],
+        "explanation": "Un statut parlant (400, 404, 409...) et un code lisible par une machine permettent au client de bien réagir. Une pile d'appels révèle des détails internes."
+      }
+    },
+    {
+      "id": "api-design-004",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "A list endpoint could return millions of rows. What's the usual design?",
+        "options": [
+          "Always return every row",
+          "Paginate: return one page and a way to request the next",
+          "Return a random sample",
+          "Let the client guess the IDs it needs"
+        ],
+        "explanation": "Pagination keeps each response small and fast, for the server and the client."
+      },
+      "fr": {
+        "prompt": "Un point d'accès de liste pourrait renvoyer des millions de lignes. Quelle est la conception habituelle ?",
+        "options": [
+          "Toujours renvoyer toutes les lignes",
+          "Paginer : renvoyer une page et un moyen de demander la suivante",
+          "Renvoyer un échantillon au hasard",
+          "Laisser le client deviner les identifiants voulus"
+        ],
+        "explanation": "La pagination garde chaque réponse petite et rapide, pour le serveur comme pour le client."
+      }
+    },
+    {
+      "id": "api-design-005",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Which change breaks existing clients?",
+        "options": [
+          "Renaming a field in a response",
+          "Adding a new optional field to a response",
+          "Adding a new endpoint",
+          "Adding an optional query parameter"
+        ],
+        "explanation": "Clients that read the old field name stop finding it. Additions that clients can ignore are backward compatible."
+      },
+      "fr": {
+        "prompt": "Quelle modification casse les clients existants ?",
+        "options": [
+          "Renommer un champ dans une réponse",
+          "Ajouter un champ facultatif dans une réponse",
+          "Ajouter un nouveau point d'accès",
+          "Ajouter un paramètre de requête facultatif"
+        ],
+        "explanation": "Les clients qui lisent l'ancien nom de champ ne le trouvent plus. Les ajouts qu'un client peut ignorer restent compatibles."
+      }
+    },
+    {
+      "id": "api-design-006",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "Where should an access token go in a request to an HTTP API?",
+        "options": [
+          "In the URL's query string",
+          "In the URL path",
+          "In the request's `User-Agent`",
+          "In the `Authorization` header"
+        ],
+        "explanation": "URLs end up in server logs, browser history and proxies. The `Authorization` header is meant for credentials."
+      },
+      "fr": {
+        "prompt": "Où placer un jeton d'accès dans une requête vers une API HTTP ?",
+        "options": [
+          "Dans les paramètres de l'URL",
+          "Dans le chemin de l'URL",
+          "Dans le `User-Agent` de la requête",
+          "Dans l'en-tête `Authorization`"
+        ],
+        "explanation": "Les URL finissent dans les journaux des serveurs, l'historique du navigateur et les proxys. L'en-tête `Authorization` est prévu pour les identifiants."
+      }
+    },
+    {
+      "id": "api-design-007",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "A client retries a \"create payment\" request after a timeout. How can the API avoid charging twice?",
+        "options": [
+          "Ask clients never to retry",
+          "Use GET instead of POST",
+          "Accept an idempotency key and return the first result for a repeated key",
+          "Answer 500 to every second request"
+        ],
+        "explanation": "With an idempotency key, the server recognizes the retry as the same operation and doesn't perform it again."
+      },
+      "fr": {
+        "prompt": "Un client renvoie une requête « créer un paiement » après un délai dépassé. Comment l'API peut-elle éviter de débiter deux fois ?",
+        "options": [
+          "Demander aux clients de ne jamais réessayer",
+          "Utiliser GET au lieu de POST",
+          "Accepter une clé d'idempotence et renvoyer le premier résultat pour une clé répétée",
+          "Répondre 500 à une requête sur deux"
+        ],
+        "explanation": "Avec une clé d'idempotence, le serveur reconnaît la nouvelle tentative comme la même opération et ne l'exécute pas une seconde fois."
+      }
+    },
+    {
+      "id": "api-design-008",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "For a feed where new items keep arriving, why use cursor-based pagination rather than page numbers?",
+        "options": [
+          "Cursors make each item smaller",
+          "Items don't shift between pages when new ones are added",
+          "Page numbers aren't allowed in URLs",
+          "Cursors let clients jump straight to any page"
+        ],
+        "explanation": "With page numbers, a new item pushes everything down, so the next page repeats or skips items. A cursor says \"after this item\", which stays stable."
+      },
+      "fr": {
+        "prompt": "Pour un fil où de nouveaux éléments arrivent sans cesse, pourquoi paginer par curseur plutôt que par numéro de page ?",
+        "options": [
+          "Les curseurs rendent chaque élément plus petit",
+          "Les éléments ne se décalent pas entre les pages quand de nouveaux arrivent",
+          "Les numéros de page sont interdits dans les URL",
+          "Les curseurs permettent d'aller directement à n'importe quelle page"
+        ],
+        "explanation": "Avec des numéros de page, un nouvel élément décale tout : la page suivante répète ou saute des éléments. Un curseur dit « après cet élément », ce qui reste stable."
+      }
+    },
+    {
+      "id": "api-design-009",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "A response has `\"price\": 10`. What's the clearest design for money?",
+        "options": [
+          "An amount in the smallest unit (e.g. cents) plus a currency code",
+          "A string with a currency symbol, like `\"10 €\"`",
+          "A float in a default currency",
+          "A number each client interprets in its local currency"
+        ],
+        "explanation": "Integers in minor units avoid floating-point rounding, and an explicit currency code removes ambiguity."
+      },
+      "fr": {
+        "prompt": "Une réponse contient `\"price\": 10`. Quelle est la conception la plus claire pour une somme d'argent ?",
+        "options": [
+          "Un montant dans la plus petite unité (par ex. centimes) et un code de devise",
+          "Une chaîne avec un symbole, comme `\"10 €\"`",
+          "Un nombre à virgule dans une devise par défaut",
+          "Un nombre que chaque client lit dans sa devise locale"
+        ],
+        "explanation": "Des entiers en sous-unités évitent les arrondis des nombres à virgule, et un code de devise explicite lève toute ambiguïté."
+      }
+    }
+  ]
+}

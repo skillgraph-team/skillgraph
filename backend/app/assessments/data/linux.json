@@ -1,0 +1,230 @@
+{
+  "skill_id": "linux",
+  "questions": [
+    {
+      "id": "linux-001",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which command lists the files in the current directory?",
+        "options": [
+          "`cd`",
+          "`pwd`",
+          "`ls`",
+          "`cat`"
+        ],
+        "explanation": "`ls` lists a directory's contents. `cd` changes directory, `pwd` prints where you are and `cat` shows a file."
+      },
+      "fr": {
+        "prompt": "Quelle commande liste les fichiers du répertoire courant ?",
+        "options": [
+          "`cd`",
+          "`pwd`",
+          "`ls`",
+          "`cat`"
+        ],
+        "explanation": "`ls` liste le contenu d'un répertoire. `cd` change de répertoire, `pwd` affiche où vous êtes et `cat` affiche un fichier."
+      }
+    },
+    {
+      "id": "linux-002",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "What does `pwd` print?",
+        "options": [
+          "The password file",
+          "The current working directory",
+          "The running processes",
+          "The previous command"
+        ],
+        "explanation": "`pwd` stands for \"print working directory\": the full path of the folder you're in."
+      },
+      "fr": {
+        "prompt": "Qu'affiche `pwd` ?",
+        "options": [
+          "Le fichier des mots de passe",
+          "Le répertoire de travail courant",
+          "Les processus en cours",
+          "La commande précédente"
+        ],
+        "explanation": "`pwd` signifie « print working directory » : le chemin complet du dossier où vous vous trouvez."
+      }
+    },
+    {
+      "id": "linux-003",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which command prints the contents of `notes.txt`?",
+        "options": [
+          "`cat notes.txt`",
+          "`mkdir notes.txt`",
+          "`touch notes.txt`",
+          "`rm notes.txt`"
+        ],
+        "explanation": "`cat` writes a file's contents to the terminal. `touch` creates an empty file or updates its date, `mkdir` makes a directory and `rm` deletes."
+      },
+      "fr": {
+        "prompt": "Quelle commande affiche le contenu de `notes.txt` ?",
+        "options": [
+          "`cat notes.txt`",
+          "`mkdir notes.txt`",
+          "`touch notes.txt`",
+          "`rm notes.txt`"
+        ],
+        "explanation": "`cat` écrit le contenu d'un fichier dans le terminal. `touch` crée un fichier vide ou met à jour sa date, `mkdir` crée un répertoire et `rm` supprime."
+      }
+    },
+    {
+      "id": "linux-004",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What permissions does `chmod 644 notes.txt` set?",
+        "options": [
+          "Everyone can read, write and execute",
+          "Only the owner can execute it",
+          "Group can read and write; owner can only read",
+          "Owner can read and write; group and others can only read"
+        ],
+        "explanation": "Each digit is owner, group, others; read = 4, write = 2, execute = 1. So 6 = read + write, and 4 = read only."
+      },
+      "fr": {
+        "prompt": "Quels droits `chmod 644 notes.txt` donne-t-il ?",
+        "options": [
+          "Tout le monde peut lire, écrire et exécuter",
+          "Seul le propriétaire peut l'exécuter",
+          "Le groupe peut lire et écrire ; le propriétaire peut seulement lire",
+          "Le propriétaire peut lire et écrire ; le groupe et les autres peuvent seulement lire"
+        ],
+        "explanation": "Chaque chiffre correspond au propriétaire, au groupe et aux autres ; lecture = 4, écriture = 2, exécution = 1. Donc 6 = lecture + écriture, et 4 = lecture seule."
+      }
+    },
+    {
+      "id": "linux-005",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `sudo` do?",
+        "options": [
+          "Turns off the firewall",
+          "Shows disk usage",
+          "Runs a command with another user's rights, usually root's",
+          "Updates the system automatically"
+        ],
+        "explanation": "`sudo` checks that you're allowed, then runs the command as the superuser (or another user with `-u`)."
+      },
+      "fr": {
+        "prompt": "Que fait `sudo` ?",
+        "options": [
+          "Il désactive le pare-feu",
+          "Il affiche l'occupation du disque",
+          "Il exécute une commande avec les droits d'un autre utilisateur, en général root",
+          "Il met le système à jour automatiquement"
+        ],
+        "explanation": "`sudo` vérifie que vous y êtes autorisé, puis exécute la commande en tant que super-utilisateur (ou un autre utilisateur avec `-u`)."
+      }
+    },
+    {
+      "id": "linux-006",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "What does `grep error app.log` do?",
+        "options": [
+          "Deletes the lines that contain \"error\"",
+          "Prints the lines of `app.log` that contain \"error\"",
+          "Counts the words in `app.log`",
+          "Creates an empty `app.log`"
+        ],
+        "explanation": "`grep` searches text for a pattern and prints the matching lines. It never changes the file."
+      },
+      "fr": {
+        "prompt": "Que fait `grep error app.log` ?",
+        "options": [
+          "Il supprime les lignes qui contiennent « error »",
+          "Il affiche les lignes de `app.log` qui contiennent « error »",
+          "Il compte les mots de `app.log`",
+          "Il crée un `app.log` vide"
+        ],
+        "explanation": "`grep` cherche un motif dans un texte et affiche les lignes qui correspondent. Il ne modifie jamais le fichier."
+      }
+    },
+    {
+      "id": "linux-007",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "In `cmd1 | cmd2`, what does the pipe do?",
+        "options": [
+          "Sends the standard output of `cmd1` to the standard input of `cmd2`",
+          "Runs `cmd2` only if `cmd1` fails",
+          "Runs both commands with no connection between them",
+          "Writes the output of `cmd1` to a file named `cmd2`"
+        ],
+        "explanation": "A pipe connects two programs: the second reads, as its input, what the first writes. Writing to a file is `>`; running only on failure is `||`."
+      },
+      "fr": {
+        "prompt": "Dans `cmd1 | cmd2`, que fait le tube (pipe) ?",
+        "options": [
+          "Il envoie la sortie standard de `cmd1` vers l'entrée standard de `cmd2`",
+          "Il exécute `cmd2` seulement si `cmd1` échoue",
+          "Il exécute les deux commandes sans lien entre elles",
+          "Il écrit la sortie de `cmd1` dans un fichier nommé `cmd2`"
+        ],
+        "explanation": "Un tube relie deux programmes : le second lit en entrée ce que le premier écrit. Écrire dans un fichier, c'est `>` ; exécuter seulement en cas d'échec, c'est `||`."
+      }
+    },
+    {
+      "id": "linux-008",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "A process ignores `kill 1234`. What does `kill -9 1234` do differently?",
+        "options": [
+          "It sends the request nine times",
+          "It restarts the process",
+          "It stops every process of that user",
+          "It sends SIGKILL, which the process can't catch or ignore"
+        ],
+        "explanation": "Plain `kill` sends SIGTERM, which a program may handle or ignore to shut down cleanly. SIGKILL (9) is handled by the kernel and ends the process at once, without cleanup."
+      },
+      "fr": {
+        "prompt": "Un processus ignore `kill 1234`. Que fait `kill -9 1234` de différent ?",
+        "options": [
+          "Il envoie la demande neuf fois",
+          "Il redémarre le processus",
+          "Il arrête tous les processus de cet utilisateur",
+          "Il envoie SIGKILL, que le processus ne peut ni intercepter ni ignorer"
+        ],
+        "explanation": "`kill` seul envoie SIGTERM, qu'un programme peut traiter ou ignorer pour s'arrêter proprement. SIGKILL (9) est traité par le noyau et termine le processus aussitôt, sans nettoyage."
+      }
+    },
+    {
+      "id": "linux-009",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `2>&1` do in `cmd > out.log 2>&1`?",
+        "options": [
+          "Runs the command twice",
+          "Sends standard output only to the error stream",
+          "Sends error output to the same place as standard output",
+          "Appends to `out.log` instead of overwriting it"
+        ],
+        "explanation": "Stream 2 is standard error, stream 1 is standard output. `2>&1` redirects errors to wherever output already goes, here `out.log`. Appending is `>>`."
+      },
+      "fr": {
+        "prompt": "Que fait `2>&1` dans `cmd > out.log 2>&1` ?",
+        "options": [
+          "Il exécute la commande deux fois",
+          "Il envoie la sortie standard seulement vers le flux d'erreur",
+          "Il envoie la sortie d'erreur au même endroit que la sortie standard",
+          "Il ajoute à la fin de `out.log` au lieu de l'écraser"
+        ],
+        "explanation": "Le flux 2 est la sortie d'erreur, le flux 1 la sortie standard. `2>&1` redirige les erreurs là où va déjà la sortie, ici `out.log`. Ajouter à la fin, c'est `>>`."
+      }
+    }
+  ]
+}

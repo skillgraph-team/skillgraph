@@ -1,0 +1,230 @@
+{
+  "skill_id": "python",
+  "questions": [
+    {
+      "id": "python-001",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "What does `len([1, 2, 3])` return?",
+        "options": [
+          "3",
+          "2",
+          "6",
+          "An error"
+        ],
+        "explanation": "`len` counts the items in a sequence. The list has three items, whatever their values."
+      },
+      "fr": {
+        "prompt": "Que renvoie `len([1, 2, 3])` ?",
+        "options": [
+          "3",
+          "2",
+          "6",
+          "Une erreur"
+        ],
+        "explanation": "`len` compte les éléments d'une séquence. La liste a trois éléments, quelles que soient leurs valeurs."
+      }
+    },
+    {
+      "id": "python-002",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which keyword starts a function definition in Python?",
+        "options": [
+          "`function`",
+          "`fn`",
+          "`func`",
+          "`def`"
+        ],
+        "explanation": "Python functions are defined with `def name(parameters):`. The other words are used by other languages."
+      },
+      "fr": {
+        "prompt": "Quel mot-clé commence la définition d'une fonction en Python ?",
+        "options": [
+          "`function`",
+          "`fn`",
+          "`func`",
+          "`def`"
+        ],
+        "explanation": "En Python, une fonction se définit avec `def nom(paramètres):`. Les autres mots viennent d'autres langages."
+      }
+    },
+    {
+      "id": "python-003",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "What is the type of `{\"a\": 1}`?",
+        "options": [
+          "`set`",
+          "`list`",
+          "`dict`",
+          "`tuple`"
+        ],
+        "explanation": "Curly braces with `key: value` pairs make a dictionary. Curly braces without keys, like `{1, 2}`, make a set."
+      },
+      "fr": {
+        "prompt": "Quel est le type de `{\"a\": 1}` ?",
+        "options": [
+          "`set`",
+          "`list`",
+          "`dict`",
+          "`tuple`"
+        ],
+        "explanation": "Des accolades avec des paires `clé: valeur` créent un dictionnaire. Des accolades sans clés, comme `{1, 2}`, créent un ensemble (set)."
+      }
+    },
+    {
+      "id": "python-004",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "What does `[x * 2 for x in range(3)]` evaluate to?",
+        "options": [
+          "`[2, 4, 6]`",
+          "`[0, 2, 4]`",
+          "`[0, 1, 2, 0, 1, 2]`",
+          "`[0, 2, 4, 6]`"
+        ],
+        "explanation": "`range(3)` produces 0, 1 and 2 (it stops before 3), and the comprehension doubles each one."
+      },
+      "fr": {
+        "prompt": "Que vaut `[x * 2 for x in range(3)]` ?",
+        "options": [
+          "`[2, 4, 6]`",
+          "`[0, 2, 4]`",
+          "`[0, 1, 2, 0, 1, 2]`",
+          "`[0, 2, 4, 6]`"
+        ],
+        "explanation": "`range(3)` produit 0, 1 et 2 (il s'arrête avant 3), et la compréhension double chaque valeur."
+      }
+    },
+    {
+      "id": "python-005",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Which of these built-in types is immutable?",
+        "options": [
+          "`tuple`",
+          "`list`",
+          "`dict`",
+          "`set`"
+        ],
+        "explanation": "A tuple can't be changed after it's created, which is why it can be used as a dictionary key. Lists, dictionaries and sets can be modified in place."
+      },
+      "fr": {
+        "prompt": "Lequel de ces types intégrés est immuable ?",
+        "options": [
+          "`tuple`",
+          "`list`",
+          "`dict`",
+          "`set`"
+        ],
+        "explanation": "Un tuple ne peut plus être modifié après sa création, c'est pourquoi il peut servir de clé de dictionnaire. Les listes, dictionnaires et ensembles se modifient sur place."
+      }
+    },
+    {
+      "id": "python-006",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What does this code print?\n```\ndef f(items=[]):\n    items.append(1)\n    return len(items)\n\nf()\nprint(f())\n```",
+        "options": [
+          "1",
+          "0",
+          "An error",
+          "2"
+        ],
+        "explanation": "A default value is created once, when the function is defined, so both calls append to the same list. Use `items=None` and create the list inside the function to avoid this."
+      },
+      "fr": {
+        "prompt": "Qu'affiche ce code ?\n```\ndef f(items=[]):\n    items.append(1)\n    return len(items)\n\nf()\nprint(f())\n```",
+        "options": [
+          "1",
+          "0",
+          "Une erreur",
+          "2"
+        ],
+        "explanation": "Une valeur par défaut est créée une seule fois, à la définition de la fonction : les deux appels ajoutent donc à la même liste. Pour l'éviter, on écrit `items=None` et on crée la liste dans la fonction."
+      }
+    },
+    {
+      "id": "python-007",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `a is b` check, unlike `a == b`?",
+        "options": [
+          "Whether both values are equal",
+          "Whether both values have the same type",
+          "Whether both names refer to the same object",
+          "Whether neither value is `None`"
+        ],
+        "explanation": "`is` compares identity (the same object in memory); `==` compares values. Two different lists with the same content are `==` but not `is`."
+      },
+      "fr": {
+        "prompt": "Que vérifie `a is b`, contrairement à `a == b` ?",
+        "options": [
+          "Si les deux valeurs sont égales",
+          "Si les deux valeurs ont le même type",
+          "Si les deux noms désignent le même objet",
+          "Si aucune des valeurs n'est `None`"
+        ],
+        "explanation": "`is` compare l'identité (le même objet en mémoire), `==` compare les valeurs. Deux listes différentes au même contenu sont `==` mais pas `is`."
+      }
+    },
+    {
+      "id": "python-008",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "After `g = (x for x in range(3))` and `list(g)`, what does a second `list(g)` return?",
+        "options": [
+          "`[0, 1, 2]`",
+          "`[]`",
+          "`[0, 1, 2, 0, 1, 2]`",
+          "It raises an error"
+        ],
+        "explanation": "A generator produces its values once. The first `list(g)` used them all up, so the second finds nothing left."
+      },
+      "fr": {
+        "prompt": "Après `g = (x for x in range(3))` puis `list(g)`, que renvoie un second `list(g)` ?",
+        "options": [
+          "`[0, 1, 2]`",
+          "`[]`",
+          "`[0, 1, 2, 0, 1, 2]`",
+          "Une erreur est levée"
+        ],
+        "explanation": "Un générateur ne produit ses valeurs qu'une fois. Le premier `list(g)` les a toutes consommées, le second ne trouve plus rien."
+      }
+    },
+    {
+      "id": "python-009",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "What does `with open(\"f.txt\") as fh:` guarantee?",
+        "options": [
+          "The file is closed when the block ends, even if an error occurs",
+          "The whole file is read into memory",
+          "The file is created if it doesn't exist",
+          "No other program can open the file meanwhile"
+        ],
+        "explanation": "`with` uses a context manager: its exit step always runs when the block ends, normally or through an exception, and for a file that step closes it."
+      },
+      "fr": {
+        "prompt": "Que garantit `with open(\"f.txt\") as fh:` ?",
+        "options": [
+          "Le fichier est fermé à la fin du bloc, même en cas d'erreur",
+          "Tout le fichier est chargé en mémoire",
+          "Le fichier est créé s'il n'existe pas",
+          "Aucun autre programme ne peut ouvrir le fichier pendant ce temps"
+        ],
+        "explanation": "`with` utilise un gestionnaire de contexte : son étape de sortie s'exécute toujours à la fin du bloc, normalement ou à cause d'une exception, et pour un fichier cette étape le ferme."
+      }
+    }
+  ]
+}

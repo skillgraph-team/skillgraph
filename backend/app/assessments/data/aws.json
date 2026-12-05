@@ -1,0 +1,230 @@
+{
+  "skill_id": "aws",
+  "questions": [
+    {
+      "id": "aws-001",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which AWS service stores files as objects in buckets?",
+        "options": [
+          "Amazon S3",
+          "Amazon EC2",
+          "AWS Lambda",
+          "Amazon RDS"
+        ],
+        "explanation": "S3 (Simple Storage Service) is object storage. EC2 provides servers, Lambda runs functions and RDS runs relational databases."
+      },
+      "fr": {
+        "prompt": "Quel service AWS stocke des fichiers sous forme d'objets dans des buckets ?",
+        "options": [
+          "Amazon S3",
+          "Amazon EC2",
+          "AWS Lambda",
+          "Amazon RDS"
+        ],
+        "explanation": "S3 (Simple Storage Service) est un stockage d'objets. EC2 fournit des serveurs, Lambda exécute des fonctions et RDS gère des bases relationnelles."
+      }
+    },
+    {
+      "id": "aws-002",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "What is Amazon EC2?",
+        "options": [
+          "A managed relational database",
+          "A DNS service",
+          "An object storage service",
+          "Virtual servers you rent and configure"
+        ],
+        "explanation": "EC2 (Elastic Compute Cloud) gives you virtual machines, called instances, billed while they run."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce qu'Amazon EC2 ?",
+        "options": [
+          "Une base de données relationnelle gérée",
+          "Un service DNS",
+          "Un service de stockage d'objets",
+          "Des serveurs virtuels que vous louez et configurez"
+        ],
+        "explanation": "EC2 (Elastic Compute Cloud) fournit des machines virtuelles, appelées instances, facturées pendant qu'elles tournent."
+      }
+    },
+    {
+      "id": "aws-003",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "What is an AWS region?",
+        "options": [
+          "A single data center",
+          "A billing account",
+          "A geographic area containing several isolated data centers (availability zones)",
+          "A group of users"
+        ],
+        "explanation": "Each region (such as `eu-west-3`, Paris) has several availability zones, so you can choose where data lives and survive one zone failing."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce qu'une région AWS ?",
+        "options": [
+          "Un seul centre de données",
+          "Un compte de facturation",
+          "Une zone géographique qui contient plusieurs centres de données isolés (zones de disponibilité)",
+          "Un groupe d'utilisateurs"
+        ],
+        "explanation": "Chaque région (comme `eu-west-3`, Paris) a plusieurs zones de disponibilité : vous choisissez où vivent les données et résistez à la panne d'une zone."
+      }
+    },
+    {
+      "id": "aws-004",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "What is AWS IAM used for?",
+        "options": [
+          "Monitoring CPU usage",
+          "Controlling who can do what on AWS resources",
+          "Storing application logs",
+          "Balancing traffic between servers"
+        ],
+        "explanation": "IAM (Identity and Access Management) defines users, roles and policies, which allow or deny actions on resources."
+      },
+      "fr": {
+        "prompt": "À quoi sert AWS IAM ?",
+        "options": [
+          "À surveiller l'utilisation du processeur",
+          "À contrôler qui peut faire quoi sur les ressources AWS",
+          "À stocker les journaux des applications",
+          "À répartir le trafic entre serveurs"
+        ],
+        "explanation": "IAM (Identity and Access Management) définit des utilisateurs, des rôles et des politiques, qui autorisent ou refusent des actions sur les ressources."
+      }
+    },
+    {
+      "id": "aws-005",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Which service runs your code in response to events, without you managing servers?",
+        "options": [
+          "AWS Lambda",
+          "Amazon EC2",
+          "Amazon S3",
+          "Amazon CloudFront"
+        ],
+        "explanation": "Lambda starts your function when an event arrives (an HTTP request, a file upload...) and bills per request and run time."
+      },
+      "fr": {
+        "prompt": "Quel service exécute votre code en réponse à des événements, sans que vous gériez de serveurs ?",
+        "options": [
+          "AWS Lambda",
+          "Amazon EC2",
+          "Amazon S3",
+          "Amazon CloudFront"
+        ],
+        "explanation": "Lambda lance votre fonction quand un événement arrive (requête HTTP, envoi de fichier...) et facture par requête et par durée d'exécution."
+      }
+    },
+    {
+      "id": "aws-006",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "Which service is a managed relational database (MySQL, PostgreSQL...)?",
+        "options": [
+          "Amazon DynamoDB",
+          "Amazon S3",
+          "Amazon SQS",
+          "Amazon RDS"
+        ],
+        "explanation": "RDS runs relational engines for you, with backups and patching. DynamoDB is a NoSQL key-value database; SQS is a message queue."
+      },
+      "fr": {
+        "prompt": "Quel service est une base de données relationnelle gérée (MySQL, PostgreSQL...) ?",
+        "options": [
+          "Amazon DynamoDB",
+          "Amazon S3",
+          "Amazon SQS",
+          "Amazon RDS"
+        ],
+        "explanation": "RDS fait tourner des moteurs relationnels pour vous, avec sauvegardes et mises à jour. DynamoDB est une base NoSQL clé-valeur ; SQS est une file de messages."
+      }
+    },
+    {
+      "id": "aws-007",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What's the recommended way to let an EC2 instance read an S3 bucket?",
+        "options": [
+          "Put access keys in the application's code",
+          "Make the bucket public",
+          "Attach an IAM role to the instance",
+          "Use the root account's keys"
+        ],
+        "explanation": "A role gives the instance temporary credentials that rotate automatically, with only the permissions it needs. Keys in code leak easily."
+      },
+      "fr": {
+        "prompt": "Quelle est la façon recommandée de permettre à une instance EC2 de lire un bucket S3 ?",
+        "options": [
+          "Mettre des clés d'accès dans le code de l'application",
+          "Rendre le bucket public",
+          "Attacher un rôle IAM à l'instance",
+          "Utiliser les clés du compte root"
+        ],
+        "explanation": "Un rôle donne à l'instance des identifiants temporaires renouvelés automatiquement, avec seulement les droits nécessaires. Des clés dans le code fuient facilement."
+      }
+    },
+    {
+      "id": "aws-008",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Anyone on the internet can read the objects in an S3 bucket. What most likely allows this?",
+        "options": [
+          "S3 buckets are public by default",
+          "A bucket policy or ACL that grants public read access",
+          "The region the bucket is in",
+          "Server-side encryption being turned off"
+        ],
+        "explanation": "New buckets block public access by default; someone has to grant it explicitly. Encryption protects stored data, not who may read it."
+      },
+      "fr": {
+        "prompt": "N'importe qui sur Internet peut lire les objets d'un bucket S3. Qu'est-ce qui le permet le plus probablement ?",
+        "options": [
+          "Les buckets S3 sont publics par défaut",
+          "Une politique de bucket ou une ACL qui accorde la lecture publique",
+          "La région du bucket",
+          "Le chiffrement côté serveur désactivé"
+        ],
+        "explanation": "Les nouveaux buckets bloquent l'accès public par défaut ; quelqu'un doit l'accorder explicitement. Le chiffrement protège les données stockées, pas la liste de qui peut les lire."
+      }
+    },
+    {
+      "id": "aws-009",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Security groups are stateful. What does that mean?",
+        "options": [
+          "Return traffic for an allowed request is allowed automatically",
+          "Their rules are stored in a database",
+          "They remember blocked addresses forever",
+          "They must be restarted after each rule change"
+        ],
+        "explanation": "If an inbound rule allows a request, the response goes out without needing an outbound rule. Network ACLs, by contrast, are stateless."
+      },
+      "fr": {
+        "prompt": "Les groupes de sécurité sont « avec état » (stateful). Qu'est-ce que cela signifie ?",
+        "options": [
+          "Le trafic de retour d'une requête autorisée est autorisé automatiquement",
+          "Leurs règles sont stockées dans une base de données",
+          "Ils se souviennent pour toujours des adresses bloquées",
+          "Ils doivent être redémarrés après chaque changement de règle"
+        ],
+        "explanation": "Si une règle entrante autorise une requête, la réponse sort sans règle sortante. Les ACL réseau, elles, sont sans état."
+      }
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "skill_id": "java",
+  "questions": [
+    {
+      "id": "java-001",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which method does the JVM call to start a Java application?",
+        "options": [
+          "`public void start()`",
+          "`public static void run()`",
+          "`private void init()`",
+          "`public static void main(String[] args)`"
+        ],
+        "explanation": "The launcher looks for a `public static void main` method that takes a `String[]` of command-line arguments."
+      },
+      "fr": {
+        "prompt": "Quelle méthode la JVM appelle-t-elle pour démarrer une application Java ?",
+        "options": [
+          "`public void start()`",
+          "`public static void run()`",
+          "`private void init()`",
+          "`public static void main(String[] args)`"
+        ],
+        "explanation": "Le lanceur cherche une méthode `public static void main` qui prend un `String[]` d'arguments de ligne de commande."
+      }
+    },
+    {
+      "id": "java-002",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which primitive type holds whole numbers?",
+        "options": [
+          "`boolean`",
+          "`double`",
+          "`int`",
+          "`char`"
+        ],
+        "explanation": "`int` stores 32-bit integers. `double` stores decimal numbers, `boolean` true or false, and `char` a single character."
+      },
+      "fr": {
+        "prompt": "Quel type primitif contient des nombres entiers ?",
+        "options": [
+          "`boolean`",
+          "`double`",
+          "`int`",
+          "`char`"
+        ],
+        "explanation": "`int` stocke des entiers sur 32 bits. `double` stocke des nombres décimaux, `boolean` vrai ou faux, et `char` un seul caractère."
+      }
+    },
+    {
+      "id": "java-003",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "How do you check whether two `String` objects contain the same text?",
+        "options": [
+          "`a == b`",
+          "`a.equals(b)`",
+          "`a = b`",
+          "`a.same(b)`"
+        ],
+        "explanation": "`==` compares references (the same object), which can be false for equal texts. `equals` compares the characters."
+      },
+      "fr": {
+        "prompt": "Comment vérifier que deux objets `String` contiennent le même texte ?",
+        "options": [
+          "`a == b`",
+          "`a.equals(b)`",
+          "`a = b`",
+          "`a.same(b)`"
+        ],
+        "explanation": "`==` compare les références (le même objet), ce qui peut être faux pour des textes égaux. `equals` compare les caractères."
+      }
+    },
+    {
+      "id": "java-004",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Which collection maps keys to values?",
+        "options": [
+          "`HashMap`",
+          "`ArrayList`",
+          "`HashSet`",
+          "`LinkedList`"
+        ],
+        "explanation": "A `Map` such as `HashMap` stores key-value pairs. Lists keep ordered items, and a `Set` keeps unique items without values."
+      },
+      "fr": {
+        "prompt": "Quelle collection associe des clés à des valeurs ?",
+        "options": [
+          "`HashMap`",
+          "`ArrayList`",
+          "`HashSet`",
+          "`LinkedList`"
+        ],
+        "explanation": "Une `Map` comme `HashMap` stocke des paires clé-valeur. Les listes gardent des éléments ordonnés, et un `Set` garde des éléments uniques, sans valeurs."
+      }
+    },
+    {
+      "id": "java-005",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "A non-abstract class `Dog` implements the interface `Animal`. What must `Dog` provide?",
+        "options": [
+          "A `main` method",
+          "A constructor with no arguments",
+          "Only static methods",
+          "An implementation of every abstract method of `Animal`"
+        ],
+        "explanation": "An interface is a contract. A concrete class that implements it must define all its abstract methods, or the code won't compile."
+      },
+      "fr": {
+        "prompt": "Une classe non abstraite `Dog` implémente l'interface `Animal`. Que doit fournir `Dog` ?",
+        "options": [
+          "Une méthode `main`",
+          "Un constructeur sans argument",
+          "Seulement des méthodes statiques",
+          "Une implémentation de chaque méthode abstraite d'`Animal`"
+        ],
+        "explanation": "Une interface est un contrat. Une classe concrète qui l'implémente doit définir toutes ses méthodes abstraites, sinon le code ne compile pas."
+      }
+    },
+    {
+      "id": "java-006",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `final` mean on a local variable?",
+        "options": [
+          "It's deleted at the end of the method",
+          "It's shared between all threads",
+          "It can be assigned only once",
+          "It must be the last parameter"
+        ],
+        "explanation": "After its first assignment, a `final` variable can't point to anything else (an object it points to can still change)."
+      },
+      "fr": {
+        "prompt": "Que signifie `final` sur une variable locale ?",
+        "options": [
+          "Elle est supprimée à la fin de la méthode",
+          "Elle est partagée entre tous les fils d'exécution",
+          "Elle ne peut être affectée qu'une seule fois",
+          "Elle doit être le dernier paramètre"
+        ],
+        "explanation": "Après sa première affectation, une variable `final` ne peut plus désigner autre chose (l'objet qu'elle désigne peut toujours changer)."
+      }
+    },
+    {
+      "id": "java-007",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Which exceptions must be caught or declared with `throws`?",
+        "options": [
+          "Unchecked exceptions, such as `NullPointerException`",
+          "Checked exceptions, such as `IOException`",
+          "Errors, such as `OutOfMemoryError`",
+          "Every exception"
+        ],
+        "explanation": "The compiler enforces handling for checked exceptions. `RuntimeException` subclasses and `Error`s are unchecked."
+      },
+      "fr": {
+        "prompt": "Quelles exceptions doivent être interceptées ou déclarées avec `throws` ?",
+        "options": [
+          "Les exceptions non vérifiées, comme `NullPointerException`",
+          "Les exceptions vérifiées, comme `IOException`",
+          "Les erreurs, comme `OutOfMemoryError`",
+          "Toutes les exceptions"
+        ],
+        "explanation": "Le compilateur impose de traiter les exceptions vérifiées. Les sous-classes de `RuntimeException` et les `Error` ne sont pas vérifiées."
+      }
+    },
+    {
+      "id": "java-008",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Why override `hashCode` whenever you override `equals`?",
+        "options": [
+          "Hash-based collections like `HashMap` need equal objects to have equal hash codes",
+          "The compiler requires both",
+          "It makes the object immutable",
+          "It makes `equals` faster"
+        ],
+        "explanation": "A `HashMap` looks in the bucket given by `hashCode` first. If two equal objects have different hash codes, a lookup can miss an entry that's there."
+      },
+      "fr": {
+        "prompt": "Pourquoi redéfinir `hashCode` dès qu'on redéfinit `equals` ?",
+        "options": [
+          "Les collections à base de hachage comme `HashMap` exigent que des objets égaux aient le même code de hachage",
+          "Le compilateur exige les deux",
+          "Cela rend l'objet immuable",
+          "Cela accélère `equals`"
+        ],
+        "explanation": "Une `HashMap` cherche d'abord dans la case donnée par `hashCode`. Si deux objets égaux ont des codes différents, une recherche peut manquer une entrée pourtant présente."
+      }
+    },
+    {
+      "id": "java-009",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "What does this print?\n```\nInteger a = 1000;\nInteger b = 1000;\nSystem.out.println(a == b);\n```",
+        "options": [
+          "`true`",
+          "It doesn't compile",
+          "It throws an exception",
+          "`false`"
+        ],
+        "explanation": "`==` compares `Integer` references. Java caches boxed values only from -128 to 127, so 1000 gives two different objects. Use `equals`."
+      },
+      "fr": {
+        "prompt": "Qu'affiche ce code ?\n```\nInteger a = 1000;\nInteger b = 1000;\nSystem.out.println(a == b);\n```",
+        "options": [
+          "`true`",
+          "Il ne compile pas",
+          "Il lève une exception",
+          "`false`"
+        ],
+        "explanation": "`==` compare des références d'`Integer`. Java ne met en cache les valeurs encapsulées que de -128 à 127 : 1000 donne deux objets différents. Il faut utiliser `equals`."
+      }
+    }
+  ]
+}

@@ -2375,6 +2375,40 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** `spikes/code_execution/read_result.py` (`changed_files`), `template/.github/workflows/skillgraph-check.yml`.
 - **Watch out:** line endings change the hash. A Windows student whose git converts to CRLF could fail without cheating. M11.6 decides between a clear instruction and normalizing before comparing.
 
+### M11.3 · Question bank format and first questions
+
+#### T-334 · Question banks are JSON files, one per skill; database ids come from the file ids (UUID v5)
+- **What:** `backend/app/assessments/data/<skill_id>.json` holds the skill's questions, each with a permanent `id` (`python-001`), a difficulty, a 0-based `answer`, and `en` and `fr` versions (prompt, options in the same order, explanation). `app/assessments/bank.py` checks the files and loads them. Each question's database id is `uuid5(fixed namespace, id)`.
+- **Why:** JSON needs no new dependency, and one file per skill is easy to paste into a chatbot or review on its own. Deriving the database id from the file id means editing a question updates it in place, and reloading never breaks the attempts that drew it, with no new column or migration.
+- **Where:** `backend/app/assessments/bank.py`, `backend/app/assessments/data/README.md`.
+- **Watch out:** never rename a question's `id` or change `ID_NAMESPACE`: the database would see new questions. Removing a question that an attempt drew is refused (`QuestionInUseError`), like removing a skill that's in use (T-055).
+
+#### T-335 · The check: both languages, a possible answer key, no duplicates, enough questions per level
+- **What:** `check_bank` lists every problem with its file:
+  - a missing `en` or `fr` version;
+  - a missing answer, or an answer that isn't one of the options;
+  - a different number of options in `en` and `fr`, or two identical options;
+  - a duplicate question (same prompt, ignoring case and spacing) or a reused `id`;
+  - an untranslated explanation;
+  - a skill not in `skills.csv`;
+  - fewer than 8 questions, or fewer than the draw needs per level.
+  
+  A data test runs it on the real files. Another checks that no answer position holds 40 % of the answers.
+- **Why:** the slice's "Done when". A wrong answer key would mark people "assessed" for the wrong reasons.
+- **Where:** `backend/app/assessments/bank.py`, `backend/tests/assessments/`.
+
+#### T-336 · 20 skills × 9 questions (3 per level), written by Claude; human review deferred
+- **What:** the 20 skills asked for by the most curated postings (rule above, in the data README), 9 original questions each, in English and French. Rasen decided on 2026-12-05 that the review by a second member and a fluent French speaker comes later.
+- **Why:** 9 questions (3 per level) instead of the minimum 8 give two attempts different draws more often. Writing them now unblocks the quiz screens (M11.5) and assessment evidence (M11.8).
+- **Where:** `backend/app/assessments/data/`, the "Review status" section of its README.
+- **Watch out:** until the review, a passed quiz rests on unreviewed answer keys. The review is tracked in #143.
+
+#### T-337 · The Docker start script loads the question bank on every start
+- **What:** step 4/5 of `docker/start.sh` runs `python -m app.assessments.bank` after the postings.
+- **Why:** like the skill list and postings, the deployed database then matches the files without a manual step. Loading is safe to repeat.
+- **Where:** `docker/start.sh`; command in CLAUDE.md.
+- **Watch out:** a bank file that fails the check, or a removed question that attempts drew, stops the start, like a broken skill list does. The tests catch the first case before a deploy.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

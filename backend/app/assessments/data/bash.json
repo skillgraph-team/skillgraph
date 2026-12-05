@@ -1,0 +1,230 @@
+{
+  "skill_id": "bash",
+  "questions": [
+    {
+      "id": "bash-001",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which first line of a script says it should run with Bash?",
+        "options": [
+          "`// bash`",
+          "`<?bash ?>`",
+          "`#!/bin/bash`",
+          "`@echo bash`"
+        ],
+        "explanation": "The `#!` line (the shebang) tells the system which program runs the file when you execute it directly."
+      },
+      "fr": {
+        "prompt": "Quelle première ligne d'un script indique qu'il doit s'exécuter avec Bash ?",
+        "options": [
+          "`// bash`",
+          "`<?bash ?>`",
+          "`#!/bin/bash`",
+          "`@echo bash`"
+        ],
+        "explanation": "La ligne `#!` (le shebang) indique au système quel programme exécute le fichier quand on le lance directement."
+      }
+    },
+    {
+      "id": "bash-002",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "How do you print the value of the variable `name`?",
+        "options": [
+          "`echo name`",
+          "`echo \"$name\"`",
+          "`print(name)`",
+          "`echo %name%`"
+        ],
+        "explanation": "`$` reads a variable's value; without it, `echo` prints the word itself. `%name%` is the Windows `cmd` syntax."
+      },
+      "fr": {
+        "prompt": "Comment afficher la valeur de la variable `name` ?",
+        "options": [
+          "`echo name`",
+          "`echo \"$name\"`",
+          "`print(name)`",
+          "`echo %name%`"
+        ],
+        "explanation": "`$` lit la valeur d'une variable ; sans lui, `echo` affiche le mot lui-même. `%name%` est la syntaxe de `cmd` sous Windows."
+      }
+    },
+    {
+      "id": "bash-003",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "What does `chmod +x deploy.sh` do?",
+        "options": [
+          "Makes the script executable, so it can be run as `./deploy.sh`",
+          "Deletes the script",
+          "Hides the script",
+          "Makes a copy of the script"
+        ],
+        "explanation": "`+x` adds the execute permission. Without it, you'd have to run the file with `bash deploy.sh`."
+      },
+      "fr": {
+        "prompt": "Que fait `chmod +x deploy.sh` ?",
+        "options": [
+          "Il rend le script exécutable, pour le lancer avec `./deploy.sh`",
+          "Il supprime le script",
+          "Il cache le script",
+          "Il copie le script"
+        ],
+        "explanation": "`+x` ajoute le droit d'exécution. Sans lui, il faudrait lancer le fichier avec `bash deploy.sh`."
+      }
+    },
+    {
+      "id": "bash-004",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "Why does `name = \"Lina\"` fail in Bash?",
+        "options": [
+          "Strings need single quotes",
+          "Variable names must be uppercase",
+          "It doesn't fail",
+          "Assignments can't have spaces around `=`"
+        ],
+        "explanation": "With spaces, Bash reads `name` as a command and `=` and `\"Lina\"` as its arguments. Write `name=\"Lina\"`."
+      },
+      "fr": {
+        "prompt": "Pourquoi `name = \"Lina\"` échoue-t-il en Bash ?",
+        "options": [
+          "Les chaînes demandent des apostrophes simples",
+          "Les noms de variables doivent être en majuscules",
+          "Il n'échoue pas",
+          "Une affectation ne peut pas avoir d'espaces autour de `=`"
+        ],
+        "explanation": "Avec des espaces, Bash lit `name` comme une commande, et `=` et `\"Lina\"` comme ses arguments. Il faut écrire `name=\"Lina\"`."
+      }
+    },
+    {
+      "id": "bash-005",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `$?` contain?",
+        "options": [
+          "The script's name",
+          "The number of arguments",
+          "The exit status of the last command (0 means success)",
+          "The current process id"
+        ],
+        "explanation": "Every command ends with a status: 0 for success, another number for failure. `$0` is the script name, `$#` the argument count and `$$` the process id."
+      },
+      "fr": {
+        "prompt": "Que contient `$?` ?",
+        "options": [
+          "Le nom du script",
+          "Le nombre d'arguments",
+          "Le code de sortie de la dernière commande (0 signifie succès)",
+          "L'identifiant du processus courant"
+        ],
+        "explanation": "Chaque commande se termine avec un code : 0 en cas de succès, un autre nombre en cas d'échec. `$0` est le nom du script, `$#` le nombre d'arguments et `$$` l'identifiant du processus."
+      }
+    },
+    {
+      "id": "bash-006",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "In a script run as `./backup.sh /data /mnt`, what is `$1`?",
+        "options": [
+          "`./backup.sh`",
+          "`/data`",
+          "`/mnt`",
+          "`2`"
+        ],
+        "explanation": "Positional parameters number the arguments from 1: `$1` is `/data`, `$2` is `/mnt`, and `$0` is the script itself."
+      },
+      "fr": {
+        "prompt": "Dans un script lancé avec `./backup.sh /data /mnt`, que vaut `$1` ?",
+        "options": [
+          "`./backup.sh`",
+          "`/data`",
+          "`/mnt`",
+          "`2`"
+        ],
+        "explanation": "Les paramètres positionnels numérotent les arguments à partir de 1 : `$1` vaut `/data`, `$2` vaut `/mnt`, et `$0` est le script lui-même."
+      }
+    },
+    {
+      "id": "bash-007",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Why write `rm \"$file\"` rather than `rm $file`?",
+        "options": [
+          "Without quotes, a value containing spaces is split into several arguments",
+          "Quotes make the command faster",
+          "Quotes are needed only for numbers",
+          "Unquoted variables are always empty"
+        ],
+        "explanation": "If `file` is `my notes.txt`, `rm $file` tries to delete `my` and `notes.txt`. Quoting keeps the value as one argument."
+      },
+      "fr": {
+        "prompt": "Pourquoi écrire `rm \"$file\"` plutôt que `rm $file` ?",
+        "options": [
+          "Sans guillemets, une valeur qui contient des espaces est coupée en plusieurs arguments",
+          "Les guillemets accélèrent la commande",
+          "Les guillemets ne servent que pour les nombres",
+          "Les variables sans guillemets sont toujours vides"
+        ],
+        "explanation": "Si `file` vaut `mes notes.txt`, `rm $file` essaie de supprimer `mes` et `notes.txt`. Les guillemets gardent la valeur en un seul argument."
+      }
+    },
+    {
+      "id": "bash-008",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "What does `set -e` at the top of a script do?",
+        "options": [
+          "Prints each command before running it",
+          "Turns on Unicode support",
+          "Exports every variable to child processes",
+          "Stops the script as soon as a command fails"
+        ],
+        "explanation": "By default Bash carries on after a failed command, which can do damage (deleting files after a failed `cd`). `set -x` is the option that prints commands."
+      },
+      "fr": {
+        "prompt": "Que fait `set -e` en haut d'un script ?",
+        "options": [
+          "Il affiche chaque commande avant de l'exécuter",
+          "Il active la prise en charge d'Unicode",
+          "Il exporte toutes les variables vers les processus fils",
+          "Il arrête le script dès qu'une commande échoue"
+        ],
+        "explanation": "Par défaut, Bash continue après une commande en échec, ce qui peut causer des dégâts (supprimer des fichiers après un `cd` raté). L'option qui affiche les commandes est `set -x`."
+      }
+    },
+    {
+      "id": "bash-009",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "In `cmd1 && cmd2 || cmd3`, `cmd1` succeeds and `cmd2` fails. What runs?",
+        "options": [
+          "`cmd1` and `cmd2` only",
+          "`cmd1` only",
+          "`cmd1`, `cmd2`, then `cmd3`",
+          "`cmd1` and `cmd3` only"
+        ],
+        "explanation": "`||` runs when everything to its left failed, and `cmd1 && cmd2` failed because `cmd2` did. So this isn't a real if/else: use `if cmd1; then cmd2; else cmd3; fi` for that."
+      },
+      "fr": {
+        "prompt": "Dans `cmd1 && cmd2 || cmd3`, `cmd1` réussit et `cmd2` échoue. Qu'est-ce qui s'exécute ?",
+        "options": [
+          "`cmd1` et `cmd2` seulement",
+          "`cmd1` seulement",
+          "`cmd1`, `cmd2`, puis `cmd3`",
+          "`cmd1` et `cmd3` seulement"
+        ],
+        "explanation": "`||` s'exécute quand tout ce qui est à sa gauche a échoué, et `cmd1 && cmd2` a échoué puisque `cmd2` a échoué. Ce n'est donc pas un vrai si/sinon : pour cela, on écrit `if cmd1; then cmd2; else cmd3; fi`."
+      }
+    }
+  ]
+}

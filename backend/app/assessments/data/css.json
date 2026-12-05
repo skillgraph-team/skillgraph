@@ -1,0 +1,230 @@
+{
+  "skill_id": "css",
+  "questions": [
+    {
+      "id": "css-001",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which property changes the color of text?",
+        "options": [
+          "`font-color`",
+          "`text-color`",
+          "`color`",
+          "`background-color`"
+        ],
+        "explanation": "`color` sets the text color; `background-color` sets the background. `font-color` and `text-color` don't exist in CSS."
+      },
+      "fr": {
+        "prompt": "Quelle propriété change la couleur du texte ?",
+        "options": [
+          "`font-color`",
+          "`text-color`",
+          "`color`",
+          "`background-color`"
+        ],
+        "explanation": "`color` règle la couleur du texte ; `background-color` celle du fond. `font-color` et `text-color` n'existent pas en CSS."
+      }
+    },
+    {
+      "id": "css-002",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "Which selector targets the elements with the class `card`?",
+        "options": [
+          "`#card`",
+          "`.card`",
+          "`card`",
+          "`*card`"
+        ],
+        "explanation": "A dot selects a class, `#` selects an id, and a bare word selects elements by tag name."
+      },
+      "fr": {
+        "prompt": "Quel sélecteur cible les éléments qui ont la classe `card` ?",
+        "options": [
+          "`#card`",
+          "`.card`",
+          "`card`",
+          "`*card`"
+        ],
+        "explanation": "Un point sélectionne une classe, `#` un identifiant, et un mot seul sélectionne des éléments par nom de balise."
+      }
+    },
+    {
+      "id": "css-003",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "In the CSS box model, what lies between the content and the border?",
+        "options": [
+          "Padding",
+          "Margin",
+          "Outline",
+          "Gap"
+        ],
+        "explanation": "From inside out: content, padding, border, margin. Padding is inside the border, margin outside it."
+      },
+      "fr": {
+        "prompt": "Dans le modèle de boîte CSS, qu'y a-t-il entre le contenu et la bordure ?",
+        "options": [
+          "La marge intérieure (padding)",
+          "La marge extérieure (margin)",
+          "Le contour (outline)",
+          "L'espacement (gap)"
+        ],
+        "explanation": "De l'intérieur vers l'extérieur : contenu, marge intérieure, bordure, marge extérieure. Le padding est à l'intérieur de la bordure, la marge à l'extérieur."
+      }
+    },
+    {
+      "id": "css-004",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "Which `display` value lines up children in a row or column, with tools to align and space them?",
+        "options": [
+          "`block`",
+          "`inline`",
+          "`none`",
+          "`flex`"
+        ],
+        "explanation": "Flexbox (`display: flex`) arranges children along one axis, with `justify-content`, `align-items` and `gap` to place them."
+      },
+      "fr": {
+        "prompt": "Quelle valeur de `display` aligne les enfants en ligne ou en colonne, avec des outils pour les placer et les espacer ?",
+        "options": [
+          "`block`",
+          "`inline`",
+          "`none`",
+          "`flex`"
+        ],
+        "explanation": "Flexbox (`display: flex`) dispose les enfants le long d'un axe, avec `justify-content`, `align-items` et `gap` pour les placer."
+      }
+    },
+    {
+      "id": "css-005",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "For `<p id=\"intro\" class=\"lead\">`, the rules `#intro { color: red }` and `.lead { color: blue }` both apply. Which color is used?",
+        "options": [
+          "Blue",
+          "Whichever rule is written last",
+          "Red",
+          "The browser's default color"
+        ],
+        "explanation": "An id selector is more specific than a class selector, so it wins wherever it is written. Order only decides between equally specific rules."
+      },
+      "fr": {
+        "prompt": "Pour `<p id=\"intro\" class=\"lead\">`, les règles `#intro { color: red }` et `.lead { color: blue }` s'appliquent toutes les deux. Quelle couleur est utilisée ?",
+        "options": [
+          "Bleu",
+          "Celle de la règle écrite en dernier",
+          "Rouge",
+          "La couleur par défaut du navigateur"
+        ],
+        "explanation": "Un sélecteur d'identifiant est plus spécifique qu'un sélecteur de classe : il l'emporte où qu'il soit écrit. L'ordre ne départage que des règles de même spécificité."
+      }
+    },
+    {
+      "id": "css-006",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "What does `box-sizing: border-box` change?",
+        "options": [
+          "It removes the border",
+          "The width and height include the padding and the border",
+          "It adds a margin around the box",
+          "It turns the box into a flex container"
+        ],
+        "explanation": "By default `width` sets only the content, and padding and border add to it. With `border-box`, a `width: 200px` box is 200 px wide in total."
+      },
+      "fr": {
+        "prompt": "Que change `box-sizing: border-box` ?",
+        "options": [
+          "Il supprime la bordure",
+          "La largeur et la hauteur incluent la marge intérieure et la bordure",
+          "Il ajoute une marge autour de la boîte",
+          "Il transforme la boîte en conteneur flex"
+        ],
+        "explanation": "Par défaut, `width` ne règle que le contenu, et la marge intérieure et la bordure s'y ajoutent. Avec `border-box`, une boîte `width: 200px` fait 200 px de large au total."
+      }
+    },
+    {
+      "id": "css-007",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "An element has `position: absolute`. What is it positioned relative to?",
+        "options": [
+          "Its nearest ancestor whose `position` isn't `static`",
+          "Always the whole page",
+          "Its previous sibling",
+          "Its parent, whatever the parent's `position`"
+        ],
+        "explanation": "Absolute positioning looks up the tree for a positioned ancestor (`relative`, `absolute`, `fixed`...); if none exists, it uses the initial containing block."
+      },
+      "fr": {
+        "prompt": "Un élément a `position: absolute`. Par rapport à quoi est-il positionné ?",
+        "options": [
+          "Son plus proche ancêtre dont la `position` n'est pas `static`",
+          "Toujours toute la page",
+          "Son frère précédent",
+          "Son parent, quelle que soit la `position` du parent"
+        ],
+        "explanation": "Le positionnement absolu remonte l'arbre jusqu'à un ancêtre positionné (`relative`, `absolute`, `fixed`...) ; s'il n'y en a pas, il utilise le bloc conteneur initial."
+      }
+    },
+    {
+      "id": "css-008",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "Why use `margin-inline-start` instead of `margin-left`?",
+        "options": [
+          "It's shorter to type",
+          "It only works inside a grid",
+          "It sets the top margin",
+          "It follows the writing direction, so it becomes the right side in right-to-left languages"
+        ],
+        "explanation": "Logical properties adapt to `dir`: in Arabic or Hebrew, where lines start on the right, the start margin goes on the right automatically."
+      },
+      "fr": {
+        "prompt": "Pourquoi utiliser `margin-inline-start` plutôt que `margin-left` ?",
+        "options": [
+          "Il est plus court à écrire",
+          "Il ne fonctionne que dans une grille",
+          "Il règle la marge du haut",
+          "Il suit le sens d'écriture : il devient le côté droit dans les langues écrites de droite à gauche"
+        ],
+        "explanation": "Les propriétés logiques s'adaptent à `dir` : en arabe ou en hébreu, où les lignes commencent à droite, la marge de début passe automatiquement à droite."
+      }
+    },
+    {
+      "id": "css-009",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What is `1rem` relative to?",
+        "options": [
+          "The font size of the parent element",
+          "1% of the viewport's width",
+          "The font size of the root element (`html`)",
+          "One physical pixel"
+        ],
+        "explanation": "`rem` is \"root em\": it ignores nesting, unlike `em`, which depends on the parent's font size and compounds when nested."
+      },
+      "fr": {
+        "prompt": "Par rapport à quoi `1rem` est-il défini ?",
+        "options": [
+          "La taille de police de l'élément parent",
+          "1 % de la largeur de la fenêtre",
+          "La taille de police de l'élément racine (`html`)",
+          "Un pixel physique"
+        ],
+        "explanation": "`rem` signifie « root em » : il ignore l'imbrication, contrairement à `em`, qui dépend de la taille de police du parent et se cumule quand on imbrique."
+      }
+    }
+  ]
+}

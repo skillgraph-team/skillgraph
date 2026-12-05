@@ -1,0 +1,230 @@
+{
+  "skill_id": "git",
+  "questions": [
+    {
+      "id": "git-001",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which command records the staged changes in the repository's history?",
+        "options": [
+          "`git add`",
+          "`git push`",
+          "`git status`",
+          "`git commit`"
+        ],
+        "explanation": "`git add` stages changes, `git commit` records them as a new commit, and `git push` sends commits to a remote."
+      },
+      "fr": {
+        "prompt": "Quelle commande enregistre les modifications indexées dans l'historique du dépôt ?",
+        "options": [
+          "`git add`",
+          "`git push`",
+          "`git status`",
+          "`git commit`"
+        ],
+        "explanation": "`git add` indexe les modifications, `git commit` les enregistre dans un nouveau commit, et `git push` envoie les commits vers un dépôt distant."
+      }
+    },
+    {
+      "id": "git-002",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `git clone <url>` do?",
+        "options": [
+          "Uploads your repository to a server",
+          "Creates a new empty repository",
+          "Copies a remote repository, with its history, to your machine",
+          "Downloads only the latest files, without history"
+        ],
+        "explanation": "Cloning copies the whole repository, including every commit and branch, and sets the source as the remote `origin`."
+      },
+      "fr": {
+        "prompt": "Que fait `git clone <url>` ?",
+        "options": [
+          "Il envoie votre dépôt sur un serveur",
+          "Il crée un nouveau dépôt vide",
+          "Il copie un dépôt distant, avec son historique, sur votre machine",
+          "Il télécharge seulement les derniers fichiers, sans historique"
+        ],
+        "explanation": "Cloner copie tout le dépôt, avec chaque commit et chaque branche, et enregistre la source comme dépôt distant `origin`."
+      }
+    },
+    {
+      "id": "git-003",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "Which command shows which files are modified, staged or untracked?",
+        "options": [
+          "`git log`",
+          "`git status`",
+          "`git branch`",
+          "`git fetch`"
+        ],
+        "explanation": "`git status` describes the working folder and the staging area. `git log` shows past commits."
+      },
+      "fr": {
+        "prompt": "Quelle commande montre les fichiers modifiés, indexés ou non suivis ?",
+        "options": [
+          "`git log`",
+          "`git status`",
+          "`git branch`",
+          "`git fetch`"
+        ],
+        "explanation": "`git status` décrit le dossier de travail et la zone d'index. `git log` montre les commits passés."
+      }
+    },
+    {
+      "id": "git-004",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "What's the difference between `git fetch` and `git pull`?",
+        "options": [
+          "`fetch` downloads new commits without changing your branch; `pull` also merges them into it",
+          "`fetch` uploads commits; `pull` downloads them",
+          "There's no difference",
+          "`pull` downloads only tags"
+        ],
+        "explanation": "`git pull` is `git fetch` followed by a merge (or a rebase). Fetching alone lets you look at what changed before integrating it."
+      },
+      "fr": {
+        "prompt": "Quelle est la différence entre `git fetch` et `git pull` ?",
+        "options": [
+          "`fetch` télécharge les nouveaux commits sans changer votre branche ; `pull` les fusionne en plus",
+          "`fetch` envoie des commits ; `pull` les télécharge",
+          "Il n'y a aucune différence",
+          "`pull` ne télécharge que les étiquettes (tags)"
+        ],
+        "explanation": "`git pull` revient à `git fetch` suivi d'une fusion (ou d'un rebase). Faire seulement `fetch` permet de voir ce qui a changé avant de l'intégrer."
+      }
+    },
+    {
+      "id": "git-005",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What does `git switch -c feature` do?",
+        "options": [
+          "Deletes the branch `feature`",
+          "Merges `feature` into the current branch",
+          "Switches to `feature` only if it already exists",
+          "Creates a branch named `feature` and switches to it"
+        ],
+        "explanation": "`-c` means create. The new branch starts at the current commit, and your next commits go on it."
+      },
+      "fr": {
+        "prompt": "Que fait `git switch -c feature` ?",
+        "options": [
+          "Il supprime la branche `feature`",
+          "Il fusionne `feature` dans la branche courante",
+          "Il bascule sur `feature` seulement si elle existe déjà",
+          "Il crée une branche `feature` et bascule dessus"
+        ],
+        "explanation": "`-c` signifie créer. La nouvelle branche part du commit courant, et vos prochains commits iront dessus."
+      }
+    },
+    {
+      "id": "git-006",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "A file was committed, then added to `.gitignore`. What happens when you change it?",
+        "options": [
+          "Git stops tracking it at once",
+          "Git removes it from the history",
+          "Git still tracks its changes: `.gitignore` only affects untracked files",
+          "Git refuses every new commit"
+        ],
+        "explanation": "Ignore rules only stop untracked files from being added. To stop tracking a committed file, remove it from the index with `git rm --cached`."
+      },
+      "fr": {
+        "prompt": "Un fichier a été commité, puis ajouté à `.gitignore`. Que se passe-t-il quand on le modifie ?",
+        "options": [
+          "Git arrête aussitôt de le suivre",
+          "Git le supprime de l'historique",
+          "Git suit toujours ses modifications : `.gitignore` ne concerne que les fichiers non suivis",
+          "Git refuse tout nouveau commit"
+        ],
+        "explanation": "Les règles d'exclusion empêchent seulement d'ajouter des fichiers non suivis. Pour ne plus suivre un fichier déjà commité, on le retire de l'index avec `git rm --cached`."
+      }
+    },
+    {
+      "id": "git-007",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Why avoid `git push --force` on a branch others also push to?",
+        "options": [
+          "It deletes the remote repository",
+          "It can overwrite commits your teammates already pushed",
+          "It skips the repository's tests",
+          "It pushes all your local branches at once"
+        ],
+        "explanation": "A forced push replaces the remote branch with yours, so commits that exist only on the remote disappear from it. `--force-with-lease` refuses when the remote has commits you haven't seen."
+      },
+      "fr": {
+        "prompt": "Pourquoi éviter `git push --force` sur une branche où d'autres poussent aussi ?",
+        "options": [
+          "Il supprime le dépôt distant",
+          "Il peut écraser des commits que vos coéquipiers ont déjà poussés",
+          "Il saute les tests du dépôt",
+          "Il pousse toutes vos branches locales d'un coup"
+        ],
+        "explanation": "Un push forcé remplace la branche distante par la vôtre : les commits qui n'existent que sur le dépôt distant en disparaissent. `--force-with-lease` refuse si le dépôt distant a des commits que vous n'avez pas vus."
+      }
+    },
+    {
+      "id": "git-008",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Which statement about `git revert <commit>` is true?",
+        "options": [
+          "It adds a new commit that undoes that commit's changes, keeping the history",
+          "It deletes the commit from the history",
+          "It only works on the most recent commit",
+          "It also throws away your uncommitted changes"
+        ],
+        "explanation": "Revert is safe on shared branches because it doesn't rewrite history. `git reset` moves the branch instead, and `--hard` discards changes."
+      },
+      "fr": {
+        "prompt": "Quelle affirmation sur `git revert <commit>` est vraie ?",
+        "options": [
+          "Il ajoute un nouveau commit qui annule les modifications de ce commit, en gardant l'historique",
+          "Il supprime le commit de l'historique",
+          "Il ne fonctionne que sur le dernier commit",
+          "Il supprime aussi vos modifications non commitées"
+        ],
+        "explanation": "Revert est sans danger sur une branche partagée car il ne réécrit pas l'historique. `git reset`, lui, déplace la branche, et `--hard` supprime des modifications."
+      }
+    },
+    {
+      "id": "git-009",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "When does a merge conflict happen?",
+        "options": [
+          "When the two branches have different names",
+          "When one branch is older than the other",
+          "When one branch added a file the other doesn't have",
+          "When both branches changed the same lines of a file in different ways"
+        ],
+        "explanation": "Git merges changes to different lines by itself. It stops and asks you only when both sides changed the same part differently."
+      },
+      "fr": {
+        "prompt": "Quand un conflit de fusion se produit-il ?",
+        "options": [
+          "Quand les deux branches ont des noms différents",
+          "Quand une branche est plus ancienne que l'autre",
+          "Quand une branche a ajouté un fichier que l'autre n'a pas",
+          "Quand les deux branches ont modifié les mêmes lignes d'un fichier de façons différentes"
+        ],
+        "explanation": "Git fusionne seul des modifications sur des lignes différentes. Il s'arrête et vous demande seulement quand les deux côtés ont modifié le même passage différemment."
+      }
+    }
+  ]
+}

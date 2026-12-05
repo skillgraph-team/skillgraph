@@ -1,0 +1,230 @@
+{
+  "skill_id": "docker",
+  "questions": [
+    {
+      "id": "docker-001",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which statement about images and containers is true?",
+        "options": [
+          "An image is a running instance of a container",
+          "They are two names for the same thing",
+          "A container is a running instance of an image",
+          "A container is the file that builds an image"
+        ],
+        "explanation": "An image is a read-only template; a container is created from it and runs. One image can start many containers."
+      },
+      "fr": {
+        "prompt": "Quelle affirmation sur les images et les conteneurs est vraie ?",
+        "options": [
+          "Une image est une instance en cours d'exécution d'un conteneur",
+          "Ce sont deux noms pour la même chose",
+          "Un conteneur est une instance en cours d'exécution d'une image",
+          "Un conteneur est le fichier qui construit une image"
+        ],
+        "explanation": "Une image est un modèle en lecture seule ; un conteneur est créé à partir d'elle et s'exécute. Une même image peut lancer plusieurs conteneurs."
+      }
+    },
+    {
+      "id": "docker-002",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "Which file lists the steps Docker follows to build an image?",
+        "options": [
+          "`.dockerignore`",
+          "`Dockerfile`",
+          "`requirements.txt`",
+          "`README.md`"
+        ],
+        "explanation": "A `Dockerfile` holds instructions like `FROM`, `COPY` and `RUN`. `.dockerignore` only lists files to leave out of the build."
+      },
+      "fr": {
+        "prompt": "Quel fichier contient les étapes que Docker suit pour construire une image ?",
+        "options": [
+          "`.dockerignore`",
+          "`Dockerfile`",
+          "`requirements.txt`",
+          "`README.md`"
+        ],
+        "explanation": "Un `Dockerfile` contient des instructions comme `FROM`, `COPY` et `RUN`. `.dockerignore` liste seulement les fichiers à exclure de la construction."
+      }
+    },
+    {
+      "id": "docker-003",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which command lists the running containers?",
+        "options": [
+          "`docker ps`",
+          "`docker images`",
+          "`docker build`",
+          "`docker pull`"
+        ],
+        "explanation": "`docker ps` shows running containers (add `-a` for stopped ones too). `docker images` lists images, not containers."
+      },
+      "fr": {
+        "prompt": "Quelle commande liste les conteneurs en cours d'exécution ?",
+        "options": [
+          "`docker ps`",
+          "`docker images`",
+          "`docker build`",
+          "`docker pull`"
+        ],
+        "explanation": "`docker ps` montre les conteneurs en cours d'exécution (avec `-a`, aussi ceux qui sont arrêtés). `docker images` liste les images, pas les conteneurs."
+      }
+    },
+    {
+      "id": "docker-004",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What does `-p 8080:80` do in `docker run -p 8080:80 web`?",
+        "options": [
+          "Forwards port 80 on the host to port 8080 in the container",
+          "Limits the container to 80 processes",
+          "Opens every port from 80 to 8080",
+          "Forwards port 8080 on the host to port 80 in the container"
+        ],
+        "explanation": "The format is `host:container`. Requests to the host's port 8080 reach the program listening on port 80 inside the container."
+      },
+      "fr": {
+        "prompt": "Que fait `-p 8080:80` dans `docker run -p 8080:80 web` ?",
+        "options": [
+          "Il redirige le port 80 de l'hôte vers le port 8080 du conteneur",
+          "Il limite le conteneur à 80 processus",
+          "Il ouvre tous les ports de 80 à 8080",
+          "Il redirige le port 8080 de l'hôte vers le port 80 du conteneur"
+        ],
+        "explanation": "Le format est `hôte:conteneur`. Les requêtes vers le port 8080 de l'hôte arrivent au programme qui écoute sur le port 80 dans le conteneur."
+      }
+    },
+    {
+      "id": "docker-005",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "A container writes files into its own filesystem, then the container is removed. What happens to those files?",
+        "options": [
+          "They are saved into the image",
+          "They are copied to the host's home folder",
+          "They are lost, unless they were written to a volume or bind mount",
+          "They are kept until the image is deleted"
+        ],
+        "explanation": "A container's writable layer is deleted with the container. Data that must survive belongs in a volume or a bind mount."
+      },
+      "fr": {
+        "prompt": "Un conteneur écrit des fichiers dans son propre système de fichiers, puis il est supprimé. Que deviennent ces fichiers ?",
+        "options": [
+          "Ils sont enregistrés dans l'image",
+          "Ils sont copiés dans le dossier personnel de l'hôte",
+          "Ils sont perdus, sauf s'ils ont été écrits dans un volume ou un montage",
+          "Ils sont gardés jusqu'à la suppression de l'image"
+        ],
+        "explanation": "La couche modifiable d'un conteneur est supprimée avec lui. Les données qui doivent durer vont dans un volume ou un montage (bind mount)."
+      }
+    },
+    {
+      "id": "docker-006",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "Why copy `requirements.txt` and run `pip install` before `COPY . .` in a Dockerfile?",
+        "options": [
+          "Because `COPY . .` must always be the last instruction",
+          "So the installed dependencies are reused from the cache when only the code changes",
+          "So the container runs without root rights",
+          "So pip can read the application's source code"
+        ],
+        "explanation": "Each instruction makes a cached layer. If the dependency list hasn't changed, Docker reuses the install layer and only redoes the steps after the code copy."
+      },
+      "fr": {
+        "prompt": "Pourquoi copier `requirements.txt` et lancer `pip install` avant `COPY . .` dans un Dockerfile ?",
+        "options": [
+          "Parce que `COPY . .` doit toujours être la dernière instruction",
+          "Pour que les dépendances installées soient reprises du cache quand seul le code change",
+          "Pour que le conteneur tourne sans droits root",
+          "Pour que pip puisse lire le code de l'application"
+        ],
+        "explanation": "Chaque instruction crée une couche mise en cache. Si la liste des dépendances n'a pas changé, Docker réutilise la couche d'installation et ne refait que les étapes après la copie du code."
+      }
+    },
+    {
+      "id": "docker-007",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "What is a multi-stage build mainly used for?",
+        "options": [
+          "Keeping build tools out of the final image, so it's smaller",
+          "Running several containers from one image",
+          "Restarting a container automatically when it crashes",
+          "Building the same image on several machines at once"
+        ],
+        "explanation": "Earlier stages compile or build; the final stage copies only the result (`COPY --from=build ...`). Compilers and build caches stay behind."
+      },
+      "fr": {
+        "prompt": "À quoi sert surtout une construction multi-étapes (multi-stage build) ?",
+        "options": [
+          "À laisser les outils de construction hors de l'image finale, qui est ainsi plus petite",
+          "À lancer plusieurs conteneurs depuis une image",
+          "À redémarrer automatiquement un conteneur qui plante",
+          "À construire la même image sur plusieurs machines à la fois"
+        ],
+        "explanation": "Les premières étapes compilent ou construisent ; la dernière ne copie que le résultat (`COPY --from=build ...`). Les compilateurs et caches de construction restent derrière."
+      }
+    },
+    {
+      "id": "docker-008",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "An image has `ENTRYPOINT [\"python\", \"app.py\"]` and `CMD [\"--port\", \"80\"]`. What runs with `docker run img --port 90`?",
+        "options": [
+          "`python app.py --port 80`",
+          "`--port 90`",
+          "`python app.py --port 80 --port 90`",
+          "`python app.py --port 90`"
+        ],
+        "explanation": "Arguments after the image name replace `CMD`, and they are passed to the `ENTRYPOINT`, which stays the same."
+      },
+      "fr": {
+        "prompt": "Une image a `ENTRYPOINT [\"python\", \"app.py\"]` et `CMD [\"--port\", \"80\"]`. Qu'est-ce qui s'exécute avec `docker run img --port 90` ?",
+        "options": [
+          "`python app.py --port 80`",
+          "`--port 90`",
+          "`python app.py --port 80 --port 90`",
+          "`python app.py --port 90`"
+        ],
+        "explanation": "Les arguments après le nom de l'image remplacent `CMD` et sont passés à l'`ENTRYPOINT`, qui ne change pas."
+      }
+    },
+    {
+      "id": "docker-009",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "Why shouldn't an API key be put in an image with `ENV` or `COPY`?",
+        "options": [
+          "Docker refuses to build such an image",
+          "Environment variables are erased when the container starts",
+          "It becomes part of the image's layers, readable by anyone who has the image",
+          "It makes the container slower to start"
+        ],
+        "explanation": "Layers keep everything that was added, even if a later step deletes it. Secrets should be given at run time (environment, secret files) or with build secrets."
+      },
+      "fr": {
+        "prompt": "Pourquoi ne faut-il pas mettre une clé d'API dans une image avec `ENV` ou `COPY` ?",
+        "options": [
+          "Docker refuse de construire une telle image",
+          "Les variables d'environnement sont effacées au démarrage du conteneur",
+          "Elle fait partie des couches de l'image, lisible par toute personne qui a l'image",
+          "Elle ralentit le démarrage du conteneur"
+        ],
+        "explanation": "Les couches gardent tout ce qui a été ajouté, même si une étape suivante le supprime. Les secrets se donnent à l'exécution (environnement, fichiers de secrets) ou avec les secrets de construction."
+      }
+    }
+  ]
+}

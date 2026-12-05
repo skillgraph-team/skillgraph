@@ -1,0 +1,230 @@
+{
+  "skill_id": "cloud-computing",
+  "questions": [
+    {
+      "id": "cloud-computing-001",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "What does Infrastructure as a Service (IaaS) give you?",
+        "options": [
+          "A finished application you use in a browser",
+          "Virtual machines, storage and networks that you manage yourself",
+          "A platform where you only upload your code",
+          "Physical hardware delivered to your office"
+        ],
+        "explanation": "With IaaS the provider runs the hardware; you choose and manage the operating system and everything on it."
+      },
+      "fr": {
+        "prompt": "Que fournit l'infrastructure en tant que service (IaaS) ?",
+        "options": [
+          "Une application prête à l'emploi utilisée dans un navigateur",
+          "Des machines virtuelles, du stockage et des réseaux que vous gérez vous-même",
+          "Une plateforme où vous déposez seulement votre code",
+          "Du matériel physique livré dans vos bureaux"
+        ],
+        "explanation": "Avec l'IaaS, le fournisseur gère le matériel ; vous choisissez et gérez le système d'exploitation et tout ce qui tourne dessus."
+      }
+    },
+    {
+      "id": "cloud-computing-002",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which is an example of Software as a Service (SaaS)?",
+        "options": [
+          "A web email service used in the browser",
+          "A virtual machine you configure yourself",
+          "A server you rent and install an OS on",
+          "A disk you attach to a virtual machine"
+        ],
+        "explanation": "SaaS is a complete application run by the provider; users just sign in and use it."
+      },
+      "fr": {
+        "prompt": "Lequel est un exemple de logiciel en tant que service (SaaS) ?",
+        "options": [
+          "Une messagerie web utilisée dans le navigateur",
+          "Une machine virtuelle que vous configurez vous-même",
+          "Un serveur loué sur lequel vous installez un système",
+          "Un disque que vous attachez à une machine virtuelle"
+        ],
+        "explanation": "Le SaaS est une application complète gérée par le fournisseur ; les utilisateurs se connectent et s'en servent."
+      }
+    },
+    {
+      "id": "cloud-computing-003",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "What does \"pay as you go\" mean in cloud computing?",
+        "options": [
+          "You pay once and then own the servers",
+          "You pay only when something breaks",
+          "Everything is free up to any size",
+          "You pay for the resources you use, for as long as you use them"
+        ],
+        "explanation": "Cloud resources are billed by usage (hours, gigabytes, requests), so stopping a resource stops most of its cost."
+      },
+      "fr": {
+        "prompt": "Que signifie « payer à l'usage » dans le cloud ?",
+        "options": [
+          "Vous payez une fois puis les serveurs vous appartiennent",
+          "Vous payez seulement quand quelque chose tombe en panne",
+          "Tout est gratuit, quelle que soit la taille",
+          "Vous payez les ressources que vous utilisez, pendant la durée où vous les utilisez"
+        ],
+        "explanation": "Les ressources cloud sont facturées à l'usage (heures, gigaoctets, requêtes) : arrêter une ressource arrête l'essentiel de son coût."
+      }
+    },
+    {
+      "id": "cloud-computing-004",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What is horizontal scaling?",
+        "options": [
+          "Giving one machine more CPU and memory",
+          "Moving the application to another region",
+          "Adding more machines that share the load",
+          "Reducing traffic with a cache"
+        ],
+        "explanation": "Horizontal scaling adds instances (scale out). Giving one machine more resources is vertical scaling (scale up), which has a ceiling."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce que la mise à l'échelle horizontale ?",
+        "options": [
+          "Donner plus de processeur et de mémoire à une machine",
+          "Déplacer l'application dans une autre région",
+          "Ajouter des machines qui se partagent la charge",
+          "Réduire le trafic avec un cache"
+        ],
+        "explanation": "La mise à l'échelle horizontale ajoute des instances. Donner plus de ressources à une seule machine est la mise à l'échelle verticale, qui a une limite."
+      }
+    },
+    {
+      "id": "cloud-computing-005",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "Why deploy an application in several availability zones?",
+        "options": [
+          "To lower the bill",
+          "So it keeps running if one data center fails",
+          "Because a zone can hold only one server",
+          "To make deployments faster"
+        ],
+        "explanation": "Availability zones are separate data centers in a region. Spreading instances across them removes a single point of failure."
+      },
+      "fr": {
+        "prompt": "Pourquoi déployer une application dans plusieurs zones de disponibilité ?",
+        "options": [
+          "Pour réduire la facture",
+          "Pour qu'elle continue de fonctionner si un centre de données tombe en panne",
+          "Parce qu'une zone ne peut contenir qu'un serveur",
+          "Pour accélérer les déploiements"
+        ],
+        "explanation": "Les zones de disponibilité sont des centres de données séparés dans une région. Répartir les instances entre elles supprime le point de défaillance unique."
+      }
+    },
+    {
+      "id": "cloud-computing-006",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "With IaaS, which task usually belongs to the customer, not the provider?",
+        "options": [
+          "Applying security updates to the virtual machines' operating system",
+          "Guarding the data center building",
+          "Replacing failed physical disks",
+          "Supplying power and cooling"
+        ],
+        "explanation": "In the shared responsibility model, the provider secures the physical infrastructure; the customer secures what they install, starting with the guest operating system."
+      },
+      "fr": {
+        "prompt": "En IaaS, quelle tâche revient en général au client et non au fournisseur ?",
+        "options": [
+          "Appliquer les mises à jour de sécurité du système des machines virtuelles",
+          "Surveiller le bâtiment du centre de données",
+          "Remplacer les disques physiques défaillants",
+          "Fournir l'électricité et la climatisation"
+        ],
+        "explanation": "Dans le modèle de responsabilité partagée, le fournisseur sécurise l'infrastructure physique ; le client sécurise ce qu'il installe, à commencer par le système d'exploitation invité."
+      }
+    },
+    {
+      "id": "cloud-computing-007",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "What does \"serverless\" (functions as a service) mean?",
+        "options": [
+          "Your code runs without any server at all",
+          "You rent a dedicated server with no operating system",
+          "Your code runs only in the user's browser",
+          "The provider runs your code on demand and manages the servers; you pay per execution"
+        ],
+        "explanation": "Servers still exist, but you never manage them: the platform starts your function when an event arrives and bills for the time it runs."
+      },
+      "fr": {
+        "prompt": "Que signifie « serverless » (fonctions en tant que service) ?",
+        "options": [
+          "Votre code s'exécute sans aucun serveur",
+          "Vous louez un serveur dédié sans système d'exploitation",
+          "Votre code s'exécute seulement dans le navigateur de l'utilisateur",
+          "Le fournisseur exécute votre code à la demande et gère les serveurs ; vous payez par exécution"
+        ],
+        "explanation": "Les serveurs existent toujours, mais vous ne les gérez jamais : la plateforme lance votre fonction quand un événement arrive et facture le temps d'exécution."
+      }
+    },
+    {
+      "id": "cloud-computing-008",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What is the main risk of vendor lock-in?",
+        "options": [
+          "The provider can read all your data",
+          "You can't scale beyond one region",
+          "Moving to another provider becomes costly because you rely on services only one provider offers",
+          "Your bill can never go down"
+        ],
+        "explanation": "Provider-specific services (proprietary databases, queues, function triggers) need rewriting to move elsewhere. Open standards and portable tools reduce this."
+      },
+      "fr": {
+        "prompt": "Quel est le principal risque de la dépendance à un fournisseur (vendor lock-in) ?",
+        "options": [
+          "Le fournisseur peut lire toutes vos données",
+          "Vous ne pouvez pas dépasser une région",
+          "Changer de fournisseur coûte cher parce que vous utilisez des services qu'un seul fournisseur propose",
+          "Votre facture ne peut jamais baisser"
+        ],
+        "explanation": "Les services propres à un fournisseur (bases, files de messages, déclencheurs de fonctions) doivent être réécrits pour partir ailleurs. Les standards ouverts et les outils portables réduisent ce risque."
+      }
+    },
+    {
+      "id": "cloud-computing-009",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Why can data leaving the cloud (egress) matter for cost?",
+        "options": [
+          "Incoming data is charged and outgoing data is free",
+          "Providers usually charge for data sent out to the internet, while incoming data is often free",
+          "Data transfer is always free",
+          "Egress fees apply only to backups"
+        ],
+        "explanation": "Egress is billed per gigabyte on most clouds, so an app that serves large files or moves data between providers can cost more than its servers."
+      },
+      "fr": {
+        "prompt": "Pourquoi les données qui sortent du cloud (egress) peuvent-elles peser sur le coût ?",
+        "options": [
+          "Les données entrantes sont facturées et les sortantes gratuites",
+          "Les fournisseurs facturent en général les données envoyées vers Internet, alors que les données entrantes sont souvent gratuites",
+          "Les transferts de données sont toujours gratuits",
+          "Ces frais ne concernent que les sauvegardes"
+        ],
+        "explanation": "La sortie de données est facturée au gigaoctet chez la plupart des fournisseurs : une application qui sert de gros fichiers ou déplace des données entre fournisseurs peut coûter plus cher que ses serveurs."
+      }
+    }
+  ]
+}

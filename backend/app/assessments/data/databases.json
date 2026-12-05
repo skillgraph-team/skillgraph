@@ -1,0 +1,230 @@
+{
+  "skill_id": "databases",
+  "questions": [
+    {
+      "id": "databases-001",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "What is a primary key?",
+        "options": [
+          "The first column of a table",
+          "A column, or set of columns, that uniquely identifies each row",
+          "The password of the database",
+          "The column used to sort results"
+        ],
+        "explanation": "No two rows may share a primary key value, and it can't be empty, so every row can be found and referenced reliably."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce qu'une clé primaire ?",
+        "options": [
+          "La première colonne d'une table",
+          "Une colonne, ou un ensemble de colonnes, qui identifie chaque ligne de façon unique",
+          "Le mot de passe de la base",
+          "La colonne qui sert à trier les résultats"
+        ],
+        "explanation": "Deux lignes ne peuvent pas avoir la même valeur de clé primaire, et elle ne peut pas être vide : chaque ligne peut ainsi être retrouvée et référencée de façon sûre."
+      }
+    },
+    {
+      "id": "databases-002",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "What is a foreign key?",
+        "options": [
+          "A column that refers to the primary key of another table",
+          "A key that comes from another database server",
+          "An encrypted column",
+          "A column holding text in a foreign language"
+        ],
+        "explanation": "A foreign key links rows, such as an order to its customer, and the database refuses links to rows that don't exist."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce qu'une clé étrangère ?",
+        "options": [
+          "Une colonne qui fait référence à la clé primaire d'une autre table",
+          "Une clé qui vient d'un autre serveur de base de données",
+          "Une colonne chiffrée",
+          "Une colonne contenant du texte en langue étrangère"
+        ],
+        "explanation": "Une clé étrangère relie des lignes, comme une commande à son client, et la base refuse les liens vers des lignes qui n'existent pas."
+      }
+    },
+    {
+      "id": "databases-003",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "What does CRUD stand for?",
+        "options": [
+          "Copy, run, undo, deploy",
+          "Connect, request, upload, download",
+          "Create, replicate, update, destroy",
+          "Create, read, update, delete"
+        ],
+        "explanation": "CRUD names the four basic operations on stored data; in SQL they are `INSERT`, `SELECT`, `UPDATE` and `DELETE`."
+      },
+      "fr": {
+        "prompt": "Que signifie CRUD ?",
+        "options": [
+          "Copier, lancer, annuler, déployer",
+          "Connecter, demander, envoyer, télécharger",
+          "Créer, répliquer, mettre à jour, détruire",
+          "Créer, lire, mettre à jour, supprimer (create, read, update, delete)"
+        ],
+        "explanation": "CRUD désigne les quatre opérations de base sur des données stockées ; en SQL, ce sont `INSERT`, `SELECT`, `UPDATE` et `DELETE`."
+      }
+    },
+    {
+      "id": "databases-004",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What is the main goal of normalizing a database?",
+        "options": [
+          "To give every table the same columns",
+          "To make every query faster",
+          "To avoid storing the same fact in several places, so it can't become inconsistent",
+          "To store all data as JSON"
+        ],
+        "explanation": "If a customer's address is copied into every order, changing it in one place leaves the others wrong. Normalization stores it once and links to it."
+      },
+      "fr": {
+        "prompt": "Quel est le but principal de la normalisation d'une base de données ?",
+        "options": [
+          "Donner les mêmes colonnes à toutes les tables",
+          "Accélérer toutes les requêtes",
+          "Éviter de stocker la même information à plusieurs endroits, pour qu'elle ne devienne pas incohérente",
+          "Stocker toutes les données en JSON"
+        ],
+        "explanation": "Si l'adresse d'un client est copiée dans chaque commande, la modifier à un endroit laisse les autres fausses. La normalisation la stocke une fois et y fait référence."
+      }
+    },
+    {
+      "id": "databases-005",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "In ACID, what does atomicity mean?",
+        "options": [
+          "Data is split into the smallest possible pieces",
+          "A transaction happens completely or not at all",
+          "Each query runs on a single processor core",
+          "Transactions run strictly one at a time"
+        ],
+        "explanation": "If any step of a transaction fails, all its changes are undone, so a transfer never debits one account without crediting the other."
+      },
+      "fr": {
+        "prompt": "Dans ACID, que signifie l'atomicité ?",
+        "options": [
+          "Les données sont découpées en morceaux les plus petits possible",
+          "Une transaction se fait entièrement ou pas du tout",
+          "Chaque requête s'exécute sur un seul cœur de processeur",
+          "Les transactions s'exécutent strictement une par une"
+        ],
+        "explanation": "Si une étape d'une transaction échoue, toutes ses modifications sont annulées : un virement ne débite jamais un compte sans créditer l'autre."
+      }
+    },
+    {
+      "id": "databases-006",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Students take many courses and each course has many students. How is this usually modeled in a relational database?",
+        "options": [
+          "A link table where each row holds a student id and a course id",
+          "A column listing course names in the students table",
+          "One table with every student and course column",
+          "Two tables with no link between them"
+        ],
+        "explanation": "A many-to-many relationship needs a third table (such as `enrollments`) with a foreign key to each side."
+      },
+      "fr": {
+        "prompt": "Des étudiants suivent plusieurs cours et chaque cours a plusieurs étudiants. Comment le modélise-t-on en général dans une base relationnelle ?",
+        "options": [
+          "Une table de liaison dont chaque ligne contient un identifiant d'étudiant et un identifiant de cours",
+          "Une colonne listant les noms des cours dans la table des étudiants",
+          "Une seule table avec toutes les colonnes des étudiants et des cours",
+          "Deux tables sans lien entre elles"
+        ],
+        "explanation": "Une relation plusieurs-à-plusieurs demande une troisième table (comme `inscriptions`) avec une clé étrangère vers chaque côté."
+      }
+    },
+    {
+      "id": "databases-007",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "When can a document database (like MongoDB) fit better than a relational one?",
+        "options": [
+          "When you need complex joins across many tables",
+          "When strict transactions across many tables matter most",
+          "Never: a relational database is always better",
+          "When records have varied, nested shapes and are mostly read as a whole"
+        ],
+        "explanation": "Documents store a whole nested record together, which suits flexible data read in one piece. Heavy joins and cross-table rules are where relational databases shine."
+      },
+      "fr": {
+        "prompt": "Quand une base orientée documents (comme MongoDB) peut-elle mieux convenir qu'une base relationnelle ?",
+        "options": [
+          "Quand il faut des jointures complexes entre de nombreuses tables",
+          "Quand des transactions strictes sur de nombreuses tables sont essentielles",
+          "Jamais : une base relationnelle est toujours meilleure",
+          "Quand les enregistrements ont des formes variées et imbriquées, lues le plus souvent en entier"
+        ],
+        "explanation": "Un document stocke tout un enregistrement imbriqué d'un bloc, ce qui convient à des données souples lues en une fois. Les jointures nombreuses et les règles entre tables sont le point fort des bases relationnelles."
+      }
+    },
+    {
+      "id": "databases-008",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "What is a deadlock?",
+        "options": [
+          "A query that runs forever because an index is missing",
+          "A user account locked after failed logins",
+          "Two transactions each wait for a lock the other holds, so neither can continue",
+          "A disk that is full"
+        ],
+        "explanation": "The database detects the cycle and cancels one transaction so the other can finish. Taking locks in a consistent order makes deadlocks rarer."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce qu'un interblocage (deadlock) ?",
+        "options": [
+          "Une requête qui tourne sans fin faute d'index",
+          "Un compte bloqué après des échecs de connexion",
+          "Deux transactions attendent chacune un verrou que l'autre détient, et aucune ne peut continuer",
+          "Un disque plein"
+        ],
+        "explanation": "La base détecte le cycle et annule une des transactions pour que l'autre se termine. Prendre les verrous toujours dans le même ordre rend les interblocages plus rares."
+      }
+    },
+    {
+      "id": "databases-009",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "Why doesn't a replica replace backups?",
+        "options": [
+          "Replicas are always several days behind",
+          "A mistaken delete is copied to the replica too, so you can't go back in time",
+          "Replicas can't be read",
+          "Backups can be queried faster"
+        ],
+        "explanation": "Replication protects against a server failing, not against bad changes. Backups (and point-in-time recovery) let you restore an earlier state."
+      },
+      "fr": {
+        "prompt": "Pourquoi une réplique ne remplace-t-elle pas les sauvegardes ?",
+        "options": [
+          "Les répliques ont toujours plusieurs jours de retard",
+          "Une suppression par erreur est copiée aussi sur la réplique : on ne peut pas revenir en arrière",
+          "On ne peut pas lire une réplique",
+          "On interroge plus vite une sauvegarde"
+        ],
+        "explanation": "La réplication protège contre la panne d'un serveur, pas contre une mauvaise modification. Les sauvegardes (et la restauration à un instant donné) permettent de revenir à un état antérieur."
+      }
+    }
+  ]
+}

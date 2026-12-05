@@ -1,0 +1,230 @@
+{
+  "skill_id": "postgresql",
+  "questions": [
+    {
+      "id": "postgresql-001",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which command-line program connects to a PostgreSQL database interactively?",
+        "options": [
+          "`mysql`",
+          "`sqlite3`",
+          "`pg_dump`",
+          "`psql`"
+        ],
+        "explanation": "`psql` is PostgreSQL's interactive client. `pg_dump` exports a database; `mysql` and `sqlite3` are clients for other databases."
+      },
+      "fr": {
+        "prompt": "Quel programme en ligne de commande se connecte de façon interactive à une base PostgreSQL ?",
+        "options": [
+          "`mysql`",
+          "`sqlite3`",
+          "`pg_dump`",
+          "`psql`"
+        ],
+        "explanation": "`psql` est le client interactif de PostgreSQL. `pg_dump` exporte une base ; `mysql` et `sqlite3` sont les clients d'autres bases."
+      }
+    },
+    {
+      "id": "postgresql-002",
+      "difficulty": "easy",
+      "answer": 2,
+      "en": {
+        "prompt": "Which PostgreSQL type stores a date and time with its time zone?",
+        "options": [
+          "`date`",
+          "`interval`",
+          "`timestamptz`",
+          "`time`"
+        ],
+        "explanation": "`timestamptz` stores an exact moment (kept in UTC) and shows it in the session's time zone. `date` has no time; `interval` is a duration."
+      },
+      "fr": {
+        "prompt": "Quel type PostgreSQL stocke une date et une heure avec leur fuseau horaire ?",
+        "options": [
+          "`date`",
+          "`interval`",
+          "`timestamptz`",
+          "`time`"
+        ],
+        "explanation": "`timestamptz` stocke un instant précis (gardé en UTC) et l'affiche dans le fuseau de la session. `date` n'a pas d'heure ; `interval` est une durée."
+      }
+    },
+    {
+      "id": "postgresql-003",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "Which tool exports a PostgreSQL database to a file, for a backup?",
+        "options": [
+          "`psql -l`",
+          "`pg_dump`",
+          "`VACUUM`",
+          "`createdb`"
+        ],
+        "explanation": "`pg_dump` writes a database's schema and data to a file that can be restored later. `psql -l` lists databases; `createdb` creates one."
+      },
+      "fr": {
+        "prompt": "Quel outil exporte une base PostgreSQL dans un fichier, pour une sauvegarde ?",
+        "options": [
+          "`psql -l`",
+          "`pg_dump`",
+          "`VACUUM`",
+          "`createdb`"
+        ],
+        "explanation": "`pg_dump` écrit le schéma et les données d'une base dans un fichier qu'on peut restaurer plus tard. `psql -l` liste les bases ; `createdb` en crée une."
+      }
+    },
+    {
+      "id": "postgresql-004",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "Which column definition makes PostgreSQL generate a new integer for each inserted row?",
+        "options": [
+          "`id integer GENERATED ALWAYS AS IDENTITY`",
+          "`id integer AUTO_INCREMENT`",
+          "`id integer DEFAULT NEXT`",
+          "`id integer UNIQUE`"
+        ],
+        "explanation": "Identity columns are the standard way in PostgreSQL (`serial` is the older form). `AUTO_INCREMENT` is MySQL syntax."
+      },
+      "fr": {
+        "prompt": "Quelle définition de colonne fait générer par PostgreSQL un nouvel entier pour chaque ligne insérée ?",
+        "options": [
+          "`id integer GENERATED ALWAYS AS IDENTITY`",
+          "`id integer AUTO_INCREMENT`",
+          "`id integer DEFAULT NEXT`",
+          "`id integer UNIQUE`"
+        ],
+        "explanation": "Les colonnes d'identité sont la méthode standard dans PostgreSQL (`serial` est l'ancienne forme). `AUTO_INCREMENT` est la syntaxe de MySQL."
+      }
+    },
+    {
+      "id": "postgresql-005",
+      "difficulty": "medium",
+      "answer": 3,
+      "en": {
+        "prompt": "What is the `jsonb` type?",
+        "options": [
+          "A text column that only accepts JSON strings",
+          "A JavaScript engine inside PostgreSQL",
+          "A JSON format for backups",
+          "JSON stored in a binary form that can be indexed and queried"
+        ],
+        "explanation": "`jsonb` parses the JSON once on insert, which makes operators like `->` and `@>` fast and allows GIN indexes. The `json` type keeps the original text."
+      },
+      "fr": {
+        "prompt": "Qu'est-ce que le type `jsonb` ?",
+        "options": [
+          "Une colonne texte qui n'accepte que des chaînes JSON",
+          "Un moteur JavaScript dans PostgreSQL",
+          "Un format JSON pour les sauvegardes",
+          "Du JSON stocké sous forme binaire, qu'on peut indexer et interroger"
+        ],
+        "explanation": "`jsonb` analyse le JSON une fois à l'insertion, ce qui rend rapides des opérateurs comme `->` et `@>` et permet des index GIN. Le type `json` garde le texte d'origine."
+      }
+    },
+    {
+      "id": "postgresql-006",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What does `EXPLAIN ANALYZE` show for a query?",
+        "options": [
+          "The query rewritten in plain English",
+          "The table's columns and their types",
+          "The plan the database used, with actual times and row counts",
+          "Which users have run the query"
+        ],
+        "explanation": "`EXPLAIN` shows the planned steps (sequential scan, index scan, join type); `ANALYZE` actually runs the query and adds real timings. Useful for finding missing indexes."
+      },
+      "fr": {
+        "prompt": "Qu'affiche `EXPLAIN ANALYZE` pour une requête ?",
+        "options": [
+          "La requête réécrite en langage courant",
+          "Les colonnes de la table et leurs types",
+          "Le plan utilisé par la base, avec les durées et nombres de lignes réels",
+          "Les utilisateurs qui ont lancé la requête"
+        ],
+        "explanation": "`EXPLAIN` montre les étapes prévues (parcours séquentiel, parcours d'index, type de jointure) ; `ANALYZE` exécute vraiment la requête et ajoute les durées réelles. Utile pour trouver un index manquant."
+      }
+    },
+    {
+      "id": "postgresql-007",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "What does `CREATE INDEX ON orders (user_id) WHERE status = 'open'` create?",
+        "options": [
+          "An index on a random half of the table",
+          "An index that contains only the rows matching the condition",
+          "An index that will be built later",
+          "A rule that adds the condition to every query"
+        ],
+        "explanation": "A partial index is smaller and faster to maintain, and it's used by queries whose condition implies `status = 'open'`."
+      },
+      "fr": {
+        "prompt": "Que crée `CREATE INDEX ON orders (user_id) WHERE status = 'open'` ?",
+        "options": [
+          "Un index sur une moitié de la table prise au hasard",
+          "Un index qui ne contient que les lignes remplissant la condition",
+          "Un index qui sera construit plus tard",
+          "Une règle qui ajoute la condition à toutes les requêtes"
+        ],
+        "explanation": "Un index partiel est plus petit et plus rapide à maintenir, et il sert aux requêtes dont la condition implique `status = 'open'`."
+      }
+    },
+    {
+      "id": "postgresql-008",
+      "difficulty": "hard",
+      "answer": 0,
+      "en": {
+        "prompt": "Why does PostgreSQL need `VACUUM` (usually run by autovacuum)?",
+        "options": [
+          "Updates and deletes leave old row versions behind, and vacuum makes that space reusable",
+          "To defragment the server's disk",
+          "To delete tables nobody uses",
+          "To compress backup files"
+        ],
+        "explanation": "PostgreSQL keeps old row versions so concurrent transactions see a consistent snapshot (MVCC). Once no transaction needs them, vacuum cleans them up."
+      },
+      "fr": {
+        "prompt": "Pourquoi PostgreSQL a-t-il besoin de `VACUUM` (en général lancé par l'autovacuum) ?",
+        "options": [
+          "Les mises à jour et suppressions laissent d'anciennes versions de lignes, et vacuum rend cet espace réutilisable",
+          "Pour défragmenter le disque du serveur",
+          "Pour supprimer les tables inutilisées",
+          "Pour compresser les fichiers de sauvegarde"
+        ],
+        "explanation": "PostgreSQL garde les anciennes versions des lignes pour que les transactions simultanées voient un état cohérent (MVCC). Quand plus aucune transaction n'en a besoin, vacuum les nettoie."
+      }
+    },
+    {
+      "id": "postgresql-009",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "With a unique constraint on `email`, what does `INSERT ... ON CONFLICT (email) DO NOTHING` do?",
+        "options": [
+          "Deletes the existing row and inserts the new one",
+          "Updates every row with that email",
+          "Retries until the insert succeeds",
+          "Skips the insert when a row with that email exists, instead of raising an error"
+        ],
+        "explanation": "`ON CONFLICT` handles a unique violation in the same statement. `DO UPDATE SET ...` would change the existing row instead (an \"upsert\")."
+      },
+      "fr": {
+        "prompt": "Avec une contrainte d'unicité sur `email`, que fait `INSERT ... ON CONFLICT (email) DO NOTHING` ?",
+        "options": [
+          "Il supprime la ligne existante et insère la nouvelle",
+          "Il met à jour toutes les lignes avec cet e-mail",
+          "Il réessaie jusqu'à ce que l'insertion réussisse",
+          "Il ignore l'insertion quand une ligne avec cet e-mail existe, au lieu de lever une erreur"
+        ],
+        "explanation": "`ON CONFLICT` traite une violation d'unicité dans la même instruction. `DO UPDATE SET ...` modifierait plutôt la ligne existante (un « upsert »)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "skill_id": "networking",
+  "questions": [
+    {
+      "id": "networking-001",
+      "difficulty": "easy",
+      "answer": 1,
+      "en": {
+        "prompt": "What does DNS do?",
+        "options": [
+          "Encrypts web traffic",
+          "Translates domain names into IP addresses",
+          "Gives network cards their MAC addresses",
+          "Speeds up downloads"
+        ],
+        "explanation": "When you type a name like `example.com`, a DNS lookup finds the IP address your computer must connect to."
+      },
+      "fr": {
+        "prompt": "Que fait le DNS ?",
+        "options": [
+          "Il chiffre le trafic web",
+          "Il traduit les noms de domaine en adresses IP",
+          "Il donne leurs adresses MAC aux cartes réseau",
+          "Il accélère les téléchargements"
+        ],
+        "explanation": "Quand vous tapez un nom comme `example.com`, une requête DNS trouve l'adresse IP à laquelle votre ordinateur doit se connecter."
+      }
+    },
+    {
+      "id": "networking-002",
+      "difficulty": "easy",
+      "answer": 0,
+      "en": {
+        "prompt": "Which of these is a private IPv4 address?",
+        "options": [
+          "192.168.1.10",
+          "8.8.8.8",
+          "142.250.1.1",
+          "1.1.1.1"
+        ],
+        "explanation": "The ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 are reserved for private networks and aren't routed on the internet."
+      },
+      "fr": {
+        "prompt": "Laquelle de ces adresses IPv4 est privée ?",
+        "options": [
+          "192.168.1.10",
+          "8.8.8.8",
+          "142.250.1.1",
+          "1.1.1.1"
+        ],
+        "explanation": "Les plages 10.0.0.0/8, 172.16.0.0/12 et 192.168.0.0/16 sont réservées aux réseaux privés et ne sont pas routées sur Internet."
+      }
+    },
+    {
+      "id": "networking-003",
+      "difficulty": "easy",
+      "answer": 3,
+      "en": {
+        "prompt": "Which port does HTTPS use by default?",
+        "options": [
+          "80",
+          "22",
+          "25",
+          "443"
+        ],
+        "explanation": "HTTPS uses 443, plain HTTP 80, SSH 22 and SMTP (email) 25."
+      },
+      "fr": {
+        "prompt": "Quel port HTTPS utilise-t-il par défaut ?",
+        "options": [
+          "80",
+          "22",
+          "25",
+          "443"
+        ],
+        "explanation": "HTTPS utilise 443, HTTP simple 80, SSH 22 et SMTP (e-mail) 25."
+      }
+    },
+    {
+      "id": "networking-004",
+      "difficulty": "medium",
+      "answer": 2,
+      "en": {
+        "prompt": "What's the main difference between TCP and UDP?",
+        "options": [
+          "UDP is reliable and TCP isn't",
+          "TCP is only used for email",
+          "TCP delivers data reliably and in order; UDP sends it with no such guarantee",
+          "UDP needs a handshake before sending"
+        ],
+        "explanation": "TCP retransmits lost data and keeps order, at the cost of delay. UDP is lighter, which suits video calls, games and DNS."
+      },
+      "fr": {
+        "prompt": "Quelle est la principale différence entre TCP et UDP ?",
+        "options": [
+          "UDP est fiable et TCP ne l'est pas",
+          "TCP ne sert qu'à l'e-mail",
+          "TCP livre les données de façon fiable et dans l'ordre ; UDP les envoie sans cette garantie",
+          "UDP a besoin d'une poignée de main avant d'envoyer"
+        ],
+        "explanation": "TCP renvoie les données perdues et garde l'ordre, au prix d'un délai. UDP est plus léger, ce qui convient aux appels vidéo, aux jeux et au DNS."
+      }
+    },
+    {
+      "id": "networking-005",
+      "difficulty": "medium",
+      "answer": 1,
+      "en": {
+        "prompt": "What does DHCP do?",
+        "options": [
+          "Translates names into addresses",
+          "Gives devices an IP address and network settings automatically",
+          "Blocks unwanted traffic",
+          "Encrypts the Wi-Fi network"
+        ],
+        "explanation": "When a device joins a network, a DHCP server lends it an address, the gateway and the DNS servers to use."
+      },
+      "fr": {
+        "prompt": "Que fait DHCP ?",
+        "options": [
+          "Il traduit les noms en adresses",
+          "Il donne automatiquement une adresse IP et les réglages réseau aux appareils",
+          "Il bloque le trafic indésirable",
+          "Il chiffre le réseau Wi-Fi"
+        ],
+        "explanation": "Quand un appareil rejoint un réseau, un serveur DHCP lui prête une adresse, la passerelle et les serveurs DNS à utiliser."
+      }
+    },
+    {
+      "id": "networking-006",
+      "difficulty": "medium",
+      "answer": 0,
+      "en": {
+        "prompt": "How many addresses does the network `192.168.1.0/24` contain in total?",
+        "options": [
+          "256",
+          "24",
+          "65,536",
+          "1,024"
+        ],
+        "explanation": "`/24` means the first 24 of 32 bits are the network part, leaving 8 bits: 2⁸ = 256 addresses (254 usable by hosts)."
+      },
+      "fr": {
+        "prompt": "Combien d'adresses le réseau `192.168.1.0/24` contient-il au total ?",
+        "options": [
+          "256",
+          "24",
+          "65 536",
+          "1 024"
+        ],
+        "explanation": "`/24` signifie que les 24 premiers bits sur 32 désignent le réseau ; il reste 8 bits : 2⁸ = 256 adresses (254 utilisables par des hôtes)."
+      }
+    },
+    {
+      "id": "networking-007",
+      "difficulty": "hard",
+      "answer": 3,
+      "en": {
+        "prompt": "What does NAT on a home router do?",
+        "options": [
+          "Hands out domain names",
+          "Encrypts traffic between devices",
+          "Doubles the bandwidth",
+          "Lets many devices with private addresses share one public IP address"
+        ],
+        "explanation": "The router rewrites outgoing packets with its public address and remembers which device each connection belongs to, so answers come back to the right one."
+      },
+      "fr": {
+        "prompt": "Que fait le NAT d'une box ou d'un routeur domestique ?",
+        "options": [
+          "Il distribue des noms de domaine",
+          "Il chiffre le trafic entre appareils",
+          "Il double la bande passante",
+          "Il permet à plusieurs appareils à adresse privée de partager une seule adresse IP publique"
+        ],
+        "explanation": "Le routeur remplace l'adresse des paquets sortants par son adresse publique et retient à quel appareil appartient chaque connexion, pour renvoyer les réponses au bon."
+      }
+    },
+    {
+      "id": "networking-008",
+      "difficulty": "hard",
+      "answer": 2,
+      "en": {
+        "prompt": "`ping 93.184.216.34` works but `ping example.com` fails with \"unknown host\". What's the likely cause?",
+        "options": [
+          "The network cable is unplugged",
+          "The server is down",
+          "Name resolution (DNS) is failing",
+          "A firewall blocks port 443"
+        ],
+        "explanation": "Reaching the IP proves the network and the server work; only turning the name into an address fails."
+      },
+      "fr": {
+        "prompt": "`ping 93.184.216.34` fonctionne mais `ping example.com` échoue avec « hôte inconnu ». Quelle est la cause probable ?",
+        "options": [
+          "Le câble réseau est débranché",
+          "Le serveur est en panne",
+          "La résolution de noms (DNS) échoue",
+          "Un pare-feu bloque le port 443"
+        ],
+        "explanation": "Atteindre l'adresse IP prouve que le réseau et le serveur fonctionnent ; seule la traduction du nom en adresse échoue."
+      }
+    },
+    {
+      "id": "networking-009",
+      "difficulty": "hard",
+      "answer": 1,
+      "en": {
+        "prompt": "What happens in TCP's three-way handshake?",
+        "options": [
+          "The data is encrypted three times",
+          "The client and server exchange SYN, SYN-ACK and ACK to open a connection",
+          "Three data packets are sent and checked",
+          "The connection is closed in three steps"
+        ],
+        "explanation": "The handshake agrees on starting sequence numbers on both sides before any data flows. Encryption is TLS's job, after this."
+      },
+      "fr": {
+        "prompt": "Que se passe-t-il pendant la poignée de main en trois temps de TCP ?",
+        "options": [
+          "Les données sont chiffrées trois fois",
+          "Le client et le serveur échangent SYN, SYN-ACK et ACK pour ouvrir une connexion",
+          "Trois paquets de données sont envoyés et vérifiés",
+          "La connexion est fermée en trois étapes"
+        ],
+        "explanation": "La poignée de main fixe les numéros de séquence de départ des deux côtés avant tout échange de données. Le chiffrement est le rôle de TLS, ensuite."
+      }
+    }
+  ]
+}
