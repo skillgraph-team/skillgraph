@@ -11,7 +11,9 @@ How it works:
    run log), so the page can show which part of the workflow it's in.
 3. The report is the run's result (`InternshipReport`) with, added for the screen:
    each skill's names in en / fr / ar (gaps, next steps, re-checks), and each posting's
-   details (organization, location, link). A posting deleted since the run is left out.
+   details (organization, location, link), and each next step's self-test, when the
+   skill has one the user can take and hasn't passed (M11.10). A posting deleted since
+   the run is left out.
    Sentences stay as the agents wrote them, in the run's language.
 
 Read-only: nothing here changes the database.
@@ -28,6 +30,7 @@ from sqlalchemy.orm import Session
 from app.agents.development import ChosenResource
 from app.db.models import AgentMessage as AgentMessageRow
 from app.db.models import AgentRun, Opportunity, User
+from app.services.assessments import recommendable_self_tests
 from app.services.find_internships_workflow import InternshipReport
 from app.services.matches import SkillName, skill_names
 from app.services.opportunities import OpportunitySummary
@@ -73,6 +76,9 @@ class ReportRecommendation(SkillName):
     """Both None when written by the rules: show the resources only."""
     resources: list[ChosenResource]
     written_by: str
+    self_test_id: uuid.UUID | None = None
+    """The skill's self-test, when one can start and the user hasn't passed it (M11.10,
+    D-040). Added when the report is read, never written by an agent."""
 
 
 class ReportRecheck(SkillName):
@@ -117,7 +123,11 @@ def latest_report(session: Session, user: User) -> ReportView:
         raise ReportNotFoundError
     report = None
     if run.status == "succeeded" and run.result:
-        report = _body(session, InternshipReport.model_validate(run.result))
+        report = _body(
+            session,
+            InternshipReport.model_validate(run.result),
+            recommendable_self_tests(session, user),
+        )
     return ReportView(
         run=ReportRun(
             id=run.id,
@@ -146,7 +156,9 @@ def _agents_reached(session: Session, run_id: uuid.UUID) -> list[str]:
     return out
 
 
-def _body(session: Session, report: InternshipReport) -> ReportBody:
+def _body(
+    session: Session, report: InternshipReport, self_tests: dict[str, uuid.UUID]
+) -> ReportBody:
     names = skill_names(session)
     ids = [uuid.UUID(m.opportunity_id) for m in report.matches]
     postings = {
@@ -196,6 +208,7 @@ def _body(session: Session, report: InternshipReport) -> ReportBody:
                         how_to_show=r.how_to_show,
                         resources=r.resources,
                         written_by=r.written_by,
+                        self_test_id=self_tests.get(r.skill_id),
                     )
                     for r in m.recommendations
                 ],

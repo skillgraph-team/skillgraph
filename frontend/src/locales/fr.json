@@ -511,7 +511,8 @@
     },
     "next_steps": {
       "title": "Prochaines étapes",
-      "rules": "Ressources proposées depuis la liste de SkillGraph."
+      "rules": "Ressources proposées depuis la liste de SkillGraph.",
+      "self_test": "S'entraîner avec l'auto-évaluation de cette compétence"
     }
   },
   "style_guide": {

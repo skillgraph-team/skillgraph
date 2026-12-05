@@ -2470,6 +2470,19 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** that's all the question bank format uses (M11.3). A Markdown library would be a new dependency, and could render HTML from data.
 - **Where:** `frontend/src/components/QuizText.tsx`.
 
+### M11.10 · Self-tests in matching and recommendations
+
+#### T-346 · A next step's self-test is looked up when the report is read, not written by an agent
+- **What:** each next step in the report (`GET /report`) and a match's detail (`GET /matches/{id}`) gets `self_test_id`: the skill's quiz when its bank can start one and the user hasn't passed it, else null. The report shows "Practise with this skill's self-test", linking to its page.
+- **Why:** taken from the database each time it's read, so it can never name a quiz that doesn't exist, and a quiz added or passed later shows up at once. The agents' prompts and contexts don't change, so the recorded answers that the tests and evaluation replay (whose file names come from the request) stay valid.
+- **Where:** `backend/app/services/assessments.py` (`recommendable_self_tests`), `services/report.py`, `services/matches.py`, `frontend/src/components/ReportBody.tsx`.
+- **Watch out:** the Development Agent's sentences don't mention the self-test; the link sits under them. Asking the agent to mention it would change its prompt and need new recordings.
+
+#### T-347 · Matching treats a self-test through the skill's status only
+- **What:** no change to the rule-based matcher or the Matching Agent's input. A passed self-test makes a skill claimed (M11.8), which the matcher already counts like a CV claim; `assessed` already has the top value. Tests pin both down. The Matching and single agents don't see self-test evidence (T-340), only the status it gives.
+- **Why:** D-040 makes a self-test a claim, so treating it like any claim is the rule, not an exception to code. Leaving the agents' input alone keeps their recordings valid.
+- **Where:** `backend/app/skills/posting_match.py` (unchanged), `backend/tests/skills/test_posting_match.py`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

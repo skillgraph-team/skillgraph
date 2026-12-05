@@ -66,4 +66,7 @@ def test_the_single_agent_ends_with_a_valid_report(
     detail = client.get(f"/matches/{first['opportunity_id']}").json()
     assert detail["produced_by"] == "single_agent"
     assert detail["agent_run_id"] == run_id
-    assert detail["recommendations"] == first["recommendations"]
+    # M11.10: the match adds each next step's self-test when read (none loaded here).
+    assert detail["recommendations"] == [
+        {**r, "self_test_id": None} for r in first["recommendations"]
+    ]

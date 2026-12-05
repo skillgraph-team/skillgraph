@@ -19,6 +19,7 @@ from app.opportunities.requirements import (
     SkillRequirement,
 )
 from app.skills.posting_match import ProfileSkill, match_posting, parents_of
+from app.skills.status_rules import Link, compute
 from eval.match import main
 
 
@@ -111,3 +112,35 @@ def test_the_evaluation_records_precision_on_the_labeled_pairs(tmp_path: Path) -
     assert strong["tp"] + strong["fp"] + strong["fn"] + strong["tn"] == data["pairs"]
     assert strong["precision"] is not None and 0 <= strong["precision"] <= 1
     assert "| Precision |" in (tmp_path / "matching-baseline.md").read_text(encoding="utf-8")
+
+
+# --- self-tests and assessed (M11.10, D-040) ---------------------------------------------
+
+
+def test_a_self_tested_skill_counts_as_a_claim_not_as_work() -> None:
+    """A passed self-test alone gives claimed · medium (status rules), so the matcher
+    treats it like a skill named on the CV: matched, worth less than demonstrated."""
+    passed = Link(
+        evidence_id="st-1",
+        source_id="self-test-python",
+        type="self_test",
+        judgement="supports",
+        reason_code="self_test_passed",
+    )
+    rules = compute([passed])
+    self_tested = skill("python", rules.status, rules.confidence)
+
+    by_test = match_posting([self_tested], posting(["python"]))
+    by_cv = match_posting([skill("python", "claimed", "medium")], posting(["python"]))
+    by_work = match_posting([skill("python")], posting(["python"]))
+
+    assert [m.skill_id for m in by_test.details.matched] == ["python"]
+    assert by_test.score == by_cv.score
+    assert by_test.score < by_work.score
+
+
+def test_assessed_is_the_strongest_status() -> None:
+    assessed = match_posting([skill("python", "assessed", "high")], posting(["python"]))
+    demonstrated = match_posting([skill("python")], posting(["python"]))
+    assert (assessed.category, assessed.score) == ("strong", 1.0)
+    assert assessed.score >= demonstrated.score

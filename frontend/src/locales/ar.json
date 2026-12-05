@@ -511,7 +511,8 @@
     },
     "next_steps": {
       "title": "الخطوات التالية",
-      "rules": "موارد مقترحة من قائمة SkillGraph."
+      "rules": "موارد مقترحة من قائمة SkillGraph.",
+      "self_test": "التدرب بالاختبار الذاتي لهذه المهارة"
     }
   },
   "style_guide": {

@@ -161,6 +161,16 @@ function MatchBlock({
                     ))}
                   </ul>
                 )}
+                {rec.self_test_id && (
+                  <p className="no-print">
+                    <Link
+                      to={`/skills/${encodeURIComponent(rec.skill_id)}/self-test`}
+                      state={{ name: name(rec) }}
+                    >
+                      {t("report.next_steps.self_test")}
+                    </Link>
+                  </p>
+                )}
               </li>
             ))}
           </ol>

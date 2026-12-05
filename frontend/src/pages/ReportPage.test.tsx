@@ -138,6 +138,7 @@ const DONE: ReportView = {
               },
             ],
             written_by: "agent",
+            self_test_id: "quiz-docker",
           },
           {
             skill_id: "git",
@@ -157,6 +158,7 @@ const DONE: ReportView = {
               },
             ],
             written_by: "rules",
+            self_test_id: null,
           },
         ],
         advised_by: "agent",
@@ -270,9 +272,11 @@ describe("the report page", () => {
     const links = match.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(links).toEqual([
       "https://docs.docker.com/get-started/",
+      "/skills/docker/self-test", // Docker has a self-test (M11.10); Git doesn't
       "https://git-scm.com/book/fr/v2",
       "/matches/o-1",
     ]);
+    expect(match.getByRole("link", { name: T.next_steps.self_test })).toBeTruthy();
   });
 
   it("prints with the browser", async () => {
@@ -314,5 +318,8 @@ describe("the report page", () => {
     );
     expect(match.getAllByText("دوكر").length).toBe(2); // the gap and its next step
     expect(match.getByText(ar.report.next_steps.title)).toBeTruthy();
+    expect(
+      match.getByRole("link", { name: ar.report.next_steps.self_test }).getAttribute("href"),
+    ).toBe("/skills/docker/self-test");
   });
 });

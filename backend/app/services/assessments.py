@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -285,6 +285,37 @@ def submit_attempt(
     if late:
         raise AssessmentExpiredError(view)
     return view
+
+
+def recommendable_self_tests(session: Session, user: User) -> dict[str, uuid.UUID]:
+    """skill id → quiz id, for the quizzes a next step may point to (M11.10): the bank is
+    big enough to start one, and this user hasn't passed it yet. Read from the database
+    each time, so it never names a quiz that doesn't exist (any more)."""
+    counts = session.execute(
+        select(
+            AssessmentQuestion.assessment_id,
+            AssessmentQuestion.difficulty,
+            func.count(),
+        ).group_by(AssessmentQuestion.assessment_id, AssessmentQuestion.difficulty)
+    ).all()
+    per_level: dict[uuid.UUID, dict[str, int]] = {}
+    for assessment_id, difficulty, n in counts:
+        per_level.setdefault(assessment_id, {})[difficulty] = n
+    passed = set(
+        session.scalars(
+            select(AssessmentAttempt.assessment_id).where(
+                AssessmentAttempt.user_id == user.id, AssessmentAttempt.passed.is_(True)
+            )
+        )
+    )
+    return {
+        quiz.skill_id: quiz.id
+        for quiz in session.scalars(select(Assessment).where(Assessment.format == "quiz"))
+        if quiz.id not in passed
+        and all(
+            per_level.get(quiz.id, {}).get(level, 0) >= n for level, n in rules.QUIZ_DRAW.items()
+        )
+    }
 
 
 # --- helpers -----------------------------------------------------------------

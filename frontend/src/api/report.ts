@@ -45,6 +45,8 @@ export interface ReportRecommendation extends SkillName {
   how_to_show: string | null;
   resources: ReportResource[];
   written_by: "agent" | "rules";
+  /** The skill's self-test, when the user can take it and hasn't passed it (M11.10). */
+  self_test_id: string | null;
 }
 
 export interface ReportMatch {

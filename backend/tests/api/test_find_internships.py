@@ -86,7 +86,10 @@ def test_find_internships_ends_with_a_full_report(
     assert detail["produced_by"] == "multi_agent"
     assert detail["agent_run_id"] == run_id
     assert detail["language"] == "fr"
-    assert detail["recommendations"] == first["recommendations"]
+    # M11.10: the match adds each next step's self-test when read (none loaded here).
+    assert detail["recommendations"] == [
+        {**r, "self_test_id": None} for r in first["recommendations"]
+    ]
     # the postings the agent read keep its requirements for the next runs
     read = select(func.count()).where(OpportunityRequirement.produced_by == "multi_agent")
     assert db_session.scalar(read)

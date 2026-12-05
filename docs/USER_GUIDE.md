@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-06, after M11.5 (self-tests: practising a skill with a short quiz)._
+_Last updated: 2026-12-06, after M11.10 (next steps point to a skill's self-test)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -183,6 +183,7 @@ On **Skills**, open a skill and click **Take a self-test**. Self-tests exist for
 - **Your result** shows **Passed** or **Not passed**, your score, and for each question your answer, whether it was right and an explanation. It doesn't show which option was right when you were wrong, so the questions keep their value for later attempts.
 - **What it does to your profile:** a self-test is **practice, not supervised**. A pass adds a **Self-test** piece of evidence: the skill becomes at least **Claimed** and gains confidence, but never **Demonstrated** or **Assessed**. A result that isn't a pass never lowers anything ("The skill keeps its status"). Only a person from an employer or a university will be able to confirm a skill as **Assessed** (coming later).
 - Answers sent after the time ran out count as not passed ("Time's up").
+- In **your report**, a next step for a skill that has a self-test you haven't passed yet shows **Practise with this skill's self-test**, which opens it.
 
 ## 13. Coming later
 

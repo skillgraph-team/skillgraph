@@ -511,7 +511,8 @@
     },
     "next_steps": {
       "title": "Next steps",
-      "rules": "Suggested resources from SkillGraph's list."
+      "rules": "Suggested resources from SkillGraph's list.",
+      "self_test": "Practise with this skill's self-test"
     }
   },
   "style_guide": {

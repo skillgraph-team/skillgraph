@@ -120,6 +120,7 @@ const REPORT: ReportView = {
             how_to_show: "Publish the Dockerfile.",
             resources: [],
             written_by: "agent",
+            self_test_id: null,
           },
         ],
         advised_by: "agent",

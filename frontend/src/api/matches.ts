@@ -116,6 +116,8 @@ export interface Recommendation {
     type: string;
     language: string;
   }[];
+  /** The skill's self-test, when the user can take it and hasn't passed it (M11.10). */
+  self_test_id: string | null;
   written_by: "agent" | "rules";
 }
 

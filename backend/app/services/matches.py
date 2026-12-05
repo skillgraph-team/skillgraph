@@ -47,6 +47,7 @@ from app.opportunities.requirements import (
     QualificationRequirement,
     SkillRequirement,
 )
+from app.services.assessments import recommendable_self_tests
 from app.services.opportunities import (
     OpportunityNotFoundError,
     OpportunitySummary,
@@ -333,7 +334,8 @@ class MatchDetail(MatchSummary):
     """Skills the Evidence Agent looked at again for this match, before and after."""
     recommendations: list[dict[str, Any]]
     """Next steps for the gaps (M8.2, `FinalRecommendation`), in the gaps' order; empty
-    until "Find internships" (M8.3) matched this posting."""
+    until "Find internships" (M8.3) matched this posting. Each has `self_test_id`: the
+    skill's self-test when the user can take it and hasn't passed it (M11.10)."""
 
 
 def list_matches(session: Session, user: User) -> list[MatchSummary]:
@@ -361,6 +363,7 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
     match, opportunity = row
     names = _names(session)
     details = match.details
+    self_tests = recommendable_self_tests(session, user)
     cited_ids = [uuid.UUID(s["evidence_id"]) for s in details["skills"] if s.get("evidence_id")]
     evidence = {
         e.id: e
@@ -411,8 +414,15 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
             for g in match.gaps
         ],
         rechecked=details.get("rechecked", []),
-        recommendations=match.recommendations,
+        recommendations=[
+            {**r, "self_test_id": _str_or_none(self_tests.get(r.get("skill_id", "")))}
+            for r in match.recommendations
+        ],
     )
+
+
+def _str_or_none(value: uuid.UUID | None) -> str | None:
+    return str(value) if value else None
 
 
 def _summary(match: Match, opportunity: Opportunity, names: SkillCatalogueNames) -> MatchSummary:
