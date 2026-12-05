@@ -21,13 +21,13 @@ Two kinds of entry:
 | D-011 | Which tools people use | Decided | — |
 | D-012 | Languages: English, French, Arabic | Decided | M0.7, M2.8 |
 | D-013 | Where real participants' CVs and labels live | Decided | M1.5 |
-| D-014 | Is "assessed" produced in the MVP | Decided | M2.3 |
+| D-014 | Is "assessed" produced in the MVP | Superseded by D-020 | M2.3 |
 | D-015 | Login: token vs session cookie | Decided | M3.1 |
 | D-016 | Who reviews and merges (supersedes part of D-010) | Decided | M0.5 |
 | D-017 | How much Claude Code does on its own for Rasen | Decided | — |
 | D-018 | Only Rasen's review gates teammates' work; no code-explanation rules | Decided | — |
 | D-019 | Database schema v1 conventions (ids, fixed values, sub-records, skill names) | Decided (contract) | M2.4 |
-| D-020 | Assessments: formats, passing, how "assessed" is produced (supersedes D-014) | Open (contract) | M11.1 |
+| D-020 | Assessments: formats, passing, how "assessed" is produced (supersedes D-014) | Decided (contract) | M11.1 |
 | D-021 | Where students' submitted code runs | Open | M11.2 |
 | D-022 | Where opportunities come from beyond hand curation | Open | M13.1 |
 | D-023 | Roles and organizations | Open (contract) | M13.2 |
@@ -158,7 +158,7 @@ Two kinds of entry:
 - **Why:** the repo is public (D-002), and a GitHub username identifies its owner, so "anonymized" real data can't be committed safely.
 
 ### D-014 · "Assessed" in the MVP
-- **Status:** Decided (Rasen, 2026-11-23)
+- **Status:** Superseded by D-020 (2026-12-05). Was Decided (Rasen, 2026-11-23).
 - **Choice:** the MVP builds no assessments. "Assessed" stays in the evidence model as a status, but nothing in the MVP produces it, and rules and agents must never output it (already a guardrail in M4.4 and M6.3).
 - **Why:** the report's MVP list has no assessments, and building one is a feature of its own; keeping the status in the model leaves room to add it later without a contract change.
 - **Later:** assessments are now planned in M11 (D-029). This entry stays in force until D-020 is Decided in M11.1, which supersedes it.
@@ -197,9 +197,16 @@ Two kinds of entry:
   4. **Skill names in three columns:** `name_en`, `name_fr`, `name_ar`. *Why:* matches the skills.csv plan and needs no join. *Rejected:* a translations table (any number of languages, but joins and easy-to-miss gaps).
 
 ### D-020 · Assessments (contract)
-- **Status:** Open — decided in M11.1. Will supersede D-014 ("no assessments in the MVP") once Decided.
+- **Status:** Decided by Claude Code on 2026-12-05 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it. Supersedes D-014. Full rules: `docs/design/assessments.md`.
 - **Already set (Rasen, 2026-11-25):** assessment content is in English and French only, not Arabic. With the interface in Arabic, the student picks English or French for the assessment.
-- **Question:** which assessment formats exist (at least a timed quiz and a practical task checked by tests), which of them can produce `assessed` and which only add confidence, what passing means, attempt limits, expiry, and how honest the product is about unproctored tests.
+- **Question:** which assessment formats exist, which of them can produce `assessed` and which only add confidence, what passing means, attempt limits, expiry, and how honest the product is about unproctored tests.
+- **Options considered:**
+  1. **Chosen (A): two formats, a timed quiz and a practical task checked by tests, and both can produce `assessed`.** The screens always say which format and when ("Assessed · quiz · March 2027"). *For:* simple, a quiz is buildable without running anyone's code, so students can reach `assessed` early (M11.5 before M11.6), and it matches M11's demo. *Against:* an unsupervised quiz is weaker proof than working code; the format label and the plain-words warning make that visible instead of hiding it.
+  2. *(B) Only a practical task gives `assessed`; a passed quiz is a claim-level link that only adds confidence.* *For:* `assessed` would mean "wrote working code". *Against:* nothing reaches `assessed` until code execution (D-021, M11.2 and M11.6) is built, which is the riskiest part of M11. It also needs a second evidence type, and a quiz pass would look the same as a CV line to the user.
+  3. *(C) A quiz gives `assessed` only when the skill also has a supporting work link.* *For:* stronger meaning. *Against:* it mixes two kinds of proof in one rule, and the student can't tell what to do to get `assessed`.
+- **The rules (details in assessments.md):** quiz: 6 random questions (2 easy, 2 medium, 2 hard), 9 minutes on the server's clock, pass at 5 of 6. Practical task: 7 days, every test green with the test files unchanged, resubmit freely within the window. A result that isn't a pass means waiting 24 hours; at most 3 quiz attempts (2 practical) per assessment in 30 days. **Results don't expire**; the date is always shown. Each finished attempt becomes `assessment` evidence (source: the assessment, so repeating the same quiz counts once for confidence). It's `supports` + `assessment_passed`, `weak` + `assessment_failed`, or `weak` + the new `assessment_incomplete`. It's judged from the result only, never by an agent, so a result that isn't a pass never lowers anything.
+- **Honesty:** assessments are unsupervised. The product says, before every attempt and next to every assessed skill, that a pass shows the account holder completed it, not who did the work.
+- **Consequences:** evidence-model.md updated (type row, `assessment_incomplete`, §4, guardrail 5). The code still refuses `assessed` everywhere (`status_rules.py`, `agents/evidence.py`, `services/matches.py`, with D-014 comments) until **M11.8** opens it for supporting assessment links only. `judge.py` needs `assessment_incomplete` from `location["incomplete"]` (M11.8). M11.4 adds the error codes `attempt_limit_reached`, `attempt_too_soon` and `assessment_expired`.
 
 ### D-021 · Where students' submitted code runs
 - **Status:** Open — decided in M11.2, after a spike.

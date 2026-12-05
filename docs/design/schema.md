@@ -72,7 +72,7 @@ erDiagram
 - Every `user_skills` row has at least one link ("no skill without a source").
 - Status and confidence are exactly what the evidence-model rules compute from the links.
 - `supports` is never used on `cv_education`, `repo_dependency` or `repo_readme`, nor on a `repo_language` link that fails the 10 % / owned / not-a-fork test.
-- `assessed` is never written in the MVP (D-014).
+- `assessed` is written only for a skill with a supporting `assessment` link (D-020, `docs/design/assessments.md`); tables for assessments come in M11.4.
 - A manual project's source belongs to the same user as the project.
 
 These need data from several rows, which plain CHECK constraints can't see. Triggers could do it, but they'd hide logic where few people look.

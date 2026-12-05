@@ -25,7 +25,7 @@ The rules behind the table:
 3. **Agents write in the language they're given.** The orchestrator passes the user's `preferred_language`; each agent writes its explanation or recommendation in that language and uses the terms in section 5 for SkillGraph's ideas. If an agent can't write well enough in Arabic (risk noted in D-012, measured in M2.1), that's handled by the fallback D-012 describes, never by translating the output with another tool.
 4. **Quotes are never translated,** not even "for convenience". A French CV shown in the Arabic interface shows its French quote, marked `lang="fr"` and `dir="auto"` (section 6). The explanation around it is in Arabic.
 5. **English is the source language.** New text is written in English first, then in French and Arabic in the same change. If a translation is missing at runtime, the English text is shown (the fallback), but a missing translation is still a bug.
-6. **Assessments are the one exception** (D-020). With the interface in Arabic, the student picks English or French for the assessment content. Everything around it (the list of assessments, buttons, timer, results page) is in the interface language like any other screen.
+6. **Assessments are the one exception** (D-020). With the interface in Arabic, the student picks English or French for the assessment content. Everything around it (the list of assessments, buttons, timer, results page) is in the interface language like any other screen. How the content language is chosen: `docs/design/assessments.md` §6.
 
 ## 2. Picking the language
 

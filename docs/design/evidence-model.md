@@ -42,7 +42,7 @@ A fixed list. Every evidence record has exactly one type. The **level** column s
 | `repo_readme` | The repo's README mentions the skill | context only (never raises status) | repo, file path, lines |
 | `manual_project` | A project the user described in the app (not on the CV) | work | manual project id |
 | `user_added` | The user added the skill by hand (section 8) | claim | — (the user's action) |
-| `assessment` | Result of a practical assessment. **Nothing produces this in the MVP (D-014).** | assessment | assessment id |
+| `assessment` | Result of a SkillGraph assessment: a quiz or a practical task (`docs/design/assessments.md`, D-020). One record per finished attempt. | assessment | the assessment taken (one source per user per assessment) and the attempt id |
 
 Groups used by the rules:
 - **Work types:** `cv_experience`, `cv_project`, `repo_language`, `repo_code`, `manual_project`
@@ -74,7 +74,7 @@ This is the only judgement a rule or an agent makes. Judge **this one piece of e
 | `manual_project` | Same test as `cv_project`. | Same as `cv_project`. |
 | `user_added` | Always `supports` (it's the person's own claim). | — |
 | `cv_education`, `repo_dependency`, `repo_readme` | Never. | Always. |
-| `assessment` | The person passed the assessment for this skill. | Failed or incomplete. |
+| `assessment` | The person passed the assessment for this skill. Set from the result alone, never by an agent. | Not passed (`assessment_failed`) or not finished in time (`assessment_incomplete`). |
 
 "Owned by the person's GitHub account" means the repo's owner is the GitHub username the person gave us. In the MVP this doesn't prove the account is theirs (see D-009).
 
@@ -84,7 +84,7 @@ A skill that doesn't appear anywhere, but follows from others ("Python + REST AP
 ### 3.4 Reason codes
 Each link carries a short reason code so the UI can explain it in the user's language (the backend never returns sentences). The starting list; M4.4 and M6.3 may add codes but must not reuse one for a different meaning:
 
-`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `assessment_passed`, `assessment_failed`.
+`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `assessment_passed`, `assessment_failed`, `assessment_incomplete` (D-020).
 
 ---
 
@@ -102,7 +102,7 @@ unverified    otherwise   (only weak links, only inferred links, or no links at 
 ```
 
 - An **empty** list of links gives `unverified`. Skill records never have an empty list, but the same rules are used for job requirements, where "no evidence" is the normal case.
-- **`assessed` is never produced in the MVP** (D-014): no assessment evidence exists, and rules and agents must not output it.
+- **`assessed` comes only from a supporting `assessment` link** (D-020, `docs/design/assessments.md`). Agents never judge assessment links and never output `assessed` themselves. A result that isn't a pass is a `weak` link, so it never lowers a status.
 - The rules are deterministic: the same links always give the same status. An agent that reports a status must report the one these rules give for its own judgements. If not, the validator rejects it.
 
 ---
@@ -151,7 +151,7 @@ Confidence is about how well-backed the skill is overall, so links below the sta
 2. A link can only cite evidence records that were given to the agent for this person.
 3. `supports` is rejected on a context type (`cv_education`, `repo_dependency`, `repo_readme`).
 4. `supports` is rejected on a `repo_language` link that fails the conditions in 3.2 (the data to check is in `location`).
-5. `demonstrated` is rejected unless at least one work-type link is `supports`. `assessed` is rejected in the MVP.
+5. `demonstrated` is rejected unless at least one work-type link is `supports`. `assessed` is rejected unless the skill has a supporting `assessment` link (D-020).
 6. The reported status and confidence must equal what sections 4 and 5 compute from the links.
 
 ---
