@@ -16,7 +16,7 @@ This page defines what counts as evidence, how a skill's **status** and **confid
 | **Evidence link** | Connects one skill to one evidence record, with a **judgement**: `supports` or `weak` (section 3). One evidence record can be linked to several skills ("built a REST API with FastAPI and PostgreSQL" → three skills). |
 | **Skill record** | A skill on a person's profile, with its links, its status and its confidence. **No skill record without at least one link** ("no skill without a source"). |
 
-The flow is always the same, in all three systems (rules, single agent, multi-agent):
+The flow is always the same, for the rules and the multi-agent system:
 
 1. Finders (or an agent) create evidence records and link them to skills.
 2. Rules (System A) or an agent (Systems B and C) mark each link `supports` or `weak`.

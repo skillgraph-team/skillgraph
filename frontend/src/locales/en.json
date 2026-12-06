@@ -254,18 +254,15 @@
       "evidence": "Evidence agent",
       "opportunity": "Opportunity agent",
       "matching": "Matching agent",
-      "development": "Development agent",
-      "single_agent": "Single agent"
+      "development": "Development agent"
     },
     "system": {
       "rules": "Rules only",
-      "single_agent": "One agent",
       "multi_agent": "Several agents"
     },
     "workflow": {
       "build_profile": "Build profile",
       "find_internships": "Find internships",
-      "find_internships_single": "Find internships (one agent)",
       "match_opportunity": "Match one posting"
     },
     "changes": {
@@ -320,7 +317,6 @@
     "agents_intro": "The AI agents read your CV and projects, find skills the fixed rules miss, and judge each piece of evidence. They work in the background and can take a few minutes.",
     "built_by": {
       "rules": "Built by the fixed rules",
-      "single_agent": "Built by one AI agent",
       "multi_agent": "Built by the AI agents"
     },
     "see_run": "See how the agents worked",
@@ -439,7 +435,6 @@
     },
     "made_by": {
       "rules": "Matched by the fixed rules",
-      "single_agent": "Matched by one AI agent",
       "multi_agent": "Matched by the AI agents"
     },
     "level": {

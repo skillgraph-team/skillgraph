@@ -41,13 +41,12 @@ def test_every_agent_has_an_entry_and_the_orchestrator_has_no_tools() -> None:
         "opportunity",
         "matching",
         "development",
-        "single_agent",
         "assessment",
     }
     assert TOOL_PERMISSIONS["orchestrator"] == frozenset()
     assert TOOL_PERMISSIONS["assessment"] == frozenset()  # M11.9: everything is in its context
     assert TOOL_PERMISSIONS["opportunity"] == frozenset({"get_opportunity"})
-    assert TOOL_PERMISSIONS["single_agent"] == frozenset(
+    assert TOOL_PERMISSIONS["matching"] == frozenset(
         {"get_profile", "get_evidence", "get_opportunity"}
     )
 
@@ -70,7 +69,7 @@ def test_defining_an_agent_with_a_tool_it_may_not_use_fails_at_once() -> None:
 def test_a_tool_nobody_may_use_cannot_be_given_to_any_agent() -> None:
     with pytest.raises(ToolNotAllowedError):
         AgentDefinition(
-            name="single_agent", instructions="i", answer_model=Done, tools=(tool("save_skill"),)
+            name="matching", instructions="i", answer_model=Done, tools=(tool("save_skill"),)
         )
 
 

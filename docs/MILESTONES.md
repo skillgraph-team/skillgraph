@@ -1235,6 +1235,8 @@ For a chosen posting, show what's missing and what to do about it, run the whole
 - [ ] Works end to end for a test user
 
 ### M8.5 · Single-agent version (System B)
+
+> **Removed (D-041, 2026-12-06).** SkillGraph is a product, not a research comparison: the single-agent version was built, then deleted. Kept here as the record of what was done.
 `area:agents` `size:M` `depends:M8.3`
 
 **Goal:** One agent with all the tools does the same job as the multi-agent workflow, with the same output format and the same limits.
@@ -1268,7 +1270,7 @@ For a chosen posting, show what's missing and what to do about it, run the whole
 
 ## M9 · Evaluation
 <!-- weeks: 11-13 -->
-The measured comparison of System A (rules), System B (one agent) and System C (multi-agent) that the project's technical claim rests on.
+The measured comparison of System A (rules), System B (one agent) and System C (multi-agent) that the project's technical claim rests on. *(Since D-041 the evaluation runs System A and System C only.)*
 **Demo:** a results table and an honest answer to "was the multi-agent design worth it?".
 
 ### M9.1 · Evaluation for all three systems

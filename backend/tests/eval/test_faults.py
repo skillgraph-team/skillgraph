@@ -77,14 +77,14 @@ def test_recovery_compares_each_rate_with_the_runs_without_failures(
 ) -> None:
     monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedAgents("en"))
     monkeypatch.setattr("eval.run.RETRY", NO_WAIT)
-    for system in ("multi", "single"):
+    for system in ("multi",):
         args = ["--system", system, "--profiles", "p01,p02", "--out", str(tmp_path)]
         assert main([*args, "--run", "1"]) == 0
         assert main([*args, "--run", "1", "--inject-failures", "0.3", "--seed", "1"]) == 0
     assert recovery_main(["--out", str(tmp_path)]) == 0
     data = json.loads((tmp_path / "recovery.json").read_text(encoding="utf-8"))
     rows = {(r["system"], r["rate"]) for r in data["rows"]}
-    assert rows == {("multi", 0.0), ("multi", 0.3), ("single", 0.0), ("single", 0.3)}
+    assert rows == {("multi", 0.0), ("multi", 0.3)}
     clean = next(r for r in data["rows"] if r["system"] == "multi" and r["rate"] == 0.0)
     assert clean["completion_rate"] == 1.0 and clean["profiles"] == ["p01", "p02"]
     table = (tmp_path / "recovery.md").read_text(encoding="utf-8")

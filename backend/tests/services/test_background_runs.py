@@ -198,7 +198,7 @@ def test_runs_left_running_by_a_restart_end_failed(
         db_session, user_id=user.id, workflow="w", system="multi_agent", language="en"
     )
     evaluation = run_log.start_run(
-        db_session, user_id=None, workflow="w", system="single_agent", language="en"
+        db_session, user_id=None, workflow="w", system="multi_agent", language="en"
     )
     done = run_log.start_run(db_session, user_id=None, workflow="w", system="rules", language="en")
     run_log.fail_run(db_session, done, "step_failed")

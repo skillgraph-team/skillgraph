@@ -342,11 +342,6 @@ class ContextRequirement(BaseModel):
         return self.evidence_ids[0] if self.rules_group != "missing" and self.evidence_ids else None
 
 
-def context_requirements(context: Mapping[str, JsonValue]) -> list[ContextRequirement]:
-    """The requirements of a `matching_context`, as the checks need them (System B, M8.5)."""
-    return _requirements(context)
-
-
 def _requirements(context: Mapping[str, JsonValue]) -> list[ContextRequirement]:
     raw = context["requirements"]
     assert isinstance(raw, list), "context must come from matching_context()"

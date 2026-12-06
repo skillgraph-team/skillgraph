@@ -33,7 +33,7 @@ export interface MatchSummary {
   opportunity: Opportunity;
   category: Category;
   score: number | null;
-  produced_by: "rules" | "single_agent" | "multi_agent";
+  produced_by: "rules" | "multi_agent";
   /** `agent`: show the sentences; `rules`: show `rules_explanation`. */
   explained_by: "agent" | "rules";
   /** The agent's one-sentence reason, in `language`; null for the rules. */

@@ -15,7 +15,6 @@ What the evaluation scores with precision@k (eval/scoring.py).
 
 **The systems** (each the app's own function):
 - `RulesRanking` (System A): `rank_postings`, the rules' order (category, then score).
-- `SingleRanking` (System B): `find_internships_single` (one agent call per posting, M8.5).
 - `MultiRanking` (System C): `find_internships` (Opportunity Agent reads, Evidence
   re-check, Matching Agent, Development Agent, M8.3).
 B and C rank by their report's order: the agents' category, then the rules' score. Each
@@ -42,7 +41,6 @@ from app.services.find_internships_workflow import (
     find_internships,
     rank_postings,
 )
-from app.services.single_agent_workflow import find_internships_single
 from app.skills.index import SkillIndex
 from app.skills.posting_finder import find_requirements
 from app.skills.posting_match import ProfileSkill, match_posting, parents_of
@@ -170,31 +168,6 @@ class MultiRanking(_AgentRanking):
         budget = RunBudget(LIMITS, clock=self.clock)
         started = self.clock()
         run = find_internships(
-            skills,
-            candidates,
-            parents=self.inputs.parents,
-            catalogue=self.inputs.catalogue,
-            llm=budget.client(self.provider),
-            budget=budget,
-            language=profile.language,
-            run_id=uuid.uuid4(),
-            retry=self.retry,
-        )
-        matched = len(run.report.matches) if run.report else 0
-        job = JobRun.of(
-            profile.id, "matching", run.outcome, budget, self.clock() - started, matched
-        )
-        return self.inputs.ranking(profile, run.report, job)
-
-
-class SingleRanking(_AgentRanking):
-    """System B: the same job done by one agent (M8.5)."""
-
-    def __call__(self, profile: TestProfile) -> Ranking:
-        skills, candidates = self.inputs.of(profile)
-        budget = RunBudget(LIMITS, clock=self.clock)
-        started = self.clock()
-        run = find_internships_single(
             skills,
             candidates,
             parents=self.inputs.parents,

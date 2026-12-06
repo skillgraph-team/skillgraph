@@ -46,8 +46,9 @@ Judgement = Literal["supports", "weak"]
 Status = Literal["unverified", "claimed", "demonstrated", "assessed"]
 Confidence = Literal["low", "medium", "high"]
 
-System = Literal["rules", "single_agent", "multi_agent"]
-"""Which of the three compared systems produced a result (A, B, C)."""
+System = Literal["rules", "multi_agent"]
+"""Who produced a result: the fixed rules, or the AI agents (the multi-agent system).
+The single-agent system was removed (D-041)."""
 
 RunStatus = Literal["running", "succeeded", "failed", "stopped"]
 """`stopped` = a limit (steps, tokens, time) was reached (M5.4)."""

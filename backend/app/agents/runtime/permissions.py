@@ -28,8 +28,6 @@ TOOL_PERMISSIONS: dict[AgentName, frozenset[str]] = {
     # Compare a profile with postings, and suggest what to work on.
     "matching": _READ_ALL,
     "development": _READ_ALL,
-    # System B: one agent does every job, so it gets every read tool.
-    "single_agent": _READ_ALL,
     # Drafts quiz questions from what its context gives; it never reads anyone's data.
     "assessment": frozenset(),
 }

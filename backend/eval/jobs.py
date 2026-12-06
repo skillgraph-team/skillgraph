@@ -14,8 +14,7 @@ ending, LLM calls, tokens, seconds and agent steps; `JobRun.of` reads them from 
   one then falls back to the rules). `None` with no agent steps (System A).
 - **Time and cost**: seconds, LLM calls, tokens in and out; money is $0 (D-034).
 - **Coordination overhead** (matching jobs only): agent steps, LLM calls, tokens and
-  seconds per matched posting. System B makes one step per posting by design (D-037), so
-  System C's overhead is its numbers minus B's.
+  seconds per matched posting.
 """
 
 from dataclasses import asdict, dataclass

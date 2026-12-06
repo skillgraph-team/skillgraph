@@ -67,19 +67,6 @@ def test_multi_agent_runs_profile_and_matching_with_one_provider(
     assert ops["llm_calls"] > 0 and ops["coordination"]["agent_steps_per_posting"] > 1
 
 
-def test_single_agent_has_no_extraction_of_its_own(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedAgents("fr"))
-    assert main(["--system", "single", "--profiles", "p12", "--out", str(tmp_path)]) == 0
-    data = json.loads((tmp_path / "single-subset.json").read_text(encoding="utf-8"))
-    assert data["extraction"] is None
-    assert data["operations"]["coordination"]["agent_steps_per_posting"] == 1
-    assert "no profile step of its own" in (tmp_path / "single-subset.md").read_text(
-        encoding="utf-8"
-    )
-
-
 def test_unknown_profiles_are_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--system", "baseline", "--profiles", "p99", "--out", str(tmp_path)]) == 1
     assert "p99" in capsys.readouterr().err

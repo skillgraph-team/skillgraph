@@ -191,11 +191,6 @@ class _ContextGap(BaseModel):
     resources: list[dict[str, str]]
 
 
-def context_gaps(context: Mapping[str, JsonValue]) -> list[_ContextGap]:
-    """The gaps of a `development_context`, as `check_recommendations` needs them (M8.5)."""
-    return _gaps(context)
-
-
 def _gaps(context: Mapping[str, JsonValue]) -> list[_ContextGap]:
     raw = context["gaps"]
     assert isinstance(raw, list), "context must come from development_context()"

@@ -141,7 +141,7 @@ def test_a_used_up_quota_stops_the_run_and_a_later_run_carries_on(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr("eval.run.RETRY", NO_WAIT)
-    args = ["--system", "single", "--profiles", "p01,p03", "--run", "1", "--out", str(tmp_path)]
+    args = ["--system", "multi", "--profiles", "p01,p03", "--run", "1", "--out", str(tmp_path)]
     runs = tmp_path / "runs"
 
     # A full profile's worth of calls first, to learn how many one profile needs.
@@ -154,15 +154,16 @@ def test_a_used_up_quota_stops_the_run_and_a_later_run_carries_on(
     monkeypatch.setattr("eval.run.make_provider", lambda only: QuotaAfter(per_profile + 1))
     assert main(args) == QUOTA_STOPPED
     assert "quota" in capsys.readouterr().err
-    assert not (runs / "single-1-subset.json").exists()
-    kept = (runs / "single-1-subset.partial.jsonl").read_text(encoding="utf-8").splitlines()
+    assert not (runs / "multi-1-subset.json").exists()
+    kept = (runs / "multi-1-subset.partial.jsonl").read_text(encoding="utf-8").splitlines()
     assert [json.loads(line)["profile_id"] for line in kept] == ["p01"]
 
     # The next day: the run carries on with p03 and writes the results.
     monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedAgents("en"))
     assert main(args) == 0
-    data = json.loads((runs / "single-1-subset.json").read_text(encoding="utf-8"))
-    assert data["operations"]["jobs_completed"] == data["operations"]["jobs_run"] == 2
+    data = json.loads((runs / "multi-1-subset.json").read_text(encoding="utf-8"))
+    # 2 profiles × 2 jobs each (the profile, then matching), every one completed
+    assert data["operations"]["jobs_completed"] == data["operations"]["jobs_run"] == 4
 
 
 def test_the_watch_counts_which_model_answered() -> None:
@@ -187,7 +188,7 @@ def test_the_report_says_which_model_answered_each_call_even_after_a_resume(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr("eval.run.RETRY", NO_WAIT)
-    args = ["--system", "single", "--profiles", "p01,p03", "--run", "1", "--out", str(tmp_path)]
+    args = ["--system", "multi", "--profiles", "p01,p03", "--run", "1", "--out", str(tmp_path)]
     counter = QuotaAfter(10**6)
     monkeypatch.setattr("eval.run.make_provider", lambda only: counter)
     assert main([*args[:3], "p01", *args[4:], "--out", str(tmp_path / "probe")]) == 0
@@ -198,10 +199,10 @@ def test_the_report_says_which_model_answered_each_call_even_after_a_resume(
     monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedAgents("en"))
     assert main(args) == 0
 
-    data = json.loads((tmp_path / "runs" / "single-1-subset.json").read_text(encoding="utf-8"))
+    data = json.loads((tmp_path / "runs" / "multi-1-subset.json").read_text(encoding="utf-8"))
     answered = data["answered_by"]
     model = f"{RecordedAgents('en').name}:{RecordedAgents('en').model}"
     assert answered["profiles"]["p01"] == {model: per_profile}  # from the first try
     assert answered["total"] == {model: sum(sum(p.values()) for p in answered["profiles"].values())}
-    md = (tmp_path / "runs" / "single-1-subset.md").read_text(encoding="utf-8")
+    md = (tmp_path / "runs" / "multi-1-subset.md").read_text(encoding="utf-8")
     assert "Answered by:" in md

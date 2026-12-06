@@ -15,7 +15,6 @@ ones in total and per CV language:
 
 `--system`:
 - `baseline`: System A, the rules, for both jobs. No LLM.
-- `single`: System B (M8.5). Matching only: B has no profile job of its own (D-038).
 - `multi`: System C, the Profile and Evidence Agents, then the "Find internships" agents.
 - `agents`: System C's profile job alone (the M6 checkpoint, M6.6).
 The agents' systems need a live model (`LLM_MODE=live` or `record`); `--only
@@ -69,7 +68,7 @@ from eval.labels import LABELS_DIR, PRIVATE_LABELS_DIR, load_labels
 from eval.opportunities import load_relevance
 from eval.profiles import PRIVATE_PROFILES_DIR, PROFILES_DIR, TestProfile, load_profiles
 from eval.quota import QuotaWatch
-from eval.ranking import MultiRanking, Ranking, RulesRanking, SingleRanking
+from eval.ranking import MultiRanking, Ranking, RulesRanking
 from eval.scoring import (
     ProfileRanking,
     ProfileScore,
@@ -82,8 +81,8 @@ from eval.scoring import (
 from eval.tables import markdown
 
 RESULTS_DIR = Path(__file__).parent / "results"
-SYSTEMS = ("agents", "baseline", "multi", "single")
-USES_LLM = ("agents", "multi", "single")
+SYSTEMS = ("agents", "baseline", "multi")
+USES_LLM = ("agents", "multi")
 QUOTA_STOPPED = 2
 """Exit code when the model's quota ran out (eval/quota.py): run again later."""
 RETRY: RetryPolicy | None = None
@@ -260,8 +259,6 @@ def _answered_by(done: list[checkpoint.ProfileDone], *, private: bool) -> dict[s
 def _extractor(
     system: str, provider: Provider | None, clock: Callable[[], float]
 ) -> Extract | None:
-    if system == "single":
-        return None
     if system == "baseline":
 
         def rules(profile: TestProfile, index: SkillIndex) -> tuple[list[SystemSkill], JobRun]:
@@ -290,8 +287,7 @@ def _ranker(system: str, provider: Provider | None, clock: Callable[[], float]) 
     if system == "baseline":
         return RulesRanking()
     assert provider is not None
-    ranking = SingleRanking if system == "single" else MultiRanking
-    return ranking(provider, retry=RETRY, clock=clock)
+    return MultiRanking(provider, retry=RETRY, clock=clock)
 
 
 def _extraction(

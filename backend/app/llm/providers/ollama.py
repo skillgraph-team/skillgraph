@@ -18,14 +18,14 @@ from app.llm.types import ChatMessage, Reply
 CONTEXT_TOKENS = 8192
 """The usual window: prompt + answer of every System C agent fit, on a 6 GB GPU."""
 WIDER_WINDOWS = (16384, 32768)
-"""For longer requests (System B's single prompt, M8.5): the smallest that fits. 32k is
+"""For longer requests: the smallest that fits. 32k is
 qwen2.5's own limit; a request beyond it is sent with 32k and Ollama cuts the start."""
 CHARS_PER_TOKEN = 3
 """A cautious estimate (JSON, French and Arabic take more tokens per character than
 English prose), so a request is never sent with a window that is too small."""
 ANSWER_RESERVE = 2048
-"""Room kept for the answer: more than any agent's answer uses (the longest, System B's,
-is ~1,500 tokens), so System C's requests keep the 8k window they always had."""
+"""Room kept for the answer: more than any agent's answer uses (the longest are ~1,500
+tokens), so the agents' requests keep the 8k window they always had."""
 
 
 def context_window(messages: Sequence[ChatMessage], max_output_tokens: int) -> int:

@@ -10,7 +10,7 @@ eval/ranking.py), offline: the LLM is the recorded fake of every agent
 
 from app.agents.runtime.orchestrator import RetryPolicy
 from eval.profiles import load_profiles
-from eval.ranking import MultiRanking, RulesRanking, SingleRanking, labeled_postings
+from eval.ranking import MultiRanking, RulesRanking, labeled_postings
 from tests.fixtures.llm.recorded_agents import RecordedAgents
 
 PROFILE = next(p for p in load_profiles() if p.id == "p01")
@@ -45,20 +45,10 @@ def test_multi_agent_ranks_with_its_agents_and_keeps_their_cost() -> None:
     assert job.failed_steps == 0
 
 
-def test_single_agent_makes_one_call_per_posting() -> None:
-    ranking = SingleRanking(RecordedAgents("en"))(PROFILE)
-    assert len(ranking.posting_ids) == 3
-    assert ranking.job.llm_calls == 3 and ranking.job.agent_steps == 3
-
-
 def test_a_failing_model_falls_back_to_the_rules_and_counts_the_failures() -> None:
     rules = RulesRanking()(PROFILE)
-    tasks = ["extract_requirements", "judge_skill", "explain_match", "suggest_next_steps",
-             "find_internship_match"]  # fmt: skip
-    for system in (
-        MultiRanking(RecordedAgents("en", fail_tasks=tasks), retry=NO_RETRY),
-        SingleRanking(RecordedAgents("en", fail_tasks=tasks), retry=NO_RETRY),
-    ):
+    tasks = ["extract_requirements", "judge_skill", "explain_match", "suggest_next_steps"]
+    for system in (MultiRanking(RecordedAgents("en", fail_tasks=tasks), retry=NO_RETRY),):
         ranking = system(PROFILE)
         assert ranking.job.status == "partial"
         assert ranking.job.failed_steps == ranking.job.agent_steps > 0

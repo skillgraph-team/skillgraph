@@ -25,7 +25,6 @@ from eval.run import RESULTS_DIR
 
 SYSTEMS = {
     "baseline": "System A (rules)",
-    "single": "System B (one agent)",
     "multi": "System C (multi-agent)",
 }
 LANGUAGES = {"en": "English CVs", "fr": "French CVs"}
@@ -136,24 +135,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"There are no runs in {args.out / 'runs'}.", file=sys.stderr)
         return 1
     data: dict[str, Any] = {"systems": {s: summarize(runs[s]) for s in SYSTEMS if s in runs}}
-    single, multi = data["systems"].get("single"), data["systems"].get("multi")
-    if single and multi:
-        data["overhead_multi_minus_single"] = {
-            m: _diff(multi["coordination"][m], single["coordination"][m]) for m in COORDINATION
-        }
     (args.out / "final.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (args.out / "final.md").write_text(markdown(data), encoding="utf-8")
     print(f"final: {', '.join(f'{s} {len(v["runs"])} runs' for s, v in data['systems'].items())}")
     return 0
-
-
-def _diff(a: dict[str, float] | None, b: dict[str, float] | None) -> float | None:
-    return a["mean"] - b["mean"] if a and b else None
-
-
-# --- the markdown ----------------------------------------------------------------------------
 
 
 def _cell(metric: str, s: dict[str, float] | None) -> str:
@@ -219,8 +206,7 @@ def markdown(data: dict[str, Any]) -> str:
         lines += ["", f"**{title}**", ""] + _table(data, EXTRACTION, lang("extraction", code))
     lines += [
         "",
-        no_arabic + " System B has no profile job of its own: in the app it uses System "
-        "C's profile (D-037, D-038).",
+        no_arabic,
         "",
         '## Matching (the "Find internships" job)',
         "",
@@ -254,12 +240,6 @@ def markdown(data: dict[str, Any]) -> str:
         "",
     ]
     lines += _table(data, COORDINATION, lambda s: s["coordination"])
-    overhead = data.get("overhead_multi_minus_single")
-    if overhead:
-        cells = " | ".join(
-            "–" if overhead[m] is None else f"{overhead[m]:+,.1f}" for m in COORDINATION
-        )
-        lines.append(f"| **C minus B** (means) | {cells} |")
     return "\n".join(lines) + "\n"
 
 

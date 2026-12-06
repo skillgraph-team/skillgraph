@@ -254,18 +254,15 @@
       "evidence": "Agent preuves",
       "opportunity": "Agent offres",
       "matching": "Agent correspondance",
-      "development": "Agent progression",
-      "single_agent": "Agent unique"
+      "development": "Agent progression"
     },
     "system": {
       "rules": "Règles seules",
-      "single_agent": "Un seul agent",
       "multi_agent": "Plusieurs agents"
     },
     "workflow": {
       "build_profile": "Construire le profil",
       "find_internships": "Trouver des stages",
-      "find_internships_single": "Trouver des stages (un seul agent)",
       "match_opportunity": "Comparer une offre"
     },
     "changes": {
@@ -320,7 +317,6 @@
     "agents_intro": "Les agents IA lisent votre CV et vos projets, trouvent les compétences que les règles fixes manquent et jugent chaque preuve. Ils travaillent en arrière-plan et peuvent prendre quelques minutes.",
     "built_by": {
       "rules": "Construites par les règles fixes",
-      "single_agent": "Construites par un agent IA",
       "multi_agent": "Construites par les agents IA"
     },
     "see_run": "Voir comment les agents ont travaillé",
@@ -439,7 +435,6 @@
     },
     "made_by": {
       "rules": "Comparé par les règles fixes",
-      "single_agent": "Comparé par un agent IA",
       "multi_agent": "Comparé par les agents IA"
     },
     "level": {

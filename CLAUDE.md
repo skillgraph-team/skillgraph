@@ -1,7 +1,7 @@
 # Project: SkillGraph
 
 ## What this is
-An evidence-based skills platform for students and recent graduates. It extracts skills from a CV and GitHub, links every skill to the evidence behind it with a status (claimed / demonstrated / assessed / unverified), matches the profile against curated internships, and explains matches and gaps. A small multi-agent system (custom agent loop, no agent framework) does the analysis, and its value is measured against a rule-based baseline and a single-agent version. It works in English, French and Arabic (Arabic is right-to-left).
+An evidence-based skills platform for students and recent graduates. It extracts skills from a CV and GitHub, links every skill to the evidence behind it with a status (claimed / demonstrated / assessed / unverified), matches the profile against curated internships, and explains matches and gaps. A small multi-agent system (custom agent loop, no agent framework) does the analysis; fixed rules are the quick first pass and the fallback when an agent fails. It's a product, not a research comparison: there is no single-agent version (D-041). It works in English, French and Arabic (Arabic is right-to-left).
 
 Full spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.md`. Decisions: `docs/DECISIONS.md`. Terms: `docs/GLOSSARY.md`. Chatbot workflow: `docs/CHAT_KIT.md`. How to use the app (for users, kept current): `docs/USER_GUIDE.md`. Read those only when the current slice needs them.
 

@@ -50,7 +50,7 @@ erDiagram
 | | **manual_projects** | a project the user described | read as a `sources` row of kind `manual_project` |
 | Evidence | **sources** | one thing we read: CV, repo, certificate, manual project | `language` = detected language; `details` (JSON) = e.g. repo owner, fork flag, language shares; `storage_path` = uploaded file to delete with the account, relative to `UPLOAD_DIR`; `text` = plain text read from an uploaded CV (M3.5) or a repo's README (M3.6) |
 | | **evidence** | one exact quote that mentions or shows a skill | `type`, `quote` (≤ 300 chars, never translated), `location` (JSON), `language`. No source only for `user_added` |
-| | **user_skills** | one skill on one person's profile | `status`, `confidence`, `hidden`, `disputed`, `produced_by` (rules / single_agent / multi_agent) |
+| | **user_skills** | one skill on one person's profile | `status`, `confidence`, `hidden`, `disputed`, `produced_by` (rules / multi_agent; single_agent was removed, D-041) |
 | | **user_skill_evidence** | an evidence link | `judgement` (supports / weak), `reason_code`, `inferred_from` (skill ids), `explanation` (the Evidence Agent's sentence, M6.4; empty for rules) |
 | Skill list | skills | one skill | `id` is the readable slug from skills.csv (`postgresql`); `name_en`, `name_fr`, `name_ar`; shared, not personal |
 | | skill_aliases | another name for a skill | stored lowercase; one skill per alias |

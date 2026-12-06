@@ -18,8 +18,7 @@ export type AgentName =
   | "evidence"
   | "opportunity"
   | "matching"
-  | "development"
-  | "single_agent";
+  | "development";
 
 /** One copy of a task's message: each status change of each task is one entry. */
 export interface TimelineEntry {
@@ -50,7 +49,7 @@ export interface RunError {
 export interface Run {
   id: string;
   workflow: string;
-  system: "rules" | "single_agent" | "multi_agent";
+  system: "rules" | "multi_agent";
   status: RunStatus;
   /** `step_failed`, or the limit reached: `max_llm_calls`, `max_tokens`, `max_time`. */
   stop_reason: string | null;

@@ -1,6 +1,6 @@
 # Test profiles
 
-The inputs every version of SkillGraph is evaluated on (M1.5). Each system (rules, single agent, multi-agent) reads the same profiles, and its output is compared with the labels in `../labels/` (M1.6).
+The inputs every version of SkillGraph is evaluated on (M1.5). Each system (rules, multi-agent) reads the same profiles, and its output is compared with the labels in `../labels/` (M1.6).
 
 **Everything in this folder is made up.** No real person's CV or GitHub is committed (D-013).
 

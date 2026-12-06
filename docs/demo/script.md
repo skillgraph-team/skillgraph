@@ -47,7 +47,7 @@ matches; their measured quality is in `backend/eval/results/` (M9.2).
 | 3:30 | **Opportunities** → the three strong matches; open one | "Each match says which required skills are shown, which are only claimed, and what's missing." | Account A. |
 | 4:30 | Log into prepared account **B**; switch to **العربية** | "The whole interface is right-to-left, but quotes from the French CV stay in French." | Laptop backup. |
 | 5:30 | Log into prepared account **C**; **Report** | "Only one partial match: the report says which gaps matter most and gives concrete next steps." | Screenshot / video. |
-| 6:30 | Back to slides: the evaluation results (M9.4) | "We measured whether the multi-agent design is worth it, against rules and a single agent." | — |
+| 6:30 | Back to slides: the evaluation results (M9.4) | "We measured how well the multi-agent system does, with the fixed rules as a reference." | — |
 
 ## Fallbacks, in order
 

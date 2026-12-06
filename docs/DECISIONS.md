@@ -42,9 +42,10 @@ Two kinds of entry:
 | D-034 | LLM providers: Gemini first, Ollama as fallback (supersedes D-005's choice) | Decided | M2.2 |
 | D-035 | Background runs: a thread pool inside the API process, not a separate worker | Decided | M5.7 |
 | D-036 | The evaluation's correct answers (labels) are written by Claude Code | Decided | M1.6 |
-| D-037 | How System B (one agent) does the same job as System C | Decided (Claude Code, autonomous mode; Rasen may overturn) | M8.5 |
+| D-037 | How System B (one agent) does the same job as System C | Withdrawn by D-041 | M8.5 |
 | D-038 | What the three-system evaluation compares: shared inputs, precision@k on labeled postings, no extraction for System B | Decided (Claude Code, autonomous mode; Rasen may overturn) | M9.1 |
 | D-039 | How the interface is styled: plain CSS with design tokens, no UI library | Decided (Claude Code, autonomous mode; Rasen may overturn) | M10.7 |
+| D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
 ---
@@ -289,6 +290,7 @@ Two kinds of entry:
 - **Where:** `backend/eval/ranking.py`, `backend/eval/scoring.py`, `backend/eval/run.py`.
 
 ### D-037 · How System B (one agent) does the same job as System C
+- **Withdrawn by D-041 (2026-12-06):** System B was deleted. The rest of this entry is the record of what it was.
 - **Status:** Decided by Claude Code on 2026-12-01 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it; M9's numbers depend on it.
 - **Question:** what "one agent with all the tools does the same job, with the same output format and the same limits" (M8.5) means in practice, so that the B-versus-C comparison measures the multi-agent design and nothing else.
 - **Options considered:**
@@ -333,6 +335,12 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-041 · No single-agent system: SkillGraph is a product, not a comparison
+- **Status:** Decided (Rasen, 2026-12-06). Withdraws D-037; changes D-038's scope.
+- **Decision:** the single-agent version (System B, M8.5) is removed: its agent, workflow, prompt, `POST /runs` workflow `find_internships_single`, evaluation system `single`, tests, interface labels, and the `single_agent` value in the database (its rows deleted by a migration). SkillGraph keeps the multi-agent system, with the fixed rules as the quick first pass and the fallback when an agent fails.
+- **Why:** SkillGraph is a product, not a thesis. Comparing one agent with several was a research question the product doesn't need.
+- **What stays:** the evaluation harness, now for the rules (`baseline`) and the agents (`multi`, `agents`), as a quality check. Past results in `backend/eval/results/` and `docs/evaluation.md` still show System B's numbers from before this decision. `docs/PROJECT_REPORT.md` (the original project report) is unchanged.
 
 ### D-040 · Self-service assessments are practice; a person confirms `assessed` (contract, amends D-020)
 - **Status:** Decided (Rasen, 2026-12-05). Amends D-020: the formats, timing, attempt limits and grading of D-020 still hold; what a result *means* changes.
@@ -2505,6 +2513,17 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **What:** `assessment` is added to the agent names of the message envelope and to the tool permissions table, with no tools. It runs outside the three compared systems.
 - **Why:** every agent needs a name in the envelope (D-007). The change only adds a name, and nothing that reads envelopes changes.
 - **Where:** `backend/app/agents/runtime/messages.py`, `permissions.py`.
+
+### D-041 · Removing the single-agent system (no slice)
+
+#### T-352 · How System B was removed: code deleted, data deleted by a migration, tests moved to System C
+- **What:**
+  - **Deleted:** `agents/single.py`, `services/single_agent_workflow.py`, `docs/design/prompts/single_agent.prompt.txt`, the workflow `find_internships_single`, the evaluation system `single` (`SingleRanking`, the "C minus B" overhead row), three test files, and the five interface labels.
+  - **Migration `2026_12_06-d914fefc746d`:** deletes the matches, runs, posting requirements and skills marked `single_agent`, then removes the value from the four CHECK lists.
+  - **Tests that used System B as their example now use System C:** quota stop and resume, failure recovery, permissions. The quota test counts 4 jobs instead of 2, because System C also builds the profile.
+- **Why:** D-041. Each removed test checked a System B feature. The tests of shared behaviour (quota, recovery, permissions) keep their meaning with the system that remains.
+- **Where:** see D-041; `backend/eval/run.py`, `ranking.py`, `summary.py`, `tables.py`, `recovery.py`.
+- **Watch out:** the past results in `backend/eval/results/` still contain System B runs; `eval.summary` ignores them now.
 
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 

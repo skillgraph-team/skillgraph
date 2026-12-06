@@ -39,12 +39,10 @@ AgentName = Literal[
     "opportunity",
     "matching",
     "development",
-    "single_agent",
     "assessment",
 ]
-"""Who can send or receive a message. `single_agent` is System B (one agent does it all).
-`assessment` drafts self-test questions for people to approve (M11.9); it isn't one of
-the three compared systems."""
+"""Who can send or receive a message. `assessment` drafts self-test questions for people
+to approve (M11.9)."""
 
 TaskStatus = Literal["pending", "running", "succeeded", "failed", "retrying"]
 

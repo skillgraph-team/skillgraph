@@ -60,7 +60,7 @@ For the full product, each of M11–M16 has its own demo in `docs/MILESTONES.md`
 2. For a curated internship, they get a match report: matched, missing and weakly supported skills, and an explanation that cites evidence.
 3. They get a gap analysis with at least one concrete recommendation per missing required skill.
 4. Steps 1–3 run through the orchestrated multi-agent workflow with bounded retries, budgets and a viewable run log.
-5. The same labeled inputs run through System A (rules), System B (single agent) and System C (multi-agent), and the evaluation table (extraction accuracy, evidence assessment quality, matching precision, completion rate, latency, cost, failure rate, coordination overhead) is filled in with ≥3 runs per system.
+5. The same labeled inputs run through System A (rules) and System C (multi-agent) (System B, a single agent, was removed: D-041), and the evaluation table (extraction accuracy, evidence assessment quality, matching precision, completion rate, latency, cost, failure rate, coordination overhead) is filled in with ≥3 runs per system.
 6. The app is deployed (free host) or runs as a reproducible local demo, and 5+ students have used it and given feedback.
 7. Steps 1–3 work with the interface in English, French and Arabic (right-to-left), and for an English CV and a French CV. The evaluation table is also broken down by language.
 

@@ -1,5 +1,7 @@
 # Evaluation: rules, one agent, several agents
 
+> **Since D-041 (2026-12-06), SkillGraph has no single-agent system.** This write-up is kept as the record of the evaluation as it was run; its System B numbers come from runs made before System B was removed. New runs cover the rules and the multi-agent system only.
+
 _M9.4. Written 2026-12-05 from the runs in `backend/eval/results/runs/` (M9.2) and the failure-recovery runs (M9.3). Every number below comes from `backend/eval/results/final.md` or `recovery.md`, unless it says otherwise._
 
 ## The question and the short answer

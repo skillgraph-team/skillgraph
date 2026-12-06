@@ -90,9 +90,9 @@ class SkillView(BaseModel):
     disputed: bool
     note: str | None
     produced_by: str
-    """Which system built it: `rules`, `single_agent` or `multi_agent`."""
+    """Which system built it: `rules` or `multi_agent`."""
     agent_run_id: uuid.UUID | None
-    """The agent run that built it (System B / C), for the link to its timeline."""
+    """The agent run that built it (the AI agents), for the link to its timeline."""
     evidence: list[EvidenceView]
 
 

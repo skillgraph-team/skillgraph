@@ -53,7 +53,7 @@ export interface Skill {
   disputed: boolean;
   note: string | null;
   /** Which system built it. */
-  produced_by: "rules" | "single_agent" | "multi_agent";
+  produced_by: "rules" | "multi_agent";
   /** The agent run that built it, for the link to its timeline; null for the rules. */
   agent_run_id: string | null;
   evidence: Evidence[];

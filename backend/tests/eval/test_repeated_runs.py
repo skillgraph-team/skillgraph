@@ -73,7 +73,7 @@ def test_summary_writes_final_tables_from_every_full_run(tmp_path: Path) -> None
     table = (tmp_path / "final.md").read_text(encoding="utf-8")
     for text in ("System A (rules)", "Precision@1", "Completion rate", "Coordination overhead"):
         assert text in table
-    assert "System B" in table  # a system with no runs is listed as not run yet
+    assert "System C" in table  # a system with no runs is listed as not run yet
 
 
 def test_summary_without_runs_says_so(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

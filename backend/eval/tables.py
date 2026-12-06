@@ -10,7 +10,6 @@ LANGUAGES = {"en": "English CVs", "fr": "French CVs"}
 NO_ARABIC = "Arabic CVs | no Arabic CVs or postings to score (D-030: Arabic is interface-only)"
 SYSTEM_NAMES = {
     "baseline": "System A (rules)",
-    "single": "System B (one agent)",
     "multi": "System C (multi-agent)",
     "agents": "System C's profile job only (Profile and Evidence Agents)",
 }
@@ -59,10 +58,7 @@ def _extraction(report: dict[str, Any]) -> list[str]:
     lines = ["", "## Skills found (the profile job)", ""]
     e = report["extraction"]
     if e is None:
-        return lines + [
-            "Not run: System B has no profile step of its own (D-037, D-038). In the app it "
-            "uses the profile System C's agents build, so its numbers here are System C's."
-        ]
+        return lines + ["Not run for this system."]
     lines += [SKILL_HEAD, _skill_row("**All**", e["total"])]
     lines += [_skill_row(LANGUAGES.get(k, k), s) for k, s in e["by_language"].items()]
     lines.append(f"| {NO_ARABIC} | | | | | |")
@@ -138,9 +134,6 @@ def _operations(ops: dict[str, Any]) -> list[str]:
         f"| {c['postings_matched']} | {_num(c['agent_steps_per_posting'])} | "
         f"{_num(c['llm_calls_per_posting'])} | {_num(c['tokens_per_posting'])} | "
         f"{_num(c['seconds_per_posting'])} |",
-        "",
-        "System B makes one agent step per posting by design (D-037), so System C's "
-        "overhead is its row minus System B's.",
     ]
     return lines
 

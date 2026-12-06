@@ -174,7 +174,7 @@ def judge_skill(
     judgements: list[LinkJudgement], evidence: list[EvidenceItem]
 ) -> tuple[list[LinkJudgement], list[Correction], SkillResult]:
     """Steps 3-4 for one skill: the safe judgements, their corrections, and the status,
-    confidence and reason the rules compute from them. Also used by System B (M8.5)."""
+    confidence and reason the rules compute from them."""
     judgements, corrections = check_judgements(judgements, evidence)
     links = [_link(j, e) for j, e in zip(judgements, evidence, strict=True)]
     computed = compute(links)

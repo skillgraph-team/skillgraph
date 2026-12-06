@@ -27,7 +27,7 @@ from typing import Any
 from eval.jobs import COMPLETED
 from eval.run import RESULTS_DIR
 
-SYSTEMS = {"single": "System B (one agent)", "multi": "System C (multi-agent)"}
+SYSTEMS = {"multi": "System C (multi-agent)"}
 COLUMNS = {
     "injected_share": "Calls failed",
     "completion_rate": "Completion rate",
@@ -157,7 +157,7 @@ def markdown(table: list[dict[str, Any]]) -> str:
         f"Profiles: {', '.join(profiles)}. Completion rate: jobs that ended with a result. "
         "Failure rate: agent steps that still failed after their retries; the rules then "
         "filled in, so a job can complete with failed steps. Skills F1 is System C's "
-        "profile job; System B has none (D-038).",
+        "profile job.",
     ]
     return "\n".join(lines) + "\n"
 

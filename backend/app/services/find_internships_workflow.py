@@ -418,8 +418,7 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
 
 def posting_candidates(session: Session, system: System = "multi_agent") -> list[PostingCandidate]:
     """Every posting with requirements, with `system`'s set if it has read the posting,
-    else the rules'. Postings no system has read are left out. System B passes `rules`:
-    it reads the postings itself and never uses System C's reading."""
+    else the rules'. Postings no system has read are left out."""
     out = []
     for row in session.scalars(select(Opportunity).order_by(Opportunity.title, Opportunity.id)):
         try:
