@@ -62,7 +62,7 @@ erDiagram
 | | **agent_messages** | one message in a run | `sequence` orders them; full `envelope` as JSON until D-007 is decided |
 | Assessments (M11.4) | assessments | one quiz (later: practical task) for one skill | `format` quiz / practical_task; at most one of each per skill; shared |
 | | assessment_questions | one multiple-choice question | `difficulty` easy / medium / hard; `prompt_*`, `options_*`, `explanation_*` in **both** en and fr (all required); `correct_option` = the answer key, never sent to the browser; `status` approved / pending / rejected (only approved ones are drawn), `origin` bank / agent, `reviewed_by` (M11.9) |
-| | **assessment_attempts** | one try by one user | `content_language` en / fr; `started_at`, `deadline_at` from the server clock; once finished: `finished_at`, `score` / `max_score`, `passed`, `incomplete` (time ran out) |
+| | **assessment_attempts** | one try by one user | `content_language` en / fr; `started_at`, `deadline_at` from the server clock; once finished: `finished_at`, `score` / `max_score`, `passed`, `incomplete` (time ran out); `details` (practical tasks, M11.6: the submitted repo and its last check) |
 | | **assessment_answers** | one drawn question of an attempt | `position` = screen order; `chosen_option` and `correct` filled when graded |
 
 ## Rules the database enforces

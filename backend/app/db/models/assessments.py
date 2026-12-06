@@ -15,6 +15,7 @@ Rules: docs/design/assessments.md. Who reads and writes these: app/services/asse
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     CheckConstraint,
@@ -126,6 +127,8 @@ class AssessmentAttempt(Base):
     max_score: Mapped[int]
     passed: Mapped[bool | None]
     incomplete: Mapped[bool] = mapped_column(server_default="false")
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    """Practical tasks (M11.6): the submitted `repo` and the `last_check` of it."""
 
 
 class AssessmentAnswer(Base):

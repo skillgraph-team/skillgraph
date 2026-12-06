@@ -23,7 +23,7 @@ services this flushes but never commits.
 import random
 import uuid
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -31,6 +31,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.assessments import rules
+from app.assessments.practical import task_for_skill
 from app.db.models import (
     Assessment,
     AssessmentAnswer,
@@ -98,6 +99,12 @@ class InvalidAnswersError(AssessmentError):
     code = "invalid_answers"
 
 
+class WrongFormatError(AssessmentError):
+    """Answers sent to a practical task, or a repo sent to a quiz."""
+
+    code = "wrong_assessment_format"
+
+
 class AssessmentExpiredError(AssessmentError):
     """Submitted after the deadline. The attempt has been stored as incomplete (`view`);
     the caller must still commit."""
@@ -146,6 +153,23 @@ class AttemptQuestion(BaseModel):
     explanation: str | None
 
 
+class TaskView(BaseModel):
+    """A practical task (M11.6), in the attempt's content language, with the last check of
+    the student's repo (`last_check`: state, reason, commit, run link; app/assessments/
+    submission_check.py)."""
+
+    title: str
+    statement: str
+    template_repo: str
+    template_url: str
+    student_files: list[str]
+    hours: int
+    test_count: int
+    repo: str | None
+    last_check: dict[str, Any] | None
+    checked_at: datetime | None
+
+
 class AttemptResult(BaseModel):
     score: int
     max_score: int
@@ -171,6 +195,9 @@ class AttemptView(BaseModel):
     time_limit_seconds: int
     pass_mark: int
     questions: list[AttemptQuestion]
+    """Quizzes only; empty for a practical task."""
+    task: TaskView | None = None
+    """Practical tasks only."""
     result: AttemptResult | None
 
 
@@ -183,10 +210,10 @@ def list_assessments(
     now = now or _now()
     if session.get(Skill, skill_id) is None:
         raise AssessmentNotFoundError(skill_id)
-    quizzes = session.scalars(
-        select(Assessment).where(Assessment.skill_id == skill_id, Assessment.format == "quiz")
+    found = session.scalars(
+        select(Assessment).where(Assessment.skill_id == skill_id).order_by(Assessment.format)
     ).all()
-    return [_summary(session, user, quiz, now) for quiz in quizzes]
+    return [_summary(session, user, assessment, now) for assessment in found]
 
 
 def start_attempt(
@@ -204,19 +231,26 @@ def start_attempt(
     attempts = _attempts(session, user.id, assessment, now)
     open_attempt = _open(attempts)
     if open_attempt is not None:
-        return _view(session, open_attempt, assessment, now), False
-    questions = _draw(session, assessment)
-    if questions is None:
-        raise AssessmentUnavailableError(assessment_id)
-    _check_limits(attempts, now)
+        return attempt_view(session, open_attempt, assessment, now), False
+    if assessment.format == "quiz":
+        questions = _draw(session, assessment)
+        if questions is None:
+            raise AssessmentUnavailableError(assessment_id)
+        deadline, max_score = now + rules.QUIZ_TIME_LIMIT, len(questions)
+    else:
+        task = task_for_skill(assessment.skill_id)
+        if task is None:
+            raise AssessmentUnavailableError(assessment_id)
+        questions, deadline, max_score = [], now + rules.TASK_WINDOW, task.test_count
+    _check_limits(attempts, now, assessment.format)
 
     attempt = AssessmentAttempt(
         user_id=user.id,
         assessment_id=assessment.id,
         content_language=language,
         started_at=now,
-        deadline_at=now + rules.QUIZ_TIME_LIMIT,
-        max_score=len(questions),
+        deadline_at=deadline,
+        max_score=max_score,
     )
     try:
         with session.begin_nested():
@@ -234,19 +268,19 @@ def start_attempt(
         open_attempt = _open(_attempts(session, user.id, assessment, now))
         if open_attempt is None:
             raise
-        return _view(session, open_attempt, assessment, now), False
-    return _view(session, attempt, assessment, now), True
+        return attempt_view(session, open_attempt, assessment, now), False
+    return attempt_view(session, attempt, assessment, now), True
 
 
 def get_attempt(
     session: Session, user: User, attempt_id: uuid.UUID, now: datetime | None = None
 ) -> AttemptView:
     now = now or _now()
-    attempt, assessment = _own_attempt(session, user, attempt_id)
-    if _close_if_expired(attempt, now):
+    attempt, assessment = own_attempt(session, user, attempt_id)
+    if close_if_expired(attempt, now):
         session.flush()
         record_self_test(session, user.id, assessment)
-    return _view(session, attempt, assessment, now)
+    return attempt_view(session, attempt, assessment, now)
 
 
 def submit_attempt(
@@ -258,7 +292,9 @@ def submit_attempt(
 ) -> AttemptView:
     """Grade the attempt. Questions missing from `choices` count as unanswered (wrong)."""
     now = now or _now()
-    attempt, assessment = _own_attempt(session, user, attempt_id)
+    attempt, assessment = own_attempt(session, user, attempt_id)
+    if assessment.format != "quiz":
+        raise WrongFormatError(attempt_id)  # practical tasks are checked, not answered
     if attempt.finished_at is not None:
         raise AttemptFinishedError(attempt_id)
     rows = _answer_rows(session, attempt)
@@ -281,7 +317,7 @@ def submit_attempt(
     session.flush()
     record_self_test(session, user.id, assessment)
 
-    view = _view(session, attempt, assessment, now)
+    view = attempt_view(session, attempt, assessment, now)
     if late:
         raise AssessmentExpiredError(view)
     return view
@@ -341,7 +377,7 @@ def _attempts(
             .order_by(AssessmentAttempt.started_at)
         )
     )
-    closed = [attempt for attempt in attempts if _close_if_expired(attempt, now)]
+    closed = [attempt for attempt in attempts if close_if_expired(attempt, now)]
     session.flush()
     if closed:
         record_self_test(session, user_id, assessment)
@@ -352,27 +388,29 @@ def _open(attempts: list[AssessmentAttempt]) -> AssessmentAttempt | None:
     return next((a for a in attempts if a.finished_at is None), None)
 
 
-def _close_if_expired(attempt: AssessmentAttempt, now: datetime) -> bool:
-    """An open attempt past its deadline ends incomplete, at the deadline, with no answers
-    counted (none were submitted). True if it was closed just now."""
+def close_if_expired(attempt: AssessmentAttempt, now: datetime) -> bool:
+    """An open attempt past its deadline ends at the deadline, not passed. It's incomplete
+    unless a practical task's repo was checked at least once (then it's simply not passed,
+    M11.6). True if it was closed just now."""
     if attempt.finished_at is None and now > attempt.deadline_at + rules.SUBMIT_GRACE:
         attempt.finished_at = attempt.deadline_at
         attempt.score = 0
         attempt.passed = False
-        attempt.incomplete = True
+        attempt.incomplete = not (attempt.details or {}).get("last_check")
         return True
     return False
 
 
 def _next_attempt_at(
-    attempts: list[AssessmentAttempt], now: datetime
+    attempts: list[AssessmentAttempt], now: datetime, allowed: int
 ) -> tuple[datetime | None, bool]:
-    """When the next attempt may start (empty = now), and whether the 30-day limit is why."""
+    """When the next attempt may start (empty = now), and whether the 30-day limit is why.
+    `allowed`: attempts in the window (3 for a quiz, 2 for a practical task)."""
     in_window = [a for a in attempts if a.started_at > now - rules.ATTEMPT_WINDOW]
     limit_until: datetime | None = None
-    if len(in_window) >= rules.QUIZ_ATTEMPTS_PER_WINDOW:
+    if len(in_window) >= allowed:
         # The attempt that has to leave the window before there's room for one more.
-        leaving = in_window[len(in_window) - rules.QUIZ_ATTEMPTS_PER_WINDOW]
+        leaving = in_window[len(in_window) - allowed]
         limit_until = leaving.started_at + rules.ATTEMPT_WINDOW
     wait_until: datetime | None = None
     finished = [a for a in attempts if a.finished_at is not None]
@@ -385,8 +423,8 @@ def _next_attempt_at(
     return (max(candidates) if candidates else None), limit_until is not None
 
 
-def _check_limits(attempts: list[AssessmentAttempt], now: datetime) -> None:
-    next_at, limit_reached = _next_attempt_at(attempts, now)
+def _check_limits(attempts: list[AssessmentAttempt], now: datetime, format: str) -> None:
+    next_at, limit_reached = _next_attempt_at(attempts, now, rules.attempts_allowed(format))
     if next_at is None:
         return
     if limit_reached:
@@ -429,17 +467,26 @@ def _summary(
 ) -> AssessmentSummary:
     attempts = _attempts(session, user.id, assessment, now)
     open_attempt = _open(attempts)
-    next_at, _ = _next_attempt_at(attempts, now)
+    allowed = rules.attempts_allowed(assessment.format)
+    next_at, _ = _next_attempt_at(attempts, now, allowed)
     passes = [a.finished_at for a in attempts if a.passed and a.finished_at is not None]
+    if assessment.format == "quiz":
+        available = _can_draw(_bank(session, assessment))
+        count, limit, mark = rules.QUIZ_QUESTION_COUNT, rules.QUIZ_TIME_LIMIT, rules.QUIZ_PASS_MARK
+    else:  # practical task: every test must pass, within 7 days
+        task = task_for_skill(assessment.skill_id)
+        available = task is not None
+        count = mark = task.test_count if task else 0
+        limit = rules.TASK_WINDOW
     return AssessmentSummary(
         id=assessment.id,
         skill_id=assessment.skill_id,
-        format="quiz",
-        available=_can_draw(_bank(session, assessment)),
-        question_count=rules.QUIZ_QUESTION_COUNT,
-        time_limit_seconds=int(rules.QUIZ_TIME_LIMIT.total_seconds()),
-        pass_mark=rules.QUIZ_PASS_MARK,
-        attempts_allowed=rules.QUIZ_ATTEMPTS_PER_WINDOW,
+        format=assessment.format,
+        available=available,
+        question_count=count,
+        time_limit_seconds=int(limit.total_seconds()),
+        pass_mark=mark,
+        attempts_allowed=allowed,
         attempts_used=sum(1 for a in attempts if a.started_at > now - rules.ATTEMPT_WINDOW),
         next_attempt_at=None if open_attempt is not None else next_at,
         open_attempt_id=open_attempt.id if open_attempt is not None else None,
@@ -447,7 +494,7 @@ def _summary(
     )
 
 
-def _own_attempt(
+def own_attempt(
     session: Session, user: User, attempt_id: uuid.UUID
 ) -> tuple[AssessmentAttempt, Assessment]:
     attempt = session.get(AssessmentAttempt, attempt_id)
@@ -470,7 +517,7 @@ def _answer_rows(
     return [(answer, question) for answer, question in rows]
 
 
-def _view(
+def attempt_view(
     session: Session, attempt: AssessmentAttempt, assessment: Assessment, now: datetime
 ) -> AttemptView:
     finished = attempt.finished_at is not None
@@ -493,7 +540,7 @@ def _view(
     result = None
     if attempt.finished_at is not None:
         attempts = _attempts(session, attempt.user_id, assessment, now)
-        next_at, _ = _next_attempt_at(attempts, now)
+        next_at, _ = _next_attempt_at(attempts, now, rules.attempts_allowed(assessment.format))
         result = AttemptResult(
             score=attempt.score or 0,
             max_score=attempt.max_score,
@@ -513,7 +560,29 @@ def _view(
         deadline_at=attempt.deadline_at,
         server_now=now,
         time_limit_seconds=int((attempt.deadline_at - attempt.started_at).total_seconds()),
-        pass_mark=rules.QUIZ_PASS_MARK,
+        pass_mark=rules.QUIZ_PASS_MARK if assessment.format == "quiz" else attempt.max_score,
         questions=questions,
+        task=_task_view(assessment, attempt),
         result=result,
+    )
+
+
+def _task_view(assessment: Assessment, attempt: AssessmentAttempt) -> TaskView | None:
+    task = task_for_skill(assessment.skill_id) if assessment.format == "practical_task" else None
+    if task is None:
+        return None
+    text = task.text(attempt.content_language)
+    details = attempt.details or {}
+    checked = details.get("checked_at")
+    return TaskView(
+        title=text.title,
+        statement=text.statement,
+        template_repo=task.template_repo,
+        template_url=f"https://github.com/{task.template_repo}",
+        student_files=task.student_files,
+        hours=task.hours,
+        test_count=task.test_count,
+        repo=details.get("repo"),
+        last_check=details.get("last_check"),
+        checked_at=datetime.fromisoformat(checked) if checked else None,
     )

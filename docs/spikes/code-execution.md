@@ -63,6 +63,8 @@ The third row is the important one. **GitHub's green tick alone means nothing**:
 | Make the repo private | The reader can't see it, so it can't pass. Tasks require a public repo | — |
 
 ## For M11.6
+
+> **Done in M11.6 (2026-12-06):** the checker is `backend/app/assessments/submission_check.py`, the tasks are in `backend/app/assessments/tasks/`. Line endings: template hashes are computed locally with LF and CRLF both accepted (T-353). Imports: checked with Python's parser (T-355). Clock: the run's start time from GitHub (T-355).
 - Keep `read_result.py`'s rules: owner, file hashes, our workflow, exact commit.
 - One template repo per task under `skillgraph-team`, marked as a template.
 - Add the import check and the run-time check above; decide about line endings.

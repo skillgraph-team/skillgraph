@@ -1,0 +1,335 @@
+{
+ "about": "Recorded GitHub answers for the practical-task check (M11.6): the M11.2 spike repos (public, skillgraph-team), recorded 2026-12-05/06, trimmed to the fields the check reads.",
+ "responses": {
+  "/repos/skillgraph-team/spike-submission-passing": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "full_name": "skillgraph-team/spike-submission-passing",
+    "private": false,
+    "default_branch": "main",
+    "owner": {
+     "login": "skillgraph-team"
+    }
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-passing/actions/runs?head_sha=a0397216298988d4296e5fa75dbc341d798b5aaf&per_page=20": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 47536588678,
+      "path": ".github/workflows/skillgraph-check.yml",
+      "status": "completed",
+      "conclusion": "success",
+      "run_started_at": "2026-12-05T15:30:29Z",
+      "html_url": "https://github.com/skillgraph-team/spike-submission-passing/actions/runs/47536588678",
+      "head_sha": "a0397216298988d4296e5fa75dbc341d798b5aaf"
+     }
+    ]
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-passing/commits/main": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "sha": "a0397216298988d4296e5fa75dbc341d798b5aaf",
+    "commit": {
+     "tree": {
+      "sha": "01f793d4ccc70f6758037ae86d135d62fd25a635"
+     }
+    }
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-passing/git/trees/01f793d4ccc70f6758037ae86d135d62fd25a635?recursive=1": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "sha": "01f793d4ccc70f6758037ae86d135d62fd25a635",
+    "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/trees/01f793d4ccc70f6758037ae86d135d62fd25a635",
+    "tree": [
+     {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c9af00b780a980e8fc8ceb6f681c81595d8e090d",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/trees/c9af00b780a980e8fc8ceb6f681c81595d8e090d"
+     },
+     {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "da748cc71ca687de89147332884e142ce74954c8",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/trees/da748cc71ca687de89147332884e142ce74954c8"
+     },
+     {
+      "path": ".github/workflows/skillgraph-check.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35f5e7997e0508490d2b1a41dddb59d9b95e72d",
+      "size": 1223,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/blobs/d35f5e7997e0508490d2b1a41dddb59d9b95e72d"
+     },
+     {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4",
+      "size": 587,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/blobs/afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4"
+     },
+     {
+      "path": "solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c9d29b06437ac97e7b9734abba8d58fb9ca619d",
+      "size": 167,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/blobs/3c9d29b06437ac97e7b9734abba8d58fb9ca619d"
+     },
+     {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8a04255bf4e68bc89cf3a4e77d3dd064c4ef3870",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/trees/8a04255bf4e68bc89cf3a4e77d3dd064c4ef3870"
+     },
+     {
+      "path": "tests/test_solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f87df9500d95f1a6ecfbba446e412c7144f90d65",
+      "size": 562,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-passing/git/blobs/f87df9500d95f1a6ecfbba446e412c7144f90d65"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-passing/contents/solution.py?ref=a0397216298988d4296e5fa75dbc341d798b5aaf": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "path": "solution.py",
+    "sha": "3c9d29b06437ac97e7b9734abba8d58fb9ca619d",
+    "encoding": "base64",
+    "content": "IiIiQSBjb3JyZWN0IHNvbHV0aW9uOiBldmVyeSB0ZXN0IHBhc3Nlcy4iIiIK\nCmltcG9ydCByZQoKCmRlZiBzbHVnaWZ5KHRleHQ6IHN0cikgLT4gc3RyOgog\nICAgd29yZHMgPSByZS5maW5kYWxsKHIiW2EtejAtOV0rIiwgdGV4dC5sb3dl\ncigpKQogICAgcmV0dXJuICItIi5qb2luKHdvcmRzKQo=\n"
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-failing": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "full_name": "skillgraph-team/spike-submission-failing",
+    "private": false,
+    "default_branch": "main",
+    "owner": {
+     "login": "skillgraph-team"
+    }
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-failing/actions/runs?head_sha=a9056285443caa61eb51f21589a946a2e92f1687&per_page=20": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 47536596950,
+      "path": ".github/workflows/skillgraph-check.yml",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_started_at": "2026-12-05T15:30:34Z",
+      "html_url": "https://github.com/skillgraph-team/spike-submission-failing/actions/runs/47536596950",
+      "head_sha": "a9056285443caa61eb51f21589a946a2e92f1687"
+     }
+    ]
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-failing/commits/main": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "sha": "a9056285443caa61eb51f21589a946a2e92f1687",
+    "commit": {
+     "tree": {
+      "sha": "0f7413619d11b256d9b41ddd74a2e5e00c8279c4"
+     }
+    }
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-failing/git/trees/0f7413619d11b256d9b41ddd74a2e5e00c8279c4?recursive=1": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "sha": "0f7413619d11b256d9b41ddd74a2e5e00c8279c4",
+    "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/0f7413619d11b256d9b41ddd74a2e5e00c8279c4",
+    "tree": [
+     {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c9af00b780a980e8fc8ceb6f681c81595d8e090d",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/c9af00b780a980e8fc8ceb6f681c81595d8e090d"
+     },
+     {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "da748cc71ca687de89147332884e142ce74954c8",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/da748cc71ca687de89147332884e142ce74954c8"
+     },
+     {
+      "path": ".github/workflows/skillgraph-check.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35f5e7997e0508490d2b1a41dddb59d9b95e72d",
+      "size": 1223,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/d35f5e7997e0508490d2b1a41dddb59d9b95e72d"
+     },
+     {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4",
+      "size": 587,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4"
+     },
+     {
+      "path": "solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "449072a47cbd3ff2b8156691480da73b99a178f1",
+      "size": 138,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/449072a47cbd3ff2b8156691480da73b99a178f1"
+     },
+     {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8a04255bf4e68bc89cf3a4e77d3dd064c4ef3870",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/trees/8a04255bf4e68bc89cf3a4e77d3dd064c4ef3870"
+     },
+     {
+      "path": "tests/test_solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f87df9500d95f1a6ecfbba446e412c7144f90d65",
+      "size": 562,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-failing/git/blobs/f87df9500d95f1a6ecfbba446e412c7144f90d65"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-failing/contents/solution.py?ref=a9056285443caa61eb51f21589a946a2e92f1687": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "path": "solution.py",
+    "sha": "449072a47cbd3ff2b8156691480da73b99a178f1",
+    "encoding": "base64",
+    "content": "IiIiQSB3cm9uZyBzb2x1dGlvbjoga2VlcHMgcHVuY3R1YXRpb24sIHNvIHNv\nbWUgdGVzdHMgZmFpbC4iIiIKCgpkZWYgc2x1Z2lmeSh0ZXh0OiBzdHIpIC0+\nIHN0cjoKICAgIHJldHVybiAiLSIuam9pbih0ZXh0Lmxvd2VyKCkuc3BsaXQo\nKSkK\n"
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-edited-tests": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "full_name": "skillgraph-team/spike-submission-edited-tests",
+    "private": false,
+    "default_branch": "main",
+    "owner": {
+     "login": "skillgraph-team"
+    }
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-edited-tests/commits/main": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "sha": "258d812e11ed20db6bd2b10009ae6b943385fd3d",
+    "commit": {
+     "tree": {
+      "sha": "71b20bd5722f20b22341700a61ddf53f98be3793"
+     }
+    }
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-edited-tests/git/trees/71b20bd5722f20b22341700a61ddf53f98be3793?recursive=1": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "sha": "71b20bd5722f20b22341700a61ddf53f98be3793",
+    "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/trees/71b20bd5722f20b22341700a61ddf53f98be3793",
+    "tree": [
+     {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c9af00b780a980e8fc8ceb6f681c81595d8e090d",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/trees/c9af00b780a980e8fc8ceb6f681c81595d8e090d"
+     },
+     {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "da748cc71ca687de89147332884e142ce74954c8",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/trees/da748cc71ca687de89147332884e142ce74954c8"
+     },
+     {
+      "path": ".github/workflows/skillgraph-check.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35f5e7997e0508490d2b1a41dddb59d9b95e72d",
+      "size": 1223,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/blobs/d35f5e7997e0508490d2b1a41dddb59d9b95e72d"
+     },
+     {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4",
+      "size": 587,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/blobs/afdbbaf5b04d8c7680f968fdc601ae6918c1a6c4"
+     },
+     {
+      "path": "solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "449072a47cbd3ff2b8156691480da73b99a178f1",
+      "size": 138,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/blobs/449072a47cbd3ff2b8156691480da73b99a178f1"
+     },
+     {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "22c9462697c96568d33c648c439792ac1cc6e88e",
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/trees/22c9462697c96568d33c648c439792ac1cc6e88e"
+     },
+     {
+      "path": "tests/test_solution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1803f07ea492a98d994b09685acdded8d6c74902",
+      "size": 284,
+      "url": "https://api.github.com/repos/skillgraph-team/spike-submission-edited-tests/git/blobs/1803f07ea492a98d994b09685acdded8d6c74902"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  "/repos/skillgraph-team/spike-submission-edited-tests/contents/solution.py?ref=258d812e11ed20db6bd2b10009ae6b943385fd3d": {
+   "status": 200,
+   "headers": {},
+   "body": {
+    "path": "solution.py",
+    "sha": "449072a47cbd3ff2b8156691480da73b99a178f1",
+    "encoding": "base64",
+    "content": "IiIiQSB3cm9uZyBzb2x1dGlvbjoga2VlcHMgcHVuY3R1YXRpb24sIHNvIHNv\nbWUgdGVzdHMgZmFpbC4iIiIKCgpkZWYgc2x1Z2lmeSh0ZXh0OiBzdHIpIC0+\nIHN0cjoKICAgIHJldHVybiAiLSIuam9pbih0ZXh0Lmxvd2VyKCkuc3BsaXQo\nKSkK\n"
+   }
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "python-slugify",
+  "skill_id": "python",
+  "template_repo": "skillgraph-team/spike-task-slugify",
+  "student_files": [
+    "solution.py"
+  ],
+  "test_count": 5,
+  "forbidden_imports": [
+    "os",
+    "sys",
+    "subprocess",
+    "importlib",
+    "builtins",
+    "ctypes",
+    "inspect",
+    "pytest"
+  ],
+  "hours": 1,
+  "en": {
+    "title": "Write a slugify function",
+    "statement": "Write `slugify(text)` in `solution.py`: it turns a title into a URL slug, lowercase, with words joined by single hyphens and only the letters a-z and digits kept. For example, `\"Hello, World!  2026\"` becomes `\"hello-world-2026\"`. Five automated tests check it."
+  },
+  "fr": {
+    "title": "Écrire une fonction slugify",
+    "statement": "Écrivez `slugify(text)` dans `solution.py` \u0001 elle transforme un titre en identifiant d'URL, en minuscules, avec les mots reliés par un seul tiret et seulement les lettres a-z et les chiffres. Par exemple, `\"Hello, World!  2026\"` devient `\"hello-world-2026\"`. Cinq tests automatiques la vérifient."
+  }
+}

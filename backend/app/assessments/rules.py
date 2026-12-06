@@ -26,3 +26,14 @@ SUBMIT_GRACE = timedelta(seconds=5)
 """A submission arriving this soon after the deadline still counts as in time: it covers
 the network delay between the student pressing "submit" and the server receiving it
 (T-328). The browser's timer reaches zero at the real deadline."""
+
+
+# --- practical tasks (M11.6, assessments.md §2-3) --------------------------------------
+
+TASK_WINDOW = timedelta(days=7)
+"""From starting a task to the last check that counts; resubmitting within it is free."""
+TASK_ATTEMPTS_PER_WINDOW = 2
+
+
+def attempts_allowed(format: str) -> int:
+    return TASK_ATTEMPTS_PER_WINDOW if format == "practical_task" else QUIZ_ATTEMPTS_PER_WINDOW

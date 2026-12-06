@@ -2525,6 +2525,36 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Where:** see D-041; `backend/eval/run.py`, `ranking.py`, `summary.py`, `tables.py`, `recovery.py`.
 - **Watch out:** the past results in `backend/eval/results/` still contain System B runs; `eval.summary` ignores them now.
 
+### M11.6 · Practical tasks
+
+#### T-353 · Template files are hashed from our own copy, with LF and CRLF both accepted
+- **What:** each task folder holds `template/`, exactly what the template repo holds. `template_hashes` computes each file's git blob hash twice, with LF and with CRLF line endings. A student's file matches if its hash is either one. The checker never asks GitHub for the template.
+- **Why:** it solves the line-ending problem the M11.2 spike found (a Windows student's git can turn LF into CRLF) at no API cost, and saves the 3 requests that reading the template repo took. The recorded spike repos prove the local hashes equal GitHub's.
+- **Where:** `backend/app/assessments/practical.py`, `backend/app/assessments/tasks/<id>/`.
+- **Watch out:** a template repo must hold exactly the files in `template/`. Change both together. Ruff and mypy skip the task folders (`pyproject.toml`), so formatting can't silently change the bytes.
+
+#### T-354 · Three tasks, one per skill, each proven solvable by a reference solution
+- **What:** `python-slugify` (the spike's task, its template repo `skillgraph-team/spike-task-slugify`), `sql-top-customers` (one query, tested on SQLite by Python's `sqlite3`) and `rest-api-todo` (four FastAPI endpoints, tested with its test client). Each has 5 tests. A data test runs each task's tests with its `reference/` solution (all pass) and with the starting files (some fail).
+- **Why:** the slice asks for Python, SQL and a REST API. SQLite and FastAPI's test client need no service in the workflow. One task per skill keeps the existing "one assessment per skill and format" rule.
+- **Where:** `backend/app/assessments/tasks/`, `backend/tests/assessments/test_practical_data.py`.
+- **Watch out:** the SQL and REST template repos (`skillgraph-team/task-sql-top-customers`, `task-rest-api-todo`) don't exist on GitHub yet. Students can't copy those two tasks until they're created from `template/`.
+
+#### T-355 · The check's order, and what each failure means
+- **What:** in order:
+  1. **Repo:** it must exist and belong to the profile's GitHub account. Otherwise `repo_not_found` or `wrong_owner`.
+  2. **Latest commit:** its tree may not be truncated (`tree_too_large`).
+  3. **Files:** every non-student file matches the template (`files_changed`, with the files).
+  4. **Python student files:** no import of the task's `forbidden_imports` and no call to `__import__`/`exec`/`eval` (`forbidden_code`, checked with Python's parser; code that doesn't parse is left to the tests).
+  5. **Our workflow's run for that exact commit:** none yet is `waiting`; still running is `checking`; started after the deadline (GitHub's clock) is `submitted_late`; `success` is `passed`; anything else is `tests_failed`.
+- **Why:** these are the M11.2 spike's rules, plus its two hand-offs (imports, the clock). Failures are results, not errors, so the student sees why and can try again.
+- **Where:** `backend/app/assessments/submission_check.py`.
+- **Watch out:** code in the same process as the tests could still tamper with them in ways the import check misses. The spike document lists this limit, and D-040 makes the result practice-level anyway.
+
+#### T-356 · A practical attempt stays open until it passes or its 7 days end; checks are free within them
+- **What:** `POST /assessments/attempts/{id}/check` with `{"repo"}` reads the repo and stores the repo, the last check and its time on the attempt (`details`, new column). A pass finishes the attempt and becomes `self_test` evidence ("Practical task 5/5", claim level, D-040). Anything else leaves it open. When the 7 days end, it's incomplete if never checked, else not passed. Limits: 2 attempts in 30 days; 24 hours of waiting after a window that didn't pass.
+- **Why:** assessments.md §2-3 (resubmit freely within 7 days; the best result counts). The check reads GitHub with no cached answer (`cache_seconds=0`), because a run's status changes by the minute; unchanged answers still come back as free 304s.
+- **Where:** `backend/app/services/practical_tasks.py`, `services/assessments.py`, `api/assessments.py`, migration `2026_12_06-95774e684ff7`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

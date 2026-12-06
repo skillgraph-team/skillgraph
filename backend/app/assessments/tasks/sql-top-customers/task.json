@@ -1,0 +1,19 @@
+{
+  "id": "sql-top-customers",
+  "skill_id": "sql",
+  "template_repo": "skillgraph-team/task-sql-top-customers",
+  "student_files": [
+    "solution.sql"
+  ],
+  "test_count": 5,
+  "forbidden_imports": [],
+  "hours": 1,
+  "en": {
+    "title": "Find the top customers",
+    "statement": "Write one SQL query in `solution.sql`. Tables: `customers(id, name)` and `orders(id, customer_id, amount)`. Return the 3 customers who spent the most, as `(name, total)`, biggest total first; equal totals sorted by name; customers without orders left out. Five automated tests run it on SQLite."
+  },
+  "fr": {
+    "title": "Trouver les meilleurs clients",
+    "statement": "Écrivez une requête SQL dans `solution.sql`. Tables : `customers(id, name)` et `orders(id, customer_id, amount)`. Renvoyez les 3 clients qui ont le plus dépensé, sous la forme `(name, total)`, le plus gros total d'abord ; à total égal, par nom ; les clients sans commande sont exclus. Cinq tests automatiques l'exécutent sur SQLite."
+  }
+}

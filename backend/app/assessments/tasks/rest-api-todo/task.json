@@ -1,0 +1,28 @@
+{
+  "id": "rest-api-todo",
+  "skill_id": "rest-api",
+  "template_repo": "skillgraph-team/task-rest-api-todo",
+  "student_files": [
+    "app.py"
+  ],
+  "test_count": 5,
+  "forbidden_imports": [
+    "os",
+    "sys",
+    "subprocess",
+    "importlib",
+    "builtins",
+    "ctypes",
+    "inspect",
+    "pytest"
+  ],
+  "hours": 2,
+  "en": {
+    "title": "Build a small to-do REST API",
+    "statement": "In `app.py`, add four endpoints to the FastAPI app, keeping the to-dos in memory: create one (`POST /todos`, answers 201), list them (`GET /todos`), read one (`GET /todos/{id}`, 404 if it doesn't exist) and mark one done (`PATCH /todos/{id}`). README.md gives the exact shapes. Five automated tests call the API."
+  },
+  "fr": {
+    "title": "Créer une petite API REST de tâches",
+    "statement": "Dans `app.py`, ajoutez quatre points d'accès à l'application FastAPI, en gardant les tâches en mémoire : en créer une (`POST /todos`, répond 201), les lister (`GET /todos`), en lire une (`GET /todos/{id}`, 404 si elle n'existe pas) et en marquer une comme faite (`PATCH /todos/{id}`). README.md donne les formats exacts. Cinq tests automatiques appellent l'API."
+  }
+}
