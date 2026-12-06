@@ -296,7 +296,9 @@ def recommendable_self_tests(session: Session, user: User) -> dict[str, uuid.UUI
             AssessmentQuestion.assessment_id,
             AssessmentQuestion.difficulty,
             func.count(),
-        ).group_by(AssessmentQuestion.assessment_id, AssessmentQuestion.difficulty)
+        )
+        .where(AssessmentQuestion.status == "approved")
+        .group_by(AssessmentQuestion.assessment_id, AssessmentQuestion.difficulty)
     ).all()
     per_level: dict[uuid.UUID, dict[str, int]] = {}
     for assessment_id, difficulty, n in counts:
@@ -394,7 +396,10 @@ def _check_limits(attempts: list[AssessmentAttempt], now: datetime) -> None:
 
 def _bank(session: Session, assessment: Assessment) -> dict[str, list[AssessmentQuestion]]:
     questions = session.scalars(
-        select(AssessmentQuestion).where(AssessmentQuestion.assessment_id == assessment.id)
+        select(AssessmentQuestion).where(
+            AssessmentQuestion.assessment_id == assessment.id,
+            AssessmentQuestion.status == "approved",  # never a pending draft (M11.9)
+        )
     ).all()
     bank: dict[str, list[AssessmentQuestion]] = {level: [] for level in rules.QUIZ_DRAW}
     for question in questions:

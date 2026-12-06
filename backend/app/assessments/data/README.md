@@ -50,6 +50,10 @@ One JSON file per skill, named after the skill's id in `app/skills/data/skills.c
 - Spread the right answer over the positions (a test checks no position holds 40 % or more).
 - Test understanding, not trivia: a version number or an obscure flag isn't a skill.
 
+## Questions drafted by the Assessment Agent
+
+New questions can also be drafted by the Assessment Agent (M11.9): `uv run python -m app.assessments.review draft ...`. They're saved in the database as `pending` and are never used until a reviewer approves them with the same command. They follow the same content rules as these files.
+
 ## Review status
 
 The first 180 questions (20 skills × 9) were written by Claude on 2026-12-05 and checked

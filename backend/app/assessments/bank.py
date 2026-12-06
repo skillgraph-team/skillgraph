@@ -149,16 +149,36 @@ def _check_question(skill_id: str, question: BankQuestion) -> list[str]:
     problems: list[str] = []
     if not _QUESTION_ID.match(question.id) or not question.id.startswith(f"{skill_id}-"):
         problems.append(f"id should look like '{skill_id}-001'")
-    for language, version in (("en", question.en), ("fr", question.fr)):
+    return problems + content_problems(question.en, question.fr, question.answer)
+
+
+MULTI_ANSWER = re.compile(
+    r"\b(all|none|both) of (the )?(above|these|them)\b|\b(tout|toutes|aucune|aucun) "
+    r"(de |des )?(ce qui précède|ces réponses|les réponses ci-dessus)\b",
+    re.IGNORECASE,
+)
+"""Options like "All of the above" make more than one option right (or none)."""
+
+
+def content_problems(en: Version, fr: Version, answer: int) -> list[str]:
+    """The rules a question's content follows, whoever wrote it (bank files and Assessment
+    Agent drafts, M11.9): both languages, 2-6 distinct options in the same number, exactly
+    one right option (a valid `answer`, no "all of the above"), a translated explanation."""
+    problems: list[str] = []
+    for language, version in (("en", en), ("fr", fr)):
         if not 2 <= len(version.options) <= 6:
             problems.append(f"{language}: {len(version.options)} options, 2 to 6 allowed")
         if len({_normalized(option) for option in version.options}) != len(version.options):
             problems.append(f"{language}: two options are the same")
-    if len(question.en.options) != len(question.fr.options):
+        if any(MULTI_ANSWER.search(option) for option in version.options):
+            problems.append(
+                f"{language}: an option like 'all of the above' (one right answer only)"
+            )
+    if len(en.options) != len(fr.options):
         problems.append("en and fr have a different number of options")
-    if not 0 <= question.answer < len(question.en.options):
-        problems.append(f"answer {question.answer} isn't one of the options (0-based)")
-    if _normalized(question.en.explanation) == _normalized(question.fr.explanation):
+    if not 0 <= answer < len(en.options):
+        problems.append(f"answer {answer} isn't one of the options (0-based)")
+    if _normalized(en.explanation) == _normalized(fr.explanation):
         problems.append("the French explanation isn't translated")
     return problems
 
@@ -199,7 +219,10 @@ def load_bank(session: Session, banks: list[BankFile] | None = None) -> tuple[in
     existing = {
         q.id: q
         for q in session.scalars(
-            select(AssessmentQuestion).where(AssessmentQuestion.assessment_id.in_(quiz_ids))
+            select(AssessmentQuestion).where(
+                AssessmentQuestion.assessment_id.in_(quiz_ids),
+                AssessmentQuestion.origin == "bank",  # agent drafts aren't the files' (M11.9)
+            )
         )
     }
     removed = sorted(set(existing) - set(wanted))

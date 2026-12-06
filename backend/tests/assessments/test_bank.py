@@ -207,3 +207,15 @@ def test_a_removed_question_is_deleted_unless_an_attempt_drew_it(
     f.make_answer(db_session, f.make_attempt(db_session, f.make_user(db_session), quiz), drawn)
     with pytest.raises(QuestionInUseError):
         load_bank(db_session, read_bank(write(tmp_path, questions[:7])))
+
+
+def test_an_all_of_the_above_option_is_found(tmp_path: Path) -> None:
+    """M11.9: one right option only, for bank files and agent drafts alike."""
+    questions = good_questions()
+    questions[0]["en"]["options"] = ["one", "two", "All of the above"]
+    questions[0]["fr"]["options"] = ["un", "deux", "Toutes les réponses ci-dessus"]
+
+    problems = problems_with(tmp_path, questions)
+
+    assert len(problems) == 2  # the English and the French option
+    assert all("all of the above" in p for p in problems)

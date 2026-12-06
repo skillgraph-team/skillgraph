@@ -63,6 +63,12 @@ AssessmentFormat = Literal["quiz", "practical_task"]
 """The two kinds of assessment (D-020, docs/design/assessments.md §1)."""
 
 QuestionDifficulty = Literal["easy", "medium", "hard"]
+QuestionStatus = Literal["approved", "pending", "rejected"]
+"""Only `approved` questions are ever drawn (M11.9). Bank files are approved by review in
+git; Assessment Agent drafts start `pending` until a person approves them."""
+QuestionOrigin = Literal["bank", "agent"]
+"""`bank`: from app/assessments/data/ (the loader manages these); `agent`: drafted by the
+Assessment Agent and reviewed in the app (M11.9)."""
 ContentLanguage = Literal["en", "fr"]
 """Assessment content exists in English and French only (D-020)."""
 

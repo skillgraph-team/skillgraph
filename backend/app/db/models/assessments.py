@@ -3,6 +3,8 @@
 - `assessments`: one quiz (or, from M11.6, practical task) for one skill. Shared data.
 - `assessment_questions`: one multiple-choice question of a quiz, in English **and**
   French (both required). `correct_option` is the answer key: it never leaves the server.
+  `status`: only `approved` ones are drawn; Assessment Agent drafts (`origin: agent`)
+  start `pending` until a person approves them (M11.9).
 - `assessment_attempts`: one try by one user. Personal: deleted with the user. The
   server sets `started_at` and `deadline_at`; the browser's timer is only a display.
 - `assessment_answers`: one drawn question of an attempt, in screen order, with the
@@ -29,7 +31,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.db.models._columns import created_at, one_of, user_ref, uuid_pk
-from app.db.values import AssessmentFormat, ContentLanguage, QuestionDifficulty
+from app.db.values import (
+    AssessmentFormat,
+    ContentLanguage,
+    QuestionDifficulty,
+    QuestionOrigin,
+    QuestionStatus,
+)
 
 
 class Assessment(Base):
@@ -51,6 +59,8 @@ class AssessmentQuestion(Base):
     __tablename__ = "assessment_questions"
     __table_args__ = (
         one_of("difficulty", QuestionDifficulty),
+        one_of("status", QuestionStatus),
+        one_of("origin", QuestionOrigin),
         CheckConstraint(
             "jsonb_typeof(options_en) = 'array' AND jsonb_typeof(options_fr) = 'array'"
             " AND jsonb_array_length(options_en) >= 2"
@@ -75,6 +85,11 @@ class AssessmentQuestion(Base):
     correct_option: Mapped[int]
     explanation_en: Mapped[str] = mapped_column(Text)
     explanation_fr: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(10), server_default="approved")
+    """Only `approved` questions are drawn (M11.9)."""
+    origin: Mapped[str] = mapped_column(String(10), server_default="bank")
+    reviewed_by: Mapped[str | None]
+    """Who approved, edited or rejected an agent draft (free text, e.g. a name)."""
     created_at: Mapped[created_at]
 
 

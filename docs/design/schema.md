@@ -61,7 +61,7 @@ erDiagram
 | Run log | **agent_runs** | one workflow run by one system | user optional (evaluation runs have none); counters for LLM calls and tokens; `stop_reason`; `result` (JSON) = what it produced, e.g. build_profile's changes (M6.4) |
 | | **agent_messages** | one message in a run | `sequence` orders them; full `envelope` as JSON until D-007 is decided |
 | Assessments (M11.4) | assessments | one quiz (later: practical task) for one skill | `format` quiz / practical_task; at most one of each per skill; shared |
-| | assessment_questions | one multiple-choice question | `difficulty` easy / medium / hard; `prompt_*`, `options_*`, `explanation_*` in **both** en and fr (all required); `correct_option` = the answer key, never sent to the browser |
+| | assessment_questions | one multiple-choice question | `difficulty` easy / medium / hard; `prompt_*`, `options_*`, `explanation_*` in **both** en and fr (all required); `correct_option` = the answer key, never sent to the browser; `status` approved / pending / rejected (only approved ones are drawn), `origin` bank / agent, `reviewed_by` (M11.9) |
 | | **assessment_attempts** | one try by one user | `content_language` en / fr; `started_at`, `deadline_at` from the server clock; once finished: `finished_at`, `score` / `max_score`, `passed`, `incomplete` (time ran out) |
 | | **assessment_answers** | one drawn question of an attempt | `position` = screen order; `chosen_option` and `correct` filled when graded |
 

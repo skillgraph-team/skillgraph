@@ -2483,6 +2483,29 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** D-040 makes a self-test a claim, so treating it like any claim is the rule, not an exception to code. Leaving the agents' input alone keeps their recordings valid.
 - **Where:** `backend/app/skills/posting_match.py` (unchanged), `backend/tests/skills/test_posting_match.py`.
 
+### M11.9 · Assessment Agent: drafting questions with human approval
+
+#### T-348 · Questions carry a review status; only `approved` ones are ever drawn
+- **What:** `assessment_questions` gets `status` (approved / pending / rejected, default approved), `origin` (bank / agent, default bank) and `reviewed_by`. The draw, "can this quiz start" and the next-step links (M11.10) count approved questions only. The bank loader manages `origin: bank` rows only, so it never deletes agent drafts.
+- **Why:** the slice's rule: an agent-written question goes live only after a person approves it. Bank files are reviewed in git, so they load as approved.
+- **Where:** `backend/app/db/models/assessments.py`, migration `2026_12_06-ec3d51497ba3`, `services/assessments.py`, `assessments/bank.py`.
+
+#### T-349 · Drafts are reviewed with a command, and approved drafts live in the database, not the bank files
+- **What:** `python -m app.assessments.review` drafts (`draft`), lists, shows, edits (from a JSON file in the bank's format; the draft stays pending), approves and rejects. A decided draft can't be decided again.
+- **Why:** the slice allows "a command, for a start"; a review screen needs reviewer roles (M13). Writing approved drafts back into the JSON files would mix two id schemes.
+- **Where:** `backend/app/assessments/review.py`, `backend/app/services/question_drafts.py`.
+- **Watch out:** approved agent questions aren't in git. A database restore without them loses them, and `docker/start.sh` doesn't recreate them. Moving them into the bank files is a later choice.
+
+#### T-350 · The Assessment Agent's guardrails: the bank's content rules, plus difficulty and near-duplicates
+- **What:** the answer model applies `content_problems`, the same function the bank check uses. It requires both languages, 2-6 distinct options in the same number, a valid answer, a translated explanation, and no "all of the above"-style option; links are refused too. The LLM client sends a broken answer back once. `check_drafts` then drops a draft at another difficulty, or one at least 80 % similar (difflib) to an existing prompt or another draft, in English or French.
+- **Why:** "exactly one correct option" can't be proved by code. The mechanical part (one answer index, distinct options, no multi-answer option) is checked, and the rest is the reviewer's job. One shared function keeps bank files and drafts to the same rules; the bank check now also refuses "all of the above".
+- **Where:** `backend/app/agents/assessment.py`, `backend/app/assessments/bank.py` (`content_problems`, `MULTI_ANSWER`), `docs/design/prompts/assessment_agent.prompt.txt`.
+
+#### T-351 · A new agent name, `assessment`, with no tools
+- **What:** `assessment` is added to the agent names of the message envelope and to the tool permissions table, with no tools. It runs outside the three compared systems.
+- **Why:** every agent needs a name in the envelope (D-007). The change only adds a name, and nothing that reads envelopes changes.
+- **Where:** `backend/app/agents/runtime/messages.py`, `permissions.py`.
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
