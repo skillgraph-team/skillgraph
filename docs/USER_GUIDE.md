@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-06, after M11.10 (next steps point to a skill's self-test)._
+_Last updated: 2026-12-06, after M11.7 (practical tasks: code checked by GitHub)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -185,13 +185,23 @@ On **Skills**, open a skill and click **Take a self-test**. Self-tests exist for
 - Answers sent after the time ran out count as not passed ("Time's up").
 - In **your report**, a next step for a skill that has a self-test you haven't passed yet shows **Practise with this skill's self-test**, which opens it.
 
-## 13. Coming later
+## 13. Practical tasks: writing code that tests check
+
+Some skills (Python, SQL, REST APIs) also have a **practical task**. On a skill's self-test page, click **Or do a practical task**.
+
+- **Before you start**, the page shows the rules: 5 automated tests check your code, and all must pass; you have **7 days** and can check as often as you like within them; 2 attempts in 30 days. Like a self-test, it's **practice, not supervised**: a pass shows as **Self-test** evidence (the skill becomes at least **Claimed**), never **Assessed**.
+- **You need a GitHub account on your profile**, with permission for SkillGraph to read it (the **Sources** page).
+- **Choose the language** of the statement (English or French), then **Start the practical task**.
+- **Do the task:** **Open the starting files on GitHub** and choose **Use this template** to create your own copy on your account. Write your code in the file named on the page (only that file: changing the tests or the `.github` folder makes the result not count). Push your code: GitHub runs the tests by itself.
+- **Check:** enter your repository (`your-name/your-repo`) and press **Check my repository**. SkillGraph reads the result on GitHub; it never runs your code. While GitHub hasn't finished, the page checks again by itself every 15 seconds. If it isn't a pass, the page says why (for example "Some tests failed" or "Some files differ from the starting files") and which files; fix your code, push, and **Check again**.
+- When all tests pass, the page shows **Passed** and the skill gets its self-test evidence.
+
+## 14. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
 - A full explanation of each gap, on its own page
-- Practical tasks (writing code that automated tests check), as a second kind of self-test
 - An employer or a university confirming a skill as **Assessed**, using SkillGraph's assessments
 
 ---

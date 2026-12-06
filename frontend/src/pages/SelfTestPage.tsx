@@ -44,6 +44,7 @@ export function SelfTestPage() {
   const { t, i18n } = useTranslation();
   /** undefined while loading; null when the skill has no quiz. */
   const [quiz, setQuiz] = useState<AssessmentSummary | null | undefined>(undefined);
+  const [hasTask, setHasTask] = useState(false);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [chosen, setChosen] = useState<ContentLanguage | null>(null);
   const [failure, setFailure] = useState<ErrorKey | null>(null);
@@ -53,7 +54,10 @@ export function SelfTestPage() {
 
   useEffect(() => {
     listAssessments(skillId)
-      .then((list) => setQuiz(list[0] ?? null))
+      .then((list) => {
+        setQuiz(list.find((a) => a.format === "quiz") ?? null);
+        setHasTask(list.some((a) => a.format === "practical_task"));
+      })
       .catch((error: unknown) => setFailure(errorKey(error)));
   }, [skillId]);
 
@@ -98,6 +102,13 @@ export function SelfTestPage() {
   );
 
   const back = <Link to="/skills">{t("self_test.back")}</Link>;
+  const taskLink = hasTask && !attempt && (
+    <p>
+      <Link to={`/skills/${encodeURIComponent(skillId)}/task`} state={{ name: skillName }}>
+        {t("practical_task.take")}
+      </Link>
+    </p>
+  );
 
   return (
     <main className="self-test-page stack">
@@ -112,6 +123,7 @@ export function SelfTestPage() {
           {t("self_test.loading")}
         </p>
       )}
+      {taskLink}
       {quiz === null && (
         <>
           <p className="empty-state">{t("self_test.none")}</p>

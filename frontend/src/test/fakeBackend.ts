@@ -15,7 +15,9 @@ import { vi } from "vitest";
 import type {
   AssessmentSummary,
   Attempt,
+  CheckResult,
   ContentLanguage,
+  TaskView,
 } from "../api/assessments";
 import type { User } from "../api/auth";
 import type { MatchDetail, MatchSummary } from "../api/matches";
@@ -75,9 +77,18 @@ export interface FakeQuiz {
   questions: FakeQuizQuestion[];
 }
 
+/** A practical task for `setTask`: its summary, and its text in each language. */
+export interface FakeTask {
+  summary: AssessmentSummary;
+  en: { title: string; statement: string };
+  fr: { title: string; statement: string };
+  template_repo: string;
+  student_files: string[];
+}
+
 interface FakeAttempt {
   attempt: Attempt;
-  quiz: FakeQuiz;
+  quiz: FakeQuiz | null;
 }
 
 const ENTRY_PATH = /^\/profile\/(education|experience|projects)(?:\/([^/]+))?$/;
@@ -118,21 +129,68 @@ export function fakeBackend() {
   const quizzes = new Map<string, FakeQuiz>();
   const attempts = new Map<string, FakeAttempt>();
   let expireNextSubmit = false;
+  const tasks = new Map<string, FakeTask>();
+  /** What the next checks answer, in order (a CheckResult, or an error code). */
+  const checks: (CheckResult | { error: string; status: number })[] = [];
+
+  function startTask(task: FakeTask, language: ContentLanguage): Attempt {
+    const now = new Date();
+    const view: TaskView = {
+      ...task[language],
+      template_repo: task.template_repo,
+      template_url: `https://github.com/${task.template_repo}`,
+      student_files: task.student_files,
+      hours: 1,
+      test_count: task.summary.question_count,
+      repo: null,
+      last_check: null,
+      checked_at: null,
+    };
+    return {
+      id: `attempt-${nextId++}`,
+      assessment_id: task.summary.id,
+      skill_id: task.summary.skill_id,
+      format: "practical_task",
+      content_language: language,
+      state: "in_progress",
+      started_at: now.toISOString(),
+      deadline_at: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
+      server_now: now.toISOString(),
+      time_limit_seconds: 7 * 86_400,
+      pass_mark: task.summary.question_count,
+      questions: [],
+      task: view,
+      result: null,
+    };
+  }
 
   /** The assessment endpoints (backend/app/api/assessments.py), graded like the server. */
   function handleAssessments(method: string, path: string, body: unknown): Response {
     if (!loggedIn) return error(401, "not_authenticated");
     const list = /^\/assessments\?skill_id=([^&]+)$/.exec(path);
     if (list && method === "GET") {
-      const quiz = quizzes.get(decodeURIComponent(list[1] ?? ""));
-      return json(quiz ? [quiz.summary] : []);
+      const skill = decodeURIComponent(list[1] ?? "");
+      const quiz = quizzes.get(skill);
+      const task = tasks.get(skill);
+      return json([task?.summary, quiz?.summary].filter(Boolean));
     }
     const start = /^\/assessments\/([^/]+)\/attempts$/.exec(path);
     if (start && method === "POST") {
+      const task = [...tasks.values()].find((t) => t.summary.id === start[1]);
+      if (task) {
+        const open = [...attempts.values()].find(
+          (a) => a.attempt.assessment_id === task.summary.id && a.attempt.state === "in_progress",
+        );
+        if (open) return json(open.attempt);
+        const language = (body as { content_language: ContentLanguage }).content_language;
+        const attempt = startTask(task, language);
+        attempts.set(attempt.id, { attempt, quiz: null });
+        return json(attempt, 201);
+      }
       const quiz = [...quizzes.values()].find((q) => q.summary.id === start[1]);
       if (!quiz) return error(404, "not_found");
       const open = [...attempts.values()].find(
-        (a) => a.quiz === quiz && a.attempt.state === "in_progress",
+          (a) => a.quiz === quiz && a.attempt.state === "in_progress",
       );
       if (open) return json(open.attempt);
       const language = (body as { content_language: ContentLanguage }).content_language;
@@ -150,6 +208,7 @@ export function fakeBackend() {
         server_now: now.toISOString(),
         time_limit_seconds: limit,
         pass_mark: quiz.summary.pass_mark,
+        task: null,
         questions: quiz.questions.map((q, i) => ({
           id: q.id,
           position: i + 1,
@@ -170,6 +229,34 @@ export function fakeBackend() {
       const found = attempts.get(one[1] ?? "");
       return found ? json(found.attempt) : error(404, "not_found");
     }
+    const checkPath = /^\/assessments\/attempts\/([^/]+)\/check$/.exec(path);
+    if (checkPath && method === "POST") {
+      const found = attempts.get(checkPath[1] ?? "");
+      if (!found?.attempt.task) return error(404, "not_found");
+      const next = checks.shift();
+      if (!next) throw new Error("no check result queued (use queueChecks)");
+      if ("error" in next) return error(next.status, next.error);
+      const { attempt } = found;
+      if (!attempt.task) return error(404, "not_found");
+      attempt.task = {
+        ...attempt.task,
+        repo: (body as { repo: string }).repo,
+        last_check: next,
+        checked_at: new Date().toISOString(),
+      };
+      if (next.state === "passed") {
+        attempt.state = "finished";
+        attempt.result = {
+          score: attempt.pass_mark,
+          max_score: attempt.pass_mark,
+          passed: true,
+          incomplete: false,
+          finished_at: new Date().toISOString(),
+          next_attempt_at: null,
+        };
+      }
+      return json(attempt);
+    }
     const submit = /^\/assessments\/attempts\/([^/]+)\/submit$/.exec(path);
     if (submit && method === "POST") {
       const found = attempts.get(submit[1] ?? "");
@@ -178,13 +265,13 @@ export function fakeBackend() {
       const answers = (body as { answers: { question_id: string; option: number }[] }).answers;
       const late = expireNextSubmit;
       expireNextSubmit = false;
-      grade(found, new Map(answers.map((a) => [a.question_id, a.option])), late);
+      grade(found as FakeAttempt & { quiz: FakeQuiz }, new Map(answers.map((a) => [a.question_id, a.option])), late);
       return late ? error(409, "assessment_expired") : json(found.attempt);
     }
     return error(404, "not_found");
   }
 
-  function grade({ attempt, quiz }: FakeAttempt, chosen: Map<string, number>, late: boolean) {
+  function grade({ attempt, quiz }: FakeAttempt & { quiz: FakeQuiz }, chosen: Map<string, number>, late: boolean) {
     const language = attempt.content_language;
     attempt.questions = attempt.questions.map((q) => {
       const key = quiz.questions.find((k) => k.id === q.id);
@@ -579,6 +666,14 @@ export function fakeBackend() {
     /** This skill has this quiz (GET /assessments?skill_id=... lists it). */
     setQuiz(skillId: string, quiz: FakeQuiz) {
       quizzes.set(skillId, structuredClone(quiz));
+    },
+    /** This skill has this practical task (listed next to its quiz, if any). */
+    setTask(skillId: string, task: FakeTask) {
+      tasks.set(skillId, structuredClone(task));
+    },
+    /** What the next repo checks answer, in order: a check result, or `{error, status}`. */
+    queueChecks(...results: (CheckResult | { error: string; status: number })[]) {
+      checks.push(...structuredClone(results));
     },
     /** The next submission arrives "too late": stored as incomplete, refused with 409. */
     expireNextSubmit() {

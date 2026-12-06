@@ -573,5 +573,51 @@
     "correct": "Correct",
     "incorrect": "Incorrect",
     "explanation": "Explanation"
+  },
+  "practical_task": {
+    "title": "Practical task: {{skill}}",
+    "loading": "Loading the practical task…",
+    "none": "There's no practical task for this skill yet.",
+    "take": "Or do a practical task: write code that automated tests check",
+    "back": "Back to your skills",
+    "rule_tests": "{{count}} automated tests check your code. To pass, all of them must pass.",
+    "rule_time": "{{days}} days from the start. You can check your code as often as you like within them.",
+    "rule_attempts": "Attempts in the last 30 days: {{used}} of {{allowed}}. After a result that isn't a pass, the next attempt is possible 24 hours later.",
+    "unsupervised": "This practical task isn't supervised. It's practice: a pass shows on your profile as \"Self-tested\", a claim, never as \"Assessed\". Only a person from an employer or a university can confirm a skill as assessed.",
+    "github_needed": "Checking needs a GitHub account on your profile, with permission to read it (on the Sources page).",
+    "start": "Start the practical task",
+    "continue": "Continue the practical task",
+    "due": "Due by {{date}}",
+    "estimate": "About {{hours}} h of work.",
+    "steps_title": "How to do it",
+    "step_template": "Open the starting files on GitHub and choose \"Use this template\" to create your own copy, on your own account.",
+    "step_code": "Write your code in {{files}}. Don't change the tests or the .github folder, or the result won't count.",
+    "step_push": "Push your code: GitHub runs the tests by itself.",
+    "step_check": "Enter your repository below and check it.",
+    "open_template": "Open the starting files on GitHub",
+    "repo_label": "Your repository (owner/name)",
+    "repo_hint": "For example: your-name/my-solution",
+    "check": "Check my repository",
+    "checking_now": "Reading your repository on GitHub…",
+    "auto": "While GitHub is running your tests, this page checks again every 15 seconds.",
+    "check_again": "Check again",
+    "last_checked": "Last checked: {{date}}",
+    "see_run": "See the run on GitHub",
+    "files": "Files concerned:",
+    "status": {
+      "waiting": "GitHub hasn't started your tests yet.",
+      "checking": "GitHub is running your tests…",
+      "passed": "All tests passed.",
+      "failed": "Not passed yet."
+    },
+    "reason": {
+      "repo_not_found": "This repository can't be found. Check its name, and that it's public.",
+      "wrong_owner": "This repository isn't on the GitHub account of your profile.",
+      "tree_too_large": "This repository has too many files to check.",
+      "files_changed": "Some files differ from the starting files: only your own files may change.",
+      "forbidden_code": "Your code uses something not allowed in this task (such as os, sys or subprocess).",
+      "submitted_late": "These tests started after the deadline.",
+      "tests_failed": "Some tests failed. Fix your code, push it, and check again."
+    }
   }
 }

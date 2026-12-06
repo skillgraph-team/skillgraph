@@ -2555,6 +2555,24 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** assessments.md §2-3 (resubmit freely within 7 days; the best result counts). The check reads GitHub with no cached answer (`cache_seconds=0`), because a run's status changes by the minute; unchanged answers still come back as free 304s.
 - **Where:** `backend/app/services/practical_tasks.py`, `services/assessments.py`, `api/assessments.py`, migration `2026_12_06-95774e684ff7`.
 
+### M11.7 · Practical task screens
+
+#### T-357 · The practical task has its own page, linked from the quiz page
+- **What:** `/skills/:skillId/task` shows:
+  - the rules (tests, 7 days, attempts, the practice notice, the GitHub account needed);
+  - the statement in the chosen language (`lang`, left to right);
+  - the steps, with the link to the template repo;
+  - the check, then the result.
+  
+  The quiz page now picks the skill's quiz explicitly (the list can hold both formats) and links to the task when there is one.
+- **Why:** a task works differently from a quiz: days, not minutes; a repo, not answers. Two small pages are easier to read than one with two modes.
+- **Where:** `frontend/src/pages/PracticalTaskPage.tsx`, `pages/SelfTestPage.tsx`, `App.tsx`.
+
+#### T-358 · The page checks again by itself every 15 seconds while GitHub works
+- **What:** after a check answers `waiting` or `checking`, `TaskCheck` sends the same check again after `polling.ms` (15 s), until the answer is passed or failed. "Check again" does it at once. Each check is one request to our backend, which reads GitHub with ETags.
+- **Why:** the slice's goal (no frozen page while checking takes minutes). 15 s keeps the GitHub requests well inside the hourly limit of a token.
+- **Where:** `frontend/src/components/TaskCheck.tsx`, `components/taskPolling.ts` (its own file so tests can shorten it without a lint warning).
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`

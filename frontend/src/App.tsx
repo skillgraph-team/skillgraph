@@ -6,6 +6,7 @@
  * /sources CV upload, GitHub import, and the list of sources (logged-in users only)
  * /skills  the user's skills, each with its evidence (logged-in users only)
  * /skills/:skillId/self-test  a skill's quiz, taken alone as practice (logged-in users only)
+ * /skills/:skillId/task  a skill's practical task, checked on GitHub (logged-in users only)
  * /matches the postings, each with its match category (logged-in users only)
  * /matches/:opportunityId  one match: skills, evidence and explanation (logged-in users only)
  * /runs/:runId  one agent run, step by step (logged-in users only)
@@ -28,6 +29,7 @@ import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MatchesPage } from "./pages/MatchesPage";
 import { MatchPage } from "./pages/MatchPage";
+import { PracticalTaskPage } from "./pages/PracticalTaskPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ReportPage } from "./pages/ReportPage";
 import { RunPage } from "./pages/RunPage";
@@ -90,6 +92,14 @@ export function App() {
           element={
             <RequireLogin>
               <SelfTestPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/skills/:skillId/task"
+          element={
+            <RequireLogin>
+              <PracticalTaskPage />
             </RequireLogin>
           }
         />

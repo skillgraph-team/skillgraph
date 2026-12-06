@@ -66,7 +66,7 @@ The user talks normally ("let's do M2.3", "this is done", "review PR 12"). Follo
 - Extract the postings' requirements (after loading them): `cd backend && uv run python -m app.opportunities.extract --system rules` (the agent: `--system agent [--only ollama]`, needs `LLM_MODE=live` or `record`)
 - Frontend: `cd frontend && npm install && npm run dev` / checks: `npm run lint && npm run check && npm test`
 - Whole app in Docker (website + API on one address, http://localhost:8000; the demo backup): `docker compose up --build app`. Online version: `docs/deploy.md` (D-008)
-- Eval (skills found, matching precision@k, completion, failures, time, cost, coordination overhead): `cd backend && uv run python -m eval.run --system <baseline|single|multi|agents>` (`single`, `multi` and `agents` need a live model: `LLM_MODE=live ... --only ollama`; `agents` alone took about 50 minutes locally; `--profiles p01,p12` runs a quick subset)
+- Eval (skills found, matching precision@k, completion, failures, time, cost, coordination overhead): `cd backend && uv run python -m eval.run --system <baseline|multi|agents>` (`multi` and `agents` need a live model: `LLM_MODE=live ... --only ollama`; `agents` alone took about 50 minutes locally; `--profiles p01,p12` runs a quick subset)
 - Matching eval (labeled pairs): `cd backend && uv run python -m eval.match --system baseline` (the Matching Agent: `LLM_MODE=live ... --system agents --only ollama`)
 - Try the LLM setup (one tiny live call, saves a cassette): `cd backend && uv run python -m app.llm.smoke [--only gemini|ollama]`
 

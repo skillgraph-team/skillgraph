@@ -573,5 +573,51 @@
     "correct": "Bonne réponse",
     "incorrect": "Mauvaise réponse",
     "explanation": "Explication"
+  },
+  "practical_task": {
+    "title": "Tâche pratique : {{skill}}",
+    "loading": "Chargement de la tâche pratique…",
+    "none": "Il n'y a pas encore de tâche pratique pour cette compétence.",
+    "take": "Ou faites une tâche pratique : écrire du code vérifié par des tests automatiques",
+    "back": "Retour à vos compétences",
+    "rule_tests": "{{count}} tests automatiques vérifient votre code. Pour réussir, ils doivent tous réussir.",
+    "rule_time": "{{days}} jours à partir du début. Vous pouvez vérifier votre code autant de fois que vous voulez pendant ce temps.",
+    "rule_attempts": "Tentatives sur les 30 derniers jours : {{used}} sur {{allowed}}. Après un résultat non réussi, la tentative suivante est possible 24 heures plus tard.",
+    "unsupervised": "Cette tâche pratique n'est pas surveillée. C'est un entraînement : une réussite apparaît sur votre profil comme « Auto-évaluée », une déclaration, jamais comme « Évaluée ». Seule une personne d'un employeur ou d'une université peut confirmer une compétence comme évaluée.",
+    "github_needed": "La vérification demande un compte GitHub sur votre profil, avec l'autorisation de le lire (page Sources).",
+    "start": "Commencer la tâche pratique",
+    "continue": "Reprendre la tâche pratique",
+    "due": "À rendre avant le {{date}}",
+    "estimate": "Environ {{hours}} h de travail.",
+    "steps_title": "Comment faire",
+    "step_template": "Ouvrez les fichiers de départ sur GitHub et choisissez « Use this template » pour créer votre propre copie, sur votre compte.",
+    "step_code": "Écrivez votre code dans {{files}}. Ne modifiez ni les tests ni le dossier .github, sinon le résultat ne compte pas.",
+    "step_push": "Poussez votre code : GitHub lance les tests de lui-même.",
+    "step_check": "Indiquez votre dépôt ci-dessous et vérifiez-le.",
+    "open_template": "Ouvrir les fichiers de départ sur GitHub",
+    "repo_label": "Votre dépôt (propriétaire/nom)",
+    "repo_hint": "Par exemple : votre-nom/ma-solution",
+    "check": "Vérifier mon dépôt",
+    "checking_now": "Lecture de votre dépôt sur GitHub…",
+    "auto": "Pendant que GitHub exécute vos tests, cette page vérifie à nouveau toutes les 15 secondes.",
+    "check_again": "Vérifier à nouveau",
+    "last_checked": "Dernière vérification : {{date}}",
+    "see_run": "Voir l'exécution sur GitHub",
+    "files": "Fichiers concernés :",
+    "status": {
+      "waiting": "GitHub n'a pas encore lancé vos tests.",
+      "checking": "GitHub exécute vos tests…",
+      "passed": "Tous les tests ont réussi.",
+      "failed": "Pas encore réussie."
+    },
+    "reason": {
+      "repo_not_found": "Ce dépôt est introuvable. Vérifiez son nom, et qu'il est public.",
+      "wrong_owner": "Ce dépôt n'est pas sur le compte GitHub de votre profil.",
+      "tree_too_large": "Ce dépôt contient trop de fichiers pour être vérifié.",
+      "files_changed": "Certains fichiers diffèrent des fichiers de départ : seuls vos propres fichiers peuvent changer.",
+      "forbidden_code": "Votre code utilise quelque chose d'interdit dans cette tâche (comme os, sys ou subprocess).",
+      "submitted_late": "Ces tests ont commencé après la date limite.",
+      "tests_failed": "Des tests ont échoué. Corrigez votre code, poussez-le et vérifiez à nouveau."
+    }
   }
 }
