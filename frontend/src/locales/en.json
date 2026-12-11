@@ -106,7 +106,9 @@
     "skills": "Skills",
     "matches": "Opportunities",
     "report": "Report",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "organizations": "Organizations",
+    "moderation": "Moderation"
   },
   "profile": {
     "title": "Your profile",
@@ -667,5 +669,84 @@
       "fit_view": "Show the whole graph",
       "link": "Link"
     }
+  },
+  "employer": {
+    "title": "Your organizations",
+    "intro": "Employers can publish internships and junior jobs on SkillGraph. Create your organization: SkillGraph checks it before you can post.",
+    "none": "You don't belong to any organization yet.",
+    "create": "Create an organization",
+    "name": "Name",
+    "kind_label": "Kind",
+    "kind": {
+      "employer": "Employer",
+      "university": "University",
+      "training_center": "Training center"
+    },
+    "verified": "Verified",
+    "unverified": "Waiting for verification",
+    "role": {
+      "admin": "You are an admin",
+      "member": "You are a member"
+    },
+    "manage_postings": "Postings",
+    "postings_title": "Postings of {{name}}",
+    "back": "Back to your organizations",
+    "cannot_post": "Only a verified employer can publish postings. SkillGraph will verify your organization soon.",
+    "new_posting": "New posting",
+    "edit_posting": "Edit the posting",
+    "review_note": "Every new or changed posting is checked by SkillGraph before students see it.",
+    "fields": {
+      "title": "Title",
+      "kind": "Type",
+      "kind_internship": "Internship",
+      "kind_job": "Junior job",
+      "description": "Description",
+      "description_hint": "The skills, studies and experience you ask for. Students are matched on this text.",
+      "language": "Language of the posting",
+      "language_en": "English",
+      "language_fr": "French",
+      "location": "Location (optional)",
+      "url": "Link to the posting (optional)",
+      "closes_on": "Last day to apply (optional)"
+    },
+    "submit": "Send for review",
+    "save": "Save and send for review",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "withdraw": "Withdraw",
+    "withdraw_confirm": "Withdraw this posting? Students won't see it any more, and it can't be published again.",
+    "no_postings": "No postings yet.",
+    "rejected_because": "Rejected: {{reason}}",
+    "closes": "Closes on {{date}}",
+    "status": {
+      "pending": "Waiting for review",
+      "approved": "Published",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "expired": "Closed"
+    },
+    "reason": {
+      "spam": "spam",
+      "suspected_scam": "looks like a scam",
+      "not_entry_level": "not an internship or junior job",
+      "incomplete": "incomplete",
+      "duplicate": "already published",
+      "other": "other reason"
+    }
+  },
+  "moderation": {
+    "title": "Moderation",
+    "intro": "Check new organizations and postings before students see them.",
+    "organizations": "Organizations to verify",
+    "no_organizations": "No organization is waiting.",
+    "verify": "Verify",
+    "postings": "Postings to review",
+    "no_postings": "No posting is waiting.",
+    "approve": "Publish",
+    "reject": "Reject",
+    "reason": "Reason",
+    "done_approved": "Published: {{title}}",
+    "done_rejected": "Rejected: {{title}}",
+    "done_verified": "Verified: {{name}}"
   }
 }

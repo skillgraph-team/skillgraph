@@ -35,6 +35,9 @@ import { ReportPage } from "./pages/ReportPage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SelfTestPage } from "./pages/SelfTestPage";
+import { ModerationPage } from "./pages/ModerationPage";
+import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
+import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { SkillGraphPage } from "./pages/SkillGraphPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { SourcesPage } from "./pages/SourcesPage";
@@ -141,6 +144,30 @@ export function App() {
           element={
             <RequireLogin>
               <RunPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations"
+          element={
+            <RequireLogin>
+              <OrganizationsPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations/:orgId/postings"
+          element={
+            <RequireLogin>
+              <OrganizationPostingsPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/moderation"
+          element={
+            <RequireLogin>
+              <ModerationPage />
             </RequireLogin>
           }
         />

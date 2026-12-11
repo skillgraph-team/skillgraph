@@ -12,6 +12,8 @@ export interface User {
   id: string;
   email: string;
   preferred_language: Language;
+  /** Shows the moderation screen (M13.8); the backend checks it again on every call. */
+  is_platform_admin: boolean;
 }
 
 export function signUp(email: string, password: string, language: Language): Promise<User> {

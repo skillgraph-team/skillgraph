@@ -19,6 +19,10 @@ export function AccountMenu() {
       <NavLink to="/skills">{t("nav.skills")}</NavLink>
       <NavLink to="/matches">{t("nav.matches")}</NavLink>
       <NavLink to="/report">{t("nav.report")}</NavLink>
+      <NavLink to="/organizations">{t("nav.organizations")}</NavLink>
+      {auth.state.user.is_platform_admin && (
+        <NavLink to="/moderation">{t("nav.moderation")}</NavLink>
+      )}
       <button type="button" onClick={() => void auth.logOut()}>
         {t("auth.log_out")}
       </button>

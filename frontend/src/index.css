@@ -364,3 +364,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Moderation (M13.8): a posting's full text keeps its line breaks. */
+.posting-text {
+  white-space: pre-wrap;
+}

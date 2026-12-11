@@ -106,7 +106,9 @@
     "skills": "المهارات",
     "matches": "الفرص",
     "report": "التقرير",
-    "skip": "الانتقال إلى المحتوى"
+    "skip": "الانتقال إلى المحتوى",
+    "organizations": "المؤسسات",
+    "moderation": "الإشراف"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -667,5 +669,84 @@
       "fit_view": "عرض الخريطة كاملة",
       "link": "رابط"
     }
+  },
+  "employer": {
+    "title": "مؤسساتك",
+    "intro": "يمكن لأصحاب العمل نشر عروض التدريب والوظائف للمبتدئين على SkillGraph. أنشئ مؤسستك: يتحقق منها SkillGraph قبل أن تتمكن من النشر.",
+    "none": "لا تنتمي إلى أي مؤسسة بعد.",
+    "create": "إنشاء مؤسسة",
+    "name": "الاسم",
+    "kind_label": "النوع",
+    "kind": {
+      "employer": "صاحب عمل",
+      "university": "جامعة",
+      "training_center": "مركز تدريب"
+    },
+    "verified": "موثَّقة",
+    "unverified": "في انتظار التوثيق",
+    "role": {
+      "admin": "أنت مشرف",
+      "member": "أنت عضو"
+    },
+    "manage_postings": "العروض",
+    "postings_title": "عروض {{name}}",
+    "back": "العودة إلى مؤسساتك",
+    "cannot_post": "لا يمكن النشر إلا لصاحب عمل موثَّق. سيوثّق SkillGraph مؤسستك قريبًا.",
+    "new_posting": "عرض جديد",
+    "edit_posting": "تعديل العرض",
+    "review_note": "يتحقق SkillGraph من كل عرض جديد أو معدَّل قبل أن يراه الطلاب.",
+    "fields": {
+      "title": "العنوان",
+      "kind": "نوع المنصب",
+      "kind_internship": "تدريب",
+      "kind_job": "وظيفة للمبتدئين",
+      "description": "الوصف",
+      "description_hint": "المهارات والدراسة والخبرة المطلوبة. تُقارَن ملفات الطلاب بهذا النص.",
+      "language": "لغة العرض",
+      "language_en": "الإنجليزية",
+      "language_fr": "الفرنسية",
+      "location": "المكان (اختياري)",
+      "url": "رابط العرض (اختياري)",
+      "closes_on": "آخر أجل للتقديم (اختياري)"
+    },
+    "submit": "إرسال للمراجعة",
+    "save": "حفظ وإرسال للمراجعة",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "withdraw": "سحب",
+    "withdraw_confirm": "هل تريد سحب هذا العرض؟ لن يراه الطلاب بعد الآن ولا يمكن نشره من جديد.",
+    "no_postings": "لا توجد عروض بعد.",
+    "rejected_because": "مرفوض: {{reason}}",
+    "closes": "يُغلق في {{date}}",
+    "status": {
+      "pending": "في انتظار المراجعة",
+      "approved": "منشور",
+      "rejected": "مرفوض",
+      "withdrawn": "مسحوب",
+      "expired": "مُغلق"
+    },
+    "reason": {
+      "spam": "رسائل مزعجة",
+      "suspected_scam": "يبدو احتيالًا",
+      "not_entry_level": "ليس تدريبًا ولا وظيفة للمبتدئين",
+      "incomplete": "غير مكتمل",
+      "duplicate": "منشور من قبل",
+      "other": "سبب آخر"
+    }
+  },
+  "moderation": {
+    "title": "الإشراف",
+    "intro": "تحقّق من المؤسسات والعروض الجديدة قبل أن يراها الطلاب.",
+    "organizations": "مؤسسات بانتظار التوثيق",
+    "no_organizations": "لا توجد مؤسسة في الانتظار.",
+    "verify": "توثيق",
+    "postings": "عروض بانتظار المراجعة",
+    "no_postings": "لا يوجد عرض في الانتظار.",
+    "approve": "نشر",
+    "reject": "رفض",
+    "reason": "السبب",
+    "done_approved": "تم النشر: {{title}}",
+    "done_rejected": "تم الرفض: {{title}}",
+    "done_verified": "تم التوثيق: {{name}}"
   }
 }

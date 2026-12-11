@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-11, after M16.4 (the skill graph)._
+_Last updated: 2026-12-11, after M13.8 (employer and moderation screens)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -208,7 +208,24 @@ Some skills (Python, SQL, REST APIs) also have a **practical task**. On a skill'
 - **Check:** enter your repository (`your-name/your-repo`) and press **Check my repository**. SkillGraph reads the result on GitHub; it never runs your code. While GitHub hasn't finished, the page checks again by itself every 15 seconds. If it isn't a pass, the page says why (for example "Some tests failed" or "Some files differ from the starting files") and which files; fix your code, push, and **Check again**.
 - When all tests pass, the page shows **Passed** and the skill gets its self-test evidence.
 
-## 14. Coming later
+## 14. For employers: publishing postings
+
+Open **Organizations** in the menu.
+
+- **Create an organization**: give its name and kind (employer, university or training center). You become its admin. It shows **Waiting for verification** until SkillGraph's team checks it.
+- Once your employer organization is **Verified**, open **Postings** under it and fill in the form: title, internship or junior job, the description (the skills, studies and experience you ask for: students are matched on this text), its language (English or French), and optionally the place, a link and the last day to apply. **Send for review**.
+- Each posting shows its status: **Waiting for review**, **Published** (students see it and are matched with it), **Rejected** with the reason, **Withdrawn**, or **Closed** (the last day to apply has passed).
+- **Edit** changes a posting and sends it back for review: students don't see it until it's published again. **Withdraw** removes it from students at once; it can't be published again.
+
+## 15. For SkillGraph's team: moderation
+
+Platform admins see **Moderation** in the menu (others don't).
+
+- **Organizations to verify**: **Verify** lets an employer publish postings.
+- **Postings to review**: read the full text, then **Publish** it, or pick a **Reason** (spam, looks like a scam, not an internship or junior job, incomplete, already published, other reason) and **Reject**. The employer sees the reason.
+- You can't verify or review your own organization.
+
+## 16. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 

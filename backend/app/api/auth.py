@@ -87,6 +87,8 @@ class UserOut(BaseModel):
     id: uuid.UUID
     email: str
     preferred_language: Language
+    is_platform_admin: bool
+    """Shows the moderation screen (M13.8); the backend checks it again on every call."""
 
 
 def _log_in_response(response: Response, user: User) -> UserOut:

@@ -106,7 +106,9 @@
     "skills": "Compétences",
     "matches": "Opportunités",
     "report": "Rapport",
-    "skip": "Aller au contenu"
+    "skip": "Aller au contenu",
+    "organizations": "Organisations",
+    "moderation": "Modération"
   },
   "profile": {
     "title": "Votre profil",
@@ -667,5 +669,84 @@
       "fit_view": "Afficher tout le graphe",
       "link": "Lien"
     }
+  },
+  "employer": {
+    "title": "Vos organisations",
+    "intro": "Les employeurs peuvent publier des stages et des emplois juniors sur SkillGraph. Créez votre organisation : SkillGraph la vérifie avant que vous puissiez publier.",
+    "none": "Vous n'appartenez encore à aucune organisation.",
+    "create": "Créer une organisation",
+    "name": "Nom",
+    "kind_label": "Type",
+    "kind": {
+      "employer": "Employeur",
+      "university": "Université",
+      "training_center": "Centre de formation"
+    },
+    "verified": "Vérifiée",
+    "unverified": "En attente de vérification",
+    "role": {
+      "admin": "Vous êtes administrateur",
+      "member": "Vous êtes membre"
+    },
+    "manage_postings": "Offres",
+    "postings_title": "Offres de {{name}}",
+    "back": "Retour à vos organisations",
+    "cannot_post": "Seul un employeur vérifié peut publier des offres. SkillGraph vérifiera bientôt votre organisation.",
+    "new_posting": "Nouvelle offre",
+    "edit_posting": "Modifier l'offre",
+    "review_note": "Chaque offre nouvelle ou modifiée est vérifiée par SkillGraph avant d'être visible par les étudiants.",
+    "fields": {
+      "title": "Intitulé",
+      "kind": "Type de poste",
+      "kind_internship": "Stage",
+      "kind_job": "Emploi junior",
+      "description": "Description",
+      "description_hint": "Les compétences, études et expériences demandées. Les étudiants sont comparés à ce texte.",
+      "language": "Langue de l'offre",
+      "language_en": "Anglais",
+      "language_fr": "Français",
+      "location": "Lieu (facultatif)",
+      "url": "Lien vers l'offre (facultatif)",
+      "closes_on": "Date limite de candidature (facultatif)"
+    },
+    "submit": "Envoyer pour vérification",
+    "save": "Enregistrer et envoyer pour vérification",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "withdraw": "Retirer",
+    "withdraw_confirm": "Retirer cette offre ? Les étudiants ne la verront plus et elle ne pourra pas être republiée.",
+    "no_postings": "Aucune offre pour l'instant.",
+    "rejected_because": "Refusée : {{reason}}",
+    "closes": "Clôture le {{date}}",
+    "status": {
+      "pending": "En attente de vérification",
+      "approved": "Publiée",
+      "rejected": "Refusée",
+      "withdrawn": "Retirée",
+      "expired": "Clôturée"
+    },
+    "reason": {
+      "spam": "spam",
+      "suspected_scam": "semble frauduleuse",
+      "not_entry_level": "ni un stage ni un emploi junior",
+      "incomplete": "incomplète",
+      "duplicate": "déjà publiée",
+      "other": "autre raison"
+    }
+  },
+  "moderation": {
+    "title": "Modération",
+    "intro": "Vérifiez les nouvelles organisations et offres avant que les étudiants ne les voient.",
+    "organizations": "Organisations à vérifier",
+    "no_organizations": "Aucune organisation en attente.",
+    "verify": "Vérifier",
+    "postings": "Offres à vérifier",
+    "no_postings": "Aucune offre en attente.",
+    "approve": "Publier",
+    "reject": "Refuser",
+    "reason": "Motif",
+    "done_approved": "Publiée : {{title}}",
+    "done_rejected": "Refusée : {{title}}",
+    "done_verified": "Vérifiée : {{name}}"
   }
 }

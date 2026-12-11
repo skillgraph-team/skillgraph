@@ -8,7 +8,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.auth.cookies import COOKIE_NAME
@@ -243,3 +243,15 @@ def test_log_out_removes_the_cookie(client: TestClient) -> None:
     assert response.status_code == 204
     assert COOKIE_NAME not in client.cookies
     assert client.get("/auth/me").status_code == 401
+
+
+def test_me_says_whether_the_user_is_a_platform_admin(
+    client: TestClient, db_session: Session
+) -> None:
+    """M13.8: the frontend shows the moderation screen only to platform admins."""
+    client.post("/auth/signup", json={"email": "staff@example.com", "password": PASSWORD})
+    assert client.get("/auth/me").json()["is_platform_admin"] is False
+    user = db_session.scalars(select(User).where(User.email == "staff@example.com")).one()
+    user.is_platform_admin = True
+    db_session.flush()
+    assert client.get("/auth/me").json()["is_platform_admin"] is True

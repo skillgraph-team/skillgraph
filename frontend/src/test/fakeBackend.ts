@@ -27,6 +27,7 @@ import type { Run } from "../api/runs";
 import type { Skill, SkillRelations } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
 import type { Language } from "../i18n/languages";
+import { fakeOrganizations } from "./fakeOrganizations";
 
 interface Account {
   user: User;
@@ -125,6 +126,7 @@ export function fakeBackend() {
   const calls: string[] = [];
   const bodies: unknown[] = [];
   let loggedIn: Account | null = null;
+  const orgs = fakeOrganizations();
   let down = false;
   let queued: Response | null = null;
   let nextId = 1;
@@ -307,6 +309,7 @@ export function fakeBackend() {
       id: `id-${accounts.size + 1}`,
       email,
       preferred_language: language,
+      is_platform_admin: false,
     };
     accounts.set(email, {
       user,
@@ -346,6 +349,8 @@ export function fakeBackend() {
     }
 
     if (path.startsWith("/assessments")) return handleAssessments(method, path, body);
+    if (path.startsWith("/organizations") || path.startsWith("/admin"))
+      return orgs.handle(method, path, body, loggedIn?.user ?? null);
 
     const sourcePath = /^\/sources\/([^/]+)$/.exec(path);
     if (sourcePath && method === "DELETE") {
@@ -629,6 +634,13 @@ export function fakeBackend() {
         account.buildsTo = structuredClone(buildsTo);
       }
     },
+    /** Makes the account a platform admin (M13.8 moderation). */
+    makePlatformAdmin(email: string) {
+      const account = accounts.get(email);
+      if (account) account.user.is_platform_admin = true;
+    },
+    /** Organizations and postings held by the pretend backend (M13.8). */
+    organizations: orgs,
     /** What GET /skills/relations gives this account. */
     setRelations(email: string, relations: SkillRelations) {
       const account = accounts.get(email);
