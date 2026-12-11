@@ -26,6 +26,7 @@ import type { ReportView } from "../api/report";
 import type { Run } from "../api/runs";
 import type { Skill, SkillRelations } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
+import type { SearchItem } from "../api/opportunities";
 import type { Language } from "../i18n/languages";
 import { fakeOrganizations } from "./fakeOrganizations";
 
@@ -127,6 +128,8 @@ export function fakeBackend() {
   const bodies: unknown[] = [];
   let loggedIn: Account | null = null;
   const orgs = fakeOrganizations();
+  /** What GET /opportunities/search searches (see `setSearchPostings`). */
+  let searchable: (SearchItem & { skills: string[] })[] = [];
   let down = false;
   let queued: Response | null = null;
   let nextId = 1;
@@ -349,6 +352,29 @@ export function fakeBackend() {
     }
 
     if (path.startsWith("/assessments")) return handleAssessments(method, path, body);
+    if (path.startsWith("/opportunities/search")) {
+      if (!loggedIn) return error(401, "not_authenticated");
+      const query = new URL(path, "http://fake").searchParams;
+      const has = (text: string | null, words: string) =>
+        words.toLowerCase().split(/\s+/).every((w) => (text ?? "").toLowerCase().includes(w));
+      const found = searchable.filter(
+        (p) =>
+          (!query.get("q") || has(`${p.title} ${p.organization}`, query.get("q") ?? "")) &&
+          (!query.get("skill") || p.skills.includes(query.get("skill") ?? "")) &&
+          (!query.get("location") || has(p.location, query.get("location") ?? "")) &&
+          (!query.get("work_mode") || p.work_mode === query.get("work_mode")) &&
+          (!query.get("kind") || p.kind === query.get("kind")) &&
+          (!query.get("language") || p.language === query.get("language")) &&
+          (!query.get("category") || p.category === query.get("category")),
+      );
+      const page = Number(query.get("page") ?? 1);
+      const size = Number(query.get("page_size") ?? 20);
+      const items = found.slice((page - 1) * size, page * size).map(({ skills, ...item }) => {
+        void skills;
+        return item;
+      });
+      return json({ items, total: found.length, page, page_size: size });
+    }
     if (path.startsWith("/organizations") || path.startsWith("/admin"))
       return orgs.handle(method, path, body, loggedIn?.user ?? null);
 
@@ -633,6 +659,10 @@ export function fakeBackend() {
         account.skills = structuredClone(skills);
         account.buildsTo = structuredClone(buildsTo);
       }
+    },
+    /** The postings GET /opportunities/search searches, with the skills each asks for. */
+    setSearchPostings(postings: (SearchItem & { skills: string[] })[]) {
+      searchable = structuredClone(postings);
     },
     /** Makes the account a platform admin (M13.8 moderation). */
     makePlatformAdmin(email: string) {

@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-11, after M13.8 (employer and moderation screens)._
+_Last updated: 2026-12-11, after M13.7 (searching postings)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -169,6 +169,16 @@ Open **Opportunities** in the menu.
   - **See the posting** opens the original posting, when SkillGraph has its address.
 - **Ask the AI agents** has SkillGraph's AI agents look at this internship again. They take a second look at your weakest required skills, read the posting's "or" requirements and level, and write a short explanation and one next step in your language. It runs in the background and opens the run's page; when it succeeds, **See the match** brings you back to the match, now marked **Matched by the AI agents**, with their explanation and whether your level fits. It can take a minute, and you can run one analysis at a time.
 - Matching again with **Match me with the postings** replaces every match, including those the AI agents made.
+
+### Searching all postings
+
+On **Opportunities**, **Search all postings** opens the search.
+
+- **Words** looks in the title, company, place and text of each posting, and in the names of the skills it asks for, in any of the three languages (accents and capitals don't matter).
+- Narrow it down with **Asks for one of my skills**, **Place**, **Work mode** (remote, hybrid, on site), **Type** (internship or junior job), **Language of the posting** and **My match** (strong, partial, weak). Press **Search**; **Clear the filters** shows everything again.
+- Each result shows your match when you've been matched with it (click the title to open the match), or **Not matched yet** with a link to the posting.
+- 20 results per page: **Previous** and **Next**.
+- The page address keeps your search: bookmark it or send it to someone, and it opens the same search.
 
 ## 11. Your report: best internships, gaps and next steps
 

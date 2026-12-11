@@ -748,5 +748,42 @@
     "done_approved": "Publiée : {{title}}",
     "done_rejected": "Refusée : {{title}}",
     "done_verified": "Vérifiée : {{name}}"
+  },
+  "search": {
+    "open": "Rechercher dans toutes les offres",
+    "title": "Rechercher des offres",
+    "intro": "Trouvez des stages et des emplois juniors par mots, compétences, lieu et type. L'adresse de cette page garde votre recherche : vous pouvez la partager.",
+    "back": "Retour à mes correspondances",
+    "q": "Mots",
+    "q_hint": "Dans l'intitulé, l'entreprise, le lieu, le texte ou le nom des compétences, dans l'une des trois langues.",
+    "skill": "Demande une de mes compétences",
+    "location": "Lieu",
+    "work_mode": "Mode de travail",
+    "work_modes": {
+      "remote": "À distance",
+      "hybrid": "Hybride",
+      "on_site": "Sur place"
+    },
+    "kind": "Type",
+    "kinds": {
+      "internship": "Stage",
+      "job": "Emploi junior"
+    },
+    "language": "Langue de l'offre",
+    "languages": {
+      "en": "Anglais",
+      "fr": "Français"
+    },
+    "category": "Ma correspondance",
+    "any": "Tous",
+    "submit": "Rechercher",
+    "clear": "Effacer les filtres",
+    "results": "{{count}} offres trouvées",
+    "none": "Aucune offre ne correspond à cette recherche.",
+    "not_matched": "Pas encore comparée",
+    "page": "Page {{page}} sur {{pages}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pages": "Pages de résultats"
   }
 }

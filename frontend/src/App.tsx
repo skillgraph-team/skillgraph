@@ -38,6 +38,7 @@ import { SelfTestPage } from "./pages/SelfTestPage";
 import { ModerationPage } from "./pages/ModerationPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
+import { SearchPage } from "./pages/SearchPage";
 import { SkillGraphPage } from "./pages/SkillGraphPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { SourcesPage } from "./pages/SourcesPage";
@@ -144,6 +145,14 @@ export function App() {
           element={
             <RequireLogin>
               <RunPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/opportunities/search"
+          element={
+            <RequireLogin>
+              <SearchPage />
             </RequireLogin>
           }
         />

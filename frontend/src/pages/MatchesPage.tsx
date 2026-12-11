@@ -4,7 +4,8 @@
  * docs/design/match-explanations.md), how many required skills the profile covers, the
  * AI agents' headline when they explained it, the top matched skills and the top gaps,
  * and opens the detail (/matches/:opportunityId). "Match me with the postings" matches
- * the user against every posting with the fixed rules (POST /matches).
+ * the user against every posting with the fixed rules (POST /matches). A link opens the
+ * search (/opportunities/search, M13.7).
  *
  * The headline is written in the language of its run, so it gets `lang` and `dir="auto"`.
  */
@@ -86,6 +87,9 @@ export function MatchesPage() {
   return (
     <main className="profile-page">
       <h1>{t("matches.title")}</h1>
+      <p>
+        <Link to="/opportunities/search">{t("search.open")}</Link>
+      </p>
       <p>{t("matches.intro")}</p>
       <div className="buttons">
         <button className="primary" type="button" disabled={matching} onClick={match}>

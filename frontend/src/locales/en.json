@@ -748,5 +748,42 @@
     "done_approved": "Published: {{title}}",
     "done_rejected": "Rejected: {{title}}",
     "done_verified": "Verified: {{name}}"
+  },
+  "search": {
+    "open": "Search all postings",
+    "title": "Search postings",
+    "intro": "Find internships and junior jobs by words, skills, place and type. The address of this page keeps your search, so you can share it.",
+    "back": "Back to my matches",
+    "q": "Words",
+    "q_hint": "In the title, company, place, text or skill names, in any of the three languages.",
+    "skill": "Asks for one of my skills",
+    "location": "Place",
+    "work_mode": "Work mode",
+    "work_modes": {
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "on_site": "On site"
+    },
+    "kind": "Type",
+    "kinds": {
+      "internship": "Internship",
+      "job": "Junior job"
+    },
+    "language": "Language of the posting",
+    "languages": {
+      "en": "English",
+      "fr": "French"
+    },
+    "category": "My match",
+    "any": "Any",
+    "submit": "Search",
+    "clear": "Clear the filters",
+    "results": "{{count}} postings found",
+    "none": "No posting matches this search.",
+    "not_matched": "Not matched yet",
+    "page": "Page {{page}} of {{pages}}",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "Result pages"
   }
 }
