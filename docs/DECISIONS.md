@@ -2573,6 +2573,24 @@ These fill in details D-006 left open. They are part of the contract in `docs/de
 - **Why:** the slice's goal (no frozen page while checking takes minutes). 15 s keeps the GitHub requests well inside the hourly limit of a token.
 - **Where:** `frontend/src/components/TaskCheck.tsx`, `components/taskPolling.ts` (its own file so tests can shorten it without a lint warning).
 
+### M13.6 · Search and filters API
+
+#### T-359 · Posting search runs in Python over all postings, with the skill list's normalizer
+- **What:** `GET /opportunities/search` reads every posting with its skill requirements and the caller's match categories, then filters in Python:
+  - **Text:** every query word must start a word (accents and case ignored, M4.2) in the title, organization, location, text, or the en / fr / ar names of the skills the posting asks for.
+  - **Skill:** the skill or any skill below it.
+  - **Also:** location words, work mode, kind, posting language and the caller's category.
+  
+  Results come newest first, 20 per page by default (50 at most).
+- **Why:** simple, and fast for the hundreds of postings M13 plans. The same normalizer as the skill finders gives the same accent and case handling. Skill names in three languages make an Arabic or French search term find English postings.
+- **Where:** `backend/app/services/opportunity_search.py`, `backend/app/api/opportunities.py`.
+- **Watch out:** at a few thousand postings, move the text part into PostgreSQL (`unaccent` plus full-text search) and the filters into SQL.
+
+#### T-360 · Work mode is read from the location's words
+- **What:** `work_mode` is `remote` when the location says "Remote" / « télétravail » / «عن بعد», `hybrid` when it says "hybrid" / « hybride », else `on_site`. There's no new column.
+- **Why:** the curated postings write it in the location ("Lyon (hybrid)", "Remote"). A column can come with the importers (M13.4) if their sources give it.
+- **Where:** `backend/app/services/opportunity_search.py` (`work_mode`).
+
 ### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
 
 #### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
