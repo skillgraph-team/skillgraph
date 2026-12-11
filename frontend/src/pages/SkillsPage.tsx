@@ -4,7 +4,8 @@
  * (components/SkillCard.tsx). "Build my profile" builds the skills from all the user's
  * sources with the rules (POST /skills/build); "Rebuild with the AI agents" starts the
  * agents' build in the background (POST /runs, M6.4) and opens its timeline (M6.5). The
- * page says which system built the skills, with a link to the agents' run.
+ * page says which system built the skills, with a link to the agents' run, and links to
+ * the skill graph (/skills/graph, M16.4).
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -110,6 +111,11 @@ export function SkillsPage() {
       )}
       {!skills && !failure && <p className="loading" role="status">{t("skills.loading")}</p>}
       {skills && skills.length === 0 && <p className="empty-state">{t("skills.empty")}</p>}
+      {shown.length > 0 && (
+        <p>
+          <Link to="/skills/graph">{t("skill_graph.open")}</Link>
+        </p>
+      )}
       {groups.map((g) => (
         <section
           key={g.key}

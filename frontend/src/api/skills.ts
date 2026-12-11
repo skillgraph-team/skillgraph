@@ -78,3 +78,25 @@ export function correctSkill(
 ): Promise<Skill> {
   return request<Skill>("PATCH", `/skills/${encodeURIComponent(id)}`, change);
 }
+
+/** A skill-list group above the user's skills (e.g. "SQL", "Databases"). */
+export interface GroupNode {
+  skill_id: string;
+  names: { en: string; fr: string; ar: string };
+}
+
+/** `child_id` belongs under `parent_id` (postgresql → sql → databases). */
+export interface Relation {
+  child_id: string;
+  parent_id: string;
+}
+
+export interface SkillRelations {
+  groups: GroupNode[];
+  relations: Relation[];
+}
+
+/** How the user's shown skills group in the skill list, for the graph (M16.4). */
+export function getSkillRelations(): Promise<SkillRelations> {
+  return request<SkillRelations>("GET", "/skills/relations");
+}

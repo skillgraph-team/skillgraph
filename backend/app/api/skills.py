@@ -3,6 +3,8 @@
 POST  /skills/build  → 200 the skills, freshly built from all the user's sources. Running
                        it again gives the same result and keeps the corrections below.
 GET   /skills        → 200 the skills, strongest first (status, then confidence, then name)
+GET   /skills/relations → 200 `{groups, relations}`: the skill-list groups above the
+                     user's shown skills and the child → parent links, for the graph (M16.4)
 PATCH /skills/{id}   → 200 the skill. Body: any of `hidden`, `disputed` (true / false) and
                        `note` (≤ 500 characters, or null to clear). Status and confidence
                        can't be changed (any other field → 422).
@@ -30,7 +32,8 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.api.current_user import CurrentUser
 from app.db.session import DbSession
-from app.services import skill_profile
+from app.services import skill_graph, skill_profile
+from app.services.skill_graph import SkillRelations
 from app.services.skill_profile import SkillView
 
 router = APIRouter(prefix="/skills", tags=["skills"])
@@ -62,6 +65,11 @@ def build_skills(user: CurrentUser, session: DbSession) -> list[SkillView]:
 @router.get("")
 def list_skills(user: CurrentUser, session: DbSession) -> list[SkillView]:
     return skill_profile.list_skills(session, user)
+
+
+@router.get("/relations")
+def skill_relations(user: CurrentUser, session: DbSession) -> SkillRelations:
+    return skill_graph.skill_relations(session, user)
 
 
 @router.patch("/{user_skill_id}")

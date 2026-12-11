@@ -639,5 +639,32 @@
     "views_kept": "Les consultations de votre profil par les employeurs vous sont présentées et conservées pendant 12 mois.",
     "contact_consent": "Partager mon nom et mon adresse e-mail avec cet employeur. Il pourra conserver ce qu'il a déjà vu, même si je retire mon accord plus tard.",
     "off_effect": "Désactiver le partage vous masque immédiatement et annule les demandes de contact en attente."
+  },
+  "skill_graph": {
+    "title": "Graphe des compétences",
+    "intro": "Vos compétences, les groupes auxquels elles appartiennent et l'origine de leurs preuves. Sélectionnez une compétence, un groupe ou une source pour voir le détail.",
+    "open": "Les voir sous forme de graphe",
+    "back": "Retour à mes compétences",
+    "view": "Afficher en",
+    "view_graph": "Graphe",
+    "view_list": "Liste",
+    "graph_label": "Graphe de vos compétences",
+    "legend": "La couleur indique le statut ; la taille indique le niveau de confiance.",
+    "empty": "Aucune compétence à afficher pour l'instant. Construisez d'abord votre profil sur la page des compétences.",
+    "group": "Groupe",
+    "part_of": "Fait partie de : {{groups}}",
+    "no_group": "Dans aucun groupe",
+    "evidence_from": "Preuves issues de : {{sources}}",
+    "no_source": "Aucune source : vous l'avez ajoutée vous-même",
+    "skills_under": "Vos compétences dans ce groupe",
+    "skills_from": "Compétences appuyées par cette source",
+    "select_hint": "Sélectionnez une compétence, un groupe ou une source pour en voir le détail ici.",
+    "controls": {
+      "panel": "Commandes du graphe",
+      "zoom_in": "Zoom avant",
+      "zoom_out": "Zoom arrière",
+      "fit_view": "Afficher tout le graphe",
+      "link": "Lien"
+    }
   }
 }

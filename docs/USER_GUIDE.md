@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-06, after M11.7 (practical tasks: code checked by GitHub)._
+_Last updated: 2026-12-11, after M16.4 (the skill graph)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -132,6 +132,18 @@ Open **Skills** in the menu.
 - Building again keeps what you hid, disputed or noted.
 - **Rebuild with the AI agents** builds your profile with SkillGraph's AI agents instead of the fixed rules. They read your CV and projects, find skills the rules miss (for example a skill you describe without naming it), and judge each piece of evidence. It runs in the background and opens the run's page, which fills in step by step; when it ends, **What changed** lists, by name in your language, the new skills, the ones no longer found (shown by their short code, since they're no longer in your profile) and the ones whose status or confidence moved, with **See your skills**. If the AI couldn't check some skills (for example the model stopped answering), the rest of the analysis is still saved: those skills are judged by the fixed rules instead, and **What changed** lists them. You can run one analysis at a time.
 - The skills screen says who built your skills (**Built by the fixed rules** or **Built by the AI agents**), with **See how the agents worked** to open the run. Under each piece of evidence the agents judged, **AI agent:** gives their one-sentence explanation.
+
+- **See them as a graph** opens the skill graph (next part).
+
+### Your skill graph
+
+The skill graph shows your skills as a picture: what they belong to, and where their evidence comes from.
+
+- **Columns:** your sources on one side (CV, GitHub repositories, projects), your skills in the middle, and the wider groups they belong to on the other side, for example **PostgreSQL → SQL → Databases**. In Arabic the picture reads from right to left.
+- **Colour** shows a skill's status (the same colours as on the skills screen); **size** shows its confidence: the bigger, the more confident. Hidden skills aren't shown.
+- **Select** a skill, group or source (click it, or reach it with Tab and press Enter) to see its details beside the graph: for a skill, the groups it belongs to and its full evidence card, where you can correct it as usual; for a group, your skills in it; for a source, the skills it supports.
+- Use the **+** and **−** buttons, or the mouse wheel, to zoom; drag the background to move around; the square button shows the whole graph again.
+- **List** shows the same information as text, skill by skill (useful with a screen reader, or on a small screen). **Graph** goes back to the picture.
 
 ## 9. Following an AI analysis step by step
 

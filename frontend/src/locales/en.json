@@ -639,5 +639,32 @@
     "views_kept": "Employers' views of your profile are listed for you and kept for 12 months.",
     "contact_consent": "Share my name and email with this employer. They may keep what they've already seen, even if I withdraw later.",
     "off_effect": "Turning this off hides you at once and cancels pending contact requests."
+  },
+  "skill_graph": {
+    "title": "Skill graph",
+    "intro": "Your skills, the groups they belong to, and where their evidence comes from. Select a skill, group or source to see the details.",
+    "open": "See them as a graph",
+    "back": "Back to my skills",
+    "view": "Show as",
+    "view_graph": "Graph",
+    "view_list": "List",
+    "graph_label": "Graph of your skills",
+    "legend": "Colour shows the status; size shows the confidence.",
+    "empty": "No skills to show yet. Build your profile on the skills page first.",
+    "group": "Group",
+    "part_of": "Part of: {{groups}}",
+    "no_group": "Not in a group",
+    "evidence_from": "Evidence from: {{sources}}",
+    "no_source": "No source: you added it yourself",
+    "skills_under": "Your skills in this group",
+    "skills_from": "Skills this source supports",
+    "select_hint": "Select a skill, group or source to see its details here.",
+    "controls": {
+      "panel": "Graph controls",
+      "zoom_in": "Zoom in",
+      "zoom_out": "Zoom out",
+      "fit_view": "Show the whole graph",
+      "link": "Link"
+    }
   }
 }

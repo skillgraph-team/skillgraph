@@ -35,6 +35,7 @@ import { ReportPage } from "./pages/ReportPage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SelfTestPage } from "./pages/SelfTestPage";
+import { SkillGraphPage } from "./pages/SkillGraphPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { StyleGuidePage } from "./pages/StyleGuidePage";
@@ -84,6 +85,14 @@ export function App() {
           element={
             <RequireLogin>
               <SkillsPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/skills/graph"
+          element={
+            <RequireLogin>
+              <SkillGraphPage />
             </RequireLogin>
           }
         />

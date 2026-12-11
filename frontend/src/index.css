@@ -349,3 +349,18 @@
     direction: ltr;
   }
 }
+
+/* Skill graph page (M16.4): the drawing and the details panel side by side, stacked on
+   narrow screens. */
+.skill-graph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .skill-graph-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

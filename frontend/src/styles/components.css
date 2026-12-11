@@ -12,6 +12,7 @@
  *   .empty-state  .loading        nothing yet / waiting
  *   .buttons                      a row of buttons
  *   .stack                        children one under the other, evenly spaced
+ *   .skill-graph .graph-node-*    the skill graph's canvas and nodes (M16.4)
  *
  * Logical properties only: Arabic mirrors by itself.
  */
@@ -328,4 +329,87 @@ label.required::after {
     padding-block: var(--space-5);
     padding-inline: var(--space-4);
   }
+}
+
+/* The skill graph (M16.4): skills coloured by status like the badges, bigger when the
+   confidence is higher (sizes are set by the layout); groups and sources plain. */
+.skill-graph {
+  block-size: 36rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.graph-node {
+  inline-size: 100%;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: start;
+  overflow: hidden;
+}
+
+.graph-node[aria-pressed="true"] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.graph-node-label {
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.graph-node-detail {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.graph-node-low .graph-node-detail {
+  display: none;
+}
+
+.graph-node-group {
+  background: var(--color-surface-sunken);
+  border-style: dashed;
+}
+
+.graph-node-source {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.graph-node-assessed {
+  background: var(--status-assessed-soft);
+  border-color: var(--status-assessed);
+}
+
+.graph-node-demonstrated {
+  background: var(--status-demonstrated-soft);
+  border-color: var(--status-demonstrated);
+}
+
+.graph-node-claimed {
+  background: var(--status-claimed-soft);
+  border-color: var(--status-claimed);
+}
+
+.graph-node-unverified {
+  background: var(--status-unverified-soft);
+  border-color: var(--status-unverified);
+}
+
+.graph-node-high {
+  border-width: 2px;
 }

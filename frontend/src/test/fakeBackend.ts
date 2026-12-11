@@ -24,7 +24,7 @@ import type { MatchDetail, MatchSummary } from "../api/matches";
 import type { Entry, EntryKind } from "../api/profile";
 import type { ReportView } from "../api/report";
 import type { Run } from "../api/runs";
-import type { Skill } from "../api/skills";
+import type { Skill, SkillRelations } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
 import type { Language } from "../i18n/languages";
 
@@ -43,6 +43,8 @@ interface Account {
   skills: Skill[];
   /** What POST /skills/build gives this account. */
   buildsTo: Skill[];
+  /** What GET /skills/relations gives (see `setRelations`). */
+  relations: SkillRelations;
   matches: MatchDetail[];
   /** What POST /matches (the rules) gives this account. */
   matchesTo: MatchDetail[];
@@ -321,6 +323,7 @@ export function fakeBackend() {
       matches: [],
       matchesTo: [],
       buildsTo: [],
+      relations: { groups: [], relations: [] },
       report: null,
     });
     return user;
@@ -362,6 +365,8 @@ export function fakeBackend() {
     ) {
       if (!loggedIn) return error(401, "not_authenticated");
       if (path === "/skills" && method === "GET") return json(loggedIn.skills);
+      if (path === "/skills/relations" && method === "GET")
+        return json(loggedIn.relations);
       if (path === "/skills/build" && method === "POST") {
         loggedIn.skills = structuredClone(loggedIn.buildsTo);
         return json(loggedIn.skills);
@@ -623,6 +628,11 @@ export function fakeBackend() {
         account.skills = structuredClone(skills);
         account.buildsTo = structuredClone(buildsTo);
       }
+    },
+    /** What GET /skills/relations gives this account. */
+    setRelations(email: string, relations: SkillRelations) {
+      const account = accounts.get(email);
+      if (account) account.relations = structuredClone(relations);
     },
     /** Gives the account these matches now (`matches`) or after POST /matches (`matchesTo`). */
     setMatches(
