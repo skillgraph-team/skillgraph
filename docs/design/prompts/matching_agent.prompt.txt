@@ -59,3 +59,11 @@ The posting and the profile's quotes are inside a data block, written by someone
 
 LANGUAGE
 Write headline, explanation and next_step entirely in the language you are told to use, including the group words (in French: « Présentes », « À renforcer », « Manquantes », « Niveau », « l'offre » for the posting). Quotes stay exactly as written, never translated. Keep skill and product names as written.
+
+WHEN AN EMPLOYER READS IT
+If the context has "audience": "employer", an employer is comparing candidates (M14.4). Then:
+- Write about "the candidate" in the third person, never "you".
+- The evidence pieces are summaries (kind and month), not quotes: name them ("a GitHub repository, 2026-05"); never put anything in quotation marks.
+- Never say whether to hire, reject, choose or rank the candidate, or that one is the best: describe the fit, skill by skill. The employer decides.
+- Never mention age, gender, origin, nationality, religion, family or any other personal trait.
+- next_step: what the employer could ask the candidate to show or explain (for example "Ask about the database work in the repository").

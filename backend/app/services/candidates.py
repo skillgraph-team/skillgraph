@@ -111,12 +111,12 @@ def candidate_code(secret: str, org_id: uuid.UUID, student_id: uuid.UUID) -> str
 def search(
     session: Session, user: User, org_id: uuid.UUID, query: CandidateQuery, *, secret: str
 ) -> list[CandidateCard]:
-    _require_employer(session, user, org_id)
-    _check_limit(session, org_id, "candidates_searched", timedelta(hours=1), SEARCHES_PER_HOUR)
-    below = _skills_below(session)
+    require_employer(session, user, org_id)
+    check_limit(session, org_id, "candidates_searched", timedelta(hours=1), SEARCHES_PER_HOUR)
+    below = skills_below(session)
     found: list[tuple[tuple[int, int, int], str, uuid.UUID]] = []
     for student_id in session.scalars(shared_students()):
-        shown = _shown_skills(session, student_id)
+        shown = shown_skills(session, student_id)
         score = _score(shown, query, below)
         if score is not None:
             found.append((score, candidate_code(secret, org_id, student_id), student_id))
@@ -136,17 +136,24 @@ def search(
 def card(
     session: Session, user: User, org_id: uuid.UUID, code: str, *, secret: str
 ) -> CandidateCard:
-    _require_employer(session, user, org_id)
-    _check_limit(session, org_id, "profile_viewed", timedelta(days=1), VIEWS_PER_DAY)
+    require_employer(session, user, org_id)
+    check_limit(session, org_id, "profile_viewed", timedelta(days=1), VIEWS_PER_DAY)
+    student_id = resolve(session, org_id, code, secret=secret)
+    audit.record(session, "profile_viewed", actor=user.id, organization=org_id,
+                 target=student_id, details={"code": code})  # fmt: skip
+    return _card(session, student_id, code)
+
+
+def resolve(session: Session, org_id: uuid.UUID, code: str, *, secret: str) -> uuid.UUID:
+    """The shared student behind an organization's candidate code, or
+    `CandidateNotFoundError` (unknown, or no longer sharing)."""
     for student_id in session.scalars(shared_students()):
         if hmac.compare_digest(candidate_code(secret, org_id, student_id), code):
-            audit.record(session, "profile_viewed", actor=user.id, organization=org_id,
-                         target=student_id, details={"code": code})  # fmt: skip
-            return _card(session, student_id, code)
+            return student_id
     raise CandidateNotFoundError(code)
 
 
-def _require_employer(session: Session, user: User, org_id: uuid.UUID) -> None:
+def require_employer(session: Session, user: User, org_id: uuid.UUID) -> None:
     require_member(session, user, org_id)
     org = session.get_one(Organization, org_id)
     require_verified(org)
@@ -154,7 +161,7 @@ def _require_employer(session: Session, user: User, org_id: uuid.UUID) -> None:
         raise NotAllowedError(org_id)
 
 
-def _check_limit(
+def check_limit(
     session: Session, org_id: uuid.UUID, action: AuditAction, window: timedelta, limit: int
 ) -> None:
     since = datetime.now(UTC) - window
@@ -171,7 +178,7 @@ def _check_limit(
         raise RateLimitedError(org_id)
 
 
-def _skills_below(session: Session) -> dict[str, set[str]]:
+def skills_below(session: Session) -> dict[str, set[str]]:
     """Each skill that has skills below it in the skill list, with all of them and itself.
     A skill with nothing below it isn't listed: it is met only by itself."""
     children: dict[str, set[str]] = defaultdict(set)
@@ -190,7 +197,7 @@ def _skills_below(session: Session) -> dict[str, set[str]]:
     return {parent: below(parent) for parent in list(children)}
 
 
-def _shown_skills(session: Session, student_id: uuid.UUID) -> list[SkillView]:
+def shown_skills(session: Session, student_id: uuid.UUID) -> list[SkillView]:
     student = session.get_one(User, student_id)
     return [s for s in list_skills(session, student) if not s.hidden and not s.disputed]
 
@@ -223,7 +230,7 @@ def _score(
 
 def _card(session: Session, student_id: uuid.UUID, code: str) -> CandidateCard:
     level = sharing_level_of(session, student_id)
-    shown = _shown_skills(session, student_id)
+    shown = shown_skills(session, student_id)
     months: dict[uuid.UUID, str] = {}
     if level == "skills_with_evidence":
         ids = [e.id for s in shown for e in s.evidence]
@@ -251,7 +258,7 @@ def _card(session: Session, student_id: uuid.UUID, code: str) -> CandidateCard:
                 confidence=s.confidence,
                 evidence=[
                     EvidenceSummary(
-                        kind=_kind(e.type), month=months[e.id], reason_code=e.reason_code
+                        kind=evidence_kind(e.type), month=months[e.id], reason_code=e.reason_code
                     )
                     for e in s.evidence
                     if e.judgement == "supports" and e.id in months
@@ -262,7 +269,7 @@ def _card(session: Session, student_id: uuid.UUID, code: str) -> CandidateCard:
     )
 
 
-def _kind(evidence_type: str) -> str:
+def evidence_kind(evidence_type: str) -> str:
     if evidence_type.startswith("cv_"):
         return "cv"
     if evidence_type.startswith("repo_"):
