@@ -13,6 +13,7 @@ from app.db.models.assessments import (
     AssessmentQuestion,
 )
 from app.db.models.opportunities import Match, Opportunity, OpportunityRequirement
+from app.db.models.organizations import AuditEntry, Membership, Organization
 from app.db.models.skills import Skill, SkillAlias, SkillRelation
 from app.db.models.sources import Evidence, Source
 from app.db.models.user_skills import UserSkill, UserSkillEvidence
@@ -25,14 +26,17 @@ __all__ = [
     "AssessmentAnswer",
     "AssessmentAttempt",
     "AssessmentQuestion",
+    "AuditEntry",
     "Base",
     "Education",
     "Evidence",
     "Experience",
     "ManualProject",
     "Match",
+    "Membership",
     "Opportunity",
     "OpportunityRequirement",
+    "Organization",
     "Profile",
     "Skill",
     "SkillAlias",

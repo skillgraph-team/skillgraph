@@ -22,8 +22,10 @@ from app.db.models import (
     Experience,
     ManualProject,
     Match,
+    Membership,
     Opportunity,
     OpportunityRequirement,
+    Organization,
     Profile,
     Skill,
     Source,
@@ -235,3 +237,19 @@ def make_answer(
         "correct": True,
     }
     return _save(session, AssessmentAnswer(**(values | overrides)))
+
+
+def make_organization(session: Session, **overrides: Any) -> Organization:
+    values: dict[str, Any] = {"name": f"Example employer {_next()}", "kind": "employer"}
+    return _save(session, Organization(**(values | overrides)))
+
+
+def make_membership(
+    session: Session, user: User, organization: Organization, **overrides: Any
+) -> Membership:
+    values: dict[str, Any] = {
+        "user_id": user.id,
+        "organization_id": organization.id,
+        "role": "member",
+    }
+    return _save(session, Membership(**(values | overrides)))

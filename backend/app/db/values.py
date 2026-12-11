@@ -74,6 +74,21 @@ ContentLanguage = Literal["en", "fr"]
 """Assessment content exists in English and French only (D-020)."""
 
 
+OrganizationKind = Literal["employer", "university", "training_center"]
+MemberRole = Literal["admin", "member"]
+"""A member's role in an organization (D-023). Platform admin is a flag on the account."""
+AuditAction = Literal[
+    "organization_created",
+    "organization_renamed",
+    "organization_verified",
+    "organization_unverified",
+    "member_added",
+    "member_removed",
+    "member_role_changed",
+]
+"""Sensitive actions kept in the audit log (D-023). M14 adds profile views."""
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

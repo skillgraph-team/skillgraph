@@ -30,7 +30,7 @@ Two kinds of entry:
 | D-020 | Assessments: formats, passing, how "assessed" is produced (supersedes D-014) | Decided (contract) | M11.1 |
 | D-021 | Where students' submitted code runs | Decided | M11.2 |
 | D-022 | Where opportunities come from beyond hand curation | Open | M13.1 |
-| D-023 | Roles and organizations | Open (contract) | M13.2 |
+| D-023 | Roles and organizations | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M13.2 |
 | D-024 | Email provider | Open | M13.9 |
 | D-025 | What recruiters may see, and student consent | Open (contract) | M14.1 |
 | D-026 | Institution data: linking, aggregates, minimum group size | Open (contract) | M15.1 |
@@ -223,8 +223,19 @@ Two kinds of entry:
 - **Constraint:** only sources whose terms allow it (no scraping against terms, SPEC non-goal). Candidates: public job APIs, RSS feeds, partner employers, university career offices, direct employer submissions (M13.3).
 
 ### D-023 · Roles and organizations (contract)
-- **Status:** Open — decided in M13.2. Replaces M7.1's "no admin role in the MVP" once Decided.
+- **Status:** Decided by Claude Code on 2026-12-11 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it. Replaces M7.1's "no admin role in the MVP".
 - **Question:** the roles (student, organization member, organization admin, platform admin), what each may do, and how an organization is created and verified. Used by M13–M16.
+- **Options considered:**
+  1. **Chosen (A): every account is a person; organization roles come from memberships, and platform admin is a flag.** An `organizations` table (employer, university or training center) and `memberships` (user, organization, `admin` or `member`). One person can be a student and also an employer's member, or belong to several organizations. *For:* matches reality (a teacher can also have a profile; a recruiter can work for two firms); one permission check for every endpoint. *Against:* two tables and a check per request.
+  2. *(B) One role per account* (student / employer / university / admin) in a column. *For:* simplest. *Against:* one person can't be two things, an account belongs to one organization at most, and changing a role changes what the account is.
+- **Verification:** an organization is created by any signed-in user, who becomes its admin. It starts **unverified**; a **platform admin** verifies it by hand. Automatic checks (email domain) need email (D-024, Open). Features that touch students' data (candidate search, institution analytics, M14–M15, M11.12) will require a **verified** organization.
+- **What each may do:**
+  - **Any signed-in user (a student):** their own data, as before; create an organization; see the organizations they belong to.
+  - **Organization member:** see their organization and its members; act for it in later features once it's verified.
+  - **Organization admin:** the member's rights, plus rename the organization, add existing accounts as members, change roles, remove members. An organization always keeps at least one admin. Admins can't verify their own organization.
+  - **Platform admin:** list every organization, verify and un-verify them, read the audit log. Granted only by a command on the server (`python -m app.auth.admins grant <email>`), never through the API.
+- **Audit log:** sensitive actions are recorded: organization created, verified or un-verified; member added, removed or role changed. M14 adds profile views by organizations. Entries keep the action, its time, the organization and the accounts involved. Deleting an account blanks its id in the entries (they stay, without the person).
+- **Where:** `docs/design/roles.md`.
 
 ### D-024 · Email provider
 - **Status:** Open — decided in M13.9.

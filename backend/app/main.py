@@ -18,6 +18,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.api import (
     account,
+    admin,
     assessments,
     auth,
     education,
@@ -26,6 +27,7 @@ from app.api import (
     github_consent,
     matches,
     opportunities,
+    organizations,
     profile,
     projects,
     report,
@@ -64,6 +66,8 @@ app.include_router(opportunities.router)
 app.include_router(matches.router)
 app.include_router(report.router)
 app.include_router(assessments.router)
+app.include_router(organizations.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")

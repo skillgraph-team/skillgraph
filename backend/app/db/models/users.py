@@ -30,6 +30,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     password_hash: Mapped[str]
     preferred_language: Mapped[str] = mapped_column(String(2), server_default="en")
+    is_platform_admin: Mapped[bool] = mapped_column(server_default="false")
+    """D-023: verifies organizations, reads the audit log. Set only by
+    `python -m app.auth.admins`, never through the API."""
     created_at: Mapped[created_at]
     updated_at: Mapped[updated_at]
 

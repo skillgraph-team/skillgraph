@@ -62,7 +62,11 @@
     "attempt_finished": "Cette tentative est déjà terminée.",
     "assessment_expired": "Le temps était écoulé quand vos réponses sont arrivées. Cette tentative compte comme non réussie.",
     "invalid_answers": "Certaines réponses ne correspondent pas aux questions de cette tentative. Rechargez la page et réessayez.",
-    "wrong_assessment_format": "Cela ne correspond pas à ce type d'auto-évaluation : un quiz attend des réponses, une tâche pratique un dépôt GitHub."
+    "wrong_assessment_format": "Cela ne correspond pas à ce type d'auto-évaluation : un quiz attend des réponses, une tâche pratique un dépôt GitHub.",
+    "not_allowed": "Votre rôle ne permet pas cette action.",
+    "user_not_found": "Aucun compte n'utilise cette adresse, ou cette personne n'est pas membre.",
+    "already_member": "Cette personne est déjà membre.",
+    "last_admin": "Une organisation a besoin d'au moins un administrateur : nommez-en un autre d'abord."
   },
   "auth": {
     "checking": "Vérification de la connexion…",
