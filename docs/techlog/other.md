@@ -1,0 +1,57 @@
+# Technical choices: Not tied to one slice
+
+Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn 'T-033' docs/techlog`.
+
+### D-041 · Removing the single-agent system (no slice)
+
+#### T-352 · How System B was removed: code deleted, data deleted by a migration, tests moved to System C
+- **What:**
+  - **Deleted:** `agents/single.py`, `services/single_agent_workflow.py`, `docs/design/prompts/single_agent.prompt.txt`, the workflow `find_internships_single`, the evaluation system `single` (`SingleRanking`, the "C minus B" overhead row), three test files, and the five interface labels.
+  - **Migration `2026_12_06-d914fefc746d`:** deletes the matches, runs, posting requirements and skills marked `single_agent`, then removes the value from the four CHECK lists.
+  - **Tests that used System B as their example now use System C:** quota stop and resume, failure recovery, permissions. The quota test counts 4 jobs instead of 2, because System C also builds the profile.
+- **Why:** D-041. Each removed test checked a System B feature. The tests of shared behaviour (quota, recovery, permissions) keep their meaning with the system that remains.
+- **Where:** see D-041; `backend/eval/run.py`, `ranking.py`, `summary.py`, `tables.py`, `recovery.py`.
+- **Watch out:** the past results in `backend/eval/results/` still contain System B runs; `eval.summary` ignores them now.
+
+### Issue #138 · Fallback when an Evidence Agent batch fails (follow-up to M6.6)
+
+#### T-268 · A failed Evidence Agent batch falls back to the rules' judgement; the run is `partial`
+- **What:** Plan 2's batches are now optional steps. A batch that still fails after its retries gets `judge` (System A's judgement, no explanation) for each of its skills' evidence, and the profile is saved. The run ends `partial` (saved as `succeeded` with `optional_steps_failed`, as before), and the run's result has a new list, `judged_by_rules`, shown on the run screen. If **every** batch fails, nothing was judged by the agent, so the run fails as before (first batch as the failed step) and the saved profile is untouched. A run that hits a limit is still `stopped` and saves nothing.
+- **Why:** in the M6 checkpoint, 4 of 17 profiles were lost to one failed batch each (`eval/results/checkpoint-m6.md`). The other batches' agent judgements were good and were thrown away.
+- **Where:** `run_profile_agents`, `_rules_judgements`, `_as_failed` in `backend/app/services/build_profile_workflow.py`; `ProfileChanges.judged_by_rules` in `backend/app/services/agent_profile.py`; `frontend/src/pages/RunPage.tsx`, `frontend/src/api/runs.ts`, locales `runs.changes.judged_by_rules`.
+- **Watch out:** those skills keep `produced_by = "multi_agent"` (the run built the profile); only their links show it, through the rules' reason codes and no explanation. Marking them `rules` would change the skills screen's "Built by…" line, which reads the first skill's value. Not re-measured yet: re-run `eval.run --system agents` to see how many profiles it brings back.
+
+### Repo setup script (no slice)
+
+#### T-078 · `github_setup.py` creates only missing labels
+- **What:** `ensure_labels` first lists the repo's labels (`gh label list --json name --limit 200`) and creates only the ones not there yet, like milestones and issues already do. Existing labels keep their current color and description.
+- **Why:** `gh label create --force` on an existing label started returning HTTP 500 from GitHub, which stopped the whole setup before it reached the new M11–M16 milestones and issues. Skipping existing labels avoids that call entirely.
+- **Also:** `--dry-run` now runs the read calls for real (they change nothing) and skips only the writes. Before, it skipped the reads too, so every dry run listed all labels, milestones and issues as "would create" and couldn't show what was actually new.
+- **Where:** `scripts/github_setup.py` (`ensure_labels`, `GH.run`).
+- **Watch out:** changing a label's color or description in the script no longer updates GitHub. Edit it on the website (Issues → Labels) instead.
+
+### Session tooling (no slice)
+
+#### T-042 · A hook tells Claude Code sessions about teammates' new work
+- **What:** every time a prompt is sent, a `UserPromptSubmit` hook runs `scripts/session_check.py`. At most once every 30 minutes it fetches from GitHub and compares with the previous check. It looks for new commits on `origin/main` by someone other than you, new or updated open PRs, and new branches without a PR. If anything changed, a short note appears in the session; otherwise nothing happens. Its memory is `.git/claude-session-check.json`, one per clone and never committed. The first run only records a starting point.
+- **Why:** CLAUDE.md's "Every session, before any work" check only runs when a session starts. A session left open overnight would otherwise never notice teammates' pushes.
+- **Where:** `.claude/settings.json` (`hooks`), `scripts/session_check.py`.
+- **Watch out:** it never blocks a prompt. If you're offline or `gh` is missing, it stays silent and tries again on the next prompt. Run `python scripts/session_check.py --force` to check by hand. To turn it off, remove the hook in `/hooks` or in `.claude/settings.json`. Commits are matched to you by git `user.name`.
+
+### Token budget chore (no slice, 2026-12-11)
+
+#### T-361 · Technical choices live in `docs/techlog/M<n>.md`, decisions stay in DECISIONS.md
+- **What/why:** the 275 KB log left DECISIONS.md (now ~55 KB), one file per milestone plus `other.md`; numbers and text unchanged (360 before and after). Every tool call resends context, so smaller files cost fewer tokens.
+- **Where:** `docs/techlog/`; find an entry with `grep -rn 'T-033' docs/techlog`.
+
+#### T-362 · Slices live in `docs/milestones/M<n>.md`; MILESTONES.md is an index
+- **What/why:** same split for the plan; `scripts/github_setup.py` now reads `docs/milestones/M*.md` in milestone order (`milestone_files`). Its `parse` output is byte-identical to before (18 milestones, 143 slices, 527 items).
+- **Where:** `docs/milestones/`, `scripts/github_setup.py`.
+
+#### T-363 · CLAUDE.md keeps the always-needed rules; occasional steps are project skills
+- **What/why:** "Finishing", "Reviewing a PR", "A decision" and the Commands moved word for word to `.claude/skills/{finish-slice,review-pr,decide,commands}/SKILL.md`, loaded only when needed. New "Token budget" rules changed two finishing lines (techlog path and 3-line entries; no Handoff for Rasen).
+- **Where:** `CLAUDE.md` (15.2 → 8.7 KB), `.claude/skills/`.
+
+#### T-364 · `scripts/locale_keys.py` edits a text in en, fr and ar at once
+- **What/why:** `set` / `get` / `delete` / `check` by dotted key without opening the 97 KB of locale JSON; French spacing applied automatically. Key parity is also tested by `frontend/src/locales/locales.test.ts`.
+- **Where:** `scripts/locale_keys.py`.

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Set up and maintain SkillGraph's GitHub repo, Project board and issues.
 
-Reads docs/MILESTONES.md and turns it into GitHub labels, milestones, a Project
+Reads docs/milestones/M*.md and turns them into GitHub labels, milestones, a Project
 board with custom fields, and one issue per slice. Safe to re-run: anything
-that already exists is skipped, so after adding a slice to MILESTONES.md you
+that already exists is skipped, so after adding a slice to docs/milestones/M<n>.md you
 can run `setup` again to create just the new issue.
 
 Requires the GitHub CLI (`gh`) logged in with the `project` scope:
@@ -15,7 +15,7 @@ Commands:
         Print what would be created (no GitHub calls).
     python scripts/github_setup.py setup --owner OWNER --repo OWNER/NAME [--start-date YYYY-MM-DD] [--dry-run]
         Create labels, milestones, the Project board, its fields and the issues.
-        --start-date sets milestone due dates from the week ranges in MILESTONES.md.
+        --start-date sets milestone due dates from the week ranges in docs/milestones/.
     python scripts/github_setup.py invite USER [USER ...]
         Add teammates to the repo with write access.
     python scripts/github_setup.py protect
@@ -43,7 +43,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MILESTONES_FILE = ROOT / "docs" / "MILESTONES.md"
+MILESTONES_DIR = ROOT / "docs" / "milestones"
+"""One file per milestone, M0.md ... (docs/MILESTONES.md is only their index)."""
 CONFIG_FILE = ROOT / "scripts" / "github_project.json"
 PROJECT_TITLE = "SkillGraph"
 
@@ -118,7 +119,7 @@ class Slice:
             "---\n"
             f"Branch: `{self.id.lower()}-<short-name>` · "
             f"Claude Code: say \"let's do {self.id}\" · Chatbot: `docs/CHAT_KIT.md` · "
-            "Terms: `docs/GLOSSARY.md` · Source of truth: `docs/MILESTONES.md`"
+            "Terms: `docs/GLOSSARY.md` · Source of truth: `docs/milestones/`"
         )
         return "\n".join(meta) + "\n\n" + body + "\n\n" + footer + "\n"
 
@@ -143,13 +144,19 @@ class Milestone:
         return text
 
 
-def parse_milestones(path: Path = MILESTONES_FILE) -> list[Milestone]:
+def milestone_files(folder: Path = MILESTONES_DIR) -> list[Path]:
+    """The milestone files in milestone order (M2 before M10)."""
+    return sorted(folder.glob("M*.md"), key=lambda p: int(p.stem[1:]))
+
+
+def parse_milestones(folder: Path = MILESTONES_DIR) -> list[Milestone]:
     milestones: list[Milestone] = []
     current_m: Milestone | None = None
     current_s: Slice | None = None
     seen: set[str] = set()
 
-    for raw in path.read_text(encoding="utf-8").splitlines():
+    text = "".join(p.read_text(encoding="utf-8") for p in milestone_files(folder))
+    for raw in text.splitlines():
         line = raw.rstrip()
         m = MILESTONE_RE.match(line)
         if m:
@@ -208,7 +215,7 @@ def validate(milestones: list[Milestone]) -> None:
                 if section not in body:
                     problems.append(f"{s.id}: missing {section}")
     if problems:
-        raise ValueError("MILESTONES.md problems:\n  " + "\n  ".join(problems))
+        raise ValueError("docs/milestones problems:\n  " + "\n  ".join(problems))
 
 
 # --------------------------------------------------------------------------- gh wrapper
