@@ -73,7 +73,7 @@ class LinkView(BaseModel):
 
 
 def create_cohort(session: Session, user: User, org_id: uuid.UUID, name: str) -> CohortView:
-    _require_institution(session, user, org_id)
+    require_institution(session, user, org_id)
     cohort = Cohort(organization_id=org_id, name=name, code=_new_code(session))
     session.add(cohort)
     session.flush()
@@ -83,7 +83,7 @@ def create_cohort(session: Session, user: User, org_id: uuid.UUID, name: str) ->
 
 
 def list_cohorts(session: Session, user: User, org_id: uuid.UUID) -> list[CohortView]:
-    _require_institution(session, user, org_id)
+    require_institution(session, user, org_id)
     rows = session.scalars(
         select(Cohort)
         .where(Cohort.organization_id == org_id)
@@ -95,7 +95,7 @@ def list_cohorts(session: Session, user: User, org_id: uuid.UUID) -> list[Cohort
 def close_cohort(
     session: Session, user: User, org_id: uuid.UUID, cohort_id: uuid.UUID
 ) -> CohortView:
-    _require_institution(session, user, org_id)
+    require_institution(session, user, org_id)
     cohort = session.get(Cohort, cohort_id)
     if cohort is None or cohort.organization_id != org_id:
         raise LinkNotFoundError(cohort_id)
@@ -174,7 +174,7 @@ def linked_students(
     return query
 
 
-def _require_institution(session: Session, user: User, org_id: uuid.UUID) -> None:
+def require_institution(session: Session, user: User, org_id: uuid.UUID) -> None:
     require_member(session, user, org_id)
     org = session.get_one(Organization, org_id)
     require_verified(org)

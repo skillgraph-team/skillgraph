@@ -45,6 +45,7 @@ Two kinds of entry:
 | D-037 | How System B (one agent) does the same job as System C | Withdrawn by D-041 | M8.5 |
 | D-038 | What the three-system evaluation compares: shared inputs, precision@k on labeled postings, no extraction for System B | Decided (Claude Code, autonomous mode; Rasen may overturn) | M9.1 |
 | D-039 | How the interface is styled: plain CSS with design tokens, no UI library | Decided (Claude Code, autonomous mode; Rasen may overturn) | M10.7 |
+| D-042 | Cohort figures over time: store protected snapshots or not | Open | M15.3 follow-up |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
@@ -356,6 +357,14 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-042 · Cohort figures over time: store protected snapshots or not
+- **Status:** Open. Raised by M15.3 (Claude Code, 2026-12-12); M15.3 shipped without it.
+- **Question:** M15.3's goal includes "changes over time", but D-026 says figures are computed when asked, never stored, so that unlinking takes a student out at once. Showing a trend needs past figures.
+- **Options:**
+  1. *(A) Monthly snapshots of already-protected figures* (every count ≥ 10, the same suppression as now), kept 24 months. *For:* real trends; the stored numbers are about groups, never a person. *Against:* a student who unlinks stays inside past months' numbers; D-026 needs a sentence saying so, and the consent text must say it.
+  2. *(B) No stored history: compare "now" with "when each student linked"* using the dates already in the database. *For:* nothing new stored, unlinking stays instant everywhere. *Against:* not a real trend (profiles are rebuilt, statuses change without dates), weaker for the presentation.
+- **Recommendation:** A, with the consent text updated in all three languages.
 
 ### D-041 · No single-agent system: SkillGraph is a product, not a comparison
 - **Status:** Decided (Rasen, 2026-12-06). Withdraws D-037; changes D-038's scope.

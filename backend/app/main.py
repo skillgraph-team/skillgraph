@@ -22,6 +22,7 @@ from app.api import (
     assessments,
     auth,
     candidates,
+    cohort_analytics,
     cohorts,
     education,
     employer_postings,
@@ -77,6 +78,7 @@ app.include_router(organizations.router)
 app.include_router(employer_postings.router)
 app.include_router(candidates.router)
 app.include_router(cohorts.router)
+app.include_router(cohort_analytics.router)
 app.include_router(admin.router)
 
 

@@ -20,6 +20,8 @@ Figures over its **linked** students, for the whole institution or one programme
 - How many students have built a profile, imported GitHub, taken self-tests.
 
 ## 4. Minimum group size: 10
+**Built (M15.3):** `GET /organizations/{id}/analytics` (`backend/app/services/cohort_analytics.py`), with the rules below in `backend/app/analytics/protection.py`, plus one more: for the whole institution, a count is hidden when subtracting the cohorts' visible counts would leave 1–9 students (or a student in two cohorts). Changes over time: D-042 (Open).
+
 - **No figure about fewer than 10 students** is shown, at any level: the group itself (a programme with 8 linked students shows nothing), and every cell of a table (a skill held by 3 students shows "fewer than 10", not "3").
 - **No working it out by subtraction:** if one cell of a row or column is hidden, a second one is hidden too (the smallest other), so the total minus the rest never reveals it. Totals are shown only when every hidden cell stays hidden.
 - Groups are fixed (institution, programme and year): no combining filters to narrow down to a few people.

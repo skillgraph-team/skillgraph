@@ -95,6 +95,7 @@ AuditAction = Literal[
     "profile_viewed",
     "cohort_created",
     "cohort_closed",
+    "cohort_viewed",
 ]
 """Sensitive actions kept in the audit log (D-023; postings M13.3; candidate search and
 profile views M14.3, docs/design/sharing.md §4; institution cohorts M15.2)."""
