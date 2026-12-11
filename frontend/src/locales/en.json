@@ -787,5 +787,13 @@
     "previous": "Previous",
     "next": "Next",
     "pages": "Result pages"
+  },
+  "institution": {
+    "link_title": "Link to your university or training center",
+    "link_intro": "Enter the code your institution gave you. It will see figures about groups of at least 10 students, never you alone.",
+    "link_consent": "I agree to link my profile to {{institution}}. It will see only figures about groups of at least 10 students. I can unlink at any time, and it takes effect at once.",
+    "unlink": "Unlink",
+    "share_profile": "Also share my profile with {{institution}} (my name, skills and what they rest on). I can stop at any time.",
+    "too_few": "Fewer than 10 students"
   }
 }

@@ -33,7 +33,7 @@ Two kinds of entry:
 | D-023 | Roles and organizations | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M13.2 |
 | D-024 | Email provider | Open | M13.9 |
 | D-025 | What recruiters may see, and student consent | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M14.1 |
-| D-026 | Institution data: linking, aggregates, minimum group size | Open (contract) | M15.1 |
+| D-026 | Institution data: linking, aggregates, minimum group size | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M15.1 |
 | D-027 | Free and premium plans | Open | M16.1 |
 | D-028 | How upgrades are paid for | Open | M16.2 |
 | D-029 | MVP plus full product: M11–M16 are full milestones | Decided | — |
@@ -252,8 +252,12 @@ Two kinds of entry:
 - **Where:** `docs/design/sharing.md`; wording in `frontend/src/locales/*.json` under `sharing.*`.
 
 ### D-026 · Institution data (contract)
-- **Status:** Open — decided in M15.1.
+- **Status:** Decided by Claude Code on 2026-12-11 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it.
 - **Question:** how students link to an institution (code + consent), what aggregates institutions see, and the minimum group size below which no figure is shown.
+- **Options considered:**
+  1. **Chosen (A): aggregates only, minimum group of 10, individual data only with a separate consent.** Students link with a code per programme and year plus explicit consent, and unlink at once. Every figure and every table cell covers at least 10 students; a second cell is hidden so none can be worked out by subtraction; groups are fixed (institution, programme and year). *For:* nobody can be singled out, even in small programmes; simple to explain and test. *Against:* small programmes see little until more students link.
+  2. *(B) Minimum group of 5, and institutions see their linked students individually unless they opt out.* *For:* more useful figures sooner. *Against:* 5 is easy to re-identify in a class; opt-out isn't the explicit consent D-025 and Law 18-07 call for.
+- **Where:** `docs/design/institutions.md`; wording under `institution.*` in the locale files.
 
 ### D-027 · Free and premium plans
 - **Status:** Open — decided in M16.1.

@@ -787,5 +787,13 @@
     "previous": "Précédent",
     "next": "Suivant",
     "pages": "Pages de résultats"
+  },
+  "institution": {
+    "link_title": "Lier votre profil à votre université ou centre de formation",
+    "link_intro": "Saisissez le code fourni par votre établissement. Il verra des chiffres sur des groupes d'au moins 10 étudiants, jamais vous seul.",
+    "link_consent": "J'accepte de lier mon profil à {{institution}}. L'établissement ne verra que des chiffres sur des groupes d'au moins 10 étudiants. Je peux supprimer ce lien à tout moment, avec effet immédiat.",
+    "unlink": "Supprimer le lien",
+    "share_profile": "Partager aussi mon profil avec {{institution}} (mon nom, mes compétences et ce sur quoi elles reposent). Je peux arrêter à tout moment.",
+    "too_few": "Moins de 10 étudiants"
   }
 }
