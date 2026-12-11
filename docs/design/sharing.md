@@ -1,0 +1,83 @@
+# Sharing profiles with recruiters
+
+**Contract** (D-025, M14.1). **Owner: Rasen.** Every recruiter-side feature (M14.2–M14.8) is checked against this page. Roles and verification: `docs/design/roles.md` (D-023).
+
+## 1. The rule in one line
+Nothing about a student reaches an organization unless the student turned sharing on, at a level they chose, and the organization is a **verified employer**. Turning it off works at once.
+
+## 2. Visibility levels
+Stored per student (M14.2). **Off by default**; only the student changes it.
+
+| Level | Recruiters (members of a verified employer) see |
+|---|---|
+| `hidden` (default) | Nothing. The student never appears in search, comparison or any count. |
+| `skills` | A **pseudonymous candidate card**: skills with their status (claimed / demonstrated / assessed / unverified) and confidence; field of study and degree level; city. |
+| `skills_with_evidence` | The card above, plus for each skill a short **evidence summary**: the kind of evidence (CV, GitHub repository, project, experience, self-test, assessment), its date, and the reason code that set the status. |
+
+- **Pseudonymous** means: no name, photo, email, phone, institution, GitHub username or links. Each organization sees a stable candidate code of its own (`C-4F2A`), different for every organization, so two organizations can't join what they saw.
+- **Evidence summaries never quote** the CV or repositories, and never link to them: quotes and repository names can identify a person.
+- **Hidden and disputed skills** (the student said a skill is wrong) are never shown, at any level.
+
+## 3. Never shared, at any level
+- The CV file and the CV's text.
+- Contact details (email, phone), name, GitHub username and links, **until the student accepts that organization's contact request** (§5).
+- Match results, gaps, recommendations, agent run logs and messages, practice self-test answers.
+- Assessment attempts (questions and answers): shared only for an M11.12 confirmation, with their own consent (D-040).
+- Anything about age, gender, origin or other personal traits (SkillGraph doesn't collect them).
+
+## 4. Views are logged and shown to the student
+- Every time a candidate appears in an organization's search results, and every time a card is opened or compared, an audit entry is written (`profile_viewed` / `profile_listed`): organization, member, candidate, time. Codes only (D-023).
+- The student sees **which organizations viewed their profile, and when** (M14.7), not which member.
+- View entries are **kept 12 months**, then deleted. Other audit entries follow `roles.md`.
+- Rate limits per organization (M14.3) stop bulk copying of candidates.
+
+## 5. Contact requests
+1. A member of a verified employer sends a request to a candidate code, with a short message (and optionally a posting).
+2. The student accepts or declines. **Declining reveals nothing**: the organization sees only "no answer", the same as a request that expired. Unanswered requests **expire after 30 days**.
+3. **Accepting shares, with that organization only:** name and email. GitHub links only if the student ticks them in the answer.
+4. The student can withdraw an accepted contact; SkillGraph then stops showing the details to that organization. The consent text says plainly that SkillGraph can't recall what a recruiter already copied.
+
+## 6. Turning sharing off, lowering it, deleting the account
+| Student does | At once | Organizations keep |
+|---|---|---|
+| Lowers `skills_with_evidence` → `skills` | Evidence summaries disappear from every recruiter view | Nothing more than at the new level |
+| Turns sharing off (`hidden`) | Gone from search, comparison and counts; pending contact requests cancelled; accepted contacts' details hidden from organizations; candidate codes stop resolving | Audit entries only (they name a candidate id, no profile data) |
+| Deletes the account | Everything above, and every personal row (as today: CASCADE) | Audit entries with the student's id blanked (SET NULL): anonymous |
+
+- **No copies:** organizations never store a copy of a profile in SkillGraph. Shortlists and comparisons store candidate codes and re-read the profile, through the visibility check, every time. That is how "off" is instant.
+- Turning sharing back on starts fresh: the same candidate code per organization, no old requests revived.
+
+## 7. Algeria's personal data law (Law 18-07, amended by Law 25-11 of 24 July 2025)
+**This is our reading of public summaries, not legal advice.** The sources disagree on some details of the 2025 amendment, and we haven't read the Official Journal text.
+
+**What we do, and why:**
+| Requirement (as we understand it) | What SkillGraph does |
+|---|---|
+| Prior, explicit, specific consent for processing and for sharing with third parties | Sharing is off by default; the student turns it on with the consent text (§8), and each level is described. Contact details need a second consent per organization (§5). |
+| Inform the person: who processes, why, who receives, how long, their rights | The consent text and the privacy page say what's shared, with whom, for how long (§4), and how to stop. |
+| Rights of access, correction, objection, deletion | Students see and edit their profile, hide or dispute skills, turn sharing off at any time, and delete their account (all already exist or come in M14.2/M14.7). |
+| Keep data no longer than needed | View logs deleted after 12 months; contact requests expire after 30 days; account deletion removes everything. |
+| Security and confidentiality; access restricted to what's needed | Verified organizations only; one permission check (`app/auth/permissions.py`); pseudonymous cards; audit log of every view. |
+| Logging of access (added by Law 25-11) | The audit log (§4). |
+
+**Where professional advice is needed before a real launch:**
+- **Declaration or authorization from the ANPDP** (the national authority) before processing, and what the file must contain.
+- **Hosting outside Algeria:** sources say transfers of personal data abroad need the ANPDP's prior authorization. The current deployment (`docs/deploy.md`) is abroad.
+- **Data protection officer and impact assessment:** Law 25-11 added both; whether and how they apply to a small platform.
+- **Breach notification:** the deadline and to whom (sources say the ANPDP within 5 days, and possibly the people affected).
+- The exact consent wording, and whether a student under 18 (unlikely, but possible) needs a guardian's consent.
+
+## 8. Consent text and settings wording
+In all three languages in `frontend/src/locales/{en,fr,ar}.json` under `sharing.*`, the single source for M14.7. English:
+
+| Key | Text |
+|---|---|
+| `sharing.title` | Sharing with employers |
+| `sharing.intro` | Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request. |
+| `sharing.level.hidden` | Off: no employer can see you |
+| `sharing.level.skills` | Skills only: your skills, their status and confidence, your field of study and city, without your name |
+| `sharing.level.skills_with_evidence` | Skills and evidence: as above, plus what each skill rests on (for example "GitHub repository, 2026"), never quoted |
+| `sharing.consent` | I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once. |
+| `sharing.views_kept` | Employers' views of your profile are listed for you and kept for 12 months. |
+| `sharing.contact_consent` | Share my name and email with this employer. They may keep what they've already seen, even if I withdraw later. |
+| `sharing.off_effect` | Turning this off hides you at once and cancels pending contact requests. |

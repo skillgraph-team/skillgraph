@@ -32,7 +32,7 @@ Two kinds of entry:
 | D-022 | Where opportunities come from beyond hand curation | Open | M13.1 |
 | D-023 | Roles and organizations | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M13.2 |
 | D-024 | Email provider | Open | M13.9 |
-| D-025 | What recruiters may see, and student consent | Open (contract) | M14.1 |
+| D-025 | What recruiters may see, and student consent | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M14.1 |
 | D-026 | Institution data: linking, aggregates, minimum group size | Open (contract) | M15.1 |
 | D-027 | Free and premium plans | Open | M16.1 |
 | D-028 | How upgrades are paid for | Open | M16.2 |
@@ -242,8 +242,14 @@ Two kinds of entry:
 - **Question:** a free email provider (sending limits, deliverability, sign-up requirements) or no email. Used for password reset and notification digests.
 
 ### D-025 · What recruiters may see (contract)
-- **Status:** Open — decided in M14.1.
+- **Status:** Decided by Claude Code on 2026-12-11; Rasen chose the recommended option in autonomous mode and may overturn it.
 - **Question:** visibility levels, what is never shared (CV file, contact details before acceptance), how long profile views are logged, and what Algeria's personal data law (Law 18-07) requires.
+- **Options considered:**
+  1. **Chosen (A): three opt-in levels.** `hidden` (default), `skills` (pseudonymous card: skills, status, confidence, field of study, city), `skills_with_evidence` (adds evidence summaries: kind, date, reason code; never quotes or links). *For:* students share skills without what backs them if they wish; easy to defend under Law 18-07 (explicit consent, stated purpose, time limits). *Against:* three levels to build and test in M14.2–M14.3.
+  2. *(B) Two levels* (hidden / visible with evidence summaries). *For:* simpler. *Against:* no way to share skills without their evidence.
+- **Rules:** only verified employers see anything. The CV, name, contact details and links are never shared until the student accepts that organization's contact request (name and email; links only if ticked). Each organization gets its own candidate code. Views are audit-logged, shown to the student (organization, date) and kept 12 months. Contact requests expire after 30 days; declining looks like no answer. Turning sharing off hides the student at once and cancels pending requests; organizations keep no copies, only anonymous audit entries. Account deletion as today.
+- **Law 18-07 / 25-11:** our reading and the points that need professional advice before a real launch (ANPDP declaration, hosting abroad, DPO, breach notification) are in the design page.
+- **Where:** `docs/design/sharing.md`; wording in `frontend/src/locales/*.json` under `sharing.*`.
 
 ### D-026 · Institution data (contract)
 - **Status:** Open — decided in M15.1.

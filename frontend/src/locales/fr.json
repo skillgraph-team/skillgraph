@@ -626,5 +626,18 @@
       "submitted_late": "Ces tests ont commencé après la date limite.",
       "tests_failed": "Des tests ont échoué. Corrigez votre code, poussez-le et vérifiez à nouveau."
     }
+  },
+  "sharing": {
+    "title": "Partage avec les employeurs",
+    "intro": "Les employeurs vérifiés peuvent vous trouver grâce à vos compétences, seulement si vous activez ce partage. Ils ne voient jamais votre CV, votre nom ni vos coordonnées, sauf si vous acceptez leur demande.",
+    "level": {
+      "hidden": "Désactivé : aucun employeur ne peut vous voir",
+      "skills": "Compétences seulement : vos compétences, leur statut et leur niveau de confiance, votre domaine d'études et votre ville, sans votre nom",
+      "skills_with_evidence": "Compétences et preuves : comme ci-dessus, avec ce sur quoi repose chaque compétence (par exemple « dépôt GitHub, 2026 »), jamais cité mot pour mot"
+    },
+    "consent": "J'accepte que les employeurs vérifiés sur SkillGraph voient les informations ci-dessus, au niveau que j'ai choisi, pour envisager ma candidature à des stages et des emplois. Je peux modifier ou désactiver ce partage à tout moment, avec effet immédiat.",
+    "views_kept": "Les consultations de votre profil par les employeurs vous sont présentées et conservées pendant 12 mois.",
+    "contact_consent": "Partager mon nom et mon adresse e-mail avec cet employeur. Il pourra conserver ce qu'il a déjà vu, même si je retire mon accord plus tard.",
+    "off_effect": "Désactiver le partage vous masque immédiatement et annule les demandes de contact en attente."
   }
 }
