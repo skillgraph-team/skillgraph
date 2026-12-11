@@ -22,6 +22,7 @@ from app.api import (
     assessments,
     auth,
     education,
+    employer_postings,
     experience,
     github,
     github_consent,
@@ -67,6 +68,7 @@ app.include_router(matches.router)
 app.include_router(report.router)
 app.include_router(assessments.router)
 app.include_router(organizations.router)
+app.include_router(employer_postings.router)
 app.include_router(admin.router)
 
 

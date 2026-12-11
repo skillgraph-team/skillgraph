@@ -66,7 +66,10 @@
     "not_allowed": "Your role doesn't allow this.",
     "user_not_found": "No account uses this email, or this person isn't a member.",
     "already_member": "This person is already a member.",
-    "last_admin": "An organization needs at least one admin: name another admin first."
+    "last_admin": "An organization needs at least one admin: name another admin first.",
+    "not_pending": "This posting has already been reviewed.",
+    "posting_not_found": "This posting doesn't exist or isn't one of your organization's.",
+    "posting_withdrawn": "This posting was withdrawn and can no longer be changed."
   },
   "auth": {
     "checking": "Checking your login…",

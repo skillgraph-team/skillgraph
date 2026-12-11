@@ -1,4 +1,5 @@
-"""Curated postings (M1.7), the skills they ask for, and a user's match with each.
+"""Postings (curated M1.7, submitted by employers M13.3), the skills they ask for, and a
+user's match with each.
 
 Postings and requirements are shared data. Matches are personal: deleting the user
 deletes them. Gaps and recommendations are stored as JSON on the match (D-019),
@@ -19,6 +20,8 @@ from app.db.values import (
     Importance,
     Language,
     OpportunityKind,
+    PostingStatus,
+    RejectionReason,
     RequirementKind,
     SourceLanguage,
     System,
@@ -26,10 +29,24 @@ from app.db.values import (
 
 
 class Opportunity(Base):
-    """An internship or junior job posting, collected by hand from `url`."""
+    """An internship or junior job posting: collected by hand from `url` (curated), or
+    submitted by a verified employer (M13.3).
+
+    - `status`: moderation (`PostingStatus`); curated postings are `approved`. Only
+      approved, open postings reach students and matching (app/opportunities/visibility.py).
+    - `organization_id`, `submitted_by`: the employer and the account that submitted it;
+      empty for curated postings. Deleting the organization deletes its postings.
+    - `rejection_reason`: a code, set when a platform admin rejects it.
+    - `closes_on`: the last day to apply, if known; afterwards it's shown as expired.
+    """
 
     __tablename__ = "opportunities"
-    __table_args__ = (one_of("kind", OpportunityKind), one_of("language", SourceLanguage))
+    __table_args__ = (
+        one_of("kind", OpportunityKind),
+        one_of("language", SourceLanguage),
+        one_of("status", PostingStatus),
+        one_of("rejection_reason", RejectionReason, nullable=True),
+    )
 
     id: Mapped[uuid_pk]
     title: Mapped[str]
@@ -40,6 +57,15 @@ class Opportunity(Base):
     language: Mapped[str] = mapped_column(String(5))
     url: Mapped[str | None]
     posted_on: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(20), default="approved", server_default="approved")
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    submitted_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    rejection_reason: Mapped[str | None] = mapped_column(String(30))
+    closes_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[created_at]
 
 

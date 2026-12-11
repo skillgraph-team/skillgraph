@@ -47,6 +47,7 @@ from app.opportunities.requirements import (
     QualificationRequirement,
     SkillRequirement,
 )
+from app.opportunities.visibility import is_visible, visible
 from app.services.assessments import recommendable_self_tests
 from app.services.opportunities import (
     OpportunityNotFoundError,
@@ -119,10 +120,10 @@ def profile_for_matching(session: Session, user: User) -> list[MatchSkill]:
 def posting_for_matching(
     session: Session, opportunity_id: uuid.UUID, system: System
 ) -> PostingForMatching:
-    """Raises `OpportunityNotFoundError`, or `NoRequirementsError` if no system has read
-    the posting's requirements."""
+    """Raises `OpportunityNotFoundError` (also for a posting students may not see, M13.3),
+    or `NoRequirementsError` if no system has read the posting's requirements."""
     row = session.get(Opportunity, opportunity_id)
-    if row is None:
+    if row is None or not is_visible(row):
         raise OpportunityNotFoundError
     rows = requirements_of(session, opportunity_id, produced_by=system)
     if not rows and system != "rules":
@@ -170,7 +171,7 @@ def match_all_with_rules(session: Session, user: User) -> list["MatchSummary"]:
     by_id = {s.skill_id: s for s in skills}
     parents = skill_parents(session)
     catalogue = load_catalogue(session)
-    for opportunity_id in session.scalars(select(Opportunity.id)):
+    for opportunity_id in session.scalars(select(Opportunity.id).where(visible())):
         try:
             posting = posting_for_matching(session, opportunity_id, "rules")
         except NoRequirementsError:
@@ -342,7 +343,7 @@ def list_matches(session: Session, user: User) -> list[MatchSummary]:
     rows = session.execute(
         select(Match, Opportunity)
         .join(Opportunity, Opportunity.id == Match.opportunity_id)
-        .where(Match.user_id == user.id)
+        .where(Match.user_id == user.id, visible())
     ).all()
     names = _names(session)
     out = [_summary(match, opportunity, names) for match, opportunity in rows]
@@ -356,7 +357,7 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
     row = session.execute(
         select(Match, Opportunity)
         .join(Opportunity, Opportunity.id == Match.opportunity_id)
-        .where(Match.user_id == user.id, Match.opportunity_id == opportunity_id)
+        .where(Match.user_id == user.id, Match.opportunity_id == opportunity_id, visible())
     ).one_or_none()
     if row is None:
         raise MatchNotFoundError

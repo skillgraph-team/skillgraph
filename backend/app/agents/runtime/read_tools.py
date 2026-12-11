@@ -36,6 +36,7 @@ from app.db.values import (
     SourceLanguage,
     Status,
 )
+from app.opportunities.visibility import is_visible
 from app.services.skill_profile import list_skills
 
 # --- get_profile -----------------------------------------------------------------------
@@ -171,7 +172,7 @@ def build_read_tools(session: ReadOnlySession, user_id: uuid.UUID) -> tuple[Tool
 
     def get_opportunity(query: OpportunityQuery) -> OpportunityView:
         posting = session.get(Opportunity, query.opportunity_id)
-        if posting is None:
+        if posting is None or not is_visible(posting):
             raise LookupError(f"no opportunity {query.opportunity_id}")
         requirements = session.scalars(
             select(OpportunityRequirement)

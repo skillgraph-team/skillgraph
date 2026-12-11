@@ -85,8 +85,22 @@ AuditAction = Literal[
     "member_added",
     "member_removed",
     "member_role_changed",
+    "posting_submitted",
+    "posting_edited",
+    "posting_withdrawn",
+    "posting_approved",
+    "posting_rejected",
 ]
-"""Sensitive actions kept in the audit log (D-023). M14 adds profile views."""
+"""Sensitive actions kept in the audit log (D-023; postings M13.3). M14 adds profile views."""
+
+PostingStatus = Literal["pending", "approved", "rejected", "withdrawn"]
+"""A posting's moderation status (M13.3). Curated postings are `approved`. Only approved
+postings reach students and matching; an approved one whose `closes_on` has passed is
+shown as `expired` (computed, app/opportunities/visibility.py)."""
+RejectionReason = Literal[
+    "spam", "suspected_scam", "not_entry_level", "incomplete", "duplicate", "other"
+]
+"""Why a platform admin rejected a posting (M13.3); the frontend shows the words."""
 
 
 def values(literal: object) -> tuple[str, ...]:

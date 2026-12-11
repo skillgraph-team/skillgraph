@@ -112,7 +112,10 @@ def agent_requirements(
 
 
 def _postings(session: Session) -> list[Opportunity]:
-    return list(session.scalars(select(Opportunity).order_by(Opportunity.title)))
+    """Approved postings only (M13.3): pending ones are read when a platform admin approves
+    them, rejected and withdrawn ones never."""
+    query = select(Opportunity).where(Opportunity.status == "approved")
+    return list(session.scalars(query.order_by(Opportunity.title)))
 
 
 def main() -> None:

@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 from app.agents.development import ChosenResource
 from app.db.models import AgentMessage as AgentMessageRow
 from app.db.models import AgentRun, Opportunity, User
+from app.opportunities.visibility import visible
 from app.services.assessments import recommendable_self_tests
 from app.services.find_internships_workflow import InternshipReport
 from app.services.matches import SkillName, skill_names
@@ -162,7 +163,8 @@ def _body(
     names = skill_names(session)
     ids = [uuid.UUID(m.opportunity_id) for m in report.matches]
     postings = {
-        o.id: o for o in session.scalars(select(Opportunity).where(Opportunity.id.in_(ids)))
+        o.id: o
+        for o in session.scalars(select(Opportunity).where(Opportunity.id.in_(ids), visible()))
     }
 
     def named(skill_id: str, **fields: Any) -> dict[str, Any]:
@@ -171,7 +173,7 @@ def _body(
     matches = []
     for m in report.matches:
         posting = postings.get(uuid.UUID(m.opportunity_id))
-        if posting is None:  # deleted since the run (e.g. the postings were loaded again)
+        if posting is None:  # deleted or hidden since the run (withdrawn, closed: M13.3)
             continue
         matches.append(
             ReportMatch(

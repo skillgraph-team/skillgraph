@@ -55,7 +55,7 @@ erDiagram
 | Skill list | skills | one skill | `id` is the readable slug from skills.csv (`postgresql`); `name_en`, `name_fr`, `name_ar`; shared, not personal |
 | | skill_aliases | another name for a skill | stored lowercase; one skill per alias |
 | | skill_relations | "child belongs under parent" | postgresql → sql → databases |
-| Postings | opportunities | one curated posting | `kind` internship / job; `language`; source `url` |
+| Postings | opportunities | one posting, curated or submitted by an employer (M13.3) | `kind` internship / job; `language`; source `url`; `status` pending / approved / rejected / withdrawn; `organization_id` (CASCADE), `submitted_by` (SET NULL), `rejection_reason` (code), `closes_on` |
 | | opportunity_requirements | one thing a posting asks for (M7.2) | `kind` skill / experience / qualification, `raw_text` (posting's words), `skill_id` (skills), `min_years` (experience), `importance` required / nice_to_have, `produced_by` rules / multi_agent (each system keeps its own set) |
 | | **matches** | latest match of one user with one posting | `score` 0–1, `category`, `details`, `gaps`, `recommendations` (JSON), `language` of the explanations |
 | Run log | **agent_runs** | one workflow run by one system | user optional (evaluation runs have none); counters for LLM calls and tokens; `stop_reason`; `result` (JSON) = what it produced, e.g. build_profile's changes (M6.4) |

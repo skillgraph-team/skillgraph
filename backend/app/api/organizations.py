@@ -32,7 +32,9 @@ from app.auth.permissions import NotAllowedError, OrganizationNotFoundError
 from app.db.session import DbSession
 from app.db.values import MemberRole, OrganizationKind
 from app.services import organizations as service
+from app.services.employer_postings import PostingNotFoundError, PostingWithdrawnError
 from app.services.organizations import MemberView, OrganizationDetail, OrganizationView
+from app.services.posting_moderation import NotPendingError
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
@@ -71,7 +73,11 @@ ERRORS: dict[type[Exception], int] = {
     NotAllowedError: status.HTTP_403_FORBIDDEN,
     service.AlreadyMemberError: status.HTTP_409_CONFLICT,
     service.LastAdminError: status.HTTP_409_CONFLICT,
+    PostingNotFoundError: status.HTTP_404_NOT_FOUND,
+    PostingWithdrawnError: status.HTTP_409_CONFLICT,
+    NotPendingError: status.HTTP_409_CONFLICT,
 }
+"""Every organization error and its HTTP status; postings (M13.3) share the table."""
 
 
 def http_error(error: Exception) -> HTTPException:

@@ -68,6 +68,7 @@ from app.llm.client import LLMClient
 from app.llm.factory import build_provider
 from app.llm.types import Provider
 from app.opportunities.requirements import PostingRequirements
+from app.opportunities.visibility import visible
 from app.services import run_log
 from app.services.background_runs import Workflow, WorkflowContext
 from app.services.matches import (
@@ -417,10 +418,11 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
 
 
 def posting_candidates(session: Session, system: System = "multi_agent") -> list[PostingCandidate]:
-    """Every posting with requirements, with `system`'s set if it has read the posting,
-    else the rules'. Postings no system has read are left out."""
+    """Every visible posting (M13.3) with requirements, with `system`'s set if it has read
+    the posting, else the rules'. Postings no system has read are left out."""
     out = []
-    for row in session.scalars(select(Opportunity).order_by(Opportunity.title, Opportunity.id)):
+    query = select(Opportunity).where(visible()).order_by(Opportunity.title, Opportunity.id)
+    for row in session.scalars(query):
         try:
             posting = posting_for_matching(session, row.id, system)
         except NoRequirementsError:

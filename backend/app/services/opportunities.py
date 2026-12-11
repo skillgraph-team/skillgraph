@@ -1,8 +1,10 @@
-"""Reads the curated postings (M7.1). They are loaded by app/opportunities/seed.py.
+"""Reads the postings students may see (M7.1): curated ones loaded by
+app/opportunities/seed.py, and approved employer postings (M13.3).
 
-`list_opportunities` returns every posting without its text, newest first (then by
-title); `get_opportunity` returns one with its full text and its requirements (M7.2),
-or raises `OpportunityNotFoundError`. Posting texts are never translated: `language`
+`list_opportunities` returns every visible posting (app/opportunities/visibility.py)
+without its text, newest first (then by title); `get_opportunity` returns one with its
+full text and its requirements (M7.2), or raises `OpportunityNotFoundError` (also for a
+posting that isn't visible). Posting texts are never translated: `language`
 says which language each is in.
 
 `requirements_of` returns a posting's requirements (saved by
@@ -19,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Opportunity, OpportunityRequirement
 from app.db.values import Importance, RequirementKind, System
+from app.opportunities.visibility import is_visible, visible
 
 
 class OpportunityNotFoundError(Exception):
@@ -56,14 +59,16 @@ class OpportunityDetail(OpportunitySummary):
 
 def list_opportunities(session: Session) -> list[OpportunitySummary]:
     rows = session.scalars(
-        select(Opportunity).order_by(Opportunity.posted_on.desc().nulls_last(), Opportunity.title)
+        select(Opportunity)
+        .where(visible())
+        .order_by(Opportunity.posted_on.desc().nulls_last(), Opportunity.title)
     )
     return [OpportunitySummary.model_validate(row) for row in rows]
 
 
 def get_opportunity(session: Session, opportunity_id: uuid.UUID) -> OpportunityDetail:
     row = session.get(Opportunity, opportunity_id)
-    if row is None:
+    if row is None or not is_visible(row):
         raise OpportunityNotFoundError
     summary = OpportunitySummary.model_validate(row)
     return OpportunityDetail(

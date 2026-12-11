@@ -66,7 +66,10 @@
     "not_allowed": "Votre rôle ne permet pas cette action.",
     "user_not_found": "Aucun compte n'utilise cette adresse, ou cette personne n'est pas membre.",
     "already_member": "Cette personne est déjà membre.",
-    "last_admin": "Une organisation a besoin d'au moins un administrateur : nommez-en un autre d'abord."
+    "last_admin": "Une organisation a besoin d'au moins un administrateur : nommez-en un autre d'abord.",
+    "not_pending": "Cette offre a déjà été examinée.",
+    "posting_not_found": "Cette offre n'existe pas ou n'appartient pas à votre organisation.",
+    "posting_withdrawn": "Cette offre a été retirée et ne peut plus être modifiée."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

@@ -2,9 +2,9 @@
 /opportunities/search`.
 
 How it works:
-1. Every posting is read with what the filters need: its skill requirements (the agents'
-   reading if they read it, else the rules', as matching does) and, for the caller, their
-   saved match category.
+1. Every visible posting (approved and open, app/opportunities/visibility.py) is read
+   with what the filters need: its skill requirements (the agents' reading if they read
+   it, else the rules', as matching does) and, for the caller, their saved match category.
 2. **Text** (`q`): split into words with the skill list's normalizer (M4.2: accents and
    case ignored, so "developpeur" finds "Développeur"). Every word must start a word in the
    posting's title, organization, location or text, or in the names (en / fr / ar) of
@@ -29,6 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Match, Opportunity, OpportunityRequirement, Skill, SkillRelation, User
+from app.opportunities.visibility import visible
 from app.services.opportunities import OpportunitySummary
 from app.skills.normalize import normalize
 
@@ -65,9 +66,9 @@ def search_opportunities(
 ) -> SearchResult:
     postings = list(
         session.scalars(
-            select(Opportunity).order_by(
-                Opportunity.posted_on.desc().nulls_last(), Opportunity.title
-            )
+            select(Opportunity)
+            .where(visible())
+            .order_by(Opportunity.posted_on.desc().nulls_last(), Opportunity.title)
         )
     )
     skills_of = _skills_of(session)

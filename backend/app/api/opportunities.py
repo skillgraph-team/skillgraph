@@ -20,7 +20,8 @@ GET /opportunities/{id}  → 200 the same plus `description`, the full text, nev
 Errors (body `{"detail": {"code": ...}}`):
 - 404 `not_found`: no posting with that id
 
-Postings are added only by loading the seed file (app/opportunities/seed.py).
+Only visible postings are shown (approved and open, M13.3): curated ones from the seed file
+(app/opportunities/seed.py), and employer postings a platform admin approved.
 """
 
 import uuid
