@@ -40,9 +40,11 @@ AgentName = Literal[
     "matching",
     "development",
     "assessment",
+    "training",
 ]
 """Who can send or receive a message. `assessment` drafts self-test questions for people
-to approve (M11.9)."""
+to approve (M11.9); `training` suggests training to institutions from aggregates only
+(M15.4)."""
 
 TaskStatus = Literal["pending", "running", "succeeded", "failed", "retrying"]
 

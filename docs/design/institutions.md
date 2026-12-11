@@ -14,6 +14,8 @@ A university or training center sees **figures about groups of at least 10 of it
 4. Deleting the account removes every link (as today: CASCADE).
 
 ## 3. What an institution sees: aggregates only
+**Also built (M15.4):** `POST /organizations/{id}/analytics/training`: the Training Agent turns the protected gaps (never a profile) into up to 5 suggestions, each citing the figures, with resources from SkillGraph's list only.
+
 Figures over its **linked** students, for the whole institution or one programme and year. Only these, no free filters:
 - How many students have each skill, by status (claimed / demonstrated / assessed).
 - The skills most often missing or to strengthen in their matches (M8.1 gaps), by match category.

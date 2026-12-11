@@ -42,9 +42,11 @@ def test_every_agent_has_an_entry_and_the_orchestrator_has_no_tools() -> None:
         "matching",
         "development",
         "assessment",
+        "training",
     }
     assert TOOL_PERMISSIONS["orchestrator"] == frozenset()
     assert TOOL_PERMISSIONS["assessment"] == frozenset()  # M11.9: everything is in its context
+    assert TOOL_PERMISSIONS["training"] == frozenset()  # M15.4: aggregates only, no reading
     assert TOOL_PERMISSIONS["opportunity"] == frozenset({"get_opportunity"})
     assert TOOL_PERMISSIONS["matching"] == frozenset(
         {"get_profile", "get_evidence", "get_opportunity"}
