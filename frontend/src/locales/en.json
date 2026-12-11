@@ -70,7 +70,9 @@
     "not_pending": "This posting has already been reviewed.",
     "posting_not_found": "This posting doesn't exist or isn't one of your organization's.",
     "posting_withdrawn": "This posting was withdrawn and can no longer be changed.",
-    "sharing_consent_required": "Please read and accept the consent text first."
+    "sharing_consent_required": "Please read and accept the consent text first.",
+    "candidate_not_found": "This candidate isn't available any more.",
+    "rate_limited": "Too many requests from your organization for now. Try again later."
   },
   "auth": {
     "checking": "Checking your login…",

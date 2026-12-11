@@ -70,7 +70,9 @@
     "not_pending": "Cette offre a déjà été examinée.",
     "posting_not_found": "Cette offre n'existe pas ou n'appartient pas à votre organisation.",
     "posting_withdrawn": "Cette offre a été retirée et ne peut plus être modifiée.",
-    "sharing_consent_required": "Veuillez d'abord lire et accepter le texte de consentement."
+    "sharing_consent_required": "Veuillez d'abord lire et accepter le texte de consentement.",
+    "candidate_not_found": "Ce candidat n'est plus disponible.",
+    "rate_limited": "Trop de demandes de votre organisation pour le moment. Réessayez plus tard."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

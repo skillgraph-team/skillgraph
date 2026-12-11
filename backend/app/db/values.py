@@ -90,8 +90,12 @@ AuditAction = Literal[
     "posting_withdrawn",
     "posting_approved",
     "posting_rejected",
+    "candidates_searched",
+    "profile_listed",
+    "profile_viewed",
 ]
-"""Sensitive actions kept in the audit log (D-023; postings M13.3). M14 adds profile views."""
+"""Sensitive actions kept in the audit log (D-023; postings M13.3; candidate search and
+profile views M14.3, docs/design/sharing.md §4)."""
 
 PostingStatus = Literal["pending", "approved", "rejected", "withdrawn"]
 """A posting's moderation status (M13.3). Curated postings are `approved`. Only approved
