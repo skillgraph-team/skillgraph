@@ -46,6 +46,15 @@
   --status-unverified: #4b525b;
   --status-unverified-soft: #eceff3;
 
+  /* Charts (M15.5): evidence status as an ordinal blue ramp, light -> dark (claimed ->
+     assessed), validated with the dataviz validator (--ordinal). Hidden counts: a neutral
+     hatch, never a status colour. */
+  --chart-claimed: #84b9f3;
+  --chart-demonstrated: #257de0;
+  --chart-assessed: #0f4a96;
+  --chart-hidden: #c9ced5;
+  --chart-gap: #ffffff;
+
   /* Match categories (M7.7) */
   --match-strong: #1d6b3c;
   --match-partial: #8a5300;

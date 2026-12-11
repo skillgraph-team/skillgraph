@@ -6,6 +6,7 @@
  * The own-organization rule for admins and member management aren't copied.
  */
 import type { User } from "../api/auth";
+import type { Analytics, Cohort, Training } from "../api/institutions";
 import type { Organization, Posting } from "../api/organizations";
 
 type Body = Record<string, unknown>;
@@ -18,6 +19,12 @@ export function fakeOrganizations() {
   const organizations: Organization[] = [];
   const members = new Map<string, Set<string>>(); // organization id → user ids
   const postings: Posting[] = [];
+  const cohorts = new Map<string, Cohort[]>(); // organization id → its cohorts (M15.5)
+  /** What analytics and training answer (M15.5); tests set them. */
+  const institution: { analytics: Analytics | null; training: Training | null } = {
+    analytics: null,
+    training: null,
+  };
   let next = 1;
 
   const view = (o: Organization, user: User): Organization => ({
@@ -70,6 +77,30 @@ export function fakeOrganizations() {
       return json(created, 201);
     }
 
+    const inst = /^\/organizations\/([^/]+)\/(cohorts|analytics)(\/training)?(\?.*)?$/.exec(path);
+    if (inst) {
+      const owner = organizations.find((o) => o.id === inst[1]);
+      if (!owner || !members.get(owner.id)?.has(user.id)) return error(404, "not_found");
+      if (!owner.verified || owner.kind === "employer") return error(403, "not_allowed");
+      const list = cohorts.get(owner.id) ?? [];
+      if (inst[2] === "cohorts" && method === "GET") return json(list);
+      if (inst[2] === "cohorts" && method === "POST") {
+        const created: Cohort = {
+          id: `cohort-${next++}`,
+          name: String(body.name),
+          code: `CODE${String(next).padStart(4, "2")}`,
+          closed: false,
+          created_at: new Date().toISOString(),
+          linked: null,
+        };
+        cohorts.set(owner.id, [created, ...list]);
+        return json(created, 201);
+      }
+      if (inst[3] && method === "POST") return json(institution.training);
+      if (method === "GET") return json(institution.analytics);
+      return error(404, "not_found");
+    }
+
     const match = /^\/organizations\/([^/]+)(\/postings)?(?:\/([^/]+))?(\/withdraw)?$/.exec(path);
     const org = match && organizations.find((o) => o.id === match[1]);
     if (!match || !org || !members.get(org.id)?.has(user.id)) return error(404, "not_found");
@@ -108,5 +139,5 @@ export function fakeOrganizations() {
     return error(404, "not_found");
   }
 
-  return { handle, organizations, postings };
+  return { handle, organizations, postings, cohorts, institution };
 }

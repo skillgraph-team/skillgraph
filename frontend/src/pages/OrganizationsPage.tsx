@@ -2,7 +2,8 @@
  * Your organizations (/organizations, logged-in users; M13.8): the ones you belong to,
  * whether each is verified, your role, and a link to its postings; and a form to create
  * one (`POST /organizations`), which is the organization's sign-up request: it starts
- * unverified until a platform admin verifies it on /moderation.
+ * unverified until a platform admin verifies it on /moderation. A verified university or
+ * training center links to its dashboard (M15.5).
  */
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -59,10 +60,16 @@ export function OrganizationsPage() {
               {t(o.verified ? "employer.verified" : "employer.unverified")}
               {o.my_role && ` · ${t(`employer.role.${o.my_role}`)}`}
             </p>
-            {o.kind === "employer" && (
+            {o.kind === "employer" ? (
               <Link to={`/organizations/${encodeURIComponent(o.id)}/postings`}>
                 {t("employer.manage_postings")}
               </Link>
+            ) : (
+              o.verified && (
+                <Link to={`/organizations/${encodeURIComponent(o.id)}/dashboard`}>
+                  {t("dashboard.open")}
+                </Link>
+              )
             )}
           </li>
         ))}

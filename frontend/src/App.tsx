@@ -35,6 +35,7 @@ import { ReportPage } from "./pages/ReportPage";
 import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SelfTestPage } from "./pages/SelfTestPage";
+import { InstitutionDashboardPage } from "./pages/InstitutionDashboardPage";
 import { ModerationPage } from "./pages/ModerationPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
@@ -161,6 +162,14 @@ export function App() {
           element={
             <RequireLogin>
               <OrganizationsPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations/:orgId/dashboard"
+          element={
+            <RequireLogin>
+              <InstitutionDashboardPage />
             </RequireLogin>
           }
         />

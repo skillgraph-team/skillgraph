@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-11, after M13.7 (searching postings)._
+_Last updated: 2026-12-12, after M15.5 (the institution dashboard)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -235,11 +235,24 @@ Platform admins see **Moderation** in the menu (others don't).
 - **Postings to review**: read the full text, then **Publish** it, or pick a **Reason** (spam, looks like a scam, not an internship or junior job, incomplete, already published, other reason) and **Reject**. The employer sees the reason.
 - You can't verify or review your own organization.
 
-## 16. Coming later
+## 16. For universities and training centers: the dashboard
+
+Create your institution under **Organizations** (kind: university or training center). Once SkillGraph's team has verified it, open **Dashboard**.
+
+- **Groups and invite codes:** create a code per group (for example "M2 Computer Science 2026") and give it to the students. Students who enter it and agree are linked; **Linked** shows how many, once there are at least 10.
+- **What you see:** only figures about groups of linked students, never a person. Any figure about fewer than 10 students reads **too few students**, and a group under 10 shows nothing yet. Some figures that are 10 or more can also be hidden, when showing them would let someone work out a smaller group.
+- **Filters:** choose a **Group** (or all linked students) and up to 5 **postings** to compare with, then **Show**. The page address keeps the view, so you can share it.
+- **Students per skill, by status:** a chart (claimed, demonstrated, assessed; grey hatching where the status is hidden) and the same figures in a table.
+- **Gaps for each posting:** how many students have each skill it asks for, need to strengthen it, or miss it.
+- **Training suggestions:** with at least one posting chosen, **Suggest training** asks SkillGraph's AI for up to 5 suggestions from these figures (it never sees a student). Each says why, with the figures; when the AI's text didn't match the figures, only the figures and resources are shown.
+- **Export CSV** downloads the figures; **Print or save as PDF** opens your browser's print window (choose "Save as PDF").
+
+## 17. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 
 - Deleting your account from the screen (it works in the backend already)
+- Entering your institution's invite code from the screen, as a student (it works in the backend already)
 - A full explanation of each gap, on its own page
 - An employer or a university confirming a skill as **Assessed**, using SkillGraph's assessments
 

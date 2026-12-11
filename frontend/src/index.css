@@ -369,3 +369,22 @@
 .posting-text {
   white-space: pre-wrap;
 }
+
+/* Institution dashboard (M15.5): wider than profile pages for the chart and tables. */
+.dashboard-page {
+  max-inline-size: 60rem;
+}
+
+.dashboard-total {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+/* Printing (the dashboard's PDF export): only the figures, no menu, filters or buttons. */
+@media print {
+  .no-print,
+  .account-menu,
+  header nav {
+    display: none !important;
+  }
+}
