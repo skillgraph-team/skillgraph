@@ -1,0 +1,56 @@
+[
+  {
+    "scale": 1,
+    "sizes": {
+      "students": 20,
+      "postings": 33,
+      "user_skills": 240,
+      "evidence": 480,
+      "generate_seconds": 0.9
+    },
+    "milliseconds": {
+      "candidate_search": 78.5,
+      "graph_view": 5.0,
+      "rules_matching": 233.8,
+      "posting_search": 27.0,
+      "cohort_counts": 2.2,
+      "under_databases": 1.9
+    }
+  },
+  {
+    "scale": 10,
+    "sizes": {
+      "students": 200,
+      "postings": 330,
+      "user_skills": 2400,
+      "evidence": 4800,
+      "generate_seconds": 4.2
+    },
+    "milliseconds": {
+      "candidate_search": 653.5,
+      "graph_view": 4.0,
+      "rules_matching": 958.5,
+      "posting_search": 142.2,
+      "cohort_counts": 1.5,
+      "under_databases": 0.8
+    }
+  },
+  {
+    "scale": 100,
+    "sizes": {
+      "students": 2000,
+      "postings": 3300,
+      "user_skills": 24000,
+      "evidence": 48000,
+      "generate_seconds": 39.8
+    },
+    "milliseconds": {
+      "candidate_search": 5296.5,
+      "graph_view": 5.5,
+      "rules_matching": 12928.5,
+      "posting_search": 1821.4,
+      "cohort_counts": 5.9,
+      "under_databases": 3.0
+    }
+  }
+]
