@@ -38,6 +38,7 @@ ASSESSMENT_TABLES = {  # M11.4
     "assessment_answers",
 }
 ORGANIZATION_TABLES = {"organizations", "memberships", "audit_log"}  # M13.2
+INSTITUTION_TABLES = {"cohorts", "institution_links"}  # M15.2
 
 
 def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine: Engine) -> None:
@@ -46,9 +47,14 @@ def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine
 
     command.upgrade(alembic_config, "head")
 
-    assert set(
-        inspect(test_engine).get_table_names()
-    ) == SCHEMA_V1_TABLES | ASSESSMENT_TABLES | ORGANIZATION_TABLES | {"alembic_version"}
+    expected = (
+        SCHEMA_V1_TABLES
+        | ASSESSMENT_TABLES
+        | ORGANIZATION_TABLES
+        | INSTITUTION_TABLES
+        | {"alembic_version"}
+    )
+    assert set(inspect(test_engine).get_table_names()) == expected
 
 
 def test_models_match_the_migrations(test_engine: Engine) -> None:

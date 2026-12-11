@@ -72,7 +72,10 @@
     "posting_withdrawn": "Cette offre a été retirée et ne peut plus être modifiée.",
     "sharing_consent_required": "Veuillez d'abord lire et accepter le texte de consentement.",
     "candidate_not_found": "Ce candidat n'est plus disponible.",
-    "rate_limited": "Trop de demandes de votre organisation pour le moment. Réessayez plus tard."
+    "rate_limited": "Trop de demandes de votre organisation pour le moment. Réessayez plus tard.",
+    "institution_consent_required": "Veuillez lire et accepter le texte de consentement pour lier votre profil.",
+    "code_not_found": "Ce code n'existe pas ou n'est plus ouvert. Vérifiez-le auprès de votre établissement.",
+    "already_linked": "Votre profil est déjà lié à ce groupe."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

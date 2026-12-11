@@ -22,11 +22,13 @@ from app.api import (
     assessments,
     auth,
     candidates,
+    cohorts,
     education,
     employer_postings,
     experience,
     github,
     github_consent,
+    institution_links,
     matches,
     opportunities,
     organizations,
@@ -63,6 +65,7 @@ app.include_router(sources.router)
 app.include_router(github.router)
 app.include_router(github_consent.router)
 app.include_router(sharing.router)
+app.include_router(institution_links.router)
 app.include_router(account.router)
 app.include_router(skills.router)
 app.include_router(runs.router)
@@ -73,6 +76,7 @@ app.include_router(assessments.router)
 app.include_router(organizations.router)
 app.include_router(employer_postings.router)
 app.include_router(candidates.router)
+app.include_router(cohorts.router)
 app.include_router(admin.router)
 
 

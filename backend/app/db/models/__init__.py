@@ -12,6 +12,7 @@ from app.db.models.assessments import (
     AssessmentAttempt,
     AssessmentQuestion,
 )
+from app.db.models.institutions import Cohort, InstitutionLink
 from app.db.models.opportunities import Match, Opportunity, OpportunityRequirement
 from app.db.models.organizations import AuditEntry, Membership, Organization
 from app.db.models.skills import Skill, SkillAlias, SkillRelation
@@ -20,6 +21,8 @@ from app.db.models.user_skills import UserSkill, UserSkillEvidence
 from app.db.models.users import Education, Experience, ManualProject, Profile, User
 
 __all__ = [
+    "Cohort",
+    "InstitutionLink",
     "AgentMessage",
     "AgentRun",
     "Assessment",

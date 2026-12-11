@@ -6,6 +6,8 @@
 A university or training center sees **figures about groups of at least 10 of its linked students**, never a person, unless a student separately agrees to share their own profile with it.
 
 ## 2. Linking a student to an institution
+**Built (M15.2):** `POST/GET /organizations/{id}/cohorts`, `…/cohorts/{id}/close`; `GET/POST/DELETE /profile/institutions`. Every figure reads `linked_students(org, cohort)` in `backend/app/services/institutions.py`, fresh on every request. The separate profile-sharing consent of §5 isn't built yet.
+
 1. A **verified** institution (a `university` or `training_center` organization) creates a **link code** per programme and year (e.g. "Licence 3 informatique, 2026–27"). Codes can be closed.
 2. The student enters the code, sees the consent text (§8): which institution, what it will see, and how to unlink. They link only by accepting it.
 3. A student can belong to several institutions (one link per code), and **unlink at any time**: from then on they're out of every figure at once (figures are computed when asked, never stored).

@@ -11,4 +11,4 @@
 
 - **Organizations** are an employer, a university or a training center. They start **unverified**; features that reach students' data (M14, M15, M11.12) call `require_verified`.
 - **Outsiders get 404** for an organization they don't belong to, so its existence isn't revealed; members without the right role get 403 `not_allowed`.
-- **Audit log** (`audit_log`): organization created, renamed, verified, un-verified; member added, removed, role changed; posting submitted, edited, withdrawn, approved, rejected (M13.3); candidates searched, profile listed, profile viewed (M14.3). Codes and data only. Deleting an account or organization keeps its entries and blanks the id. M14 adds profile views.
+- **Audit log** (`audit_log`): organization created, renamed, verified, un-verified; member added, removed, role changed; posting submitted, edited, withdrawn, approved, rejected (M13.3); candidates searched, profile listed, profile viewed (M14.3); cohort created, closed (M15.2). Codes and data only. Deleting an account or organization keeps its entries and blanks the id. M14 adds profile views.

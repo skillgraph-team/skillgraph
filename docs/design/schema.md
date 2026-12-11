@@ -63,6 +63,8 @@ erDiagram
 | Organizations (M13.2) | organizations | an employer, university or training center | `kind`; `verified_at` empty until a platform admin verifies it (D-023, `docs/design/roles.md`) |
 | | **memberships** | one account in one organization | `role` admin / member; one per (user, organization) |
 | | audit_log | one sensitive action | `action`, `actor_id`, `organization_id`, `target_user_id` (SET NULL on delete: entries stay), `details` (codes only) |
+| Institutions (M15.2) | cohorts | one invite code of a university or training center, per programme and year | `code` (8 characters, unique), `closed_at` (no new links); CASCADE from the organization |
+| | institution_links | one student linked to one cohort | `consented_at`; unique per student and cohort; CASCADE from the user and the cohort (D-026, `docs/design/institutions.md`) |
 | Assessments (M11.4) | assessments | one quiz (later: practical task) for one skill | `format` quiz / practical_task; at most one of each per skill; shared |
 | | assessment_questions | one multiple-choice question | `difficulty` easy / medium / hard; `prompt_*`, `options_*`, `explanation_*` in **both** en and fr (all required); `correct_option` = the answer key, never sent to the browser; `status` approved / pending / rejected (only approved ones are drawn), `origin` bank / agent, `reviewed_by` (M11.9) |
 | | **assessment_attempts** | one try by one user | `content_language` en / fr; `started_at`, `deadline_at` from the server clock; once finished: `finished_at`, `score` / `max_score`, `passed`, `incomplete` (time ran out); `details` (practical tasks, M11.6: the submitted repo and its last check) |

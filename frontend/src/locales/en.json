@@ -72,7 +72,10 @@
     "posting_withdrawn": "This posting was withdrawn and can no longer be changed.",
     "sharing_consent_required": "Please read and accept the consent text first.",
     "candidate_not_found": "This candidate isn't available any more.",
-    "rate_limited": "Too many requests from your organization for now. Try again later."
+    "rate_limited": "Too many requests from your organization for now. Try again later.",
+    "institution_consent_required": "Please read and accept the consent text to link your profile.",
+    "code_not_found": "This code doesn't exist or is no longer open. Check it with your institution.",
+    "already_linked": "Your profile is already linked to this group."
   },
   "auth": {
     "checking": "Checking your login…",
