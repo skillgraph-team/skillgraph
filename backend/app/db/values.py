@@ -103,6 +103,12 @@ RejectionReason = Literal[
 """Why a platform admin rejected a posting (M13.3); the frontend shows the words."""
 
 
+SharingLevel = Literal["hidden", "skills", "skills_with_evidence"]
+"""What verified employers may see of a student (D-025, docs/design/sharing.md), in
+increasing order. `hidden` is the default; the others need the student's consent."""
+SHARING_ORDER: tuple[str, ...] = ("hidden", "skills", "skills_with_evidence")
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

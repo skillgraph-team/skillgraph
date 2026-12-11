@@ -1,0 +1,75 @@
+"""Student visibility settings (M14.2, D-025, docs/design/sharing.md).
+
+- `get_sharing(user)` / `set_sharing(user, level, consent)`: the student's own setting.
+  A level above `hidden` needs `consent=True` (`SharingConsentRequiredError`) and records
+  the time; `hidden` withdraws the consent (time cleared). Changes apply at once: nothing
+  on the recruiter side keeps a copy.
+- **The gate for every recruiter feature (M14.3–M14.7):** `shared_students(minimum)` is
+  a query of the ids of students sharing at `minimum` or more, and
+  `sharing_level_of(user_id)` one student's level, read fresh on every request. A
+  student without a profile row is `hidden`; a deleted account has no row at all.
+
+Flushes but never commits.
+"""
+
+import uuid
+from datetime import UTC, datetime
+from typing import Literal
+
+from pydantic import BaseModel
+from sqlalchemy import Select, select
+from sqlalchemy.orm import Session
+
+from app.db.models import Profile, User
+from app.db.values import SHARING_ORDER, SharingLevel
+from app.services.profiles import get_or_create_profile
+
+
+class SharingConsentRequiredError(Exception):
+    code = "sharing_consent_required"
+
+
+class SharingView(BaseModel):
+    level: SharingLevel
+    consented_at: datetime | None
+
+
+def get_sharing(session: Session, user: User) -> SharingView:
+    profile = session.scalar(select(Profile).where(Profile.user_id == user.id))
+    if profile is None:
+        return SharingView(level="hidden", consented_at=None)
+    return _view(profile)
+
+
+def set_sharing(session: Session, user: User, level: SharingLevel, *, consent: bool) -> SharingView:
+    if level != "hidden" and not consent:
+        raise SharingConsentRequiredError
+    profile = get_or_create_profile(session, user)
+    profile.sharing_level = level
+    profile.sharing_consent_at = None if level == "hidden" else datetime.now(UTC)
+    session.flush()
+    return _view(profile)
+
+
+def shared_students(
+    minimum: Literal["skills", "skills_with_evidence"] = "skills",
+) -> Select[uuid.UUID]:
+    allowed = SHARING_ORDER[SHARING_ORDER.index(minimum) :]
+    return select(Profile.user_id).where(Profile.sharing_level.in_(allowed))
+
+
+def sharing_level_of(session: Session, user_id: uuid.UUID) -> SharingLevel:
+    level = session.scalar(select(Profile.sharing_level).where(Profile.user_id == user_id))
+    return _level(level or "hidden")
+
+
+def _view(profile: Profile) -> SharingView:
+    return SharingView(level=_level(profile.sharing_level), consented_at=profile.sharing_consent_at)
+
+
+def _level(value: str) -> SharingLevel:
+    if value == "skills":
+        return "skills"
+    if value == "skills_with_evidence":
+        return "skills_with_evidence"
+    return "hidden"

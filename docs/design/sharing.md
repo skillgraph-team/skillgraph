@@ -6,7 +6,9 @@
 Nothing about a student reaches an organization unless the student turned sharing on, at a level they chose, and the organization is a **verified employer**. Turning it off works at once.
 
 ## 2. Visibility levels
-Stored per student (M14.2). **Off by default**; only the student changes it.
+Stored per student (M14.2: `profiles.sharing_level`, `GET`/`PUT /profile/sharing`). **Off by default**; only the student changes it.
+
+**The gate (code):** every recruiter feature reads `shared_students(minimum)` and `sharing_level_of(user_id)` in `backend/app/services/sharing.py`, fresh on every request, and never anything else.
 
 | Level | Recruiters (members of a verified employer) see |
 |---|---|

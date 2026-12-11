@@ -69,7 +69,8 @@
     "last_admin": "An organization needs at least one admin: name another admin first.",
     "not_pending": "This posting has already been reviewed.",
     "posting_not_found": "This posting doesn't exist or isn't one of your organization's.",
-    "posting_withdrawn": "This posting was withdrawn and can no longer be changed."
+    "posting_withdrawn": "This posting was withdrawn and can no longer be changed.",
+    "sharing_consent_required": "Please read and accept the consent text first."
   },
   "auth": {
     "checking": "Checking your login…",

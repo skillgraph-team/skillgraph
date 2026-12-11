@@ -45,7 +45,7 @@ erDiagram
 | Area | Table | One row is… | Notes |
 |---|---|---|---|
 | People | **users** | a login | `email` stored lowercase and unique; `preferred_language` en/fr/ar, default en |
-| | **profiles** | the user's profile (one per user) | `github_username`, `github_consent_at` (empty = no consent, import refuses, M3.9) |
+| | **profiles** | the user's profile (one per user) | `github_username`, `github_consent_at` (empty = no consent, import refuses, M3.9); `sharing_level` hidden / skills / skills_with_evidence (default hidden), `sharing_consent_at` (M14.2, D-025) |
 | | **education**, **experience** | one entry the user typed (M3.3) | `position` orders the list |
 | | **manual_projects** | a project the user described | read as a `sources` row of kind `manual_project` |
 | Evidence | **sources** | one thing we read: CV, repo, certificate, manual project | `language` = detected language; `details` (JSON) = e.g. repo owner, fork flag, language shares; `storage_path` = uploaded file to delete with the account, relative to `UPLOAD_DIR`; `text` = plain text read from an uploaded CV (M3.5) or a repo's README (M3.6) |
@@ -98,6 +98,7 @@ These need data from several rows, which plain CHECK constraints can't see. Trig
 |---|---|---|
 | Education, experience, manual projects | own tables | M3.3 |
 | GitHub consent | `profiles.github_consent_at` | M3.9 |
+| Sharing with employers | `profiles.sharing_level`, `profiles.sharing_consent_at` | M14.2 |
 | Gaps and recommendations | JSON on `matches` | M8.1–M8.3 |
 | User's preferred language | `users.preferred_language` | M3.3 |
 | Source / quote / posting language | `sources.language`, `evidence.language`, `opportunities.language` | M3.5, M4.x |

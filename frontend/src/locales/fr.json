@@ -69,7 +69,8 @@
     "last_admin": "Une organisation a besoin d'au moins un administrateur : nommez-en un autre d'abord.",
     "not_pending": "Cette offre a déjà été examinée.",
     "posting_not_found": "Cette offre n'existe pas ou n'appartient pas à votre organisation.",
-    "posting_withdrawn": "Cette offre a été retirée et ne peut plus être modifiée."
+    "posting_withdrawn": "Cette offre a été retirée et ne peut plus être modifiée.",
+    "sharing_consent_required": "Veuillez d'abord lire et accepter le texte de consentement."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

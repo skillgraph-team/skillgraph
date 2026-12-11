@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.db.models._columns import created_at, one_of, updated_at, user_ref, uuid_pk
-from app.db.values import Language
+from app.db.values import Language, SharingLevel
 
 
 class User(Base):
@@ -38,9 +38,12 @@ class User(Base):
 
 
 class Profile(Base):
-    """One per user. GitHub consent lives here (M3.9): import refuses while it is empty."""
+    """One per user. Consents live here: GitHub (M3.9; import refuses while it is empty),
+    and sharing with employers (M14.2, D-025): `sharing_level` (`hidden` by default) and
+    `sharing_consent_at`, the time the student agreed, empty while hidden."""
 
     __tablename__ = "profiles"
+    __table_args__ = (one_of("sharing_level", SharingLevel),)
 
     id: Mapped[uuid_pk]
     user_id: Mapped[user_ref] = mapped_column(unique=True)
@@ -48,6 +51,10 @@ class Profile(Base):
     headline: Mapped[str | None]
     github_username: Mapped[str | None] = mapped_column(String(39))
     github_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sharing_level: Mapped[str] = mapped_column(
+        String(30), default="hidden", server_default="hidden"
+    )
+    sharing_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[created_at]
     updated_at: Mapped[updated_at]
 

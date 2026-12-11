@@ -33,6 +33,7 @@ from app.api import (
     projects,
     report,
     runs,
+    sharing,
     skills,
     sources,
 )
@@ -60,6 +61,7 @@ app.include_router(projects.router)
 app.include_router(sources.router)
 app.include_router(github.router)
 app.include_router(github_consent.router)
+app.include_router(sharing.router)
 app.include_router(account.router)
 app.include_router(skills.router)
 app.include_router(runs.router)
