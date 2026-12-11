@@ -147,8 +147,9 @@ def generate(session: Session, scale: int, rng: random.Random) -> dict[str, int]
         for skill_id in rng.sample(skill_ids, SKILLS_PER_STUDENT):
             us_id = uuid.uuid4()
             status = rng.choices(["claimed", "demonstrated", "assessed"], [5, 4, 1])[0]
+            confidence = rng.choice(["low", "medium", "high"])
             user_skills.append({"id": us_id, "user_id": user_id, "skill_id": skill_id,
-                                "status": status, "confidence": rng.choice(["low", "medium", "high"]),
+                                "status": status, "confidence": confidence,
                                 "produced_by": "rules"})  # fmt: skip
             for source_id, kind, reason in ((cv, "cv_skills_list", "named_in_list"),
                                             (repo, "repo_code", "concrete_work")):  # fmt: skip
