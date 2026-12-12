@@ -10,7 +10,7 @@ import { useSkillNames } from "../i18n/skillNames";
 
 function Count({ value }: { value: number | null }) {
   const { t } = useTranslation();
-  return value === null ? <span className="hint">{t("dashboard.too_few")}</span> : <>{value}</>;
+  return value === null ? <span className="hint">{t("institution_dashboard.too_few")}</span> : <>{value}</>;
 }
 
 export function SkillsTable({ rows }: { rows: SkillRow[] }) {
@@ -18,11 +18,11 @@ export function SkillsTable({ rows }: { rows: SkillRow[] }) {
   const { name } = useSkillNames();
   return (
     <table className="data-table">
-      <caption>{t("dashboard.skills_title")}</caption>
+      <caption>{t("institution_dashboard.skills_title")}</caption>
       <thead>
         <tr>
-          <th scope="col">{t("dashboard.skill")}</th>
-          <th scope="col">{t("dashboard.total")}</th>
+          <th scope="col">{t("institution_dashboard.skill")}</th>
+          <th scope="col">{t("institution_dashboard.total")}</th>
           <th scope="col">{t("skills.group.claimed")}</th>
           <th scope="col">{t("skills.group.demonstrated")}</th>
           <th scope="col">{t("skills.group.assessed")}</th>
@@ -49,14 +49,14 @@ export function GapsTable({ posting }: { posting: PostingGaps }) {
   return (
     <table className="data-table">
       <caption>
-        <bdi>{t("dashboard.gaps_title", { title: posting.title })}</bdi>
+        <bdi>{t("institution_dashboard.gaps_title", { title: posting.title })}</bdi>
       </caption>
       <thead>
         <tr>
-          <th scope="col">{t("dashboard.skill")}</th>
-          <th scope="col">{t("dashboard.matched")}</th>
-          <th scope="col">{t("dashboard.to_strengthen")}</th>
-          <th scope="col">{t("dashboard.missing")}</th>
+          <th scope="col">{t("institution_dashboard.skill")}</th>
+          <th scope="col">{t("institution_dashboard.matched")}</th>
+          <th scope="col">{t("institution_dashboard.to_strengthen")}</th>
+          <th scope="col">{t("institution_dashboard.missing")}</th>
         </tr>
       </thead>
       <tbody>

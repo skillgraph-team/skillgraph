@@ -67,7 +67,7 @@ export function OrganizationsPage() {
             ) : (
               o.verified && (
                 <Link to={`/organizations/${encodeURIComponent(o.id)}/dashboard`}>
-                  {t("dashboard.open")}
+                  {t("institution_dashboard.open")}
                 </Link>
               )
             )}

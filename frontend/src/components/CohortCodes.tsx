@@ -34,29 +34,29 @@ export function CohortCodes({ orgId, cohorts, onCreated }: Props) {
 
   return (
     <section className="card stack no-print" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>{t("dashboard.cohorts_title")}</h2>
-      <p>{t("dashboard.cohorts_intro")}</p>
+      <h2 id={`${id}-title`}>{t("institution_dashboard.cohorts_title")}</h2>
+      <p>{t("institution_dashboard.cohorts_intro")}</p>
       <ul className="entries">
         {cohorts.map((c) => (
           <li key={c.id} className="entry">
             <strong dir="auto">{c.name}</strong>
             <code dir="ltr">{c.code}</code>
             <span>
-              {t("dashboard.linked", { count: c.linked ?? t("dashboard.too_few") })}
-              {c.closed && ` · ${t("dashboard.closed")}`}
+              {t("institution_dashboard.linked", { count: c.linked ?? t("institution_dashboard.too_few") })}
+              {c.closed && ` · ${t("institution_dashboard.closed")}`}
             </span>
           </li>
         ))}
       </ul>
       <form className="stack" onSubmit={(event) => void create(event)}>
         <div className="field">
-          <label className="required" htmlFor={`${id}-name`}>{t("dashboard.cohort_name")}</label>
+          <label className="required" htmlFor={`${id}-name`}>{t("institution_dashboard.cohort_name")}</label>
           <input id={`${id}-name`} dir="auto" required maxLength={200} value={name}
             onChange={(event) => setName(event.target.value)} />
         </div>
         {failure && <p className="form-error" role="alert">{t(failure)}</p>}
         <div className="buttons">
-          <button type="submit">{t("dashboard.create_cohort")}</button>
+          <button type="submit">{t("institution_dashboard.create_cohort")}</button>
         </div>
       </form>
     </section>

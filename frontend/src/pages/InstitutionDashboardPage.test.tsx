@@ -15,7 +15,7 @@ import en from "../locales/en.json";
 import { fakeBackend } from "../test/fakeBackend";
 
 const STAFF = "staff@uni.example";
-const D = en.dashboard;
+const D = en.institution_dashboard;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -188,7 +188,7 @@ describe("InstitutionDashboardPage", () => {
   it("works in Arabic", async () => {
     await setUp("ar");
     expect(await screen.findByText("عدد الطلاب: 21")).toBeTruthy();
-    expect(screen.getAllByText(ar.dashboard.too_few).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(ar.institution_dashboard.too_few).length).toBeGreaterThan(0);
     expect(screen.getByRole("row", { name: /جيت/ })).toBeTruthy();
   });
 });

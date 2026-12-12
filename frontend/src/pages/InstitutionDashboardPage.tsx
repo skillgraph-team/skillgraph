@@ -57,18 +57,18 @@ function Filters(props: {
   }
 
   return (
-    <form className="card stack no-print" aria-label={t("dashboard.filters")} onSubmit={submit}>
+    <form className="card stack no-print" aria-label={t("institution_dashboard.filters")} onSubmit={submit}>
       <div className="field">
-        <label htmlFor={`${id}-cohort`}>{t("dashboard.cohort")}</label>
+        <label htmlFor={`${id}-cohort`}>{t("institution_dashboard.cohort")}</label>
         <select id={`${id}-cohort`} value={cohort} onChange={(e) => setCohort(e.target.value)}>
-          <option value="">{t("dashboard.all_cohorts")}</option>
+          <option value="">{t("institution_dashboard.all_cohorts")}</option>
           {props.cohorts.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
       </div>
       <fieldset>
-        <legend>{t("dashboard.postings")}</legend>
+        <legend>{t("institution_dashboard.postings")}</legend>
         {props.postings.map((p) => (
           <label key={p.id} className="checkbox">
             <input
@@ -82,7 +82,7 @@ function Filters(props: {
         ))}
       </fieldset>
       <div className="buttons">
-        <button className="primary" type="submit">{t("dashboard.show")}</button>
+        <button className="primary" type="submit">{t("institution_dashboard.show")}</button>
       </div>
     </form>
   );
@@ -134,12 +134,12 @@ export function InstitutionDashboardPage() {
   function exportCsv() {
     if (!figures) return;
     const text = analyticsCsv(figures, language, {
-      tooFew: t("dashboard.too_few"),
+      tooFew: t("institution_dashboard.too_few"),
       headers: {
-        skills: [t("dashboard.skill"), t("dashboard.total"), t("skills.group.claimed"),
+        skills: [t("institution_dashboard.skill"), t("institution_dashboard.total"), t("skills.group.claimed"),
                  t("skills.group.demonstrated"), t("skills.group.assessed")],
-        gaps: [t("dashboard.posting"), t("dashboard.skill"), t("dashboard.matched"),
-               t("dashboard.to_strengthen"), t("dashboard.missing")],
+        gaps: [t("institution_dashboard.posting"), t("institution_dashboard.skill"), t("institution_dashboard.matched"),
+               t("institution_dashboard.to_strengthen"), t("institution_dashboard.missing")],
       },
     });
     download("skillgraph-dashboard.csv", text);
@@ -148,26 +148,26 @@ export function InstitutionDashboardPage() {
   return (
     <main className="dashboard-page">
       <p className="no-print">
-        <Link to="/organizations">{t("dashboard.back")}</Link>
+        <Link to="/organizations">{t("institution_dashboard.back")}</Link>
       </p>
-      {organization && <h1><bdi>{t("dashboard.title", { name: organization.name })}</bdi></h1>}
-      <p>{t("dashboard.intro")}</p>
+      {organization && <h1><bdi>{t("institution_dashboard.title", { name: organization.name })}</bdi></h1>}
+      <p>{t("institution_dashboard.intro")}</p>
       {failure && <p className="alert alert-error" role="alert">{t(failure)}</p>}
       <Filters key={key} cohorts={cohorts} postings={postings} cohort={cohort} chosen={chosen} onShow={show} />
-      {figures?.withheld && <p className="alert alert-info">{t("dashboard.withheld")}</p>}
+      {figures?.withheld && <p className="alert alert-info">{t("institution_dashboard.withheld")}</p>}
       {figures && !figures.withheld && (
         <>
           <p className="dashboard-total">
             {figures.students === null
-              ? t("dashboard.too_few")
-              : t("dashboard.students", { count: figures.students })}
+              ? t("institution_dashboard.too_few")
+              : t("institution_dashboard.students", { count: figures.students })}
           </p>
           <div className="buttons no-print">
-            <button type="button" onClick={exportCsv}>{t("dashboard.export_csv")}</button>
-            <button type="button" onClick={() => window.print()}>{t("dashboard.export_pdf")}</button>
+            <button type="button" onClick={exportCsv}>{t("institution_dashboard.export_csv")}</button>
+            <button type="button" onClick={() => window.print()}>{t("institution_dashboard.export_pdf")}</button>
           </div>
           {figures.skills.length === 0 ? (
-            <p className="empty-state">{t("dashboard.no_skills")}</p>
+            <p className="empty-state">{t("institution_dashboard.no_skills")}</p>
           ) : (
             <section className="card stack">
               <SkillStatusChart rows={figures.skills} />

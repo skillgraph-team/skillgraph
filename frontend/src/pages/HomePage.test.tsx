@@ -153,6 +153,11 @@ function openDashboard(sources = 0, language: "en" | "ar" = "en") {
 }
 
 describe("the dashboard", () => {
+  it("is titled Dashboard (literal: the key was once overwritten by another page)", async () => {
+    openDashboard();
+    expect(await screen.findByRole("heading", { level: 1, name: "Dashboard" })).toBeTruthy();
+  });
+
   it("has the four sections", async () => {
     openDashboard();
     await screen.findByRole("heading", { name: en.dashboard.title });

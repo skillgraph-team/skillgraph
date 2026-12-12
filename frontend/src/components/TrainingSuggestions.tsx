@@ -23,7 +23,7 @@ export function TrainingSuggestions({ orgId, cohortId, postingIds }: Props) {
   const [training, setTraining] = useState<Training | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<ErrorKey | null>(null);
-  const tooFew = t("dashboard.too_few");
+  const tooFew = t("institution_dashboard.too_few");
 
   async function suggest() {
     setBusy(true);
@@ -38,16 +38,16 @@ export function TrainingSuggestions({ orgId, cohortId, postingIds }: Props) {
 
   return (
     <section className="card stack" aria-labelledby="training-title">
-      <h2 id="training-title">{t("dashboard.training_title")}</h2>
-      <p>{t("dashboard.training_intro")}</p>
+      <h2 id="training-title">{t("institution_dashboard.training_title")}</h2>
+      <p>{t("institution_dashboard.training_intro")}</p>
       {postingIds.length === 0 ? (
-        <p className="hint">{t("dashboard.training_needs_postings")}</p>
+        <p className="hint">{t("institution_dashboard.training_needs_postings")}</p>
       ) : (
         <div className="buttons no-print">
           <button className="primary" type="button" disabled={busy} onClick={() => void suggest()}>
-            {t("dashboard.suggest")}
+            {t("institution_dashboard.suggest")}
           </button>
-          {busy && <span className="loading" role="status">{t("dashboard.suggesting")}</span>}
+          {busy && <span className="loading" role="status">{t("institution_dashboard.suggesting")}</span>}
         </div>
       )}
       {failure && <p className="alert alert-error" role="alert">{t(failure)}</p>}
@@ -62,10 +62,10 @@ export function TrainingSuggestions({ orgId, cohortId, postingIds }: Props) {
                   <span dir="auto" className="hint">{s.why}</span>
                 </>
               ) : (
-                <span className="hint">{t("dashboard.figures_only")}</span>
+                <span className="hint">{t("institution_dashboard.figures_only")}</span>
               )}
               <span>
-                {t("dashboard.figures_line", {
+                {t("institution_dashboard.figures_line", {
                   missing: s.figures.missing ?? tooFew,
                   to_strengthen: s.figures.to_strengthen ?? tooFew,
                   postings: s.figures.postings_asking,

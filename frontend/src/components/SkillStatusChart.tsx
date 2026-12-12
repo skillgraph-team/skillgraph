@@ -25,7 +25,7 @@ export function SkillStatusChart({ rows }: { rows: SkillRow[] }) {
   return (
     <figure className="bar-chart">
       <figcaption>
-        <strong>{t("dashboard.skills_title")}</strong>
+        <strong>{t("institution_dashboard.skills_title")}</strong>
         <ul className="chart-legend">
           {STATUSES.map((s) => (
             <li key={s}>
@@ -35,10 +35,10 @@ export function SkillStatusChart({ rows }: { rows: SkillRow[] }) {
           ))}
           <li>
             <span className="swatch swatch-hidden" aria-hidden="true" />
-            {t("dashboard.hidden")}
+            {t("institution_dashboard.hidden")}
           </li>
         </ul>
-        <span className="hint">{t("dashboard.skills_caveat")}</span>
+        <span className="hint">{t("institution_dashboard.skills_caveat")}</span>
       </figcaption>
       <div className="bars" aria-hidden="true">
         {known.map((row) => {
@@ -64,7 +64,7 @@ export function SkillStatusChart({ rows }: { rows: SkillRow[] }) {
                     <span
                       className="segment segment-hidden"
                       style={{ flexGrow: hidden }}
-                      title={`${t("dashboard.hidden")}: ${t("dashboard.too_few")}`}
+                      title={`${t("institution_dashboard.hidden")}: ${t("institution_dashboard.too_few")}`}
                     />
                   )}
                 </span>
