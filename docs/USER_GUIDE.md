@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M13.11 (notifications)._
+_Last updated: 2026-12-12, after M14.7 (privacy screens)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -94,6 +94,15 @@ Click **Profile** at the top of the page.
 - You can write entries in any language; each text is shown in its own direction, also in the Arabic interface.
 
 **Changing your password:** at the bottom of the Profile page, enter your current password and a new one (at least 8 characters), then click **Change password**. You stay logged in. If the current password is wrong, the message says "That password isn't right." and nothing changes.
+
+### Privacy: sharing your profile with employers
+
+Click **Privacy** at the top of the page.
+
+- **Sharing with employers** is **Off** at first: no employer sees you. Choose **Skills only** (your skills, their status and confidence, your field of study; never your name) or **Skills and evidence** (also what each skill rests on, for example "GitHub repository, 2026", never quoted). Tick the consent box, then click **Save**. It applies at once.
+- Choosing **Off** and saving hides you at once and cancels pending contact requests.
+- **Who viewed your profile** lists each employer that saw you in its search results or opened your profile in the last 12 months, how many times, and the last time. You see the employer, not which of its members looked.
+- **Contact requests** (from the link on the Privacy page, or **See the request** in Notifications): each employer's message, the posting it's about, and until when you can answer. To **Accept**, tick "Share my name and email with this employer" (and, if you want, "Also share my GitHub profile"). **Decline** shows the employer only that there was no answer. After accepting, **Stop sharing my details** hides them from that employer in SkillGraph; it can't recall what they already copied. Unanswered requests expire after 30 days.
 
 ## 6. Adding your CV and GitHub
 
@@ -279,7 +288,7 @@ These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 - Deleting your account from the screen (it works in the backend already)
 - Entering your institution's invite code from the screen, as a student (it works in the backend already)
 - A full explanation of each gap, on its own page
-- Screens for employers and universities to search candidates and confirm skills (it works in the backend already)
+- Screens for employers to search candidates and send contact requests, and for universities to confirm skills (it works in the backend already)
 
 ---
 

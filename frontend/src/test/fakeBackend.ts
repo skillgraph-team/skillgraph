@@ -30,6 +30,7 @@ import type { NotificationItem } from "../api/notifications";
 import type { SearchItem } from "../api/opportunities";
 import type { Language } from "../i18n/languages";
 import { fakeOrganizations } from "./fakeOrganizations";
+import { fakePrivacy } from "./fakePrivacy";
 
 interface Account {
   user: User;
@@ -134,6 +135,7 @@ export function fakeBackend() {
   const bodies: unknown[] = [];
   let loggedIn: Account | null = null;
   const orgs = fakeOrganizations();
+  const privacy = fakePrivacy();
   /** One-time email links already used (M13.9), by path. */
   const usedTokens = new Set<string>();
   /** What GET /opportunities/search searches (see `setSearchPostings`). */
@@ -420,6 +422,7 @@ export function fakeBackend() {
     }
     if (path.startsWith("/organizations") || path.startsWith("/admin"))
       return orgs.handle(method, path, body, loggedIn?.user ?? null);
+    if (privacy.owns(path)) return privacy.handle(method, path, body, loggedIn?.user ?? null);
 
     const sourcePath = /^\/sources\/([^/]+)$/.exec(path);
     if (sourcePath && method === "DELETE") {
@@ -735,6 +738,8 @@ export function fakeBackend() {
     },
     /** Organizations and postings held by the pretend backend (M13.8). */
     organizations: orgs,
+    /** Sharing setting, profile views and contact requests (M14.7), by user. */
+    privacy,
     /** What GET /skills/relations gives this account. */
     setRelations(email: string, relations: SkillRelations) {
       const account = accounts.get(email);

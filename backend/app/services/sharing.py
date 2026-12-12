@@ -8,21 +8,27 @@
   a query of the ids of students sharing at `minimum` or more, and
   `sharing_level_of(user_id)` one student's level, read fresh on every request. A
   student without a profile row is `hidden`; a deleted account has no row at all.
+- `profile_views(user)` (M14.7, sharing.md §4): which organizations listed the student in
+  a search (`profile_listed`) or opened or compared their card (`profile_viewed`) in the
+  last `VIEWS_KEPT_DAYS`, with counts and the latest time; never which member.
 
 Flushes but never commits.
 """
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Profile, User
+from app.db.models import AuditEntry, Organization, Profile, User
 from app.db.values import SHARING_ORDER, SharingLevel
 from app.services.profiles import get_or_create_profile
+
+VIEWS_KEPT_DAYS = 365
+"""How far back the student's list goes (sharing.md §4: views are kept 12 months)."""
 
 
 class SharingConsentRequiredError(Exception):
@@ -53,6 +59,39 @@ def set_sharing(session: Session, user: User, level: SharingLevel, *, consent: b
 
         on_sharing_off(session, user.id)
     return _view(profile)
+
+
+class ProfileViews(BaseModel):
+    organization: str
+    listed: int
+    """Times the student appeared in the organization's search results."""
+    viewed: int
+    """Times their card was opened or compared."""
+    last_at: datetime
+
+
+def profile_views(session: Session, user: User) -> list[ProfileViews]:
+    action = AuditEntry.action
+    rows = session.execute(
+        select(
+            Organization.name,
+            func.count().filter(action == "profile_listed"),
+            func.count().filter(action == "profile_viewed"),
+            func.max(AuditEntry.created_at),
+        )
+        .join(Organization, Organization.id == AuditEntry.organization_id)
+        .where(
+            AuditEntry.target_user_id == user.id,
+            action.in_(("profile_listed", "profile_viewed")),
+            AuditEntry.created_at >= datetime.now(UTC) - timedelta(days=VIEWS_KEPT_DAYS),
+        )
+        .group_by(Organization.id, Organization.name)
+        .order_by(func.max(AuditEntry.created_at).desc())
+    ).all()
+    return [
+        ProfileViews(organization=name, listed=listed, viewed=viewed, last_at=last)
+        for name, listed, viewed, last in rows
+    ]
 
 
 def shared_students(

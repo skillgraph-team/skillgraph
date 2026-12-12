@@ -6,6 +6,8 @@ PUT /profile/sharing → 200 the same. Body: `{"level", "consent"}`. A level abo
                        needs `"consent": true`, sent after the student read the consent
                        text (locale keys `sharing.*`); hidden withdraws the consent.
                        Takes effect at once on the recruiter side.
+GET /profile/sharing/views → 200 [{organization, listed, viewed, last_at}]: who looked
+                       at the profile in the last 12 months, latest first (M14.7).
 
 Errors: 422 `sharing_consent_required`. The service: app/services/sharing.py.
 """
@@ -17,7 +19,7 @@ from app.api.current_user import CurrentUser
 from app.db.session import DbSession
 from app.db.values import SharingLevel
 from app.services import sharing
-from app.services.sharing import SharingView
+from app.services.sharing import ProfileViews, SharingView
 
 router = APIRouter(prefix="/profile/sharing", tags=["profile"])
 
@@ -44,3 +46,8 @@ def set_sharing(body: SharingIn, user: CurrentUser, session: DbSession) -> Shari
         ) from None
     session.commit()
     return view
+
+
+@router.get("/views")
+def get_views(user: CurrentUser, session: DbSession) -> list[ProfileViews]:
+    return sharing.profile_views(session, user)

@@ -119,7 +119,8 @@
     "skip": "Aller au contenu",
     "organizations": "Organisations",
     "moderation": "Modération",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "privacy": "Confidentialité"
   },
   "profile": {
     "title": "Votre profil",
@@ -656,7 +657,19 @@
     "consent": "J'accepte que les employeurs vérifiés sur SkillGraph voient les informations ci-dessus, au niveau que j'ai choisi, pour envisager ma candidature à des stages et des emplois. Je peux modifier ou désactiver ce partage à tout moment, avec effet immédiat.",
     "views_kept": "Les consultations de votre profil par les employeurs vous sont présentées et conservées pendant 12 mois.",
     "contact_consent": "Partager mon nom et mon adresse e-mail avec cet employeur. Il pourra conserver ce qu'il a déjà vu, même si je retire mon accord plus tard.",
-    "off_effect": "Désactiver le partage vous masque immédiatement et annule les demandes de contact en attente."
+    "off_effect": "Désactiver le partage vous masque immédiatement et annule les demandes de contact en attente.",
+    "level_legend": "Qui peut voir votre profil",
+    "save": "Enregistrer",
+    "saved": "Enregistré. Le changement s'applique immédiatement.",
+    "consented_on": "Vous avez donné votre accord le {{date}}.",
+    "see_requests": "Voir les demandes de contact des employeurs",
+    "views_title": "Qui a consulté votre profil",
+    "views_none": "Aucun employeur n'a encore vu votre profil.",
+    "views_member_hint": "Vous voyez l'employeur, pas lequel de ses membres a regardé.",
+    "views_employer": "Employeur",
+    "views_listed": "Fois dans les résultats de recherche",
+    "views_viewed": "Fois où le profil a été ouvert",
+    "views_last": "Dernière fois"
   },
   "skill_graph": {
     "title": "Graphe des compétences",
@@ -925,5 +938,31 @@
     "unsubscribed": "Vous ne recevrez plus l'e-mail hebdomadaire. Vous pouvez le réactiver dans Notifications.",
     "contact_request": "{{organization}} souhaite vous contacter",
     "see_request": "Voir la demande"
+  },
+  "contact_requests": {
+    "title": "Demandes de contact",
+    "intro": "Les employeurs qui ont trouvé votre profil peuvent demander à vous contacter. Ils ne savent qui vous êtes que si vous acceptez.",
+    "none": "Aucune demande de contact pour l'instant.",
+    "about": "Au sujet de : {{posting}}",
+    "dates": "Reçue le {{received}} · répondre avant le {{until}}",
+    "received": "Reçue le {{date}}",
+    "status": {
+      "pending": "En attente de votre réponse",
+      "accepted": "Acceptée : cet employeur voit votre nom et votre adresse e-mail.",
+      "accepted_github": "Acceptée : cet employeur voit votre nom, votre adresse e-mail et votre GitHub.",
+      "declined": "Refusée",
+      "withdrawn": "Retirée : cet employeur ne voit plus vos coordonnées.",
+      "cancelled": "Annulée : vous avez désactivé le partage.",
+      "expired": "Expirée : pas de réponse sous 30 jours."
+    },
+    "share_github": "Partager aussi mon profil GitHub",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "decline_hint": "Si vous refusez, l'employeur voit seulement qu'il n'y a pas eu de réponse.",
+    "withdraw": "Ne plus partager mes coordonnées",
+    "not_pending": "Cette demande a déjà reçu une réponse ou a expiré.",
+    "answered": "Votre réponse a été enregistrée.",
+    "settings_link": "Paramètres de partage",
+    "loading": "Chargement des demandes…"
   }
 }

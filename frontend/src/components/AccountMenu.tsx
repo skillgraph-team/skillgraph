@@ -21,6 +21,7 @@ export function AccountMenu() {
       <NavLink to="/skills">{t("nav.skills")}</NavLink>
       <NavLink to="/matches">{t("nav.matches")}</NavLink>
       <NavLink to="/report">{t("nav.report")}</NavLink>
+      <NavLink to="/privacy">{t("nav.privacy")}</NavLink>
       <NavLink to="/organizations">{t("nav.organizations")}</NavLink>
       <NotificationBell />
       {auth.state.user.is_platform_admin && (

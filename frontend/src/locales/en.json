@@ -119,7 +119,8 @@
     "skip": "Skip to content",
     "organizations": "Organizations",
     "moderation": "Moderation",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "privacy": "Privacy"
   },
   "profile": {
     "title": "Your profile",
@@ -656,7 +657,19 @@
     "consent": "I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once.",
     "views_kept": "Employers' views of your profile are listed for you and kept for 12 months.",
     "contact_consent": "Share my name and email with this employer. They may keep what they've already seen, even if I withdraw later.",
-    "off_effect": "Turning this off hides you at once and cancels pending contact requests."
+    "off_effect": "Turning this off hides you at once and cancels pending contact requests.",
+    "level_legend": "Who can see your profile",
+    "save": "Save",
+    "saved": "Saved. It applies at once.",
+    "consented_on": "You agreed on {{date}}.",
+    "see_requests": "See contact requests from employers",
+    "views_title": "Who viewed your profile",
+    "views_none": "No employer has seen your profile yet.",
+    "views_member_hint": "You see the employer, not which of its members looked.",
+    "views_employer": "Employer",
+    "views_listed": "Times in search results",
+    "views_viewed": "Times profile opened",
+    "views_last": "Last time"
   },
   "skill_graph": {
     "title": "Skill graph",
@@ -925,5 +938,31 @@
     "unsubscribed": "You won't get the weekly email any more. You can turn it back on in Notifications.",
     "contact_request": "{{organization}} would like to get in touch",
     "see_request": "See the request"
+  },
+  "contact_requests": {
+    "title": "Contact requests",
+    "intro": "Employers who found your profile can ask to get in touch. They learn who you are only if you accept.",
+    "none": "No contact requests yet.",
+    "about": "About: {{posting}}",
+    "dates": "Received {{received}} · answer by {{until}}",
+    "received": "Received {{date}}",
+    "status": {
+      "pending": "Waiting for your answer",
+      "accepted": "Accepted: this employer can see your name and email.",
+      "accepted_github": "Accepted: this employer can see your name, email and GitHub.",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn: this employer no longer sees your details.",
+      "cancelled": "Cancelled: you turned sharing off.",
+      "expired": "Expired: no answer within 30 days."
+    },
+    "share_github": "Also share my GitHub profile",
+    "accept": "Accept",
+    "decline": "Decline",
+    "decline_hint": "If you decline, the employer only sees that there was no answer.",
+    "withdraw": "Stop sharing my details",
+    "not_pending": "This request was already answered or has expired.",
+    "answered": "Your answer was saved.",
+    "settings_link": "Sharing settings",
+    "loading": "Loading the requests…"
   }
 }
