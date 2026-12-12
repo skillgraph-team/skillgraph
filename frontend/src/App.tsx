@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, Route, Routes } from "react-router";
 
 import { AuthProvider } from "./auth/AuthProvider";
-import { AnonymousOnly, RequireLogin } from "./auth/guards";
+import { AnonymousOnly, LoggedInOr, RequireLogin } from "./auth/guards";
 import { AccountMenu } from "./components/AccountMenu";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { HealthPage } from "./pages/HealthPage";
@@ -36,12 +36,14 @@ import { RunPage } from "./pages/RunPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SelfTestPage } from "./pages/SelfTestPage";
 import { InstitutionDashboardPage } from "./pages/InstitutionDashboardPage";
+import { LandingPage } from "./pages/LandingPage";
 import { ModerationPage } from "./pages/ModerationPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { SearchPage } from "./pages/SearchPage";
 import { SkillGraphPage } from "./pages/SkillGraphPage";
 import { SkillsPage } from "./pages/SkillsPage";
+import { WelcomePage } from "./pages/WelcomePage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { StyleGuidePage } from "./pages/StyleGuidePage";
 
@@ -64,8 +66,16 @@ export function App() {
         <Route
           path="/"
           element={
-            <RequireLogin>
+            <LoggedInOr anonymous={<LandingPage />}>
               <HomePage />
+            </LoggedInOr>
+          }
+        />
+        <Route
+          path="/welcome"
+          element={
+            <RequireLogin>
+              <WelcomePage />
             </RequireLogin>
           }
         />
@@ -200,7 +210,7 @@ export function App() {
         <Route
           path="/signup"
           element={
-            <AnonymousOnly>
+            <AnonymousOnly then="/welcome">
               <SignUpPage />
             </AnonymousOnly>
           }

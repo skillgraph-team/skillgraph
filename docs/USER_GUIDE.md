@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M11.12 (a person confirms a skill)._
+_Last updated: 2026-12-12, after M16.7 (landing page and first run)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -22,6 +22,10 @@ _Last updated: 2026-12-12, after M11.12 (a person confirms a skill)._
 4. Open **http://localhost:5173** in your browser.
 
 **The top bar** has the SkillGraph name (it takes you to your dashboard), the menu of pages once you're logged in, and the **Language** menu. Using the keyboard, the first **Tab** on a page shows a **Skip to content** link that jumps past the menu.
+
+**Before you log in**, the first page explains SkillGraph: the problem it solves, how evidence works (Claimed, Demonstrated, Assessed) and how your data stays yours, with **Create your profile** and **I already have an account**.
+
+**Right after signing up**, three steps get you to your first profile, with a progress bar: **Upload your CV**, **Connect GitHub (optional)**, **See your profile** (**Build my profile** opens your skills). Each step can be skipped (**Skip this step**), and **Skip the setup** goes straight to the dashboard. Everything the steps do is also on **Sources** and **Skills** later.
 
 ## 2. Choosing your language
 

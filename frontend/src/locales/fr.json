@@ -845,5 +845,38 @@
     "title": "Réponses aux auto-tests",
     "label": "Permettre aux organisations qui vérifient mes compétences de voir mes réponses aux auto-tests et le code que j'ai soumis",
     "hint": "Seules les organisations avec qui vous partagez votre profil peuvent vérifier une compétence. Désactivé par défaut ; vous pouvez l'arrêter à tout moment."
+  },
+  "landing": {
+    "title": "Montrez ce que vous savez vraiment faire",
+    "lead": "SkillGraph lit votre CV et votre GitHub, relie chaque compétence à ses preuves et vous montre votre adéquation avec de vrais stages, avec ce qu'il reste à travailler.",
+    "start": "Créer votre profil",
+    "log_in": "J'ai déjà un compte",
+    "problem_title": "Le problème",
+    "problem": "Une liste de compétences sur un CV dit peu de choses : tout le monde peut écrire « Python ». Les étudiants ne peuvent pas montrer ce qu'ils ont vraiment fait, et les recruteurs ne distinguent pas une affirmation d'un travail réel.",
+    "evidence_title": "Comment fonctionnent les preuves",
+    "claimed": "vous dites l'avoir (la liste de compétences de votre CV, un auto-test).",
+    "demonstrated": "prouvée par un travail réalisé (un projet, le code d'un dépôt).",
+    "assessed": "une personne d'une organisation vérifiée l'a contrôlée.",
+    "evidence_note": "Chaque compétence montre les mots exacts sur lesquels elle repose : vous pouvez la vérifier, la corriger ou la masquer.",
+    "privacy_title": "Vos données restent les vôtres",
+    "privacy": "Rien n'est partagé avec des employeurs ou des établissements sans votre accord, et vous pouvez l'arrêter à tout moment. Supprimez votre compte et tout disparaît."
+  },
+  "welcome": {
+    "title": "Construisons votre profil",
+    "progress": "Étape {{step}} sur {{total}}",
+    "steps": "Pour commencer",
+    "cv_title": "Importez votre CV",
+    "cv_intro": "SkillGraph y lit les compétences, projets et expériences. En anglais ou en français, PDF ou Word.",
+    "github_title": "Connectez GitHub (facultatif)",
+    "github_intro": "Vos dépôts publics montrent un travail réalisé : ils peuvent rendre des compétences Démontrées.",
+    "build_title": "Voir votre profil",
+    "build_intro": "SkillGraph transforme vos sources en compétences, chacune avec ses preuves.",
+    "build": "Construire mon profil",
+    "building": "Construction de votre profil…",
+    "next": "Suivant",
+    "skip": "Passer cette étape",
+    "skip_all": "Passer la configuration",
+    "done_cv": "CV importé.",
+    "signed_in": "Connecté en tant que"
   }
 }

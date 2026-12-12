@@ -52,9 +52,19 @@ async function submit(label: string) {
 describe("pages for logged-in users", () => {
   it("sends anonymous visitors to the login page", async () => {
     fakeBackend();
-    start("/");
+    start("/skills");
     expect(await screen.findByRole("heading", { name: en.auth.log_in })).toBeTruthy();
     expect(path()).toBe("/login");
+  });
+
+  it("shows anonymous visitors the landing page at home (M16.7)", async () => {
+    fakeBackend();
+    start("/");
+    expect(await screen.findByRole("heading", { name: en.landing.title })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: en.landing.start })[0]?.getAttribute("href")).toBe(
+      "/signup",
+    );
+    expect(path()).toBe("/");
   });
 
   it("shows the home page to a logged-in user", async () => {
@@ -93,12 +103,11 @@ describe("logging in", () => {
   it("goes back to the page first asked for", async () => {
     const backend = fakeBackend();
     backend.addUser("me@example.com", PASSWORD);
-    start("/somewhere");
-    // Unknown pages go home, and home needs a login.
+    start("/sources");
     await screen.findByRole("heading", { name: en.auth.log_in });
     fill("me@example.com", PASSWORD);
     await submit(en.auth.log_in);
-    expect(await screen.findByText("me@example.com")).toBeTruthy();
+    await vi.waitFor(() => expect(path()).toBe("/sources"));
   });
 
   it("says when the email or password is wrong", async () => {

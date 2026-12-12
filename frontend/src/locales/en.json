@@ -845,5 +845,38 @@
     "title": "Self-test answers",
     "label": "Let organizations that check my skills see my self-test answers and the code I submitted",
     "hint": "Only organizations you share your profile with can check a skill. Off by default; you can turn it off at any time."
+  },
+  "landing": {
+    "title": "Show what you can actually do",
+    "lead": "SkillGraph reads your CV and your GitHub, links every skill to the evidence behind it, and shows how well you match real internships, with what to work on next.",
+    "start": "Create your profile",
+    "log_in": "I already have an account",
+    "problem_title": "The problem",
+    "problem": "A list of skills on a CV says little: anyone can write \"Python\". Students can't show what they really did, and recruiters can't tell claims from work.",
+    "evidence_title": "How evidence works",
+    "claimed": "you say you have it (your CV's skills list, a self-test).",
+    "demonstrated": "shown by work you did (a project, a repository's code).",
+    "assessed": "a person from a verified organization checked it.",
+    "evidence_note": "Every skill shows the exact words it rests on, so you can check, correct or hide it.",
+    "privacy_title": "Your data stays yours",
+    "privacy": "Nothing is shared with employers or institutions unless you turn it on, and you can turn it off at any time. Delete your account and everything goes."
+  },
+  "welcome": {
+    "title": "Let's build your profile",
+    "progress": "Step {{step}} of {{total}}",
+    "steps": "Getting started",
+    "cv_title": "Upload your CV",
+    "cv_intro": "SkillGraph reads the skills, projects and experience in it. English or French, PDF or Word.",
+    "github_title": "Connect GitHub (optional)",
+    "github_intro": "Your public repositories show work you did: they can make skills Demonstrated.",
+    "build_title": "See your profile",
+    "build_intro": "SkillGraph turns your sources into skills, each with its evidence.",
+    "build": "Build my profile",
+    "building": "Building your profile…",
+    "next": "Next",
+    "skip": "Skip this step",
+    "skip_all": "Skip the setup",
+    "done_cv": "CV uploaded.",
+    "signed_in": "Signed in as"
   }
 }

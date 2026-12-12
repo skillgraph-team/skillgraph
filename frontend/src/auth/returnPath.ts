@@ -7,8 +7,10 @@ export interface FromState {
   from?: string;
 }
 
-/** Only a path inside this app ("/x", not "//other.site" or "https://..."). */
-export function safeReturnPath(state: unknown): string {
+/** Only a path inside this app ("/x", not "//other.site" or "https://..."); else `fallback`. */
+export function safeReturnPath(state: unknown, fallback = "/"): string {
   const from = (state as FromState | null)?.from;
-  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+    ? from
+    : fallback;
 }

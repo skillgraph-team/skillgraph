@@ -3,6 +3,7 @@
  * One class per thing; the style guide page (/style-guide, dev only) shows each one.
  *
  *   .primary .danger              button variants (plain <button> is the secondary one)
+ *   a.button (.primary)           a link that looks like a button (M16.7)
  *   .field .hint .form-error      a labelled form field, its help and its error
  *   label.required                adds the * (the input itself carries `required`)
  *   .card                         a raised box
@@ -129,6 +130,38 @@ button.primary {
 }
 
 button.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+/* A link that looks like a button (M16.7): same tokens as <button>. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-height);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+a.button:hover {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+a.button.primary {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+a.button.primary:hover {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
 }

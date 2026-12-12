@@ -1,12 +1,13 @@
 /** In the header: nothing while logged out; links to the pages and log out while logged in. */
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/context";
 
 export function AccountMenu() {
   const { t } = useTranslation();
   const auth = useAuth();
+  const navigate = useNavigate();
   if (auth.state.status !== "logged-in") return null;
 
   return (
@@ -23,7 +24,7 @@ export function AccountMenu() {
       {auth.state.user.is_platform_admin && (
         <NavLink to="/moderation">{t("nav.moderation")}</NavLink>
       )}
-      <button type="button" onClick={() => void auth.logOut()}>
+      <button type="button" onClick={() => void auth.logOut().then(() => navigate("/login"))}>
         {t("auth.log_out")}
       </button>
     </nav>
