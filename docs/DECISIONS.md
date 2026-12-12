@@ -29,7 +29,7 @@ Two kinds of entry:
 | D-019 | Database schema v1 conventions (ids, fixed values, sub-records, skill names) | Decided (contract) | M2.4 |
 | D-020 | Assessments: formats, passing, how "assessed" is produced (supersedes D-014) | Decided (contract) | M11.1 |
 | D-021 | Where students' submitted code runs | Decided | M11.2 |
-| D-022 | Where opportunities come from beyond hand curation | Open | M13.1 |
+| D-022 | Where opportunities come from beyond hand curation | Decided (Claude Code, autonomous mode; Rasen may overturn) | M13.1 |
 | D-023 | Roles and organizations | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M13.2 |
 | D-024 | Email provider | Open | M13.9 |
 | D-025 | What recruiters may see, and student consent | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M14.1 |
@@ -220,8 +220,14 @@ Two kinds of entry:
 - **Details and limits:** `docs/spikes/code-execution.md` (what a student could fake and what M11.6 must add).
 
 ### D-022 · Where opportunities come from
-- **Status:** Open — decided in M13.1.
+- **Status:** Decided by Claude Code on 2026-12-12 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it.
 - **Constraint:** only sources whose terms allow it (no scraping against terms, SPEC non-goal). Candidates: public job APIs, RSS feeds, partner employers, university career offices, direct employer submissions (M13.3).
+- **Options considered:**
+  1. **Chosen (A): Arbeitnow and Remotive APIs now; Algerian postings through employers (M13.3) and university career offices.** *For:* $0, no keys or approval, terms ask for credit and links (kept anyway), enough volume for importers and notifications. *Against:* few Algerian postings at first; some terms only known from third-party summaries; Remotive allows few fetches a day.
+  2. *(B) Adzuna and Jooble.* *For:* wider coverage (France; Jooble maybe Algeria). *Against:* keys to register or request; Adzuna's free key is for evaluation, commercial use needs a written agreement; Algeria unconfirmed.
+  3. *(C) Only direct submissions and partners.* *For:* no third-party terms. *Against:* too few postings.
+- **Before M13.4 ships:** read Arbeitnow's and Remotive's own terms; request a Jooble key and check Algeria; ask Emploitic (no public API) about a partner feed.
+- **Where:** `docs/research/opportunity-sources.md`.
 
 ### D-023 · Roles and organizations (contract)
 - **Status:** Decided by Claude Code on 2026-12-11 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it. Replaces M7.1's "no admin role in the MVP".
