@@ -67,7 +67,7 @@ from app.db.values import Language
 from app.llm.client import LLMClient
 from app.llm.factory import build_provider
 from app.llm.types import Provider
-from app.services import run_log
+from app.services import run_log, usage
 from app.services.agent_profile import EvidenceDraft, JudgedLink, save_agent_profile
 from app.services.background_runs import Workflow, WorkflowContext
 from app.services.confirmation_evidence import confirmation_findings
@@ -138,6 +138,7 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 judged_by_rules=run.judged_by_rules,
             )
             run_log.set_result(session, ctx.run_id, changes.model_dump(mode="json"))
+            usage.count(session, "profile_built")  # M16.8: a day's count, no person
             session.commit()
     return run.outcome
 

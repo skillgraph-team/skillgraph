@@ -63,6 +63,7 @@ erDiagram
 | Organizations (M13.2) | organizations | an employer, university or training center | `kind`; `verified_at` empty until a platform admin verifies it (D-023, `docs/design/roles.md`) |
 | | **memberships** | one account in one organization | `role` admin / member; one per (user, organization) |
 | | audit_log | one sensitive action | `action`, `actor_id`, `organization_id`, `target_user_id` (SET NULL on delete: entries stay), `details` (codes only) |
+| Usage (M16.8) | usage_counts | one product event's count on one day | `day`, `event` (signed_up / source_added / profile_built / match_opened / assessment_finished), `count`; no user id or anything that could name a person |
 | Institutions (M15.2) | cohorts | one invite code of a university or training center, per programme and year | `code` (8 characters, unique), `closed_at` (no new links); CASCADE from the organization |
 | | institution_links | one student linked to one cohort | `consented_at`; unique per student and cohort; CASCADE from the user and the cohort (D-026, `docs/design/institutions.md`) |
 | Assessments (M11.4) | assessments | one quiz (later: practical task) for one skill | `format` quiz / practical_task; at most one of each per skill; shared |

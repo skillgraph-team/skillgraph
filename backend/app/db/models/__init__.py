@@ -17,10 +17,12 @@ from app.db.models.opportunities import Match, Opportunity, OpportunityRequireme
 from app.db.models.organizations import AuditEntry, Membership, Organization
 from app.db.models.skills import Skill, SkillAlias, SkillRelation
 from app.db.models.sources import Evidence, Source
+from app.db.models.usage import UsageCount
 from app.db.models.user_skills import UserSkill, UserSkillEvidence
 from app.db.models.users import Education, Experience, ManualProject, Profile, User
 
 __all__ = [
+    "UsageCount",
     "Cohort",
     "InstitutionLink",
     "AgentMessage",

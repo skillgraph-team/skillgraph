@@ -28,7 +28,7 @@ from app.config import Settings, get_settings
 from app.db.session import DbSession
 from app.ingestion.github_client import GitHubClient, GitHubError, GitHubRateLimitError
 from app.ingestion.github_repos import GitHubUserNotFoundError
-from app.services import github_imports
+from app.services import github_imports, usage
 
 router = APIRouter(prefix="/sources", tags=["sources"])
 
@@ -81,5 +81,6 @@ def import_github(
         ) from None
     except GitHubError as error:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail={"code": error.code}) from None
+    usage.count(session, "source_added")
     session.commit()
     return [SourceOut.model_validate(source) for source in sources]

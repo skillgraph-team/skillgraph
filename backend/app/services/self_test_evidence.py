@@ -22,6 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Assessment, AssessmentAttempt, Source, User
+from app.services import usage
 from app.services.evidence_records import FoundEvidence, replace_source_evidence
 from app.skills.findings import Finding
 
@@ -73,6 +74,7 @@ def record_self_test(session: Session, user_id: uuid.UUID, assessment: Assessmen
     from app.services.skill_profile import build_profile  # here: skill_profile imports us
 
     _source(session, user_id, assessment)
+    usage.count(session, "assessment_finished")
     user = session.get(User, user_id)
     assert user is not None
     build_profile(session, user)

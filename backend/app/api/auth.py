@@ -31,6 +31,7 @@ from app.config import get_settings
 from app.db.models import User
 from app.db.session import DbSession
 from app.db.values import Language
+from app.services import usage
 from app.services.accounts import (
     EmailTakenError,
     InvalidCredentialsError,
@@ -110,6 +111,7 @@ def signup(body: SignUpRequest, session: DbSession, response: Response) -> UserO
         )
     except EmailTakenError:
         raise HTTPException(status.HTTP_409_CONFLICT, detail={"code": "email_taken"}) from None
+    usage.count(session, "signed_up")
     session.commit()
     return _log_in_response(response, user)
 

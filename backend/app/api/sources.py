@@ -29,7 +29,7 @@ from app.config import Settings, get_settings
 from app.db.models import Source
 from app.db.session import DbSession
 from app.ingestion.cv_text import CvFileError, UnsupportedFileTypeError
-from app.services import cv_uploads
+from app.services import cv_uploads, usage
 from app.services import sources as source_service
 
 router = APIRouter(prefix="/sources", tags=["sources"])
@@ -91,6 +91,7 @@ def upload_cv(
         raise _error(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, error.code) from None
     except CvFileError as error:
         raise _error(status.HTTP_422_UNPROCESSABLE_CONTENT, error.code) from None
+    usage.count(session, "source_added")
     session.commit()
     return SourceOut.model_validate(source)
 

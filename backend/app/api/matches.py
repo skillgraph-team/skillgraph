@@ -39,7 +39,7 @@ from app.api.current_user import CurrentUser
 from app.api.runs import StartedRun, get_background_runs
 from app.db.session import DbSession
 from app.db.values import Language
-from app.services import matches
+from app.services import matches, usage
 from app.services.background_runs import BackgroundRuns, RunAlreadyActiveError, Workflow
 from app.services.matching_workflow import match_opportunity_workflow
 from app.services.opportunities import OpportunityNotFoundError
@@ -95,6 +95,9 @@ def get_match(
     opportunity_id: uuid.UUID, user: CurrentUser, session: DbSession
 ) -> matches.MatchDetail:
     try:
-        return matches.get_match(session, user, opportunity_id)
+        detail = matches.get_match(session, user, opportunity_id)
     except matches.MatchNotFoundError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"code": error.code}) from None
+    usage.count(session, "match_opened")
+    session.commit()
+    return detail

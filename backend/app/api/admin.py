@@ -13,6 +13,8 @@ POST /admin/postings/{id}/reject             → 200 rejected. Body: `{"reason"}
                                                suspected_scam / not_entry_level /
                                                incomplete / duplicate / other
 GET  /admin/audit?organization_id=...        → 200 the latest audit entries, newest first
+GET  /admin/usage?days=30                    → 200 counts of key events per day, no person
+                                               (M16.8): `{days: [{day, counts}], totals}`
 
 Postings: 404 `posting_not_found`, 409 `not_pending` (already decided), 403
 `not_allowed` for a posting of an organization the admin belongs to.
@@ -21,8 +23,9 @@ Platform admin is granted only on the server: `python -m app.auth.admins grant <
 """
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
@@ -32,11 +35,12 @@ from app.auth.permissions import require_platform_admin
 from app.db.models import User
 from app.db.session import DbSession
 from app.db.values import PostingStatus, RejectionReason
-from app.services import audit, posting_moderation
+from app.services import audit, posting_moderation, usage
 from app.services import organizations as service
 from app.services.audit import AuditView
 from app.services.employer_postings import PostingView
 from app.services.organizations import OrganizationView
+from app.services.usage import UsageSummary
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -97,6 +101,16 @@ def reject(
         raise http_error(error) from None
     session.commit()
     return posting
+
+
+@router.get("/usage")
+def usage_summary(
+    user: CurrentUser, session: DbSession, days: Annotated[int, Query(ge=1, le=365)] = 30
+) -> UsageSummary:
+    try:
+        return usage.summary(session, user, days)
+    except tuple(ERRORS) as error:
+        raise http_error(error) from None
 
 
 @router.get("/audit")

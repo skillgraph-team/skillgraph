@@ -126,6 +126,12 @@ increasing order. `hidden` is the default; the others need the student's consent
 SHARING_ORDER: tuple[str, ...] = ("hidden", "skills", "skills_with_evidence")
 
 
+UsageEvent = Literal[
+    "signed_up", "source_added", "profile_built", "match_opened", "assessment_finished"
+]
+"""Product events counted per day, never per person (M16.8)."""
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

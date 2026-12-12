@@ -32,7 +32,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.api.current_user import CurrentUser
 from app.db.session import DbSession
-from app.services import skill_graph, skill_profile
+from app.services import skill_graph, skill_profile, usage
 from app.services.skill_graph import SkillRelations
 from app.services.skill_profile import SkillView
 
@@ -58,6 +58,7 @@ def build_skills(user: CurrentUser, session: DbSession) -> list[SkillView]:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, detail={"code": "skill_list_not_loaded"}
         ) from None
+    usage.count(session, "profile_built")
     session.commit()
     return skills
 
