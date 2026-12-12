@@ -34,8 +34,17 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Evidence, Profile, Skill, Source, User, UserSkill, UserSkillEvidence
-from app.db.values import Confidence, EvidenceType, Judgement, SourceLanguage, Status
+from app.db.models import (
+    AgentRun,
+    Evidence,
+    Profile,
+    Skill,
+    Source,
+    User,
+    UserSkill,
+    UserSkillEvidence,
+)
+from app.db.values import Confidence, EvidenceType, Judgement, Language, SourceLanguage, Status
 from app.services.confirmation_evidence import save_confirmation_evidence
 from app.services.cv_evidence import save_cv_evidence
 from app.services.evidence_records import FoundEvidence
@@ -94,6 +103,8 @@ class SkillView(BaseModel):
     """Which system built it: `rules` or `multi_agent`."""
     agent_run_id: uuid.UUID | None
     """The agent run that built it (the AI agents), for the link to its timeline."""
+    agent_language: Language | None
+    """The language that run wrote in: the evidence `explanation`s are in it (#142)."""
     evidence: list[EvidenceView]
 
 
@@ -194,12 +205,15 @@ def recompute_skills(session: Session, user: User) -> None:
 
 def list_skills(session: Session, user: User) -> list[SkillView]:
     rows = session.execute(
-        select(UserSkill, Skill)
+        select(UserSkill, Skill, AgentRun.language)
         .join(Skill, Skill.id == UserSkill.skill_id)
+        .outerjoin(AgentRun, AgentRun.id == UserSkill.agent_run_id)
         .where(UserSkill.user_id == user.id)
     ).all()
     evidence_by_skill = _evidence_by_skill(session, user)
-    views = [_view(row, skill, evidence_by_skill[row.id]) for row, skill in rows]
+    views = [
+        _view(row, skill, evidence_by_skill[row.id], language) for row, skill, language in rows
+    ]
     return sorted(
         views,
         key=lambda v: (
@@ -224,7 +238,9 @@ def update_skill(
     session.flush()
     skill = session.get(Skill, row.skill_id)
     assert skill is not None  # the foreign key guarantees it
-    return _view(row, skill, _evidence_by_skill(session, user)[row.id])
+    run = session.get(AgentRun, row.agent_run_id) if row.agent_run_id else None
+    language = run.language if run else None
+    return _view(row, skill, _evidence_by_skill(session, user)[row.id], language)
 
 
 def _evidence_by_skill(session: Session, user: User) -> dict[uuid.UUID, list[EvidenceView]]:
@@ -253,7 +269,9 @@ def _evidence_by_skill(session: Session, user: User) -> dict[uuid.UUID, list[Evi
     return out
 
 
-def _view(row: UserSkill, skill: Skill, evidence: list[EvidenceView]) -> SkillView:
+def _view(
+    row: UserSkill, skill: Skill, evidence: list[EvidenceView], language: str | None
+) -> SkillView:
     result = compute([_link(e) for e in evidence])
     reason_id = uuid.UUID(result.reason.evidence_id) if result.reason.evidence_id else None
     return SkillView(
@@ -273,8 +291,16 @@ def _view(row: UserSkill, skill: Skill, evidence: list[EvidenceView]) -> SkillVi
         note=row.note,
         produced_by=row.produced_by,
         agent_run_id=row.agent_run_id,
+        agent_language=_language(language),
         evidence=evidence,
     )
+
+
+def _language(value: str | None) -> Language | None:
+    for language in ("en", "fr", "ar"):
+        if value == language:
+            return language
+    return None
 
 
 def _link(evidence: EvidenceView) -> Link:

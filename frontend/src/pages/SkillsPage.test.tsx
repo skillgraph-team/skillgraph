@@ -50,6 +50,7 @@ function skill(id: string, fields: Partial<Skill>): Skill {
     note: null,
     produced_by: "rules",
     agent_run_id: null,
+    agent_language: null,
     evidence: [evidence("e1", {})],
     ...fields,
   };
@@ -291,6 +292,7 @@ describe("the agents on the skills screen (M6.5)", () => {
     status: "demonstrated",
     produced_by: "multi_agent",
     agent_run_id: "run-7",
+    agent_language: "en",
     reason: { code: "concrete_work", evidence_id: "e9" },
     evidence: [
       evidence("e9", {
@@ -314,6 +316,8 @@ describe("the agents on the skills screen (M6.5)", () => {
       "The internship describes building a deployment pipeline.",
     );
     expect(explanation.getAttribute("dir")).toBe("auto");
+    // Marked with the run's language, whatever the interface language (#142).
+    expect(explanation.getAttribute("lang")).toBe("en");
     expect(ci.getByText(T.agent_says)).toBeTruthy();
   });
 

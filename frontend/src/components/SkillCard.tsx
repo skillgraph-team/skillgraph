@@ -5,7 +5,8 @@
  * skill's self-test (M11.5); the self-test page says when the skill has none yet.
  *
  * When an agent judged a piece (System C, M6.5), its explanation is shown under it, in its
- * own direction (`dir="auto"`): it's written in the language of the run.
+ * own direction (`dir="auto"`) and marked with the run's language (`lang`, #142): it's
+ * written in the language of the run.
  *
  * A confirmation by an organization (M11.12) reads "Assessed · confirmed by <organization> ·
  * <month year>" instead of a quote.
@@ -128,7 +129,9 @@ export function SkillCard({ skill, onChanged }: Props) {
                 {item.explanation && (
                   <div className="agent-explanation">
                     <span>{t("skills.agent_says")}</span>{" "}
-                    <span dir="auto">{item.explanation}</span>
+                    <span dir="auto" lang={skill.agent_language ?? undefined}>
+                      {item.explanation}
+                    </span>
                   </div>
                 )}
               </li>

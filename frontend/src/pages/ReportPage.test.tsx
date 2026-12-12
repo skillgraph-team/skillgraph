@@ -40,6 +40,7 @@ function skill(id: string, name: string, fields: Partial<Skill>): Skill {
     note: null,
     produced_by: "rules",
     agent_run_id: null,
+    agent_language: null,
     evidence: [],
     ...fields,
   };

@@ -57,6 +57,7 @@ const PYTHON: Skill = {
   note: null,
   produced_by: "rules",
   agent_run_id: null,
+  agent_language: null,
   evidence: [],
 };
 

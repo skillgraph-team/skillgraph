@@ -41,6 +41,7 @@ def test_build_returns_the_skills_with_status_reason_and_evidence(student: TestC
     assert evidence["language"] == "en"
     assert evidence["id"] == python["reason"]["evidence_id"]
     assert (python["hidden"], python["disputed"], python["note"]) == (False, False, None)
+    assert python["agent_language"] is None  # built by the rules: no agent wrote anything
 
 
 def test_get_lists_the_same_skills_strongest_first(student: TestClient) -> None:

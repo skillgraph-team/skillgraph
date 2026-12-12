@@ -177,6 +177,7 @@ describe("the self-test screens", () => {
       note: null,
       produced_by: "rules",
       agent_run_id: null,
+      agent_language: null,
       evidence: [],
     };
     backend.setSkills(EMAIL, [python]);

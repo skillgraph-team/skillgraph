@@ -3,6 +3,7 @@
  * (System A, the rules), and correct one (hide, dispute, note). Status and confidence
  * can't be changed: they follow from the evidence.
  */
+import type { Language } from "../i18n/languages";
 import { request } from "./client";
 
 export type Status = "unverified" | "claimed" | "demonstrated" | "assessed";
@@ -56,6 +57,8 @@ export interface Skill {
   produced_by: "rules" | "multi_agent";
   /** The agent run that built it, for the link to its timeline; null for the rules. */
   agent_run_id: string | null;
+  /** The language that run wrote in (the evidence `explanation`s); null for the rules. */
+  agent_language: Language | null;
   evidence: Evidence[];
 }
 

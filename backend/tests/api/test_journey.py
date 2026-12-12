@@ -95,6 +95,8 @@ def test_the_student_journey_from_sign_up_to_the_report(
     skills = client.get("/skills").json()
     assert skills, "the profile has skills"
     assert {s["produced_by"] for s in skills} == {"multi_agent"}
+    # The agents' sentences are in the run's language; the screen marks them with it (#142).
+    assert {s["agent_language"] for s in skills} == {language}
     assert all(s["evidence"] and s["status"] and s["confidence"] for s in skills)
     evidence_types = {e["type"] for s in skills for e in s["evidence"]}
     assert any(t.startswith("cv_") for t in evidence_types)
