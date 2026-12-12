@@ -31,6 +31,7 @@ import type { SearchItem } from "../api/opportunities";
 import type { Language } from "../i18n/languages";
 import { fakeOrganizations } from "./fakeOrganizations";
 import { fakePrivacy } from "./fakePrivacy";
+import { fakeRecruiting } from "./fakeRecruiting";
 
 interface Account {
   user: User;
@@ -136,6 +137,7 @@ export function fakeBackend() {
   let loggedIn: Account | null = null;
   const orgs = fakeOrganizations();
   const privacy = fakePrivacy();
+  const recruiting = fakeRecruiting();
   /** One-time email links already used (M13.9), by path. */
   const usedTokens = new Set<string>();
   /** What GET /opportunities/search searches (see `setSearchPostings`). */
@@ -365,6 +367,7 @@ export function fakeBackend() {
       return answer;
     }
 
+    if (recruiting.owns(path)) return recruiting.handle(method, path, body, loggedIn?.user ?? null);
     if (path.startsWith("/assessments")) return handleAssessments(method, path, body);
     if (path.startsWith("/notifications")) {
       if (path === "/notifications/unsubscribe" && method === "POST") {
@@ -740,6 +743,8 @@ export function fakeBackend() {
     organizations: orgs,
     /** Sharing setting, profile views and contact requests (M14.7), by user. */
     privacy,
+    /** Skill list, candidates, comparison and sent contact requests (M14.6). */
+    recruiting,
     /** What GET /skills/relations gives this account. */
     setRelations(email: string, relations: SkillRelations) {
       const account = accounts.get(email);

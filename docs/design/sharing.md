@@ -18,6 +18,7 @@ Stored per student (M14.2: `profiles.sharing_level`, `GET`/`PUT /profile/sharing
 
 - **Built (M14.3):** `GET /organizations/{id}/candidates` and `/candidates/{code}` (`backend/app/services/candidates.py`). Cards show studies (degree and field) and skills; **city isn't shown yet**: profiles don't store one. Evidence summaries are kind, month and reason code.
 - **Built (M14.4):** `POST /organizations/{id}/candidates/compare` compares 2–5 codes against one posting; the Matching Agent sees summaries, never quotes, and its text passes guardrails (no verdict, no personal trait, no quote) or the rules' codes are shown.
+- **Built (M14.6):** recruiter screens under `/organizations/{id}/`: `candidates` (search; skills picked from `GET /skills/catalog`), `candidates/{code}` (card and contact form), `compare`, `contacts` (sent requests).
 - **Pseudonymous** means: no name, photo, email, phone, institution, GitHub username or links. Each organization sees a stable candidate code of its own (`C-4F2A`), different for every organization, so two organizations can't join what they saw.
 - **Evidence summaries never quote** the CV or repositories, and never link to them: quotes and repository names can identify a person.
 - **Hidden and disputed skills** (the student said a skill is wrong) are never shown, at any level.

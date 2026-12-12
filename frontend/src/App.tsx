@@ -13,6 +13,8 @@
  * /report  the printable report: skills, best matches, gaps, next steps (logged-in users only)
  * /privacy  sharing with employers and who viewed the profile (logged-in users only, M14.7)
  * /contact-requests  employers' contact requests, to accept or decline (logged-in, M14.7)
+ * /organizations/:orgId/candidates[/:code], /compare, /contacts  a verified employer's
+ *          candidate search, card, comparison and sent contact requests (M14.6)
  * /login   log in       /signup  sign up      (logged-in users are sent on)
  * /health  whether the backend and database work (anyone)
  * /style-guide  every shared component (M10.7), in development only (`npm run dev`)
@@ -42,7 +44,11 @@ import { SelfTestPage } from "./pages/SelfTestPage";
 import { InstitutionDashboardPage } from "./pages/InstitutionDashboardPage";
 import { LandingPage } from "./pages/LandingPage";
 import { ModerationPage } from "./pages/ModerationPage";
+import { CandidatePage } from "./pages/CandidatePage";
+import { CandidateSearchPage } from "./pages/CandidateSearchPage";
+import { ComparePage } from "./pages/ComparePage";
 import { ContactRequestsPage } from "./pages/ContactRequestsPage";
+import { SentRequestsPage } from "./pages/SentRequestsPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
@@ -205,6 +211,38 @@ export function App() {
           element={
             <RequireLogin>
               <InstitutionDashboardPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations/:orgId/candidates"
+          element={
+            <RequireLogin>
+              <CandidateSearchPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations/:orgId/candidates/:code"
+          element={
+            <RequireLogin>
+              <CandidatePage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations/:orgId/compare"
+          element={
+            <RequireLogin>
+              <ComparePage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/organizations/:orgId/contacts"
+          element={
+            <RequireLogin>
+              <SentRequestsPage />
             </RequireLogin>
           }
         />

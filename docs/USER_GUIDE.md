@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M14.7 (privacy screens)._
+_Last updated: 2026-12-12, after M14.6 (recruiter screens)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -261,6 +261,16 @@ Open **Organizations** in the menu.
 - Each posting shows its status: **Waiting for review**, **Published** (students see it and are matched with it), **Rejected** with the reason, **Withdrawn**, or **Closed** (the last day to apply has passed).
 - **Edit** changes a posting and sends it back for review: students don't see it until it's published again. **Withdraw** removes it from students at once; it can't be published again.
 
+### Finding candidates
+
+Only for a **Verified** employer: under your organization, open **Find candidates**.
+
+- Type a skill's name, pick it from the suggestions and click **Add** (up to 10). Optionally raise **Status at least** and **Confidence at least**, then **Search**. You see only students who chose to share their profile, each as a code such as `C-1A2B3C4D5E`, never a name: their studies and skills, with status and confidence.
+- **Open the profile** shows the full card. If the student shares evidence too, each skill lists what backs it, for example "GitHub repository, March 2026: Code in the candidate's repository really uses it.", never quoted. **Back to the search** returns to the same results.
+- **Ask to get in touch**: write a message (up to 1000 characters), optionally pick the posting it's about, and **Send the request**. One request per candidate can wait at a time.
+- **Contact requests sent** lists your requests: **Waiting for an answer**, **Accepted** with the student's name and email (and GitHub if they chose to share it), or **No answer**. A decline, an expired request and a withdrawn contact all read **No answer**.
+- **Compare**: tick 2 to 5 candidates in the results, choose one of your published postings and click **Compare**. Each candidate is shown in the order you picked, never ranked: the match category, whether their level fits, the AI's explanation (or the rules' summary when the AI's text couldn't be used) and the skills matched or missing. It can take a minute.
+
 ## 15. For SkillGraph's team: moderation
 
 Platform admins see **Moderation** in the menu (others don't).
@@ -288,7 +298,7 @@ These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 - Deleting your account from the screen (it works in the backend already)
 - Entering your institution's invite code from the screen, as a student (it works in the backend already)
 - A full explanation of each gap, on its own page
-- Screens for employers to search candidates and send contact requests, and for universities to confirm skills (it works in the backend already)
+- Screens for universities to confirm skills (it works in the backend already)
 
 ---
 

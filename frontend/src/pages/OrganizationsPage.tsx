@@ -3,7 +3,8 @@
  * whether each is verified, your role, and a link to its postings; and a form to create
  * one (`POST /organizations`), which is the organization's sign-up request: it starts
  * unverified until a platform admin verifies it on /moderation. A verified university or
- * training center links to its dashboard (M15.5).
+ * training center links to its dashboard (M15.5); a verified employer to its candidate
+ * search and sent contact requests (M14.6).
  */
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,9 +62,21 @@ export function OrganizationsPage() {
               {o.my_role && ` · ${t(`employer.role.${o.my_role}`)}`}
             </p>
             {o.kind === "employer" ? (
-              <Link to={`/organizations/${encodeURIComponent(o.id)}/postings`}>
-                {t("employer.manage_postings")}
-              </Link>
+              <div className="buttons">
+                <Link to={`/organizations/${encodeURIComponent(o.id)}/postings`}>
+                  {t("employer.manage_postings")}
+                </Link>
+                {o.verified && (
+                  <>
+                    <Link to={`/organizations/${encodeURIComponent(o.id)}/candidates`}>
+                      {t("recruiting.find")}
+                    </Link>
+                    <Link to={`/organizations/${encodeURIComponent(o.id)}/contacts`}>
+                      {t("recruiting.sent_link")}
+                    </Link>
+                  </>
+                )}
+              </div>
             ) : (
               o.verified && (
                 <Link to={`/organizations/${encodeURIComponent(o.id)}/dashboard`}>

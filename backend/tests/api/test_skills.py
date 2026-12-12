@@ -125,3 +125,16 @@ def test_without_the_skill_list_the_build_answers_503(client: TestClient) -> Non
     sign_up(client, "early@example.com")
     response = client.post("/skills/build")
     assert (response.status_code, error_code(response)) == (503, "skill_list_not_loaded")
+
+
+def test_catalog_lists_every_skill_with_its_names(student: TestClient) -> None:
+    """M14.6: what a recruiter picks from when searching candidates."""
+    catalog = student.get("/skills/catalog").json()
+    assert len(catalog) > 100
+    python = next(s for s in catalog if s["skill_id"] == "python")
+    assert set(python["names"]) == {"en", "fr", "ar"}
+    assert all(s["names"]["en"] for s in catalog)
+
+
+def test_catalog_needs_a_login(client: TestClient) -> None:
+    assert client.get("/skills/catalog").status_code == 401

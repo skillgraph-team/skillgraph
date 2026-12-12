@@ -3,6 +3,8 @@
 POST  /skills/build  → 200 the skills, freshly built from all the user's sources. Running
                        it again gives the same result and keeps the corrections below.
 GET   /skills        → 200 the skills, strongest first (status, then confidence, then name)
+GET   /skills/catalog → 200 every skill in the skill list: `[{skill_id, names}]`, by
+                     English name (M14.6: what a recruiter picks from)
 GET   /skills/relations → 200 `{groups, relations}`: the skill-list groups above the
                      user's shown skills and the child → parent links, for the graph (M16.4)
 PATCH /skills/{id}   → 200 the skill. Body: any of `hidden`, `disputed` (true / false) and
@@ -32,7 +34,8 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.api.current_user import CurrentUser
 from app.db.session import DbSession
-from app.services import skill_graph, skill_profile, usage
+from app.services import matches, skill_graph, skill_profile, usage
+from app.services.matches import SkillName
 from app.services.skill_graph import SkillRelations
 from app.services.skill_profile import SkillView
 
@@ -66,6 +69,14 @@ def build_skills(user: CurrentUser, session: DbSession) -> list[SkillView]:
 @router.get("")
 def list_skills(user: CurrentUser, session: DbSession) -> list[SkillView]:
     return skill_profile.list_skills(session, user)
+
+
+@router.get("/catalog")
+def skill_catalog(user: CurrentUser, session: DbSession) -> list[SkillName]:
+    names = matches.skill_names(session)
+    return sorted(
+        (SkillName(skill_id=k, names=v) for k, v in names.items()), key=lambda s: s.names["en"]
+    )
 
 
 @router.get("/relations")
