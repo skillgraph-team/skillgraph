@@ -4,11 +4,15 @@
       "slug": "backend-intern-python-example-gmbh-1001",
       "company_name": "Example GmbH",
       "title": "Backend Intern (Python)",
-      "description": "<p>We are looking for an <strong>intern</strong> who knows Python and PostgreSQL.</p><p>You will work with Docker &amp; Git in our team.</p>",
+      "description": "<p>We are looking for an <strong>intern</strong> who knows Python and PostgreSQL.</p><p>You will work with Docker &amp; Git in our team, build small services for our booking platform and write tests with a mentor who reviews your code every day.</p>",
       "remote": true,
       "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/backend-intern-python-1001",
-      "tags": ["Software Development"],
-      "job_types": ["Internship"],
+      "tags": [
+        "Software Development"
+      ],
+      "job_types": [
+        "Internship"
+      ],
       "location": "Berlin",
       "created_at": 1765440000
     },
@@ -20,7 +24,9 @@
       "remote": false,
       "url": "https://www.arbeitnow.com/jobs/companies/bigcorp-ag/senior-solution-architect-1002",
       "tags": [],
-      "job_types": ["Full Time"],
+      "job_types": [
+        "Full Time"
+      ],
       "location": "Munich",
       "created_at": 1765440000
     },
@@ -32,11 +38,17 @@
       "remote": false,
       "url": "https://www.arbeitnow.com/jobs/companies/beispiel-gmbh/werkstudent-datenanalyse-1003",
       "tags": [],
-      "job_types": ["Working Student"],
+      "job_types": [
+        "Working Student"
+      ],
       "location": "Hamburg",
       "created_at": 1765440000
     }
   ],
-  "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
-  "meta": {"current_page": 1}
+  "links": {
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": {
+    "current_page": 1
+  }
 }

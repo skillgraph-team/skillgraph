@@ -45,6 +45,7 @@ function skill(id: string, fields: Partial<MatchedSkill>): MatchedSkill {
 }
 
 const BACKEND: MatchDetail = {
+  posting_closed: false,
   opportunity: {
     id: "o1",
     title: "Backend Developer Intern",
@@ -195,6 +196,11 @@ describe("the opportunities list", () => {
 
     expect(await screen.findByRole("link", { name: "Backend Developer Intern" })).toBeTruthy();
     expect(backend.calls).toContain("POST /matches");
+  });
+
+  it("labels a match whose posting has closed (M13.5)", async () => {
+    open("/matches", [{ ...BACKEND, posting_closed: true }]);
+    expect(await screen.findByText(en.matches.closed)).toBeTruthy();
   });
 
   it("is linked from the menu", async () => {

@@ -510,7 +510,8 @@
       "nice_missing": "Nice to have, not in your profile: {{skills}}.",
       "experience_asked": "Experience asked for:",
       "qualification_asked": "Studies asked for:"
-    }
+    },
+    "closed": "Closed: this posting no longer takes applications."
   },
   "report": {
     "title": "Report",
@@ -794,7 +795,11 @@
     "reason": "Reason",
     "done_approved": "Published: {{title}}",
     "done_rejected": "Rejected: {{title}}",
-    "done_verified": "Verified: {{name}}"
+    "done_verified": "Verified: {{name}}",
+    "flag": {
+      "short_description": "Short text: fewer than 200 characters",
+      "no_skills_found": "No skill found in the text"
+    }
   },
   "search": {
     "open": "Search all postings",

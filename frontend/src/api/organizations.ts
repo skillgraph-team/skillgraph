@@ -49,6 +49,8 @@ export interface Posting {
   closes_on: string | null;
   status: PostingStatus;
   rejection_reason: RejectionReason | null;
+  /** For moderators (M13.5): `short_description`, `no_skills_found`. */
+  quality_flags?: string[];
   created_at: string;
 }
 

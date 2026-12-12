@@ -294,6 +294,9 @@ class MatchedSkillView(SkillName):
 
 class MatchSummary(BaseModel):
     opportunity: OpportunitySummary
+    posting_closed: bool
+    """The posting expired or was withdrawn since (M13.5): the match stays, labeled
+    closed, without the link to apply (`opportunity.url` is null)."""
     category: str
     score: float | None
     produced_by: str
@@ -343,7 +346,7 @@ def list_matches(session: Session, user: User) -> list[MatchSummary]:
     rows = session.execute(
         select(Match, Opportunity)
         .join(Opportunity, Opportunity.id == Match.opportunity_id)
-        .where(Match.user_id == user.id, visible())
+        .where(Match.user_id == user.id)
     ).all()
     names = _names(session)
     out = [_summary(match, opportunity, names) for match, opportunity in rows]
@@ -357,7 +360,7 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
     row = session.execute(
         select(Match, Opportunity)
         .join(Opportunity, Opportunity.id == Match.opportunity_id)
-        .where(Match.user_id == user.id, Match.opportunity_id == opportunity_id, visible())
+        .where(Match.user_id == user.id, Match.opportunity_id == opportunity_id)
     ).one_or_none()
     if row is None:
         raise MatchNotFoundError
@@ -430,8 +433,11 @@ def _summary(match: Match, opportunity: Opportunity, names: SkillCatalogueNames)
     skills = match.details.get("skills", [])
     required = [s for s in skills if s["importance"] == "required"]
     covered = ("matched", "covered_by_alternative")
+    closed = not is_visible(opportunity)
+    summary = OpportunitySummary.model_validate(opportunity)
     return MatchSummary(
-        opportunity=OpportunitySummary.model_validate(opportunity),
+        opportunity=summary.model_copy(update={"url": None}) if closed else summary,
+        posting_closed=closed,
         category=match.category or "weak",
         score=match.score,
         produced_by=match.produced_by,

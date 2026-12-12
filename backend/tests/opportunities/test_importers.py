@@ -101,7 +101,11 @@ def test_importing_again_updates_instead_of_duplicating(
     db_session: Session, imported: list[Opportunity]
 ) -> None:
     pages = saved()
-    pages[1]["data"][0]["description"] = "<p>Now we also want Java and Python.</p>"
+    pages[1]["data"][0]["description"] = (
+        "<p>Now we also want Java and Python for this internship. You will build services "
+        "with our backend team, write tests and review code, and learn how we ship to "
+        "production every week with a mentor at your side.</p>"
+    )
     jobs = fetch_jobs(fake_client(pages), max_pages=5, pause=lambda: None)
     counts = import_postings(db_session, "arbeitnow", [p for p in map(normalize, jobs) if p])
     assert (counts.created, counts.updated, counts.unchanged) == (0, 1, 1)

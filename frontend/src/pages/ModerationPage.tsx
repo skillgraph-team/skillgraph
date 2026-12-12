@@ -43,6 +43,9 @@ function PendingPosting({ posting, onDone }: { posting: Posting; onDone(message:
     <li className="card stack">
       <h3 dir="auto">{posting.title}</h3>
       <p dir="auto">{posting.organization}{posting.location && ` · ${posting.location}`}</p>
+      {posting.quality_flags?.map((flag) => (
+        <p key={flag} className="alert alert-info">{t(`moderation.flag.${flag}` as "moderation.flag.short_description")}</p>
+      ))}
       <p className="posting-text" dir="auto" lang={posting.language}>{posting.description}</p>
       {failure && <p className="form-error" role="alert">{t(failure)}</p>}
       <div className="buttons">

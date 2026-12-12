@@ -6,7 +6,8 @@
 - Only platform admins approve or reject (with a reason code), never for their own
   organization; only pending postings can be decided.
 - Approval reads the requirements with the rules, so the posting is matched at once.
-- Withdrawing hides a posting from students, search, matching and saved matches.
+- Withdrawing hides a posting from students, search and matching; a saved match stays,
+  labeled closed (M13.5).
 - Every step is in the audit log.
 """
 
@@ -134,6 +135,7 @@ def test_only_platform_admins_approve(client: TestClient, org: dict[str, Any]) -
     as_user(client, STAFF)
     [waiting] = client.get("/admin/postings", params={"status": "pending"}).json()
     assert waiting["id"] == posting["id"]
+    assert waiting["quality_flags"] == ["short_description"]  # M13.5: under 200 characters
     assert approve(client, posting)["status"] == "approved"
 
 
@@ -213,8 +215,9 @@ def test_withdrawing_hides_it_everywhere_and_is_final(
     assert student_titles(client) == []
     assert client.get(f"/opportunities/{posting['id']}").status_code == 404
     assert client.get("/opportunities/search").json()["total"] == 0
-    assert client.get("/matches").json() == []
-    assert client.get(f"/matches/{posting['id']}").status_code == 404
+    # M13.5: a student's match stays, labeled closed and without the link to apply.
+    [match] = client.get("/matches").json()
+    assert match["posting_closed"] is True and match["opportunity"]["url"] is None
 
 
 def test_a_closed_posting_shows_as_expired_and_is_hidden(

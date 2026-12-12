@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session
 from app.auth.permissions import NotAllowedError, require_member, require_verified
 from app.db.models import Opportunity, OpportunityRequirement, Organization, User
 from app.db.values import OpportunityKind, RejectionReason
+from app.opportunities.quality import quality_problems
 from app.opportunities.visibility import DisplayStatus, display_status
 from app.services import audit
 
@@ -89,13 +90,20 @@ class PostingView(BaseModel):
     status: DisplayStatus
     rejection_reason: RejectionReason | None
     created_at: datetime
+    quality_flags: list[str]
+    """For moderators (M13.5): `short_description` when the text is under 200 characters."""
 
 
 def view(posting: Opportunity) -> PostingView:
     return PostingView.model_validate(
         {
-            **{name: getattr(posting, name) for name in PostingView.model_fields},
+            **{
+                name: getattr(posting, name)
+                for name in PostingView.model_fields
+                if name != "quality_flags"
+            },
             "status": display_status(posting),
+            "quality_flags": quality_problems(posting.description),
         }
     )
 

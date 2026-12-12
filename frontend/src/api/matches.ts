@@ -31,6 +31,8 @@ export interface Opportunity {
 
 export interface MatchSummary {
   opportunity: Opportunity;
+  /** The posting expired or was withdrawn (M13.5): shown as closed, no link to apply. */
+  posting_closed: boolean;
   category: Category;
   score: number | null;
   produced_by: "rules" | "multi_agent";

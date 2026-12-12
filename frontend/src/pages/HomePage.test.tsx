@@ -51,6 +51,7 @@ const POSTING = {
 };
 
 const MATCH: MatchDetail = {
+  posting_closed: false,
   opportunity: POSTING,
   category: "partial",
   score: 0.5,

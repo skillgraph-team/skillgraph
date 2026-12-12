@@ -40,6 +40,7 @@ WAIT = 30.0
 DATA = re.compile(r'<data from="context">\n(.*)\n</data>', re.DOTALL)
 SUMMARY_FIELDS = {
     "opportunity",
+    "posting_closed",  # M13.5
     "category",
     "score",
     "produced_by",

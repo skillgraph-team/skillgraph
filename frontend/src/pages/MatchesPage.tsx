@@ -38,6 +38,7 @@ function MatchCard({ match }: { match: MatchSummary }) {
       <span className={`match-category match-${match.category}`}>
         {t(`matches.category.${match.category}`)}
       </span>
+      {match.posting_closed && <span className="badge">{t("matches.closed")}</span>}
       <span>
         {t("matches.required_covered", {
           matched: match.required_matched,

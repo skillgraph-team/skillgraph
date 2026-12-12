@@ -217,6 +217,9 @@ export function MatchPage() {
               total: match.required_total,
             })}
           </p>
+          {match.posting_closed && (
+            <p className="alert alert-info">{t("matches.closed")}</p>
+          )}
           <p>
             <span>{t(`matches.made_by.${match.produced_by}`)}</span>
             {match.agent_run_id && (

@@ -510,7 +510,8 @@
       "nice_missing": "مرغوب فيها وغير موجودة في الملف الشخصي: {{skills}}.",
       "experience_asked": "الخبرة المطلوبة:",
       "qualification_asked": "الدراسة المطلوبة:"
-    }
+    },
+    "closed": "مُغلق: لم يعد هذا العرض يقبل الطلبات."
   },
   "report": {
     "title": "التقرير",
@@ -794,7 +795,11 @@
     "reason": "السبب",
     "done_approved": "تم النشر: {{title}}",
     "done_rejected": "تم الرفض: {{title}}",
-    "done_verified": "تم التوثيق: {{name}}"
+    "done_verified": "تم التوثيق: {{name}}",
+    "flag": {
+      "short_description": "نص قصير: أقل من 200 حرف",
+      "no_skills_found": "لم يُعثر على أي مهارة في النص"
+    }
   },
   "search": {
     "open": "البحث في كل العروض",

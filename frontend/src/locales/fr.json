@@ -510,7 +510,8 @@
       "nice_missing": "Souhaitées, absentes de votre profil : {{skills}}.",
       "experience_asked": "Expérience demandée :",
       "qualification_asked": "Études demandées :"
-    }
+    },
+    "closed": "Clôturée : cette offre n'accepte plus de candidatures."
   },
   "report": {
     "title": "Rapport",
@@ -794,7 +795,11 @@
     "reason": "Motif",
     "done_approved": "Publiée : {{title}}",
     "done_rejected": "Refusée : {{title}}",
-    "done_verified": "Vérifiée : {{name}}"
+    "done_verified": "Vérifiée : {{name}}",
+    "flag": {
+      "short_description": "Texte court : moins de 200 caractères",
+      "no_skills_found": "Aucune compétence trouvée dans le texte"
+    }
   },
   "search": {
     "open": "Rechercher dans toutes les offres",
