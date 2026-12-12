@@ -77,7 +77,9 @@
     "code_not_found": "Ce code n'existe pas ou n'est plus ouvert. Vérifiez-le auprès de votre établissement.",
     "already_linked": "Votre profil est déjà lié à ce groupe.",
     "already_confirmed": "Votre organisation a déjà confirmé cette compétence pour ce candidat.",
-    "attempts_not_shared": "Ce candidat n'a pas accepté de montrer ses réponses aux auto-tests."
+    "attempts_not_shared": "Ce candidat n'a pas accepté de montrer ses réponses aux auto-tests.",
+    "invalid_or_expired_link": "Ce lien a déjà été utilisé ou a expiré. Demandez-en un nouveau.",
+    "already_verified": "Votre adresse e-mail est déjà confirmée."
   },
   "auth": {
     "checking": "Vérification de la connexion…",
@@ -846,6 +848,23 @@
     "skip_all": "Passer la configuration",
     "done_cv": "CV importé.",
     "signed_in": "Connecté en tant que"
+  },
+  "account_email": {
+    "forgot": "Mot de passe oublié ?",
+    "forgot_title": "Réinitialiser votre mot de passe",
+    "forgot_intro": "Saisissez l'adresse e-mail de votre compte. S'il existe, nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "send_link": "Envoyer le lien",
+    "sent": "Si cette adresse a un compte, un lien est en route. Il fonctionne une seule fois, pendant 30 minutes.",
+    "new_password": "Nouveau mot de passe",
+    "save_password": "Enregistrer le nouveau mot de passe",
+    "password_saved": "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter avec.",
+    "verify_title": "Confirmer votre adresse e-mail",
+    "verifying": "Confirmation…",
+    "verified": "Votre adresse e-mail est confirmée. Merci !",
+    "unverified": "Veuillez confirmer votre adresse e-mail : nous vous avons envoyé un lien lors de votre inscription.",
+    "send_again": "Renvoyer le lien",
+    "sent_again": "Un nouveau lien est en route.",
+    "to_login": "Aller à la page de connexion"
   },
   "institution_dashboard": {
     "title": "Compétences des étudiants de {{name}}",

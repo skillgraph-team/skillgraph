@@ -1,0 +1,30 @@
+{
+  "verify_email": {
+    "en": {
+      "subject": "Confirm your email for SkillGraph",
+      "text": "Hello,\n\nPlease confirm that this address is yours by opening this link:\n{link}\n\nThe link works once, for {hours} hours. If you didn't create a SkillGraph account, ignore this email.\n\nSkillGraph"
+    },
+    "fr": {
+      "subject": "Confirmez votre adresse e-mail pour SkillGraph",
+      "text": "Bonjour,\n\nVeuillez confirmer que cette adresse est la vôtre en ouvrant ce lien :\n{link}\n\nLe lien fonctionne une seule fois, pendant {hours} heures. Si vous n'avez pas créé de compte SkillGraph, ignorez ce message.\n\nSkillGraph"
+    },
+    "ar": {
+      "subject": "أكّد بريدك الإلكتروني في SkillGraph",
+      "text": "مرحبًا،\n\nيُرجى تأكيد أن هذا العنوان لك بفتح هذا الرابط:\n{link}\n\nيعمل الرابط مرة واحدة، لمدة {hours} ساعة. إذا لم تُنشئ حسابًا في SkillGraph، فتجاهل هذه الرسالة.\n\nSkillGraph"
+    }
+  },
+  "reset_password": {
+    "en": {
+      "subject": "Reset your SkillGraph password",
+      "text": "Hello,\n\nSomeone asked to reset the password of your SkillGraph account. To choose a new one, open this link:\n{link}\n\nThe link works once, for {minutes} minutes. If it wasn't you, ignore this email: your password stays the same.\n\nSkillGraph"
+    },
+    "fr": {
+      "subject": "Réinitialisez votre mot de passe SkillGraph",
+      "text": "Bonjour,\n\nQuelqu'un a demandé à réinitialiser le mot de passe de votre compte SkillGraph. Pour en choisir un nouveau, ouvrez ce lien :\n{link}\n\nLe lien fonctionne une seule fois, pendant {minutes} minutes. Si ce n'était pas vous, ignorez ce message : votre mot de passe ne change pas.\n\nSkillGraph"
+    },
+    "ar": {
+      "subject": "إعادة تعيين كلمة مرور SkillGraph",
+      "text": "مرحبًا،\n\nطلب شخص ما إعادة تعيين كلمة مرور حسابك في SkillGraph. لاختيار كلمة مرور جديدة، افتح هذا الرابط:\n{link}\n\nيعمل الرابط مرة واحدة، لمدة {minutes} دقيقة. إذا لم تكن أنت، فتجاهل هذه الرسالة: تبقى كلمة مرورك كما هي.\n\nSkillGraph"
+    }
+  }
+}

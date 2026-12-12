@@ -31,7 +31,7 @@ Two kinds of entry:
 | D-021 | Where students' submitted code runs | Decided | M11.2 |
 | D-022 | Where opportunities come from beyond hand curation | Decided (Claude Code, autonomous mode; Rasen may overturn) | M13.1 |
 | D-023 | Roles and organizations | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M13.2 |
-| D-024 | Email provider | Open | M13.9 |
+| D-024 | Email provider | Decided (Claude Code, autonomous mode; Rasen may overturn) | M13.9 |
 | D-025 | What recruiters may see, and student consent | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M14.1 |
 | D-026 | Institution data: linking, aggregates, minimum group size | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M15.1 |
 | D-027 | Free and premium plans | Open | M16.1 |
@@ -246,8 +246,14 @@ Two kinds of entry:
 - **Where:** `docs/design/roles.md`.
 
 ### D-024 · Email provider
-- **Status:** Open — decided in M13.9.
+- **Status:** Decided by Claude Code on 2026-12-12 under Rasen's autonomous-mode instruction (take the recommended option, record it, report it). Rasen may overturn it.
 - **Question:** a free email provider (sending limits, deliverability, sign-up requirements) or no email. Used for password reset and notification digests.
+- **Options considered:**
+  1. **Chosen (A): plain SMTP, configured by environment variables, any provider.** Python's `smtplib` (no new dependency); development and tests write emails to a folder instead. *For:* no lock-in (switching provider is configuration, like the model-agnostic LLM rule); several providers offer a free SMTP tier. *Against:* deliverability depends on the provider and on the sending domain's setup (SPF/DKIM), chosen at launch.
+  2. *(B) A provider's HTTP API (e.g. Resend).* *For:* simple sending, good deliverability. *Against:* a new dependency, a verified domain, one vendor.
+  3. *(C) No email.* *Against:* no password reset, no digests (M13.10).
+- **Rules:** unverified addresses get only verification and reset emails; links are one-time, stored as hashes; reset links expire after 30 minutes, at most 3 an hour.
+- **Where:** `backend/app/email/`, `backend/app/services/account_emails.py`; settings `EMAIL_MODE`, `EMAIL_OUTBOX`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, `APP_URL`.
 
 ### D-025 · What recruiters may see (contract)
 - **Status:** Decided by Claude Code on 2026-12-11; Rasen chose the recommended option in autonomous mode and may overturn it.

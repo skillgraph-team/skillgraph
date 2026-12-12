@@ -75,6 +75,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         userRef.current = null;
         setState({ status: "anonymous" });
       },
+      refresh: async () => {
+        const user = await api.getMe();
+        if (user) {
+          userRef.current = user;
+          setState({ status: "logged-in", user });
+        }
+      },
     }),
     [state, enter],
   );

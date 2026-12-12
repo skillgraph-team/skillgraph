@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M13.5 (closed postings, duplicates)._
+_Last updated: 2026-12-12, after M13.9 (email: confirmation and password reset)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -64,6 +64,11 @@ There's no "forgot my password" email yet. If you lose your password, ask whoeve
 | An account with this email already exists. | Log in instead, or use another email. |
 | Wrong email or password. | One of the two is wrong. For your safety, SkillGraph doesn't say which. |
 | SkillGraph can't be reached right now. Try again in a moment. | The backend isn't running (see section 7). |
+
+### Confirming your email and resetting your password
+
+- After you sign up, SkillGraph emails you a link to **confirm your email** (in your language). Until you do, the dashboard reminds you, with **Send the link again**. SkillGraph sends nothing else to an address that isn't confirmed.
+- **Forgot your password?** on the login page: enter your email, and if it has an account you get a link to choose a new password. The link works once, for 30 minutes. The page says the same thing whether or not the email has an account.
 
 ## 4. The dashboard
 

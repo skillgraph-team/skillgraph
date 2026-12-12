@@ -132,6 +132,12 @@ UsageEvent = Literal[
 """Product events counted per day, never per person (M16.8)."""
 
 
+EmailPurpose = Literal["reset_password", "verify_email"]
+"""What a one-time email link does (M13.9)."""
+EmailKind = Literal["reset_password", "verify_email", "digest"]
+"""Every kind of email SkillGraph sends. Unverified addresses get only the first two."""
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

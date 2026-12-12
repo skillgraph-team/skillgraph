@@ -77,7 +77,9 @@
     "code_not_found": "This code doesn't exist or is no longer open. Check it with your institution.",
     "already_linked": "Your profile is already linked to this group.",
     "already_confirmed": "Your organization has already confirmed this skill for this candidate.",
-    "attempts_not_shared": "This candidate hasn't agreed to show their self-test answers."
+    "attempts_not_shared": "This candidate hasn't agreed to show their self-test answers.",
+    "invalid_or_expired_link": "This link has already been used or has expired. Ask for a new one.",
+    "already_verified": "Your email is already confirmed."
   },
   "auth": {
     "checking": "Checking your login…",
@@ -846,6 +848,23 @@
     "skip_all": "Skip the setup",
     "done_cv": "CV uploaded.",
     "signed_in": "Signed in as"
+  },
+  "account_email": {
+    "forgot": "Forgot your password?",
+    "forgot_title": "Reset your password",
+    "forgot_intro": "Enter your account's email. If it has an account, we'll send a link to choose a new password.",
+    "send_link": "Send the link",
+    "sent": "If this email has an account, a link is on its way. It works once, for 30 minutes.",
+    "new_password": "New password",
+    "save_password": "Save the new password",
+    "password_saved": "Your password has been changed. You can log in with it now.",
+    "verify_title": "Confirm your email",
+    "verifying": "Confirming…",
+    "verified": "Your email is confirmed. Thank you!",
+    "unverified": "Please confirm your email: we sent you a link when you signed up.",
+    "send_again": "Send the link again",
+    "sent_again": "A new link is on its way.",
+    "to_login": "Go to the login page"
   },
   "institution_dashboard": {
     "title": "Skills of {{name}}'s students",

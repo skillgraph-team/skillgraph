@@ -19,6 +19,7 @@ import {
   NextStepsCard,
   SkillsCard,
 } from "../components/DashboardSections";
+import { EmailNotice } from "../components/EmailNotice";
 import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
 
@@ -88,6 +89,7 @@ export function HomePage() {
   return (
     <main className="dashboard">
       <h1>{t("dashboard.title")}</h1>
+      <EmailNotice />
       <p>
         {/* <bdi>: a Latin email inside an Arabic sentence keeps its own direction. */}
         {t("home.logged_in_as")} <bdi>{email}</bdi>

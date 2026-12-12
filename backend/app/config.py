@@ -51,6 +51,17 @@ class Settings(BaseSettings):
     upload_dir: Path = BACKEND_DIR / "storage" / "uploads"
     # The built website served by the production entry point (app/web.py, M10.1).
     web_dir: Path = BACKEND_DIR.parent / "frontend" / "dist"
+    # Email (M13.9, D-024): "file" writes each email to `email_outbox` as JSON (development
+    # and tests: nothing is sent); "smtp" sends it through any provider's SMTP server.
+    email_mode: Literal["file", "smtp"] = "file"
+    email_outbox: Path = BACKEND_DIR / "storage" / "outbox"
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, ge=1)
+    smtp_user: str = ""
+    smtp_password: SecretStr | None = None
+    email_from: str = "SkillGraph <no-reply@localhost>"
+    # The website's address, for links in emails (reset, verification).
+    app_url: str = "http://localhost:5173"
     # Largest CV file accepted, in bytes (default 5 MB).
     cv_max_bytes: int = Field(default=5 * 1024 * 1024, ge=1)
 

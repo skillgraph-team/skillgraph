@@ -25,6 +25,7 @@ import { AnonymousOnly, LoggedInOr, RequireLogin } from "./auth/guards";
 import { AccountMenu } from "./components/AccountMenu";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { HealthPage } from "./pages/HealthPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MatchesPage } from "./pages/MatchesPage";
@@ -40,9 +41,11 @@ import { LandingPage } from "./pages/LandingPage";
 import { ModerationPage } from "./pages/ModerationPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { SearchPage } from "./pages/SearchPage";
 import { SkillGraphPage } from "./pages/SkillGraphPage";
 import { SkillsPage } from "./pages/SkillsPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { WelcomePage } from "./pages/WelcomePage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { StyleGuidePage } from "./pages/StyleGuidePage";
@@ -215,6 +218,9 @@ export function App() {
             </AnonymousOnly>
           }
         />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/health" element={<HealthPage />} />
         {import.meta.env.DEV && <Route path="/style-guide" element={<StyleGuidePage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />

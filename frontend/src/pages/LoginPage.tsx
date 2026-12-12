@@ -14,6 +14,9 @@ export function LoginPage() {
     <main className="auth-page">
       <h1>{t("auth.log_in")}</h1>
       <AuthForm mode="login" onSubmit={auth.logIn} />
+      <p>
+        <Link to="/forgot-password">{t("account_email.forgot")}</Link>
+      </p>
       {/* state: keep the page to come back to when switching to sign-up. */}
       <p>
         {t("auth.no_account")}{" "}

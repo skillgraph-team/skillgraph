@@ -130,6 +130,8 @@ export function fakeBackend() {
   const bodies: unknown[] = [];
   let loggedIn: Account | null = null;
   const orgs = fakeOrganizations();
+  /** One-time email links already used (M13.9), by path. */
+  const usedTokens = new Set<string>();
   /** What GET /opportunities/search searches (see `setSearchPostings`). */
   let searchable: (SearchItem & { skills: string[] })[] = [];
   let down = false;
@@ -315,6 +317,7 @@ export function fakeBackend() {
       email,
       preferred_language: language,
       is_platform_admin: false,
+      email_verified: false,
     };
     accounts.set(email, {
       user,
@@ -527,6 +530,22 @@ export function fakeBackend() {
       case "POST /auth/logout":
         loggedIn = null;
         return new Response(null, { status: 204 });
+      // M13.9: the token "good" works once; anything else is a used or expired link.
+      case "POST /auth/forgot-password":
+        return json({ status: "sent_if_account_exists" }, 202);
+      case "POST /auth/reset-password":
+      case "POST /auth/verify-email": {
+        if (body.token !== "good" || usedTokens.has(path)) {
+          return error(400, "invalid_or_expired_link");
+        }
+        usedTokens.add(path);
+        if (path === "/auth/verify-email" && loggedIn) loggedIn.user.email_verified = true;
+        return new Response(null, { status: 204 });
+      }
+      case "POST /auth/verify-email/send":
+        if (!loggedIn) return error(401, "not_authenticated");
+        if (loggedIn.user.email_verified) return error(409, "already_verified");
+        return json({ status: "sent" }, 202);
       case "GET /profile":
         return loggedIn
           ? json(profileOf(loggedIn))

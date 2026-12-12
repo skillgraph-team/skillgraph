@@ -19,6 +19,8 @@ export interface Auth {
   logIn(email: string, password: string): Promise<void>;
   signUp(email: string, password: string): Promise<void>;
   logOut(): Promise<void>;
+  /** Reads the user again (e.g. after confirming the email, M13.9). */
+  refresh(): Promise<void>;
 }
 
 export const AuthContext = createContext<Auth | null>(null);

@@ -31,6 +31,14 @@ class User(Base):
     password_hash: Mapped[str]
     preferred_language: Mapped[str] = mapped_column(String(2), server_default="en")
     is_platform_admin: Mapped[bool] = mapped_column(server_default="false")
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """When the owner proved the address is theirs (a verification or reset link, M13.9).
+    Until then it gets only verification and reset emails."""
+
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
+
     """D-023: verifies organizations, reads the audit log. Set only by
     `python -m app.auth.admins`, never through the API."""
     created_at: Mapped[created_at]

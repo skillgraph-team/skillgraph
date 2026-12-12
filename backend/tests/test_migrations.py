@@ -40,6 +40,7 @@ ASSESSMENT_TABLES = {  # M11.4
 ORGANIZATION_TABLES = {"organizations", "memberships", "audit_log"}  # M13.2
 INSTITUTION_TABLES = {"cohorts", "institution_links"}  # M15.2
 USAGE_TABLES = {"usage_counts"}  # M16.8
+EMAIL_TABLES = {"email_tokens"}  # M13.9
 
 
 def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine: Engine) -> None:
@@ -54,6 +55,7 @@ def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine
         | ORGANIZATION_TABLES
         | INSTITUTION_TABLES
         | USAGE_TABLES
+        | EMAIL_TABLES
         | {"alembic_version"}
     )
     assert set(inspect(test_engine).get_table_names()) == expected
