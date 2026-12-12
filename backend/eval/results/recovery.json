@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "system": "multi",
+      "rate": 0.0,
+      "runs": 3,
+      "profiles": [
+        "p01",
+        "p03",
+        "p05",
+        "p12",
+        "p14",
+        "p16"
+      ],
+      "injected_share": 0.0,
+      "completion_rate": 1.0,
+      "failure_rate": 0.030143721849251497,
+      "f1": 0.9370536353776577,
+      "precision_at_1": 0.888888888888889,
+      "seconds_per_profile": 209.55555555555554,
+      "llm_calls_per_profile": 29.222222222222225
+    },
+    {
+      "system": "multi",
+      "rate": 0.1,
+      "runs": 1,
+      "profiles": [
+        "p01",
+        "p03",
+        "p05",
+        "p12",
+        "p14",
+        "p16"
+      ],
+      "injected_share": 0.1111111111111111,
+      "completion_rate": 1.0,
+      "failure_rate": 0.039473684210526314,
+      "f1": 0.9347826086956522,
+      "precision_at_1": 1.0,
+      "seconds_per_profile": 112.45,
+      "llm_calls_per_profile": 39.833333333333336
+    },
+    {
+      "system": "multi",
+      "rate": 0.3,
+      "runs": 1,
+      "profiles": [
+        "p01",
+        "p03",
+        "p05",
+        "p12",
+        "p14",
+        "p16"
+      ],
+      "injected_share": 0.32936507936507936,
+      "completion_rate": 0.9166666666666666,
+      "failure_rate": 0.11538461538461539,
+      "f1": 0.898876404494382,
+      "precision_at_1": 1.0,
+      "seconds_per_profile": 38.38333333333333,
+      "llm_calls_per_profile": 42.0
+    }
+  ]
+}

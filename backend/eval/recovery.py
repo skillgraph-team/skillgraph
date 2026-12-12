@@ -1,5 +1,5 @@
-"""The failure-recovery table (M9.3): how Systems B and C cope when a share of their LLM
-calls fail.
+"""The failure-recovery table (M9.3): how the multi-agent system (System C) copes when a
+share of its LLM calls fail. Multi-agent only: System B was removed (D-041).
 
     cd backend && LLM_MODE=live uv run python -m eval.run --system multi --only ollama \\
         --run 1 --profiles p01,p03,p05,p12,p14,p16 --inject-failures 0.3 --seed 1
@@ -13,7 +13,7 @@ each number the mean over that row's runs:
 - calls that failed (the share actually injected, to check the rate);
 - completion rate (jobs that ended with a result) and failure rate (agent steps that
   failed after their retries, then filled in by the rules);
-- quality: skills F1 (System C only: B has no profile job) and matching precision@1;
+- quality: skills F1 and matching precision@1;
 - seconds and LLM calls per profile: what recovering costs.
 """
 
@@ -136,7 +136,7 @@ def _cell(key: str, value: float | None) -> str:
 
 def markdown(table: list[dict[str, Any]]) -> str:
     lines = [
-        "# Failure recovery: Systems B and C with injected failures",
+        "# Failure recovery: the multi-agent system with injected failures",
         "",
         "Written by `python -m eval.recovery`. A share of the LLM calls fail on purpose "
         "(eval/faults.py): half as an unavailable model (the step is retried, 3 attempts), "

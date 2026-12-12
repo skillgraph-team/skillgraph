@@ -1,0 +1,587 @@
+{
+  "system": "multi",
+  "run": 1,
+  "date": "2026-12-13",
+  "profiles_scored": 6,
+  "private": false,
+  "models": "gemini,ollama (gemini-3.5-flash-lite, qwen2.5:7b)",
+  "faults": {
+    "rate": 0.1,
+    "seed": 1,
+    "calls": 135,
+    "injected": 15
+  },
+  "pacing": {
+    "seconds_between_calls": 5.0,
+    "seconds_waited": 450.4
+  },
+  "answered_by": {
+    "total": {
+      "gemini:gemini-3.5-flash-lite": 194,
+      "ollama:qwen2.5:7b": 19
+    },
+    "profiles": {
+      "p01": {
+        "gemini:gemini-3.5-flash-lite": 53
+      },
+      "p03": {
+        "gemini:gemini-3.5-flash-lite": 21,
+        "ollama:qwen2.5:7b": 19
+      },
+      "p05": {
+        "gemini:gemini-3.5-flash-lite": 48
+      },
+      "p12": {
+        "gemini:gemini-3.5-flash-lite": 34
+      },
+      "p14": {
+        "gemini:gemini-3.5-flash-lite": 17
+      },
+      "p16": {
+        "gemini:gemini-3.5-flash-lite": 21
+      }
+    }
+  },
+  "extraction": {
+    "total": {
+      "tp": 86,
+      "fp": 11,
+      "fn": 1,
+      "precision": 0.8865979381443299,
+      "recall": 0.9885057471264368,
+      "f1": 0.9347826086956522,
+      "status_accuracy": 0.9186046511627907,
+      "confidence_accuracy": 0.9186046511627907
+    },
+    "by_language": {
+      "en": {
+        "tp": 58,
+        "fp": 7,
+        "fn": 0,
+        "precision": 0.8923076923076924,
+        "recall": 1.0,
+        "f1": 0.9430894308943091,
+        "status_accuracy": 0.9310344827586207,
+        "confidence_accuracy": 0.9310344827586207
+      },
+      "fr": {
+        "tp": 28,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.875,
+        "recall": 0.9655172413793104,
+        "f1": 0.9180327868852458,
+        "status_accuracy": 0.8928571428571429,
+        "confidence_accuracy": 0.8928571428571429
+      }
+    },
+    "profiles": [
+      {
+        "profile_id": "p01",
+        "language": "en",
+        "tp": 22,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.88,
+        "recall": 1.0,
+        "f1": 0.9361702127659575,
+        "status_accuracy": 0.9545454545454546,
+        "confidence_accuracy": 0.9545454545454546,
+        "missed": [],
+        "wrong": [
+          "api-design",
+          "identity-access-management",
+          "unit-testing"
+        ],
+        "wrong_status": [
+          "backend-development: claimed → unverified"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p03",
+        "language": "en",
+        "tp": 17,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.8095238095238095,
+        "recall": 1.0,
+        "f1": 0.8947368421052632,
+        "status_accuracy": 0.9411764705882353,
+        "confidence_accuracy": 0.9411764705882353,
+        "missed": [],
+        "wrong": [
+          "api-design",
+          "rest-api",
+          "testing",
+          "vercel"
+        ],
+        "wrong_status": [
+          "backend-development: demonstrated → claimed"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p05",
+        "language": "en",
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "status_accuracy": 0.8947368421052632,
+        "confidence_accuracy": 0.8947368421052632,
+        "missed": [],
+        "wrong": [],
+        "wrong_status": [
+          "gitlab: claimed → demonstrated",
+          "software-engineering: unverified → claimed"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p12",
+        "language": "fr",
+        "tp": 13,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8125,
+        "recall": 1.0,
+        "f1": 0.896551724137931,
+        "status_accuracy": 0.7692307692307693,
+        "confidence_accuracy": 0.8461538461538461,
+        "missed": [],
+        "wrong": [
+          "identity-access-management",
+          "unit-testing",
+          "version-control"
+        ],
+        "wrong_status": [
+          "css: claimed → demonstrated",
+          "html: claimed → demonstrated",
+          "web-development: claimed → demonstrated"
+        ],
+        "ignored": []
+      },
+      {
+        "profile_id": "p14",
+        "language": "fr",
+        "tp": 6,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1": 0.923076923076923,
+        "status_accuracy": 1.0,
+        "confidence_accuracy": 0.8333333333333334,
+        "missed": [
+          "it-support"
+        ],
+        "wrong": [],
+        "wrong_status": [],
+        "ignored": []
+      },
+      {
+        "profile_id": "p16",
+        "language": "fr",
+        "tp": 9,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1": 0.9473684210526316,
+        "status_accuracy": 1.0,
+        "confidence_accuracy": 1.0,
+        "missed": [],
+        "wrong": [
+          "ui-ux-design"
+        ],
+        "wrong_status": [],
+        "ignored": []
+      }
+    ]
+  },
+  "matching": {
+    "total": {
+      "profiles": 6,
+      "hits_at_1": 6,
+      "hits_at_2": 11,
+      "strong": 9,
+      "strong_relevant": 9,
+      "precision_at_1": 1.0,
+      "precision_at_2": 0.9166666666666666,
+      "strong_precision": 1.0
+    },
+    "by_language": {
+      "en": {
+        "profiles": 3,
+        "hits_at_1": 3,
+        "hits_at_2": 6,
+        "strong": 4,
+        "strong_relevant": 4,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0
+      },
+      "fr": {
+        "profiles": 3,
+        "hits_at_1": 3,
+        "hits_at_2": 5,
+        "strong": 5,
+        "strong_relevant": 5,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.8333333333333334,
+        "strong_precision": 1.0
+      }
+    },
+    "profiles": [
+      {
+        "profile_id": "p01",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o31",
+          "o01",
+          "o05"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p03",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o26",
+          "o03",
+          "o13"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p05",
+        "language": "en",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o04",
+          "o24",
+          "o33"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p12",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o20",
+          "o19",
+          "o21"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p14",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 2,
+        "strong": 2,
+        "strong_relevant": 2,
+        "precision_at_1": 1.0,
+        "precision_at_2": 1.0,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o16",
+          "o23",
+          "o08"
+        ],
+        "categories": [
+          "strong",
+          "strong",
+          "partial"
+        ],
+        "relevant": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "profile_id": "p16",
+        "language": "fr",
+        "profiles": 1,
+        "hits_at_1": 1,
+        "hits_at_2": 1,
+        "strong": 1,
+        "strong_relevant": 1,
+        "precision_at_1": 1.0,
+        "precision_at_2": 0.5,
+        "strong_precision": 1.0,
+        "ranked": [
+          "o15",
+          "o14",
+          "o29"
+        ],
+        "categories": [
+          "strong",
+          "partial",
+          "weak"
+        ],
+        "relevant": [
+          true,
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "operations": {
+    "jobs_run": 12,
+    "jobs_completed": 12,
+    "completion_rate": 1.0,
+    "agent_steps": 76,
+    "failed_steps": 3,
+    "failure_rate": 0.039473684210526314,
+    "not_completed": [],
+    "usd": 0.0,
+    "seconds_total": 674.7,
+    "seconds_per_profile": 112.5,
+    "llm_calls": 239,
+    "tokens_in": 474843,
+    "tokens_out": 48877,
+    "by_job": {
+      "profile": {
+        "runs": 6,
+        "completed": 6,
+        "seconds_per_run": 64.0,
+        "llm_calls_per_run": 28.0,
+        "tokens_per_run": 49002.8
+      },
+      "matching": {
+        "runs": 6,
+        "completed": 6,
+        "seconds_per_run": 48.5,
+        "llm_calls_per_run": 11.8,
+        "tokens_per_run": 38283.8
+      }
+    },
+    "coordination": {
+      "postings_matched": 18,
+      "agent_steps_per_posting": 3.1,
+      "llm_calls_per_posting": 3.9,
+      "tokens_per_posting": 12761.3,
+      "seconds_per_posting": 16.2
+    },
+    "jobs": [
+      {
+        "profile_id": "p01",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 47,
+        "tokens_in": 73173,
+        "tokens_out": 5248,
+        "seconds": 68.7,
+        "agent_steps": 5,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p01",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 13,
+        "tokens_in": 35487,
+        "tokens_out": 4643,
+        "seconds": 30.7,
+        "agent_steps": 10,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p03",
+        "job": "profile",
+        "status": "partial",
+        "llm_calls": 30,
+        "tokens_in": 48626,
+        "tokens_out": 5064,
+        "seconds": 230.3,
+        "agent_steps": 4,
+        "failed_steps": 1,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p03",
+        "job": "matching",
+        "status": "partial",
+        "llm_calls": 14,
+        "tokens_in": 44253,
+        "tokens_out": 3873,
+        "seconds": 195.3,
+        "agent_steps": 9,
+        "failed_steps": 1,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p05",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 41,
+        "tokens_in": 65454,
+        "tokens_out": 5733,
+        "seconds": 41.2,
+        "agent_steps": 4,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p05",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 13,
+        "tokens_in": 41885,
+        "tokens_out": 5443,
+        "seconds": 24.8,
+        "agent_steps": 10,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p12",
+        "job": "profile",
+        "status": "partial",
+        "llm_calls": 30,
+        "tokens_in": 47601,
+        "tokens_out": 5148,
+        "seconds": 27.2,
+        "agent_steps": 3,
+        "failed_steps": 1,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p12",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 9,
+        "tokens_in": 25731,
+        "tokens_out": 3589,
+        "seconds": 13.4,
+        "agent_steps": 8,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p14",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 7,
+        "tokens_in": 13681,
+        "tokens_out": 1455,
+        "seconds": 6.5,
+        "agent_steps": 2,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p14",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 10,
+        "tokens_in": 30954,
+        "tokens_out": 3859,
+        "seconds": 13.6,
+        "agent_steps": 9,
+        "failed_steps": 0,
+        "postings_matched": 3
+      },
+      {
+        "profile_id": "p16",
+        "job": "profile",
+        "status": "succeeded",
+        "llm_calls": 13,
+        "tokens_in": 20903,
+        "tokens_out": 1931,
+        "seconds": 9.8,
+        "agent_steps": 3,
+        "failed_steps": 0,
+        "postings_matched": 0
+      },
+      {
+        "profile_id": "p16",
+        "job": "matching",
+        "status": "succeeded",
+        "llm_calls": 12,
+        "tokens_in": 27095,
+        "tokens_out": 2891,
+        "seconds": 13.2,
+        "agent_steps": 9,
+        "failed_steps": 0,
+        "postings_matched": 3
+      }
+    ]
+  }
+}
