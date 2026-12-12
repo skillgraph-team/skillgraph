@@ -12,6 +12,7 @@ import { type ErrorKey, errorKey } from "../api/errors";
 import { type Entry, type EntryKind, getProfile, type Profile } from "../api/profile";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
 import { EntrySection } from "../components/EntrySection";
+import { AttemptsSharing } from "../components/AttemptsSharing";
 import { ProfileDetailsForm } from "../components/ProfileDetailsForm";
 import { ENTRY_KINDS } from "../profile/entryKinds";
 
@@ -56,6 +57,7 @@ export function ProfilePage() {
     <main className="profile-page">
       <h1>{t("profile.title")}</h1>
       <ProfileDetailsForm profile={profile} onSaved={setProfile} />
+      <AttemptsSharing />
       {ENTRY_KINDS.map((spec) => (
         <EntrySection
           key={spec.kind}

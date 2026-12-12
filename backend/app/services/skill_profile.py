@@ -4,7 +4,7 @@ reads them back with their evidence.
 `build_profile(session, user)` does, in order:
 1. For each of the user's CVs, GitHub repos, manual projects and self-tests, run its
    finder and replace that source's evidence records (app/services/cv_evidence.py,
-   repo_evidence.py, project_evidence.py, self_test_evidence.py).
+   repo_evidence.py, project_evidence.py, self_test_evidence.py, confirmations.py).
 2. Judge every link (evidence × skill) with `judge` (app/skills/judge.py).
 3. For each skill, compute status and confidence from its links (app/skills/status_rules.py)
    and save the `user_skills` row and its `user_skill_evidence` links.
@@ -36,6 +36,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Evidence, Profile, Skill, Source, User, UserSkill, UserSkillEvidence
 from app.db.values import Confidence, EvidenceType, Judgement, SourceLanguage, Status
+from app.services.confirmation_evidence import save_confirmation_evidence
 from app.services.cv_evidence import save_cv_evidence
 from app.services.evidence_records import FoundEvidence
 from app.services.experience_evidence import save_experience_evidence
@@ -169,6 +170,8 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
             )
         elif source.kind == "self_test":
             found += save_self_test_evidence(session, source)
+        elif source.kind == "confirmation":
+            found += save_confirmation_evidence(session, source)
     return found
 
 

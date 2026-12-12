@@ -75,7 +75,9 @@
     "rate_limited": "Too many requests from your organization for now. Try again later.",
     "institution_consent_required": "Please read and accept the consent text to link your profile.",
     "code_not_found": "This code doesn't exist or is no longer open. Check it with your institution.",
-    "already_linked": "Your profile is already linked to this group."
+    "already_linked": "Your profile is already linked to this group.",
+    "already_confirmed": "Your organization has already confirmed this skill for this candidate.",
+    "attempts_not_shared": "This candidate hasn't agreed to show their self-test answers."
   },
   "auth": {
     "checking": "Checking your login…",
@@ -213,7 +215,8 @@
       "cv": "CV",
       "github_repo": "GitHub repository",
       "certificate": "Certificate",
-      "manual_project": "Project"
+      "manual_project": "Project",
+      "confirmation": "Confirmation by an organization"
     },
     "language": {
       "en": "English",
@@ -385,8 +388,10 @@
       "assessment_passed": "Assessment passed.",
       "assessment_failed": "Assessment not passed.",
       "not_judged": "The analysis didn't judge this piece, so it doesn't count.",
-      "no_evidence": "No evidence yet."
-    }
+      "no_evidence": "No evidence yet.",
+      "assessment_confirmed": "A person from a verified organization checked this skill."
+    },
+    "confirmed": "Assessed · confirmed by {{organization}} · {{date}}"
   },
   "dashboard": {
     "title": "Skills of {{name}}'s students",
@@ -835,5 +840,10 @@
     "unlink": "Unlink",
     "share_profile": "Also share my profile with {{institution}} (my name, skills and what they rest on). I can stop at any time.",
     "too_few": "Fewer than 10 students"
+  },
+  "attempts_sharing": {
+    "title": "Self-test answers",
+    "label": "Let organizations that check my skills see my self-test answers and the code I submitted",
+    "hint": "Only organizations you share your profile with can check a skill. Off by default; you can turn it off at any time."
   }
 }

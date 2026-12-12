@@ -17,11 +17,19 @@ SourceLanguage = Literal["en", "fr", "ar", "other"]
 """Detected language of a CV, repo text, quote or posting. Code counts as `other`."""
 
 SourceKind = Literal[
-    "cv", "github_repo", "certificate", "manual_project", "manual_experience", "self_test"
+    "cv",
+    "github_repo",
+    "certificate",
+    "manual_project",
+    "manual_experience",
+    "self_test",
+    "confirmation",
 ]
 """`manual_experience`: an experience entry typed into the profile (M4.11, D-033).
 `self_test`: one assessment a user took alone, as practice (M11.8, D-040); its evidence
-is one record per finished attempt."""
+is one record per finished attempt. `confirmation`: a person from a verified
+organization confirmed the skill (M11.12, D-040); its one evidence record makes it
+`assessed`."""
 
 EvidenceType = Literal[
     "cv_skills_list",
@@ -96,6 +104,8 @@ AuditAction = Literal[
     "cohort_created",
     "cohort_closed",
     "cohort_viewed",
+    "skill_confirmed",
+    "attempts_viewed",
 ]
 """Sensitive actions kept in the audit log (D-023; postings M13.3; candidate search and
 profile views M14.3, docs/design/sharing.md §4; institution cohorts M15.2)."""

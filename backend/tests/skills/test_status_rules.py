@@ -217,9 +217,15 @@ def test_a_wrong_status_or_confidence_is_refused() -> None:
     assert violation(links, "claimed", "high") == "confidence_mismatch"
 
 
-def test_assessed_is_refused_in_the_mvp() -> None:
-    links = [link("assessment", "supports", "assessment_passed", "assessment-1")]
-    assert violation(links, "assessed", "medium") == "assessed_not_allowed"
+def test_assessed_needs_a_supporting_assessment_link() -> None:
+    """D-040 (M11.12) replaces D-014's "nothing is assessed": only a person's confirmation,
+    a supporting `assessment` link, gives `assessed`."""
+    confirmed = [link("assessment", "supports", "assessment_confirmed", "assessment-1")]
+    validate(confirmed, "assessed", "medium")  # no error
+    claimed = [link("cv_skills_list", "supports", "named_in_list")]
+    assert violation(claimed, "assessed", "medium") == "assessed_not_allowed"
+    weak = [link("assessment", "weak", "assessment_failed", "assessment-1")]
+    assert violation(weak, "assessed", "low") == "assessed_not_allowed"
 
 
 # --- self-tests (D-040) -----------------------------------------------------------------------

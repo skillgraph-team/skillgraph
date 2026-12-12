@@ -6,7 +6,8 @@ again. The source's evidence goes with the row (ON DELETE CASCADE). Deleting a G
 repo source only lasts until the next import, which brings it back; withdrawing GitHub
 consent removes them all (app/services/github_imports.py).
 
-Only CVs and GitHub repos are listed and deletable here. A manual project's source is
+Only CVs, GitHub repos and organizations' confirmations of a skill (M11.12: deleting
+one removes `assessed`) are listed and deletable here. A manual project's source is
 managed with the project (app/services/manual_projects.py), so here it is "not found".
 After a delete, skills left without evidence are removed and the rest recomputed
 (M4.10, `recompute_skills`), in the same transaction.
@@ -21,7 +22,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Source, User
 from app.services.skill_profile import recompute_skills
 
-LISTED_KINDS = ("cv", "github_repo")
+LISTED_KINDS = ("cv", "github_repo", "confirmation")
 
 
 class SourceNotFoundError(Exception):

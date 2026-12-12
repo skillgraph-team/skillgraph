@@ -11,7 +11,8 @@ import { apiError, apiUrl, BackendUnreachableError, request } from "./client";
 /** The backend's SourceSummary: no text, which can be large. */
 export interface SourceSummary {
   id: string;
-  kind: "cv" | "github_repo" | "certificate" | "manual_project";
+  /** `confirmation`: an organization confirmed a skill (M11.12); deleting it removes `assessed`. */
+  kind: "cv" | "github_repo" | "certificate" | "manual_project" | "confirmation";
   title: string;
   language: "en" | "fr" | "ar" | "other" | null;
   /** A repo's GitHub page; null for other kinds. */

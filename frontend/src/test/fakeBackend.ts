@@ -47,6 +47,8 @@ interface Account {
   buildsTo: Skill[];
   /** What GET /skills/relations gives (see `setRelations`). */
   relations: SkillRelations;
+  /** When the account agreed to show its self-test attempts (M11.12); null: never. */
+  attemptsConsentAt: string | null;
   matches: MatchDetail[];
   /** What POST /matches (the rules) gives this account. */
   matchesTo: MatchDetail[];
@@ -330,6 +332,7 @@ export function fakeBackend() {
       matchesTo: [],
       buildsTo: [],
       relations: { groups: [], relations: [] },
+      attemptsConsentAt: null,
       report: null,
     });
     return user;
@@ -352,6 +355,13 @@ export function fakeBackend() {
     }
 
     if (path.startsWith("/assessments")) return handleAssessments(method, path, body);
+    if (path === "/profile/attempts-sharing") {
+      if (!loggedIn) return error(401, "not_authenticated");
+      if (method === "PUT") {
+        loggedIn.attemptsConsentAt = body.consent ? new Date().toISOString() : null;
+      }
+      return json({ consented_at: loggedIn.attemptsConsentAt });
+    }
     if (path.startsWith("/opportunities/search")) {
       if (!loggedIn) return error(401, "not_authenticated");
       const query = new URL(path, "http://fake").searchParams;

@@ -61,3 +61,16 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
     new_password: newPassword,
   });
 }
+
+/** Whether organizations confirming a skill may see your self-test attempts (M11.12). */
+export interface AttemptsSharing {
+  consented_at: string | null;
+}
+
+export function getAttemptsSharing(): Promise<AttemptsSharing> {
+  return request<AttemptsSharing>("GET", "/profile/attempts-sharing");
+}
+
+export function setAttemptsSharing(consent: boolean): Promise<AttemptsSharing> {
+  return request<AttemptsSharing>("PUT", "/profile/attempts-sharing", { consent });
+}

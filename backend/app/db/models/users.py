@@ -55,6 +55,9 @@ class Profile(Base):
         String(30), default="hidden", server_default="hidden"
     )
     sharing_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """The student agreed that organizations confirming a skill may see their self-test
+    attempts (M11.12, D-040); empty: never shown."""
     created_at: Mapped[created_at]
     updated_at: Mapped[updated_at]
 

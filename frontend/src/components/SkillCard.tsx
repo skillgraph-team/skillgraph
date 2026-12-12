@@ -7,6 +7,9 @@
  * When an agent judged a piece (System C, M6.5), its explanation is shown under it, in its
  * own direction (`dir="auto"`): it's written in the language of the run.
  *
+ * A confirmation by an organization (M11.12) reads "Assessed · confirmed by <organization> ·
+ * <month year>" instead of a quote.
+ *
  * Quotes are shown exactly as stored, with `lang` set to their language and `dir="auto"`,
  * so a French quote stays French (and left to right) inside the Arabic interface.
  */
@@ -16,6 +19,7 @@ import { Link } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { correctSkill, type Evidence, type Skill, type SkillCorrection } from "../api/skills";
+import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
 import en from "../locales/en.json";
 
@@ -26,6 +30,11 @@ function reasonKey(code: string): `evidence.reason.${ReasonCode}` {
     ? (code as ReasonCode)
     : "no_evidence";
   return `evidence.reason.${known}`;
+}
+
+/** A person from a verified organization confirmed the skill (M11.12, D-040). */
+function isConfirmation(item: Evidence): boolean {
+  return item.type === "assessment" && item.location.confirmed === true;
 }
 
 interface Props {
@@ -92,12 +101,25 @@ export function SkillCard({ skill, onChanged }: Props) {
                 key={item.id}
                 className={item.judgement === "supports" ? "supports" : "weak"}
               >
-                <q
-                  lang={item.language === "other" ? undefined : item.language}
-                  dir="auto"
-                >
-                  {item.quote}
-                </q>
+                {isConfirmation(item) ? (
+                  <strong>
+                    {t("evidence.confirmed", {
+                      organization: String(item.location.organization ?? item.quote),
+                      date: formatDate(
+                        new Date(String(item.location.confirmed_at)),
+                        language,
+                        { month: "long", year: "numeric" },
+                      ),
+                    })}
+                  </strong>
+                ) : (
+                  <q
+                    lang={item.language === "other" ? undefined : item.language}
+                    dir="auto"
+                  >
+                    {item.quote}
+                  </q>
+                )}
                 <div className="dates">
                   {t(evidenceTypeKey(item))} ·{" "}
                   {t(`evidence.judgement.${item.judgement}`)}

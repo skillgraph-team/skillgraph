@@ -147,8 +147,12 @@ def validate(
             raise RuleViolationError("supports_on_context_type", link.evidence_id)
         if _supports(link, frozenset({"repo_language"})) and not language_link_ok(link.location):
             raise RuleViolationError("repo_language_conditions", link.evidence_id)
-    if status == "assessed" and not allow_assessed:
-        raise RuleViolationError("assessed_not_allowed")  # D-014: nothing is assessed in the MVP
+    if status == "assessed" and not (
+        allow_assessed or any(_supports(link, frozenset({ASSESSMENT_TYPE})) for link in links)
+    ):
+        # D-040 (M11.12): only a person's confirmation, a supporting `assessment` link, gives
+        # `assessed`. Agents never judge those links (RULES_ONLY_TYPES).
+        raise RuleViolationError("assessed_not_allowed")
     expected = compute(links)
     if status != expected.status:
         raise RuleViolationError("status_mismatch")

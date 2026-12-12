@@ -35,9 +35,7 @@ def give(session: Session, student: User, skill_id: str, types: list[str], **fla
     stored status and confidence (as a profile build would) and corrections."""
     us = make_user_skill(session, student, session.get_one(Skill, skill_id), **flags)
     for n, kind in enumerate(types):
-        source = make_source(
-            session, student, kind="github_repo" if kind.startswith("repo") else "cv", title=f"s{n}"
-        )
+        source = make_source(session, student, kind="cv", title=f"s{n}")
         evidence = make_evidence(
             session, student, source, type=kind, quote=f"secret quote {skill_id}"
         )

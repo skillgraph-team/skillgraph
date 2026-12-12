@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M15.5 (the institution dashboard)._
+_Last updated: 2026-12-12, after M11.12 (a person confirms a skill)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -203,9 +203,18 @@ On **Skills**, open a skill and click **Take a self-test**. Self-tests exist for
 - **Choose the language of the questions**: English or French (questions don't exist in Arabic). If SkillGraph is in English or French, that language is chosen for you; in Arabic, you pick one. Everything around the questions stays in your interface language.
 - **Answer** by choosing one option per question (the keyboard works too: Tab between questions, arrow keys between options). A timer shows the time left. The clock is kept by the server: leaving or reloading the page doesn't stop it, and **Continue the self-test** brings you back to the same questions. At zero, your answers are sent by themselves.
 - **Your result** shows **Passed** or **Not passed**, your score, and for each question your answer, whether it was right and an explanation. It doesn't show which option was right when you were wrong, so the questions keep their value for later attempts.
-- **What it does to your profile:** a self-test is **practice, not supervised**. A pass adds a **Self-test** piece of evidence: the skill becomes at least **Claimed** and gains confidence, but never **Demonstrated** or **Assessed**. A result that isn't a pass never lowers anything ("The skill keeps its status"). Only a person from an employer or a university will be able to confirm a skill as **Assessed** (coming later).
+- **What it does to your profile:** a self-test is **practice, not supervised**. A pass adds a **Self-test** piece of evidence: the skill becomes at least **Claimed** and gains confidence, but never **Demonstrated** or **Assessed**. A result that isn't a pass never lowers anything ("The skill keeps its status"). Only a person from a verified employer or university can confirm a skill as **Assessed** (next part).
 - Answers sent after the time ran out count as not passed ("Time's up").
 - In **your report**, a next step for a skill that has a self-test you haven't passed yet shows **Practise with this skill's self-test**, which opens it.
+
+### When a person confirms a skill: Assessed
+
+A self-test is practice. **Assessed** means a person checked: someone from a verified employer or university used SkillGraph's quizzes and tasks, in whatever way they chose (a live session, questions about your answers), and confirmed the skill.
+
+- They can only do this if you share your profile with employers (they find you by your skills, without your name).
+- Your skill then shows **Assessed**, and its evidence reads **Assessed · confirmed by <organization> · <month>**.
+- The confirmation is listed under **Sources** as **Confirmation by an organization**. Delete it there if you don't want it: the skill is no longer Assessed.
+- **Self-test answers** (on **Profile**): tick the box to let organizations that check your skills see your self-test answers and the code you submitted. It's off by default, and you can untick it at any time.
 
 ## 13. Practical tasks: writing code that tests check
 
@@ -254,7 +263,7 @@ These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 - Deleting your account from the screen (it works in the backend already)
 - Entering your institution's invite code from the screen, as a student (it works in the backend already)
 - A full explanation of each gap, on its own page
-- An employer or a university confirming a skill as **Assessed**, using SkillGraph's assessments
+- Screens for employers and universities to search candidates and confirm skills (it works in the backend already)
 
 ---
 

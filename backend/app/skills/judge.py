@@ -227,6 +227,8 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
                 return _judged("weak", "self_test_incomplete")
             return _judged("weak", "self_test_not_passed")
         case "assessment":
+            if location.get("confirmed") is True:  # a person confirmed it (M11.12, D-040)
+                return _judged("supports", "assessment_confirmed")
             if location.get("passed") is True:
                 return _judged("supports", "assessment_passed")
             return _judged("weak", "assessment_failed")

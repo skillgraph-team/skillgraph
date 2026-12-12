@@ -70,6 +70,7 @@ from app.llm.types import Provider
 from app.services import run_log
 from app.services.agent_profile import EvidenceDraft, JudgedLink, save_agent_profile
 from app.services.background_runs import Workflow, WorkflowContext
+from app.services.confirmation_evidence import confirmation_findings
 from app.services.cv_evidence import cv_findings
 from app.services.experience_evidence import experience_findings
 from app.services.project_evidence import project_findings
@@ -368,6 +369,9 @@ class _Inputs:
             elif row.kind == "self_test":
                 # Self-test results (M11.8, D-040): kept, judged by the rules only.
                 self.rule_findings[row.id] = self_test_findings(session, row)
+            elif row.kind == "confirmation":
+                # A person's confirmation (M11.12, D-040): judged by the rules only.
+                self.rule_findings[row.id] = confirmation_findings(row)
 
 
 def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:
