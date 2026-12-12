@@ -18,6 +18,7 @@ description: 'Use when you need to run, test, lint, type-check, migrate, load da
 - Load the practical tasks (after the skill list, and after changing `backend/app/assessments/tasks/`): `cd backend && uv run python -m app.assessments.practical` (`--check` only checks the folders)
 - Grant or remove platform admin (D-023; no API for it): `cd backend && uv run python -m app.auth.admins grant|revoke <email>` / `list`
 - Draft and review quiz questions with the Assessment Agent (drafts stay `pending` until approved): `cd backend && uv run python -m app.assessments.review draft --skill python --difficulty medium` (live model), then `list` / `show <id>` / `edit <id> file.json` / `approve <id> --by NAME` / `reject <id> --by NAME`
+- Import postings from Arbeitnow (D-022, M13.4; once a day, e.g. a host cron job): `cd backend && uv run python -m app.opportunities.importers arbeitnow --pages 3` (then the agent extraction below reads them)
 - Extract the postings' requirements (after loading them): `cd backend && uv run python -m app.opportunities.extract --system rules` (the agent: `--system agent [--only ollama]`, needs `LLM_MODE=live` or `record`)
 - Frontend: `cd frontend && npm install && npm run dev` / checks: `npm run lint && npm run check && npm test`
 - Whole app in Docker (website + API on one address, http://localhost:8000; the demo backup): `docker compose up --build app`. Online version: `docs/deploy.md` (D-008)

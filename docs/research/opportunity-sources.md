@@ -1,8 +1,12 @@
 # Where opportunities come from (M13.1, D-022)
 
-**Status:** researched on 2026-12-12 from public pages. **D-022 decided by recommendation: option A** (free remote / Europe APIs now, Algerian postings through employers and universities directly). Several terms below come from third-party summaries, not the source's own pages: each is marked **(unverified)** and must be read on the official page before a real launch.
+**Status:** researched on 2026-12-12 from public pages. **D-022 decided by recommendation: option A** (free remote / Europe APIs now, Algerian postings through employers and universities directly), **amended after reading the official terms: Arbeitnow only, not Remotive** (next section). Several terms below come from third-party summaries, not the source's own pages: each is marked **(unverified)** and must be read on the official page before a real launch.
 
 Last updated: 2026-12-12.
+
+## Official terms, read for M13.4 (2026-12-12)
+- **Arbeitnow** ([API page](https://www.arbeitnow.com/blog/job-board-api)): "There is no API key, signup or authentication"; up to 300 jobs a page, `links.next` to follow; "jobs are updated every hour". **No rate limit, attribution or republishing rule is stated.** "For commercial use of the API, please get in touch and propose a monthly fee in €": fine for the pilot, **to arrange before a commercial launch**. Used: `app/opportunities/importers/arbeitnow.py`.
+- **Remotive** ([API page](https://remotive.com/remote-jobs/api), [README](https://github.com/remotive-com/remote-jobs-api)): link back to the job and name Remotive as the source; "max. 4 times a day"; jobs delayed 24 hours; don't pass them to other job sites; and **"Displaying our jobs in order to collect signups/email addresses to show a listing constitutes a breach of our terms of services."** SkillGraph shows postings only to signed-in users, so **Remotive isn't used** (D-022, amended), unless postings become public or Remotive agrees in writing.
 
 ## The constraint
 SPEC rules out scraping against a site's terms. A source is usable only if it offers an API or feed for this purpose, or the posting comes from the employer or institution itself. Cost must be $0. Every imported posting keeps its source and original link (M13.4), so attribution and "link back" requests are met by design.

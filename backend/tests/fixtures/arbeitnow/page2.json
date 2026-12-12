@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "slug": "stage-developpeur-web-exemple-1004",
+      "company_name": "Exemple SARL",
+      "title": "Stage Développeur Web",
+      "description": "<p>Nous recherchons un stagiaire en développement web pour notre équipe. Vous travaillerez avec JavaScript et React sur nos applications, avec un tuteur dédié.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/exemple-sarl/stage-developpeur-web-1004",
+      "tags": [],
+      "job_types": ["Internship"],
+      "location": "Paris",
+      "created_at": 1765353600
+    }
+  ],
+  "links": {"next": null},
+  "meta": {"current_page": 2}
+}

@@ -227,6 +227,7 @@ Two kinds of entry:
   2. *(B) Adzuna and Jooble.* *For:* wider coverage (France; Jooble maybe Algeria). *Against:* keys to register or request; Adzuna's free key is for evaluation, commercial use needs a written agreement; Algeria unconfirmed.
   3. *(C) Only direct submissions and partners.* *For:* no third-party terms. *Against:* too few postings.
 - **Before M13.4 ships:** read Arbeitnow's and Remotive's own terms; request a Jooble key and check Algeria; ask Emploitic (no public API) about a partner feed.
+- **Amended in M13.4 (2026-12-12), after reading the official terms:** **Arbeitnow only.** Remotive's terms call "displaying our jobs in order to collect signups/email addresses" a breach, and SkillGraph shows postings only to signed-in users; Remotive comes back only if postings become public or Remotive agrees in writing. Arbeitnow states no limits or attribution rule, but asks commercial users to arrange a fee: to settle before a commercial launch.
 - **Where:** `docs/research/opportunity-sources.md`.
 
 ### D-023 · Roles and organizations (contract)

@@ -38,6 +38,9 @@ class Opportunity(Base):
       empty for curated postings. Deleting the organization deletes its postings.
     - `rejection_reason`: a code, set when a platform admin rejects it.
     - `closes_on`: the last day to apply, if known; afterwards it's shown as expired.
+    - `source`, `external_id`: an imported posting's source ("arbeitnow", M13.4, D-022)
+      and its id there, unique together so a new import updates it; empty for curated
+      and submitted postings. `url` stays the posting's original page.
     """
 
     __tablename__ = "opportunities"
@@ -46,6 +49,7 @@ class Opportunity(Base):
         one_of("language", SourceLanguage),
         one_of("status", PostingStatus),
         one_of("rejection_reason", RejectionReason, nullable=True),
+        UniqueConstraint("source", "external_id"),
     )
 
     id: Mapped[uuid_pk]
@@ -66,6 +70,8 @@ class Opportunity(Base):
     )
     rejection_reason: Mapped[str | None] = mapped_column(String(30))
     closes_on: Mapped[date | None] = mapped_column(Date)
+    source: Mapped[str | None] = mapped_column(String(30))
+    external_id: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[created_at]
 
 
