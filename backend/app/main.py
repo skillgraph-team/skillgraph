@@ -26,6 +26,8 @@ from app.api import (
     cohort_analytics,
     cohorts,
     confirmations,
+    contact_requests,
+    contacts,
     education,
     employer_postings,
     experience,
@@ -85,6 +87,8 @@ app.include_router(candidates.router)
 app.include_router(cohorts.router)
 app.include_router(cohort_analytics.router)
 app.include_router(confirmations.router)
+app.include_router(contacts.router)
+app.include_router(contact_requests.router)
 app.include_router(admin.router)
 
 

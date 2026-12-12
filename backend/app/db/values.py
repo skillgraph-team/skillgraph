@@ -106,6 +106,7 @@ AuditAction = Literal[
     "cohort_viewed",
     "skill_confirmed",
     "attempts_viewed",
+    "contact_requested",
 ]
 """Sensitive actions kept in the audit log (D-023; postings M13.3; candidate search and
 profile views M14.3, docs/design/sharing.md §4; institution cohorts M15.2)."""
@@ -136,6 +137,13 @@ EmailPurpose = Literal["reset_password", "verify_email"]
 """What a one-time email link does (M13.9)."""
 EmailKind = Literal["reset_password", "verify_email", "digest"]
 """Every kind of email SkillGraph sends. Unverified addresses get only the first two."""
+
+
+ContactStatus = Literal["pending", "accepted", "declined", "withdrawn", "cancelled"]
+"""A contact request (M14.5, sharing.md §5). The organization sees only pending,
+accepted, or "no answer" (declined, expired, withdrawn and cancelled look the same)."""
+NotificationKind = Literal["new_match", "contact_request"]
+"""What a notification is about (M13.10, M14.5)."""
 
 
 def values(literal: object) -> tuple[str, ...]:

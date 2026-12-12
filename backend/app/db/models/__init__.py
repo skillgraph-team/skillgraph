@@ -12,6 +12,7 @@ from app.db.models.assessments import (
     AssessmentAttempt,
     AssessmentQuestion,
 )
+from app.db.models.contacts import ContactRequest
 from app.db.models.email_tokens import EmailToken
 from app.db.models.institutions import Cohort, InstitutionLink
 from app.db.models.notifications import Notification
@@ -24,6 +25,7 @@ from app.db.models.user_skills import UserSkill, UserSkillEvidence
 from app.db.models.users import Education, Experience, ManualProject, Profile, User
 
 __all__ = [
+    "ContactRequest",
     "Notification",
     "EmailToken",
     "UsageCount",

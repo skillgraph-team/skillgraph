@@ -21,9 +21,9 @@ afterEach(() => {
 });
 
 const ITEMS: NotificationItem[] = [
-  { id: "n1", opportunity_id: "p1", title: "Python intern", organization: "Acme",
+  { id: "n1", kind: "new_match", opportunity_id: "p1", title: "Python intern", organization: "Acme",
     category: "strong", read: false, created_at: "2026-12-12T09:00:00Z" },
-  { id: "n2", opportunity_id: "p2", title: "Data intern", organization: "Beta",
+  { id: "n2", kind: "new_match", opportunity_id: "p2", title: "Data intern", organization: "Beta",
     category: "strong", read: true, created_at: "2026-12-10T09:00:00Z" },
 ];
 

@@ -48,6 +48,10 @@ def set_sharing(session: Session, user: User, level: SharingLevel, *, consent: b
     profile.sharing_level = level
     profile.sharing_consent_at = None if level == "hidden" else datetime.now(UTC)
     session.flush()
+    if level == "hidden":  # sharing.md §6: pending requests cancelled, contacts withdrawn
+        from app.services.contacts import on_sharing_off  # here: contacts imports us
+
+        on_sharing_off(session, user.id)
     return _view(profile)
 
 

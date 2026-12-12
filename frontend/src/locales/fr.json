@@ -79,7 +79,8 @@
     "already_confirmed": "Votre organisation a déjà confirmé cette compétence pour ce candidat.",
     "attempts_not_shared": "Ce candidat n'a pas accepté de montrer ses réponses aux auto-tests.",
     "invalid_or_expired_link": "Ce lien a déjà été utilisé ou a expiré. Demandez-en un nouveau.",
-    "already_verified": "Votre adresse e-mail est déjà confirmée."
+    "already_verified": "Votre adresse e-mail est déjà confirmée.",
+    "already_requested": "Vous avez déjà une demande en attente de réponse pour ce candidat."
   },
   "auth": {
     "checking": "Vérification de la connexion…",
@@ -921,6 +922,8 @@
     "digest_hint": "Uniquement à une adresse e-mail confirmée. Chaque e-mail contient un lien pour l'arrêter.",
     "saved": "Enregistré.",
     "unsubscribe_title": "E-mail hebdomadaire",
-    "unsubscribed": "Vous ne recevrez plus l'e-mail hebdomadaire. Vous pouvez le réactiver dans Notifications."
+    "unsubscribed": "Vous ne recevrez plus l'e-mail hebdomadaire. Vous pouvez le réactiver dans Notifications.",
+    "contact_request": "{{organization}} souhaite vous contacter",
+    "see_request": "Voir la demande"
   }
 }

@@ -3,10 +3,12 @@ import { request } from "./client";
 
 export interface NotificationItem {
   id: string;
-  opportunity_id: string;
-  title: string;
+  /** `contact_request`: an organization would like to get in touch (M14.5). */
+  kind: "new_match" | "contact_request";
+  opportunity_id: string | null;
+  title: string | null;
   organization: string;
-  category: "strong" | "partial" | "weak";
+  category: "strong" | "partial" | "weak" | null;
   read: boolean;
   created_at: string;
 }

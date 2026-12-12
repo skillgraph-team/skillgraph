@@ -79,7 +79,8 @@
     "already_confirmed": "Your organization has already confirmed this skill for this candidate.",
     "attempts_not_shared": "This candidate hasn't agreed to show their self-test answers.",
     "invalid_or_expired_link": "This link has already been used or has expired. Ask for a new one.",
-    "already_verified": "Your email is already confirmed."
+    "already_verified": "Your email is already confirmed.",
+    "already_requested": "You already have a request waiting for this candidate's answer."
   },
   "auth": {
     "checking": "Checking your login…",
@@ -921,6 +922,8 @@
     "digest_hint": "Only to a confirmed email address. Every email has a link to stop it.",
     "saved": "Saved.",
     "unsubscribe_title": "Weekly email",
-    "unsubscribed": "You won't get the weekly email any more. You can turn it back on in Notifications."
+    "unsubscribed": "You won't get the weekly email any more. You can turn it back on in Notifications.",
+    "contact_request": "{{organization}} would like to get in touch",
+    "see_request": "See the request"
   }
 }

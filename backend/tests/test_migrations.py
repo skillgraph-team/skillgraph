@@ -41,7 +41,7 @@ ORGANIZATION_TABLES = {"organizations", "memberships", "audit_log"}  # M13.2
 INSTITUTION_TABLES = {"cohorts", "institution_links"}  # M15.2
 USAGE_TABLES = {"usage_counts"}  # M16.8
 EMAIL_TABLES = {"email_tokens"}  # M13.9
-NOTIFICATION_TABLES = {"notifications"}  # M13.10
+NOTIFICATION_TABLES = {"notifications", "contact_requests"}  # M13.10, M14.5
 
 
 def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine: Engine) -> None:

@@ -40,6 +40,7 @@ Stored per student (M14.2: `profiles.sharing_level`, `GET`/`PUT /profile/sharing
 2. The student accepts or declines. **Declining reveals nothing**: the organization sees only "no answer", the same as a request that expired. Unanswered requests **expire after 30 days**.
 3. **Accepting shares, with that organization only:** name and email. GitHub links only if the student ticks them in the answer.
 4. The student can withdraw an accepted contact; SkillGraph then stops showing the details to that organization. The consent text says plainly that SkillGraph can't recall what a recruiter already copied.
+- **Built (M14.5):** organization side `POST /organizations/{id}/candidates/{code}/contact` (message up to 1000 characters, optional posting) and `GET /organizations/{id}/contacts`; student side `GET /profile/contact-requests` and `POST …/{id}/accept|decline|withdraw` (`backend/app/services/contacts.py`). One pending request per organization and student, 50 a day per organization, audited `contact_requested`; the student gets an in-app notification. The organization sees only `pending`, `accepted` (with the contact details) or `no_answer`: declined, expired, withdrawn and cancelled look the same. Turning sharing off (§6) cancels pending requests and withdraws accepted contacts. Screens: M14.6 (organization), M14.7 (student).
 
 ## 6. Turning sharing off, lowering it, deleting the account
 | Student does | At once | Organizations keep |

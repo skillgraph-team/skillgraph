@@ -74,19 +74,30 @@ export function NotificationsPage() {
       <ul className="entries">
         {list?.items.map((n) => (
           <li key={n.id} className={n.read ? "entry" : "entry unread"}>
-            <strong><bdi>{n.title}</bdi></strong>
+            {n.kind === "contact_request" ? (
+              <strong>{t("notifications.contact_request", { organization: n.organization })}</strong>
+            ) : (
+              <strong><bdi>{n.title}</bdi></strong>
+            )}
             <span className="dates">
-              <bdi>{n.organization}</bdi> · {formatDate(new Date(n.created_at), language)}
+              {n.kind === "new_match" && <><bdi>{n.organization}</bdi> · </>}
+              {formatDate(new Date(n.created_at), language)}
             </span>
             <span>
-              <span className={`match-category match-${n.category}`}>
-                {t(`matches.category.${n.category}`)}
-              </span>
-              {!n.read && <> · <span className="badge">{t("notifications.new")}</span></>}
+              {n.category && (
+                <span className={`match-category match-${n.category}`}>
+                  {t(`matches.category.${n.category}`)}
+                </span>
+              )}
+              {!n.read && <> {n.category && "· "}<span className="badge">{t("notifications.new")}</span></>}
             </span>
-            <Link to={`/opportunities/search?q=${encodeURIComponent(n.title)}`}>
-              {t("notifications.see")}
-            </Link>
+            {n.kind === "contact_request" ? (
+              <Link to="/contact-requests">{t("notifications.see_request")}</Link>
+            ) : (
+              <Link to={`/opportunities/search?q=${encodeURIComponent(n.title ?? "")}`}>
+                {t("notifications.see")}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

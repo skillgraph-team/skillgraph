@@ -32,7 +32,7 @@ from app.agents.profile import load_catalogue
 from app.agents.runtime.limits import RunBudget
 from app.agents.runtime.orchestrator import Plan, PlanStep, run_plan
 from app.config import Settings
-from app.db.models import Notification, Opportunity, Profile, User
+from app.db.models import ContactRequest, Notification, Opportunity, Organization, Profile, User
 from app.db.values import Language
 from app.email.sender import Email, send
 from app.email.templates import render
@@ -61,10 +61,13 @@ class NotifyCounts(BaseModel):
 
 class NotificationView(BaseModel):
     id: uuid.UUID
-    opportunity_id: uuid.UUID
-    title: str
+    kind: str
+    """`new_match` (a posting) or `contact_request` (M14.5: an organization asks)."""
+    opportunity_id: uuid.UUID | None
+    title: str | None
+    """The posting's title (a new match; or the posting a contact request is about)."""
     organization: str
-    category: str
+    category: str | None
     read: bool
     created_at: datetime
 
@@ -160,8 +163,14 @@ def _agent_category(context: dict, provider: Provider, student: User) -> str:  #
 
 def list_notifications(session: Session, user: User) -> NotificationList:
     rows = session.execute(
-        select(Notification, Opportunity)
-        .join(Opportunity, Opportunity.id == Notification.opportunity_id)
+        select(Notification, Opportunity, Organization)
+        .outerjoin(ContactRequest, ContactRequest.id == Notification.contact_request_id)
+        .outerjoin(
+            Opportunity,
+            Opportunity.id
+            == func.coalesce(Notification.opportunity_id, ContactRequest.opportunity_id),
+        )
+        .outerjoin(Organization, Organization.id == ContactRequest.organization_id)
         .where(Notification.user_id == user.id)
         .order_by(Notification.created_at.desc())
         .limit(50)
@@ -174,14 +183,15 @@ def list_notifications(session: Session, user: User) -> NotificationList:
     items = [
         NotificationView(
             id=n.id,
-            opportunity_id=o.id,
-            title=o.title,
-            organization=o.organization,
+            kind=n.kind,
+            opportunity_id=o.id if o else None,
+            title=o.title if o else None,
+            organization=org.name if org else (o.organization if o else ""),
             category=n.category,
             read=n.read_at is not None,
             created_at=n.created_at,
         )
-        for n, o in rows
+        for n, o, org in rows
     ]
     return NotificationList(items=items, unread=unread or 0)
 
