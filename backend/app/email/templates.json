@@ -26,5 +26,19 @@
       "subject": "إعادة تعيين كلمة مرور SkillGraph",
       "text": "مرحبًا،\n\nطلب شخص ما إعادة تعيين كلمة مرور حسابك في SkillGraph. لاختيار كلمة مرور جديدة، افتح هذا الرابط:\n{link}\n\nيعمل الرابط مرة واحدة، لمدة {minutes} دقيقة. إذا لم تكن أنت، فتجاهل هذه الرسالة: تبقى كلمة مرورك كما هي.\n\nSkillGraph"
     }
+  },
+  "digest": {
+    "en": {
+      "subject": "New internships that match your profile",
+      "text": "Hello,\n\nThese new postings match your profile well:\n{items}\n\nSee them in SkillGraph: {link}\n\nYou get this email because you asked for a weekly digest. To stop it: {unsubscribe}\n\nSkillGraph"
+    },
+    "fr": {
+      "subject": "De nouveaux stages correspondent à votre profil",
+      "text": "Bonjour,\n\nCes nouvelles offres correspondent bien à votre profil :\n{items}\n\nVoyez-les dans SkillGraph : {link}\n\nVous recevez ce message car vous avez demandé un récapitulatif hebdomadaire. Pour l'arrêter : {unsubscribe}\n\nSkillGraph"
+    },
+    "ar": {
+      "subject": "عروض تدريب جديدة تناسب ملفك",
+      "text": "مرحبًا،\n\nهذه العروض الجديدة تناسب ملفك جيدًا:\n{items}\n\nاطّلع عليها في SkillGraph: {link}\n\nتصلك هذه الرسالة لأنك طلبت ملخصًا أسبوعيًا. لإيقافه: {unsubscribe}\n\nSkillGraph"
+    }
   }
 }

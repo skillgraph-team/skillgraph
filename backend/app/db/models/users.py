@@ -66,6 +66,12 @@ class Profile(Base):
     attempts_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     """The student agreed that organizations confirming a skill may see their self-test
     attempts (M11.12, D-040); empty: never shown."""
+    match_alerts: Mapped[bool] = mapped_column(default=True, server_default="true")
+    """In-app notifications of strong new matches (M13.10); on by default."""
+    weekly_digest: Mapped[bool] = mapped_column(default=False, server_default="false")
+    """A weekly email of them (M13.10); off until the student turns it on."""
+    digest_token: Mapped[str | None] = mapped_column(String(64), unique=True)
+    """For the unsubscribe link in digests (works without logging in)."""
     created_at: Mapped[created_at]
     updated_at: Mapped[updated_at]
 
