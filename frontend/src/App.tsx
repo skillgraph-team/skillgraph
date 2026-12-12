@@ -39,12 +39,14 @@ import { SelfTestPage } from "./pages/SelfTestPage";
 import { InstitutionDashboardPage } from "./pages/InstitutionDashboardPage";
 import { LandingPage } from "./pages/LandingPage";
 import { ModerationPage } from "./pages/ModerationPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { SearchPage } from "./pages/SearchPage";
 import { SkillGraphPage } from "./pages/SkillGraphPage";
 import { SkillsPage } from "./pages/SkillsPage";
+import { UnsubscribePage } from "./pages/UnsubscribePage";
 import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { WelcomePage } from "./pages/WelcomePage";
 import { SourcesPage } from "./pages/SourcesPage";
@@ -221,6 +223,15 @@ export function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/unsubscribe" element={<UnsubscribePage />} />
+        <Route
+          path="/notifications"
+          element={
+            <RequireLogin>
+              <NotificationsPage />
+            </RequireLogin>
+          }
+        />
         <Route path="/health" element={<HealthPage />} />
         {import.meta.env.DEV && <Route path="/style-guide" element={<StyleGuidePage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />

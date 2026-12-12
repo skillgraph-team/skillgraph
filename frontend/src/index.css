@@ -427,3 +427,12 @@ progress {
   inline-size: 100%;
   accent-color: var(--color-primary);
 }
+
+/* Notifications (M13.11): the menu's count, and unread items in bold. */
+.notification-count {
+  margin-inline-start: var(--space-1);
+}
+
+.entry.unread strong {
+  font-weight: var(--weight-bold);
+}

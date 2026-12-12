@@ -117,7 +117,8 @@
     "report": "Rapport",
     "skip": "Aller au contenu",
     "organizations": "Organisations",
-    "moderation": "Modération"
+    "moderation": "Modération",
+    "notifications": "Notifications"
   },
   "profile": {
     "title": "Votre profil",
@@ -905,5 +906,21 @@
     "linked": "Liés : {{count}}",
     "closed": "fermé",
     "posting": "Offre"
+  },
+  "notifications": {
+    "unread_label": "Notifications, {{count}} non lues",
+    "title": "Notifications",
+    "intro": "Nouvelles offres qui correspondent bien à votre profil.",
+    "none": "Rien de nouveau pour l'instant. Nous vous préviendrons ici quand une nouvelle offre vous correspondra bien.",
+    "mark_all": "Tout marquer comme lu",
+    "new": "Nouveau",
+    "see": "Voir l'offre",
+    "preferences": "Préférences",
+    "match_alerts": "Me prévenir ici des nouvelles offres qui me correspondent bien",
+    "weekly_digest": "M'envoyer aussi un e-mail chaque semaine",
+    "digest_hint": "Uniquement à une adresse e-mail confirmée. Chaque e-mail contient un lien pour l'arrêter.",
+    "saved": "Enregistré.",
+    "unsubscribe_title": "E-mail hebdomadaire",
+    "unsubscribed": "Vous ne recevrez plus l'e-mail hebdomadaire. Vous pouvez le réactiver dans Notifications."
   }
 }

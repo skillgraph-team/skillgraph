@@ -117,7 +117,8 @@
     "report": "Report",
     "skip": "Skip to content",
     "organizations": "Organizations",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "notifications": "Notifications"
   },
   "profile": {
     "title": "Your profile",
@@ -905,5 +906,21 @@
     "linked": "Linked: {{count}}",
     "closed": "closed",
     "posting": "Posting"
+  },
+  "notifications": {
+    "unread_label": "Notifications, {{count}} unread",
+    "title": "Notifications",
+    "intro": "New postings that match your profile strongly.",
+    "none": "Nothing new yet. We'll tell you here when a new posting matches you strongly.",
+    "mark_all": "Mark all as read",
+    "new": "New",
+    "see": "See the posting",
+    "preferences": "Preferences",
+    "match_alerts": "Tell me here about strong new matches",
+    "weekly_digest": "Also send me a weekly email",
+    "digest_hint": "Only to a confirmed email address. Every email has a link to stop it.",
+    "saved": "Saved.",
+    "unsubscribe_title": "Weekly email",
+    "unsubscribed": "You won't get the weekly email any more. You can turn it back on in Notifications."
   }
 }

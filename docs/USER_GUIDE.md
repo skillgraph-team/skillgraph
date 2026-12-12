@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M13.9 (email: confirmation and password reset)._
+_Last updated: 2026-12-12, after M13.11 (notifications)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -189,6 +189,12 @@ On **Opportunities**, **Search all postings** opens the search.
 - Each result shows your match when you've been matched with it (click the title to open the match), or **Not matched yet** with a link to the posting.
 - 20 results per page: **Previous** and **Next**.
 - The page address keeps your search: bookmark it or send it to someone, and it opens the same search.
+
+### Notifications: new postings that match you
+
+- When new postings arrive, SkillGraph checks them against your profile. Those that match you **strongly** appear under **Notifications** in the menu, which shows how many you haven't read.
+- **Notifications** lists them, newest first, with **New** on unread ones and **See the posting**. **Mark all as read** clears the count.
+- **Preferences:** turn the in-app notices off, or also get a **weekly email** (only once your email is confirmed). Each email has a link to stop it, which works without logging in.
 
 ## 11. Your report: best internships, gaps and next steps
 

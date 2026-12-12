@@ -26,6 +26,7 @@ import type { ReportView } from "../api/report";
 import type { Run } from "../api/runs";
 import type { Skill, SkillRelations } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
+import type { NotificationItem } from "../api/notifications";
 import type { SearchItem } from "../api/opportunities";
 import type { Language } from "../i18n/languages";
 import { fakeOrganizations } from "./fakeOrganizations";
@@ -49,6 +50,9 @@ interface Account {
   relations: SkillRelations;
   /** When the account agreed to show its self-test attempts (M11.12); null: never. */
   attemptsConsentAt: string | null;
+  /** Notifications and their preferences (M13.10–M13.11; see `setNotifications`). */
+  notifications: NotificationItem[];
+  notificationPreferences: { match_alerts: boolean; weekly_digest: boolean };
   matches: MatchDetail[];
   /** What POST /matches (the rules) gives this account. */
   matchesTo: MatchDetail[];
@@ -336,6 +340,8 @@ export function fakeBackend() {
       buildsTo: [],
       relations: { groups: [], relations: [] },
       attemptsConsentAt: null,
+      notifications: [],
+      notificationPreferences: { match_alerts: true, weekly_digest: false },
       report: null,
     });
     return user;
@@ -358,6 +364,30 @@ export function fakeBackend() {
     }
 
     if (path.startsWith("/assessments")) return handleAssessments(method, path, body);
+    if (path.startsWith("/notifications")) {
+      if (path === "/notifications/unsubscribe" && method === "POST") {
+        return body.token === "good"
+          ? new Response(null, { status: 204 })
+          : error(400, "invalid_or_expired_link");
+      }
+      if (!loggedIn) return error(401, "not_authenticated");
+      const account = loggedIn;
+      if (path === "/notifications" && method === "GET") {
+        return json({
+          items: account.notifications,
+          unread: account.notifications.filter((n) => !n.read).length,
+        });
+      }
+      if (path === "/notifications/read" && method === "POST") {
+        account.notifications = account.notifications.map((n) => ({ ...n, read: true }));
+        return new Response(null, { status: 204 });
+      }
+      if (path === "/notifications/preferences") {
+        if (method === "PUT") account.notificationPreferences = body as unknown as typeof account.notificationPreferences;
+        return json(account.notificationPreferences);
+      }
+      return error(404, "not_found");
+    }
     if (path === "/profile/attempts-sharing") {
       if (!loggedIn) return error(401, "not_authenticated");
       if (method === "PUT") {
@@ -692,6 +722,11 @@ export function fakeBackend() {
     /** The postings GET /opportunities/search searches, with the skills each asks for. */
     setSearchPostings(postings: (SearchItem & { skills: string[] })[]) {
       searchable = structuredClone(postings);
+    },
+    /** The account's notifications (M13.11). */
+    setNotifications(email: string, items: NotificationItem[]) {
+      const account = accounts.get(email);
+      if (account) account.notifications = structuredClone(items);
     },
     /** Makes the account a platform admin (M13.8 moderation). */
     makePlatformAdmin(email: string) {

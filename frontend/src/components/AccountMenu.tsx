@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/context";
+import { NotificationBell } from "./NotificationBell";
 
 export function AccountMenu() {
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ export function AccountMenu() {
       <NavLink to="/matches">{t("nav.matches")}</NavLink>
       <NavLink to="/report">{t("nav.report")}</NavLink>
       <NavLink to="/organizations">{t("nav.organizations")}</NavLink>
+      <NotificationBell />
       {auth.state.user.is_platform_admin && (
         <NavLink to="/moderation">{t("nav.moderation")}</NavLink>
       )}
