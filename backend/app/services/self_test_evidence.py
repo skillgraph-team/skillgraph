@@ -77,7 +77,7 @@ def record_self_test(session: Session, user_id: uuid.UUID, assessment: Assessmen
     usage.count(session, "assessment_finished")
     user = session.get(User, user_id)
     assert user is not None
-    build_profile(session, user)
+    build_profile(session, user, cause="assessment")
 
 
 def _source(session: Session, user_id: uuid.UUID, assessment: Assessment) -> Source:

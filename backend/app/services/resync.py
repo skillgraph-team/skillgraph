@@ -73,6 +73,7 @@ def resync_user(session: Session, user: User, sources: Sources) -> None:
                 profile.github_username,
                 client=sources.github,
                 max_repos=sources.max_repos,
+                cause="resync",
             )
         except GitHubError as error:
             raise ResyncFailedError(error.code) from None
@@ -83,6 +84,6 @@ def resync_user(session: Session, user: User, sources: Sources) -> None:
         url = (portfolio.details or {}).get("url")
         if url:
             try:
-                import_portfolio(session, user, url, fetcher=sources.fetcher)
+                import_portfolio(session, user, url, fetcher=sources.fetcher, cause="resync")
             except FetchError as error:
                 raise ResyncFailedError(error.code) from None

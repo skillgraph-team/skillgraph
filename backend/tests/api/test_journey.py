@@ -95,6 +95,9 @@ def test_the_student_journey_from_sign_up_to_the_report(
     skills = client.get("/skills").json()
     assert skills, "the profile has skills"
     assert {s["produced_by"] for s in skills} == {"multi_agent"}
+    # The run's changes are in the profile history, grouped under its id (M12.7).
+    history = client.get("/profile/history", params={"page_size": 50}).json()["items"]
+    assert history and built["id"] in {h["build_id"] for h in history}
     # The agents' sentences are in the run's language; the screen marks them with it (#142).
     assert {s["agent_language"] for s in skills} == {language}
     assert all(s["evidence"] and s["status"] and s["confidence"] for s in skills)

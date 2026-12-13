@@ -18,6 +18,7 @@ from app.db.models.institutions import Cohort, InstitutionLink
 from app.db.models.notifications import Notification
 from app.db.models.opportunities import Match, Opportunity, OpportunityRequirement
 from app.db.models.organizations import AuditEntry, Membership, Organization
+from app.db.models.profile_changes import ProfileChange
 from app.db.models.skills import Skill, SkillAlias, SkillRelation
 from app.db.models.sources import Evidence, Source
 from app.db.models.usage import UsageCount
@@ -49,6 +50,7 @@ __all__ = [
     "OpportunityRequirement",
     "Organization",
     "Profile",
+    "ProfileChange",
     "Skill",
     "SkillAlias",
     "SkillRelation",

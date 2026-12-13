@@ -245,7 +245,7 @@ def confirm(
     audit.record(session, "skill_confirmed", actor=user.id, organization=org_id,
                  target=student_id, details={"code": code, "skill_id": skill_id,
                                              "assessment_id": str(assessment_id)})  # fmt: skip
-    build_profile(session, session.get_one(User, student_id))
+    build_profile(session, session.get_one(User, student_id), cause="assessment")
     return ConfirmationView(
         source_id=source.id, skill_id=skill_id, organization=org.name, confirmed_at=now
     )

@@ -25,6 +25,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Profile, Source, User
+from app.db.values import ProfileChangeCause
 from app.ingestion.language import detect_language
 from app.ingestion.portfolio_pages import read_portfolio
 from app.ingestion.safe_fetch import SafeFetcher
@@ -40,7 +41,14 @@ class PortfolioConsentRequiredError(Exception):
     code = "portfolio_consent_required"
 
 
-def import_portfolio(session: Session, user: User, url: str, *, fetcher: SafeFetcher) -> Source:
+def import_portfolio(
+    session: Session,
+    user: User,
+    url: str,
+    *,
+    fetcher: SafeFetcher,
+    cause: ProfileChangeCause = "new_source",
+) -> Source:
     profile = get_or_create_profile(session, user)
     if profile.portfolio_consent_at is None:
         raise PortfolioConsentRequiredError  # checked before fetching anything
@@ -66,7 +74,7 @@ def import_portfolio(session: Session, user: User, url: str, *, fetcher: SafeFet
         ],
     }
     session.flush()
-    recompute_skills(session, user)
+    recompute_skills(session, user, cause=cause)
     return source
 
 

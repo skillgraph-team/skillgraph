@@ -15,6 +15,8 @@ once every agent step is done, so a failed run never touches the saved profile.
 5. Return the changes: skills added, removed, and those whose status or confidence moved,
    plus `judged_by_rules`: the saved skills whose links the rules judged because the
    Evidence Agent failed (the workflow passes them; their links have no explanation).
+   The same changes go into the profile history with `cause` (M12.7,
+   app/services/profile_history.py), grouped under the run's id.
 
 Like the other services this flushes but never commits.
 """
@@ -29,6 +31,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Evidence, Source, User, UserSkill, UserSkillEvidence
+from app.db.values import ProfileChangeCause
+from app.services import profile_history
 from app.services.evidence_records import replace_source_evidence
 from app.skills.findings import Finding
 from app.skills.status_rules import Link, compute
@@ -81,7 +85,9 @@ def save_agent_profile(
     judged: Mapping[str, list[JudgedLink]],
     run_id: uuid.UUID,
     judged_by_rules: Iterable[str] = (),
+    cause: ProfileChangeCause = "rebuild",
 ) -> ProfileChanges:
+    history_before = profile_history.snapshot(session, user)
     before = {
         row.skill_id: SkillState(status=row.status, confidence=row.confidence)
         for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
@@ -133,6 +139,7 @@ def save_agent_profile(
         )
         after[skill_id] = SkillState(status=result.status, confidence=result.confidence)
     session.flush()
+    profile_history.record_changes(session, user, history_before, cause=cause, build_id=run_id)
     changes = _changes(before, after)
     changes.judged_by_rules = sorted(set(judged_by_rules) & after.keys())
     return changes

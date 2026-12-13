@@ -118,5 +118,5 @@ def link_certificate(
     _check_entry(session, user, education_id, experience_id)
     source.education_id, source.linked_experience_id = education_id, experience_id
     session.flush()
-    recompute_skills(session, user)
+    recompute_skills(session, user, cause="new_source")
     return source

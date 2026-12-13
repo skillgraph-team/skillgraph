@@ -49,6 +49,7 @@ Two kinds of entry:
 | D-043 | Certificates, portfolio websites and LinkedIn exports as evidence | Decided (contract) | M12.1–M12.9 |
 | D-044 | Weekly re-sync: started by GitHub Actions; rebuilt by the system that last built the profile | Decided | M12.6 |
 | D-045 | Certificate link check: supported issuers (Credly, Coursera, Udemy) | Decided (Claude Code, autonomous mode; Rasen may overturn) | M12.3 |
+| D-046 | Profile history: one row per changed skill per rebuild, not snapshots | Decided | M12.7 |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
@@ -373,6 +374,13 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-046 · Profile history: one row per change, not snapshots
+- **Status:** Decided (Rasen, 2026-12-13, took the recommendation). Raised by M12.7.
+- **Question:** how to store what each profile rebuild changed.
+- **Options:** *(A) one row per changed skill per rebuild* (before/after status and confidence, cause, a copy of the evidence codes): simple newest-first paging, each change stored once; more rows. *(B) a snapshot of the whole skill list per rebuild*, changes worked out when read: can show any past profile; slower reads, paging by change is awkward, the cause still needs storing.
+- **Choice:** A. Table `profile_changes`, deleted with the user.
+- **Consequences:** `schema.md`; `app/services/profile_history.py` is called by every path that rewrites skills.
 
 ### D-045 · Certificate link check: which issuers are supported
 - **Status:** Decided (Claude Code, autonomous mode, 2026-12-13; Rasen may overturn). Raised by M12.3; applies D-043.

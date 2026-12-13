@@ -26,6 +26,7 @@ from app.db.models import (
     OpportunityRequirement,
     Organization,
     Profile,
+    ProfileChange,
     Skill,
     Source,
     User,
@@ -51,6 +52,7 @@ USER_TABLES: list[type[Base]] = [
     AssessmentAttempt,
     AssessmentAnswer,
     Membership,
+    ProfileChange,
 ]
 
 
@@ -83,6 +85,7 @@ def build_full_user(
     f.make_message(session, run)
     f.make_answer(session, f.make_attempt(session, user, assessment), question)
     f.make_membership(session, user, organization)
+    f.make_profile_change(session, user, skill)
     return user
 
 

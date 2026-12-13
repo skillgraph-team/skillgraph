@@ -55,7 +55,7 @@ def _sync(session: Session, user: User, entry: Experience) -> None:
     source.language = detect_language(source.text) if source.text else None
     session.flush()
     try:
-        build_profile(session, user)
+        build_profile(session, user, cause="new_source")
     except SkillListNotLoadedError:
         replace_source_evidence(session, source, [])
-        recompute_skills(session, user)
+        recompute_skills(session, user, cause="new_source")

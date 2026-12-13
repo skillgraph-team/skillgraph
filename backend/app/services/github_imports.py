@@ -33,6 +33,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Profile, Source, User
+from app.db.values import ProfileChangeCause
 from app.ingestion.github_client import GitHubClient, forget_cached_user
 from app.ingestion.github_repos import RepoInfo, fetch_repos
 from app.ingestion.language import detect_language
@@ -47,7 +48,13 @@ class GitHubConsentRequiredError(Exception):
 
 
 def import_github(
-    session: Session, user: User, username: str, *, client: GitHubClient, max_repos: int
+    session: Session,
+    user: User,
+    username: str,
+    *,
+    client: GitHubClient,
+    max_repos: int,
+    cause: ProfileChangeCause = "new_source",
 ) -> Sequence[Source]:
     profile = get_or_create_profile(session, user)
     if profile.github_consent_at is None:
@@ -72,7 +79,7 @@ def import_github(
     for gone in existing.values():
         session.delete(gone)
     session.flush()
-    recompute_skills(session, user)
+    recompute_skills(session, user, cause=cause)
     return saved
 
 

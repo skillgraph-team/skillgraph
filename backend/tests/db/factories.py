@@ -5,6 +5,7 @@ its id and the database checks its constraints) and returns it. Pass keyword
 arguments to override any column. Never put real people's data here.
 """
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -27,6 +28,7 @@ from app.db.models import (
     OpportunityRequirement,
     Organization,
     Profile,
+    ProfileChange,
     Skill,
     Source,
     User,
@@ -160,6 +162,21 @@ def make_match(session: Session, user: User, opportunity: Opportunity, **overrid
         "language": "en",
     }
     return _save(session, Match(**(values | overrides)))
+
+
+def make_profile_change(
+    session: Session, user: User, skill: Skill, **overrides: Any
+) -> ProfileChange:
+    values: dict[str, Any] = {
+        "user_id": user.id,
+        "build_id": uuid.uuid4(),
+        "skill_id": skill.id,
+        "change": "added",
+        "cause": "rebuild",
+        "status_after": "claimed",
+        "confidence_after": "low",
+    }
+    return _save(session, ProfileChange(**(values | overrides)))
 
 
 def make_run(session: Session, user: User | None, **overrides: Any) -> AgentRun:

@@ -154,6 +154,14 @@ NotificationKind = Literal["new_match", "contact_request"]
 """What a notification is about (M13.10, M14.5)."""
 
 
+ProfileChangeKind = Literal["added", "removed", "changed"]
+"""One skill's change in one rebuild (M12.7, D-046): `changed` = status or confidence moved."""
+ProfileChangeCause = Literal["rebuild", "new_source", "resync", "assessment", "correction"]
+"""Why the profile was rebuilt (M12.7): the user asked (`rebuild`), they added or edited a
+source (`new_source`), the weekly re-sync (`resync`), a self-test or a person's confirmation
+(`assessment`), or they removed a source or its evidence (`correction`)."""
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

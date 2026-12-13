@@ -42,6 +42,7 @@ from app.api import (
     portfolio,
     portfolio_consent,
     profile,
+    profile_history,
     projects,
     report,
     resync,
@@ -78,6 +79,7 @@ app.include_router(certificates.router)
 app.include_router(portfolio.router)
 app.include_router(portfolio_consent.router)
 app.include_router(resync.router)
+app.include_router(profile_history.router)
 app.include_router(sharing.router)
 app.include_router(attempts_sharing.router)
 app.include_router(institution_links.router)

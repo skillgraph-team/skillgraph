@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.db.models import Profile, Source, User, UserSkill
+from app.db.models import Profile, ProfileChange, Source, User, UserSkill
 from app.ingestion.safe_fetch import SafeFetcher
 from app.jobs.resync import ResyncDeps, run
 from app.services.github_imports import give_consent, import_github
@@ -76,6 +76,12 @@ def test_a_changed_repo_is_picked_up_on_the_next_run(
     report = run(db_session, deps)
 
     assert report.resynced == [user.id]
+    history = db_session.scalars(
+        select(ProfileChange).where(
+            ProfileChange.user_id == user.id, ProfileChange.skill_id == "go"
+        )
+    ).all()
+    assert [(h.change, h.cause) for h in history] == [("added", "resync")]  # M12.7
     assert "go" in skills_of(db_session, user)
 
 

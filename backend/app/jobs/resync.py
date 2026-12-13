@@ -79,7 +79,7 @@ def run(
             with session.begin_nested():
                 resync_user(session, user, sources)
                 if not agents:
-                    build_profile(session, user)
+                    build_profile(session, user, cause="resync")
         except ResyncFailedError as error:
             report.failed[user.id] = error.code
             continue

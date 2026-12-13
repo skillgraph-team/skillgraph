@@ -69,6 +69,7 @@ def fill_account(client: TestClient, session: Session, email: str) -> User:
     question = f.make_question(session, assessment)
     f.make_answer(session, f.make_attempt(session, user, assessment), question)
     f.make_membership(session, user, f.make_organization(session))
+    f.make_profile_change(session, user, skill)
     return user
 
 

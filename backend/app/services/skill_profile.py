@@ -50,9 +50,11 @@ from app.db.values import (
     EvidenceType,
     Judgement,
     Language,
+    ProfileChangeCause,
     SourceLanguage,
     Status,
 )
+from app.services import profile_history
 from app.services.certificate_evidence import save_certificate_evidence
 from app.services.confirmation_evidence import save_confirmation_evidence
 from app.services.cv_evidence import save_cv_evidence
@@ -121,9 +123,16 @@ class SkillView(BaseModel):
 # --- building ------------------------------------------------------------------------------
 
 
-def build_profile(session: Session, user: User, *, today: date | None = None) -> list[SkillView]:
+def build_profile(
+    session: Session,
+    user: User,
+    *,
+    today: date | None = None,
+    cause: ProfileChangeCause = "rebuild",
+) -> list[SkillView]:
     if not session.scalar(select(func.count()).select_from(Skill)):
         raise SkillListNotLoadedError
+    before = profile_history.snapshot(session, user)
     found = _find_evidence(session, user, today=today)
 
     links_by_skill: dict[str, list[tuple[Evidence, Link]]] = defaultdict(list)
@@ -168,6 +177,7 @@ def build_profile(session: Session, user: User, *, today: date | None = None) ->
             for evidence, link in pairs
         )
     session.flush()
+    profile_history.record_changes(session, user, before, cause=cause)
     return list_skills(session, user)
 
 
@@ -200,9 +210,11 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
     return found
 
 
-def recompute_skills(session: Session, user: User) -> None:
+def recompute_skills(
+    session: Session, user: User, *, cause: ProfileChangeCause = "correction"
+) -> None:
     """After evidence was deleted: drop skills with no link left, recompute the rest."""
-    session.flush()
+    before = profile_history.snapshot(session, user)
     evidence_by_skill = _evidence_by_skill(session, user)
     for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id)):
         evidence = evidence_by_skill.get(row.id)
@@ -212,6 +224,7 @@ def recompute_skills(session: Session, user: User) -> None:
         result = compute([_link(e) for e in evidence])
         row.status, row.confidence = result.status, result.confidence
     session.flush()
+    profile_history.record_changes(session, user, before, cause=cause)
 
 
 # --- reading and correcting -------------------------------------------------------------------
