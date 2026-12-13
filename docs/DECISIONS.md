@@ -48,6 +48,7 @@ Two kinds of entry:
 | D-042 | Cohort figures over time: store protected snapshots or not | Open | M15.3 follow-up |
 | D-043 | Certificates, portfolio websites and LinkedIn exports as evidence | Decided (contract) | M12.1–M12.9 |
 | D-044 | Weekly re-sync: started by GitHub Actions; rebuilt by the system that last built the profile | Decided | M12.6 |
+| D-045 | Certificate link check: supported issuers (Credly, Coursera, Udemy) | Decided (Claude Code, autonomous mode; Rasen may overturn) | M12.3 |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
@@ -372,6 +373,13 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-045 · Certificate link check: which issuers are supported
+- **Status:** Decided (Claude Code, autonomous mode, 2026-12-13; Rasen may overturn). Raised by M12.3; applies D-043.
+- **Question:** which issuers' credential pages the backend may open to check a certificate (no free-form addresses: SSRF).
+- **Choice:** **Credly** (`credly.com/badges/…`), **Coursera** (`coursera.org/verify/…`, `/share/…`, `/account/accomplishments/{verify,certificate,specialization}/…`) and **Udemy** (`udemy.com/certificate/UC-…`), `https` only (chosen over a longer list including LinkedIn Learning and Microsoft Learn, whose pages need a login or are built by scripts, so a check would rarely work).
+- **Terms:** all three publish these pages so a holder can share them for verification; we read one page per check, only when the user asks, identify ourselves (`SkillGraphBot`) and obey robots.txt. No bulk crawling, nothing stored but the outcome. Review again before a public launch.
+- **Consequences:** `app/ingestion/credential_pages.py` (`ISSUERS`); adding an issuer is one entry plus a recorded page in `tests/fixtures/credentials/`. A certificate with only a credential id (no link) stays `unchecked`.
 
 ### D-044 · Weekly re-sync: what starts it, and who rebuilds
 - **Status:** Decided (Rasen, 2026-12-13). Raised by M12.6.

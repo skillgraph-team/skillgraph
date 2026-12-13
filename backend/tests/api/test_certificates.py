@@ -6,16 +6,20 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from fpdf import FPDF
 from sqlalchemy.orm import Session
 
+from app.api.certificates import get_credential_fetcher
 from app.config import get_settings
+from app.ingestion.safe_fetch import SafeFetcher
 from app.main import app
 from app.skills.taxonomy import load_taxonomy
 from tests.api.test_profile import ENTRIES, log_in, sign_up
-from tests.fixtures.certificates.texts import CERT_EN, CERT_FR
+from tests.fixtures.certificates.texts import CERT_EN, CERT_FR, CERT_PLAIN
+from tests.ingestion.test_credential_pages import coursera, fetcher
 
 EMAIL = "certificate-student@example.com"
 
@@ -96,3 +100,87 @@ def test_other_file_types_are_refused(student: TestClient) -> None:
         415,
         "unsupported_file_type",
     )
+
+
+# --- the credential link check (M12.3, D-045) ---------------------------------------------
+
+
+@pytest.fixture
+def issuer_site(student: TestClient) -> Iterator[list[httpx.Request]]:
+    """The issuer answers from the saved made-up page; the requests made are recorded."""
+    requests: list[httpx.Request] = []
+    fake: SafeFetcher = fetcher(coursera, requests)
+    app.dependency_overrides[get_credential_fetcher] = lambda: fake
+    try:
+        yield requests
+    finally:
+        app.dependency_overrides.pop(get_credential_fetcher, None)
+
+
+def check(client: TestClient, source_id: str) -> Any:
+    response = client.post(f"/sources/{source_id}/certificate-check")
+    assert response.status_code == 200, response.text
+    return response.json()["details"]
+
+
+def certificate_evidence(client: TestClient, skill: str) -> Any:
+    built = client.post("/skills/build").json()
+    found = next(s for s in built if s["skill_id"] == skill)
+    return found, next(e for e in found["evidence"] if e["type"] == "certificate")
+
+
+def test_a_matching_credential_is_link_checked(
+    student: TestClient, issuer_site: list[httpx.Request]
+) -> None:
+    student.patch("/profile", json={"display_name": "Sam Example"})
+    source = upload(student, CERT_EN).json()
+
+    details = check(student, source["id"])
+    assert details["link_status"] == "checked"
+    assert details["link_check"]["reason"] == "matched"
+    assert details["link_check"]["issuer"] == "coursera"
+
+    skill, evidence = certificate_evidence(student, "python")
+    assert evidence["reason_code"] == "certificate_link_checked"
+    assert evidence["judgement"] == "supports"
+    assert (skill["status"], skill["confidence"]) == ("claimed", "high")  # never assessed
+
+
+def test_a_mismatched_name_fails(student: TestClient, issuer_site: list[httpx.Request]) -> None:
+    student.patch("/profile", json={"display_name": "Alex Other"})
+    source = upload(student, CERT_EN).json()
+
+    details = check(student, source["id"])
+    assert (details["link_status"], details["link_check"]["reason"]) == (
+        "mismatch",
+        "name_differs",
+    )
+    _, evidence = certificate_evidence(student, "python")
+    assert (evidence["reason_code"], evidence["judgement"]) == (
+        "certificate_link_mismatch",
+        "weak",
+    )
+
+
+def test_an_unsupported_domain_is_refused(
+    student: TestClient, issuer_site: list[httpx.Request]
+) -> None:
+    student.patch("/profile", json={"display_name": "Sam Example"})
+    text = CERT_EN.replace("https://coursera.org/verify/", "http://127.0.0.1/verify/")
+    source = upload(student, text).json()
+
+    details = check(student, source["id"])
+    assert (details["link_status"], details["link_check"]["reason"]) == (
+        "unchecked",
+        "unsupported_issuer",
+    )
+    assert issuer_site == []  # no request was made
+
+
+def test_no_link_or_someone_elses_certificate(
+    student: TestClient, issuer_site: list[httpx.Request]
+) -> None:
+    source = upload(student, CERT_PLAIN).json()
+    assert check(student, source["id"])["link_status"] == "none"
+    missing = student.post("/sources/00000000-0000-0000-0000-000000000001/certificate-check")
+    assert (missing.status_code, missing.json()["detail"]["code"]) == (404, "not_found")

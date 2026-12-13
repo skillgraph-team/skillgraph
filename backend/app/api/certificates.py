@@ -9,11 +9,18 @@ POST /sources/certificate  multipart: `file` (PDF, PNG or JPEG), and optionally
   503 ocr_unavailable (Tesseract isn't installed on this server)
 PUT  /sources/{id}/certificate-link {"education_id": ..., "experience_id": ...}
   → 200 the source; both null removes the link. 404 not_found · 422 one_entry_link
+POST /sources/{id}/certificate-check  (M12.3, D-045) open the credential link on the
+  issuer's site and compare it with the profile's name and the certificate's title
+  → 200 the source, with `details.link_status` (checked / mismatch / unchecked / none) and
+    `details.link_check` {"reason", "issuer", "checked_at"}. 404 not_found.
+    Never an error for the site itself: a site that fails leaves it `unchecked`.
 """
 
 import uuid
+from collections.abc import Iterator
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
 from pydantic import BaseModel, ConfigDict
 
@@ -23,7 +30,8 @@ from app.config import Settings, get_settings
 from app.db.session import DbSession
 from app.ingestion.certificate_file import OcrUnavailableError
 from app.ingestion.cv_text import CvFileError, UnsupportedFileTypeError
-from app.services import certificate_uploads, usage
+from app.ingestion.safe_fetch import TIMEOUT_SECONDS, SafeFetcher
+from app.services import certificate_link_check, certificate_uploads, usage
 
 router = APIRouter(prefix="/sources", tags=["sources"])
 
@@ -33,6 +41,12 @@ class CertificateLinkIn(BaseModel):
 
     education_id: uuid.UUID | None = None
     experience_id: uuid.UUID | None = None
+
+
+def get_credential_fetcher() -> Iterator[SafeFetcher]:
+    """One fetcher per request. Tests replace this with one on saved pages."""
+    with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
+        yield SafeFetcher(client)
 
 
 def _error(status_code: int, code: str) -> HTTPException:
@@ -97,6 +111,23 @@ def link_certificate(
         certificate_uploads.CertificateNotFoundError,
         certificate_uploads.EntryNotFoundError,
     ) as error:
+        raise _error(status.HTTP_404_NOT_FOUND, error.code) from None
+    session.commit()
+    return SourceOut.model_validate(source)
+
+
+@router.post("/{source_id}/certificate-check")
+def check_certificate_link(
+    source_id: uuid.UUID,
+    user: CurrentUser,
+    session: DbSession,
+    fetcher: Annotated[SafeFetcher, Depends(get_credential_fetcher)],
+) -> SourceOut:
+    try:
+        source = certificate_link_check.check_certificate_link(
+            session, user, source_id, fetcher=fetcher
+        )
+    except certificate_uploads.CertificateNotFoundError as error:
         raise _error(status.HTTP_404_NOT_FOUND, error.code) from None
     session.commit()
     return SourceOut.model_validate(source)
