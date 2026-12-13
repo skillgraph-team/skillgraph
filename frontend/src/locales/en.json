@@ -86,7 +86,10 @@
     "portfolio_robots_disallowed": "This website asks automated tools not to read it, so SkillGraph can't.",
     "portfolio_not_html": "This address isn't a web page. Enter your portfolio's home page.",
     "portfolio_too_large": "A page of this website is too large to read.",
-    "portfolio_unreachable": "The website didn't answer. Check the address and try again later."
+    "portfolio_unreachable": "The website didn't answer. Check the address and try again later.",
+    "image_too_large": "This image is too large. Take a smaller photo or upload a PDF.",
+    "ocr_unavailable": "SkillGraph can't read images right now. Upload the certificate as a PDF instead.",
+    "one_entry_link": "A certificate can back one entry only: choose an education or an experience entry."
   },
   "auth": {
     "checking": "Checking your login…",

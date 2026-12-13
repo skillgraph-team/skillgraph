@@ -44,6 +44,9 @@ class SourceOut(BaseModel):
     language: str | None
     text: str | None
     details: dict[str, Any]
+    education_id: uuid.UUID | None = None
+    linked_experience_id: uuid.UUID | None = None
+    """A certificate's link to the typed entry it backs (M12.2)."""
     created_at: datetime
 
 

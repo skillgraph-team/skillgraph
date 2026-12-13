@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-13, after M12.6 (weekly re-sync, backend only)._
+_Last updated: 2026-12-13, after M12.2 (certificate uploads, backend only)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -301,6 +301,7 @@ These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 - Entering your institution's invite code from the screen, as a student (it works in the backend already)
 - A full explanation of each gap, on its own page
 - Screens for universities to confirm skills (it works in the backend already)
+- Uploading certificates (PDF or photo), linked to an education or experience entry
 - Adding your portfolio website, and a weekly automatic update of your GitHub and portfolio with a switch to turn it off (they work in the backend already)
 
 ---

@@ -103,6 +103,7 @@ These need data from several rows, which plain CHECK constraints can't see. Trig
 | GitHub consent | `profiles.github_consent_at` | M3.9 |
 | Portfolio consent | `profiles.portfolio_consent_at` | M12.4 |
 | Weekly re-sync switch | `profiles.resync_enabled` (on by default) | M12.6 |
+| A certificate's typed entry | `sources.education_id` / `sources.linked_experience_id` (SET NULL; only on certificates, at most one) | M12.2 |
 | Sharing with employers | `profiles.sharing_level`, `profiles.sharing_consent_at` | M14.2 |
 | Gaps and recommendations | JSON on `matches` | M8.1–M8.3 |
 | User's preferred language | `users.preferred_language` | M3.3 |

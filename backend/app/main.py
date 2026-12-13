@@ -23,6 +23,7 @@ from app.api import (
     attempts_sharing,
     auth,
     candidates,
+    certificates,
     cohort_analytics,
     cohorts,
     confirmations,
@@ -73,6 +74,7 @@ app.include_router(projects.router)
 app.include_router(sources.router)
 app.include_router(github.router)
 app.include_router(github_consent.router)
+app.include_router(certificates.router)
 app.include_router(portfolio.router)
 app.include_router(portfolio_consent.router)
 app.include_router(resync.router)

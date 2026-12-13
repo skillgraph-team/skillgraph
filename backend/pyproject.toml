@@ -14,6 +14,7 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
     "pypdf>=7.1.1",
+    "pytesseract>=0.3.13",
     "python-docx>=1.2.0",
     "python-multipart>=0.0.34",
     "sqlalchemy>=2.1.9",
@@ -54,3 +55,8 @@ strict = true
 plugins = ["pydantic.mypy"]
 # Practical task templates (M11.6) are students' starter code, checked by their own tests.
 exclude = ["app/assessments/tasks/"]
+
+# pytesseract ships no type information (M12.2).
+[[tool.mypy.overrides]]
+module = ["pytesseract", "pytesseract.*"]
+ignore_missing_imports = true

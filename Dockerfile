@@ -22,6 +22,10 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1
+# Tesseract reads certificate images (M12.2, Rasen's choice on #96): English and French.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/backend
 # Dependencies first, so changing the code doesn't reinstall them.
 COPY backend/pyproject.toml backend/uv.lock ./

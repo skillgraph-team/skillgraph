@@ -53,6 +53,7 @@ from app.db.values import (
     SourceLanguage,
     Status,
 )
+from app.services.certificate_evidence import save_certificate_evidence
 from app.services.confirmation_evidence import save_confirmation_evidence
 from app.services.cv_evidence import save_cv_evidence
 from app.services.evidence_records import FoundEvidence
@@ -186,6 +187,8 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
             found += save_experience_evidence(session, source, index)
         elif source.kind == "portfolio":
             found += save_portfolio_evidence(session, source, index)
+        elif source.kind == "certificate":
+            found += save_certificate_evidence(session, source, index)
         elif source.kind == "github_repo":
             found += save_repo_evidence(
                 session, source, index, github_username=username, today=today

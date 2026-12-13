@@ -1,0 +1,36 @@
+"""Reading a certificate's title, issuer, date and credential (M12.2). All text made up."""
+
+from app.ingestion.certificate_fields import read_fields
+from tests.fixtures.certificates.texts import CERT_EN, CERT_FR, CERT_PLAIN
+
+
+def test_an_english_certificate() -> None:
+    fields = read_fields(CERT_EN)
+    assert fields.title == "Python for Data Science"
+    assert fields.issuer == "Coursera"
+    assert fields.issued_on == "2024-03-05"
+    assert fields.credential_url == "https://coursera.org/verify/ABCD1234EFGH"
+    assert fields.credential_id == "ABCD1234EFGH"
+
+
+def test_a_french_certificate() -> None:
+    fields = read_fields(CERT_FR)
+    assert fields.title == "Développez des applications web avec Django"
+    assert fields.issuer == "OpenClassrooms"
+    assert fields.issued_on == "2025-03-12"
+    assert fields.credential_url is None
+    assert fields.credential_id == "OC-2025-77881"
+
+
+def test_issued_by_and_an_iso_date() -> None:
+    fields = read_fields(CERT_PLAIN)
+    assert fields.title == "Introduction to SQL"
+    assert fields.issuer == "Example Academy"
+    assert fields.issued_on == "2023-11-02"
+    assert (fields.credential_url, fields.credential_id) == (None, None)
+
+
+def test_nothing_recognisable() -> None:
+    fields = read_fields("Thank you\nfor your order")
+    assert fields.title == "Thank you"  # the first line, for the user to correct
+    assert (fields.issuer, fields.issued_on) == (None, None)

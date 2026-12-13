@@ -86,7 +86,10 @@
     "portfolio_robots_disallowed": "Ce site demande aux outils automatiques de ne pas le lire : SkillGraph ne peut donc pas le lire.",
     "portfolio_not_html": "Cette adresse n'est pas une page web. Saisissez la page d'accueil de votre portfolio.",
     "portfolio_too_large": "Une page de ce site est trop volumineuse pour être lue.",
-    "portfolio_unreachable": "Le site n'a pas répondu. Vérifiez l'adresse et réessayez plus tard."
+    "portfolio_unreachable": "Le site n'a pas répondu. Vérifiez l'adresse et réessayez plus tard.",
+    "image_too_large": "Cette image est trop grande. Prenez une photo plus petite ou envoyez un PDF.",
+    "ocr_unavailable": "SkillGraph ne peut pas lire les images pour le moment. Envoyez plutôt le certificat en PDF.",
+    "one_entry_link": "Un certificat ne peut appuyer qu'une seule entrée : choisissez une formation ou une expérience."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

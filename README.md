@@ -72,6 +72,8 @@ uv run python -m app.assessments.practical     # the practical tasks
 uv run uvicorn app.main:app --reload           # the API, http://localhost:8000/docs
 ```
 
+Reading certificate **images** needs [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) with English and French (`winget install UB-Mannheim.TesseractOCR` on Windows, then put `fra.traineddata` from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) in its `tessdata` folder, or in a folder named by `TESSDATA_PREFIX`; `apt install tesseract-ocr tesseract-ocr-fra` on Linux). Without it, everything else works and PDF certificates still do.
+
 The app works without any AI: the rules build profiles and matches. For the agents, set `LLM_MODE=live` and a provider in `.env` (`GEMINI_API_KEY`, or a local [Ollama](https://ollama.com) with `OLLAMA_MODEL`); see `.env.example`. Tests never call a model: they replay recorded answers.
 
 If you use Claude Code (it updates the board for you), also run `gh auth refresh -s project` once.

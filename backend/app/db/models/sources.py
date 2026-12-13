@@ -27,6 +27,9 @@ class Source(Base):
       repo's README (M3.6). Skill extraction (M4, M6) reads this, not the file.
     - `manual_project_id`: set exactly when `kind` is `manual_project`.
     - `experience_id`: set exactly when `kind` is `manual_experience` (M4.11, D-033).
+    - `education_id` / `linked_experience_id`: a certificate's link to the typed entry it
+      backs (M12.2, D-033), at most one; only on certificates. Deleting the entry keeps
+      the certificate, unlinked.
     """
 
     __tablename__ = "sources"
@@ -40,6 +43,13 @@ class Source(Base):
         CheckConstraint(
             "(kind = 'manual_experience') = (experience_id IS NOT NULL)",
             name="experience_id_iff_kind",
+        ),
+        CheckConstraint(
+            "kind = 'certificate' OR (education_id IS NULL AND linked_experience_id IS NULL)",
+            name="entry_links_only_on_certificates",
+        ),
+        CheckConstraint(
+            "education_id IS NULL OR linked_experience_id IS NULL", name="one_entry_link"
         ),
     )
 
@@ -56,6 +66,12 @@ class Source(Base):
     )
     experience_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("experience.id", ondelete="CASCADE"), unique=True
+    )
+    education_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("education.id", ondelete="SET NULL")
+    )
+    linked_experience_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("experience.id", ondelete="SET NULL")
     )
     created_at: Mapped[created_at]
 

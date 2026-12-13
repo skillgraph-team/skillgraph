@@ -70,6 +70,7 @@ from app.llm.types import Provider
 from app.services import run_log, usage
 from app.services.agent_profile import EvidenceDraft, JudgedLink, save_agent_profile
 from app.services.background_runs import Workflow, WorkflowContext
+from app.services.certificate_evidence import certificate_findings
 from app.services.confirmation_evidence import confirmation_findings
 from app.services.cv_evidence import cv_findings
 from app.services.experience_evidence import experience_findings
@@ -374,6 +375,10 @@ class _Inputs:
                 # A portfolio (M12.4): the rules find its skills, the Evidence Agents judge
                 # them; the Profile Agent reading it is M12.9.
                 self.rule_findings[row.id] = portfolio_findings(row, index)
+            elif row.kind == "certificate":
+                # An uploaded certificate (M12.2): the rules find its skills, the Evidence
+                # Agents judge them (a claim type either way).
+                self.rule_findings[row.id] = certificate_findings(row, index)
             elif row.kind == "github_repo":
                 self.rule_findings[row.id] = repo_findings(
                     row, index, github_username=username, today=today
