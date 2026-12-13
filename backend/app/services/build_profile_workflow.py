@@ -63,7 +63,7 @@ from app.agents.runtime.orchestrator import (
 )
 from app.config import get_settings
 from app.db.models import Profile, Skill, Source, User
-from app.db.values import Language
+from app.db.values import CV_KINDS, Language
 from app.llm.client import LLMClient
 from app.llm.factory import build_provider
 from app.llm.types import Provider
@@ -89,8 +89,14 @@ LIMITS = RunLimits(max_llm_calls=150, max_tokens=600_000, max_seconds=900)
 """One call per text source plus one per skill, with room for repairs and retries. 900 s
 fits ~40 skills on the local model (~5 s a call); Gemini's ~95 s a call won't fit a big
 profile, and the run stops with `max_time` (the free tier is the fallback's job)."""
-TEXT_KINDS = ("cv", "manual_project")
+TEXT_KINDS = (*CV_KINDS, "manual_project")
 GOOD_ENDINGS: tuple[RunStatus, ...] = ("succeeded", "partial")
+
+
+def _agent_kind(kind: str) -> str:
+    """The Profile Agent reads a LinkedIn export as a CV (D-043): it knows `cv` and
+    `manual_project` only."""
+    return "cv" if kind in CV_KINDS else kind
 
 
 def build_profile_workflow(
@@ -194,7 +200,7 @@ def run_profile_agents(
                         task="find_skills",
                         expected_schema="profile_findings_v1",
                         optional=True,
-                        context=profile_context(s.kind, s.text, catalogue),  # type: ignore[arg-type]
+                        context=profile_context(_agent_kind(s.kind), s.text, catalogue),  # type: ignore[arg-type]
                     )
                     for i, s in enumerate(text_sources, start=1)
                 )
@@ -355,7 +361,7 @@ class _Inputs:
         self.rule_findings: dict[uuid.UUID, list[Finding]] = {}
         today = date.today()
         for row in rows:
-            if row.kind == "cv":
+            if row.kind in CV_KINDS:
                 self.rule_findings[row.id] = cv_findings(row, index)
             elif row.kind == "manual_project":
                 self.rule_findings[row.id] = project_findings(session, row, index)

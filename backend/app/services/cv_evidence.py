@@ -9,6 +9,7 @@ the next step (M4.5) can link them to skills.
 from sqlalchemy.orm import Session
 
 from app.db.models import Source
+from app.db.values import CV_KINDS
 from app.services.evidence_records import FoundEvidence, replace_source_evidence
 from app.skills.cv_finder import find_in_cv
 from app.skills.findings import Finding
@@ -26,6 +27,6 @@ def cv_findings(source: Source, index: SkillIndex) -> list[Finding]:
 
 
 def save_cv_evidence(session: Session, source: Source, index: SkillIndex) -> list[FoundEvidence]:
-    if source.kind != "cv":
+    if source.kind not in CV_KINDS:
         raise NotACvError
     return replace_source_evidence(session, source, cv_findings(source, index))

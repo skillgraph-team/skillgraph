@@ -44,7 +44,15 @@ from app.db.models import (
     UserSkill,
     UserSkillEvidence,
 )
-from app.db.values import Confidence, EvidenceType, Judgement, Language, SourceLanguage, Status
+from app.db.values import (
+    CV_KINDS,
+    Confidence,
+    EvidenceType,
+    Judgement,
+    Language,
+    SourceLanguage,
+    Status,
+)
 from app.services.confirmation_evidence import save_confirmation_evidence
 from app.services.cv_evidence import save_cv_evidence
 from app.services.evidence_records import FoundEvidence
@@ -169,7 +177,7 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
     )
     found: list[FoundEvidence] = []
     for source in sources:
-        if source.kind == "cv":
+        if source.kind in CV_KINDS:
             found += save_cv_evidence(session, source, index)
         elif source.kind == "manual_project":
             found += save_project_evidence(session, source, index)

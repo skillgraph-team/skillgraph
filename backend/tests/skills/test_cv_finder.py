@@ -154,3 +154,19 @@ def test_quote_language_falls_back_to_the_cv_language(index: SkillIndex) -> None
 def test_nothing_found_gives_an_empty_list(index: SkillIndex) -> None:
     assert find_in_cv("Sam Example\nHobbies\nHiking", index, cv_language="en") == []
     assert find_in_cv("", index, cv_language="en") == []
+
+
+# --- LinkedIn exports (M12.5, D-043): read with the CV types ---------------------------------
+
+
+def test_a_linkedin_export_maps_its_sections_to_the_cv_types(index: SkillIndex) -> None:
+    from tests.fixtures.linkedin.exports import EXPORT_EN, EXPORT_FR
+
+    en = by_type(find_in_cv(EXPORT_EN, index, cv_language="en"))
+    assert {"python", "docker", "fastapi"} <= set(en["cv_skills_list"])  # Top Skills
+    assert "aws" in en["certificate"]  # Certifications
+    assert {"fastapi", "postgresql"} <= set(en["cv_experience"])  # Experience
+
+    fr = by_type(find_in_cv(EXPORT_FR, index, cv_language="fr"))
+    assert {"python", "django"} <= set(fr["cv_skills_list"])  # Principales compétences
+    assert {"django", "postgresql"} <= set(fr["cv_experience"])  # Expérience

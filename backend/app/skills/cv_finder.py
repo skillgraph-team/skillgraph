@@ -58,6 +58,8 @@ HEADINGS: dict[str, CvSection] = (
         """
         skills
         skill
+        top skills
+        principales competences
         technical skills
         hard skills
         it skills
@@ -158,6 +160,11 @@ HEADINGS: dict[str, CvSection] = (
         hobbies
         references
         contact
+        coordonnees
+        honors-awards
+        honors awards
+        distinctions
+        publications
         centres d interet
         centre d interet
         loisirs

@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Source, User
 from app.ingestion.cv_text import read_cv
 from app.ingestion.language import detect_language
+from app.ingestion.linkedin import is_linkedin_export
 
 TITLE_MAX_CHARS = 200
 DEFAULT_TITLE = "cv"
@@ -33,7 +34,7 @@ def upload_cv(
     cv = read_cv(data)
     source = Source(
         user_id=user.id,
-        kind="cv",
+        kind="linkedin_pdf" if is_linkedin_export(cv.text) else "cv",
         title=file_title(filename),
         language=detect_language(cv.text),
         text=cv.text,

@@ -20,9 +20,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Source, User
+from app.db.values import CV_KINDS
 from app.services.skill_profile import recompute_skills
 
-LISTED_KINDS = ("cv", "github_repo", "confirmation")
+LISTED_KINDS = (*CV_KINDS, "github_repo", "confirmation")
 
 
 class SourceNotFoundError(Exception):

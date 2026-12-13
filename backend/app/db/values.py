@@ -34,6 +34,9 @@ organization confirmed the skill (M11.12, D-040); its one evidence record makes 
 `assessed`. `portfolio`: the person's portfolio website; `linkedin_pdf`: an uploaded
 LinkedIn profile export, read with the CV types (D-043)."""
 
+CV_KINDS: tuple[str, ...] = ("cv", "linkedin_pdf")
+"""Source kinds read as a CV: same finder, same evidence types (D-043)."""
+
 EvidenceType = Literal[
     "cv_skills_list",
     "cv_summary",

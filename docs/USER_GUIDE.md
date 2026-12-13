@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-12, after M14.6 (recruiter screens)._
+_Last updated: 2026-12-13, after M12.5 (LinkedIn export)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -112,6 +112,8 @@ Click **Sources** at the top of the page.
 1. Under **CV**, choose a PDF or Word (.docx) file, in English or French.
 2. Click **Upload CV**. A bar shows the file being sent, then "Reading the CV…".
 3. When it says "CV added.", the CV appears under **Added so far**, with the language SkillGraph detected.
+
+**Your LinkedIn profile works too.** On LinkedIn, open your profile, choose **More → Save to PDF**, and upload that file here, like a CV. SkillGraph recognises it and lists it as **LinkedIn export**; its Top Skills, Experience, Education and Certifications are read like the same parts of a CV. SkillGraph never connects to LinkedIn itself.
 
 If the CV can't be used, the message says why: the file is too large, it isn't a PDF or Word file, it can't be opened (damaged or password-protected), or it has no text (a scanned paper CV). Every upload is kept; delete the ones you don't want.
 
