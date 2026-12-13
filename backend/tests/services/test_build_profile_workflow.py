@@ -64,6 +64,8 @@ class RecordedLLM:
         self.failing_skills = failing_skills
         self.tasks: list[str] = []
         self.judged_types: set[str] = set()
+        self.judged_quotes: set[str] = set()
+        self.read_kinds: list[str] = []
         self.lock = threading.Lock()
 
     def complete(self, messages: Sequence[ChatMessage]) -> Reply:
@@ -73,6 +75,8 @@ class RecordedLLM:
         with self.lock:
             self.tasks.append(task)
         if task == "find_skills":
+            with self.lock:
+                self.read_kinds.append(context["source"]["kind"])
             findings = []
             if PIPELINE in context["source"]["text"]:
                 findings.append(
@@ -90,6 +94,7 @@ class RecordedLLM:
             judgements = []
             for e in context["evidence"]:
                 self.judged_types.add(e["type"])
+                self.judged_quotes.add(e["quote"])
                 judged = judge(e["type"], e["quote"], e["location"])
                 judgements.append(
                     {
@@ -364,3 +369,49 @@ def test_a_self_test_is_kept_and_never_judged_by_the_agents(
         ("supports", "self_test_passed")
     ]
     assert "self_test" not in llm.judged_types
+
+
+def test_a_checked_certificate_link_is_judged_by_the_rules_only(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    """D-043 / M12.9: a checked or mismatched credential link is a fact, so those
+    certificates never go to the Evidence Agent; an unchecked one still does."""
+    checked = "AWS Certified Cloud Practitioner"
+    unchecked = "Introduction to Docker"
+    for title, status in ((checked, "checked"), (unchecked, "unchecked")):
+        make_source(
+            db_session, student, kind="certificate", title=title, text=title, language="en",
+            details={"title": title, "link_status": status},
+        )  # fmt: skip
+    llm = RecordedLLM()
+
+    build(runs, student, llm)
+
+    assert checked not in llm.judged_quotes
+    assert unchecked in llm.judged_quotes
+    aws = skills(db_session, student)["aws"]
+    reasons = db_session.scalars(
+        select(UserSkillEvidence.reason_code).where(UserSkillEvidence.user_skill_id == aws.id)
+    ).all()
+    assert list(reasons) == ["certificate_link_checked"]
+    assert (aws.status, aws.confidence) == ("claimed", "high")
+
+
+def test_the_profile_agent_reads_a_portfolio(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    """M12.9: a portfolio's text goes to the Profile Agent like a CV's (D-043)."""
+    text = "Bike map\nA web app in React with a MongoDB database."
+    make_source(
+        db_session, student, kind="portfolio", title="Sam's site", text=text, language="en",
+        details={"url": "https://sam.example/", "pages": [{"url": "https://sam.example/",
+                 "title": "Sam", "sections": [{"heading": "Bike map",
+                 "text": "A web app in React with a MongoDB database."}]}]},
+    )  # fmt: skip
+    llm = RecordedLLM()
+
+    build(runs, student, llm)
+
+    assert sorted(llm.read_kinds) == ["cv", "portfolio"]
+    assert "portfolio_project" in llm.judged_types  # the rules' findings, judged as usual
+    assert {"react", "mongodb"} <= set(skills(db_session, student))

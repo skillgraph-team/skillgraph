@@ -167,6 +167,10 @@ xychart-beta
 
 **Conclusion:** on this data, the agents' measurable value is in **judging evidence** and **explaining matches**; their cost is **time** and dependence on the model's availability. The rules remain a strong, instant first pass and a safe fallback.
 
+### New sources (M12.9)
+
+A separate small check (`python -m eval.new_sources`, results `eval/results/new-sources-*.{json,md}`) runs certificates (checked, mismatched and unchecked links), a French portfolio site and a LinkedIn export through the rules and the agents (Gemini 3.5 Flash-Lite, 22 calls, 106 s). Three made-up profiles, 15 expected skills: **both found all 15, none of the forbidden ones, and both gave the checked AWS certificate claimed · high and the mismatched one unverified · low** (D-043). Where they differ is judgement: on the portfolio, the agents called React and MongoDB *demonstrated* ("une application web en React qui affiche…") where the rules said *unverified*; on the LinkedIn export, the agents called the Excel certification *claimed* where the rules said *unverified*. Too small to rank anything; it shows the new sources work end to end in both.
+
 ## 7. Limitations: read before quoting a number
 
 1. **One author wrote the rules, the prompts and the labels.** Claude Code wrote the rules, the agents' prompts and the correct answers (D-036), from the same evidence model. The labels therefore share that author's reading, which favours the rules; their high skill-finding score (96 %) partly reflects this. There was no second labeller and no agreement rate.

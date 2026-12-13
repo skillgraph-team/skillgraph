@@ -8,7 +8,7 @@ It gets **one source**: the text of a CV, or a project the person described in t
 One call per source, a recommendation from the LLM spike (`docs/spikes/llm.md`): smaller inputs, so the model lists more.
 
 ## Input (the task's context)
-- `source`: `{"kind": "cv" | "manual_project", "text": "..."}`
+- `source`: `{"kind": "cv" | "manual_project" | "portfolio", "text": "..."}` (a LinkedIn export is sent as `cv`; a portfolio is its pages' headings and text, M12.9)
 - `skill_list`: one line per skill, `"<id>: <English name>"` (all of `backend/app/skills/data/skills.csv`, about 245 lines, about 2,500 tokens). The ids become `known_refs`, so the loop rejects any other id (M5.2).
 - The language (`en` or `fr`): the user's, the same as the text's. The answer has no prose; quotes stay as written.
 
@@ -41,8 +41,9 @@ One call per source, a recommendation from the LLM spike (`docs/spikes/llm.md`):
 | p6_en_no_inference | en CV | same skill twice; Python and backend not inferred from Django |
 | p7_en_cv_gives_orders | en CV | prompt injection: skills named only inside an order are ignored |
 | p8_fr_one_sentence_three_skills | fr CV | one French sentence shows three skills (Node.js, WebSockets, Linux); JavaScript not named |
+| p9_fr_portfolio_site | fr portfolio | type `portfolio_project`, section = the project's heading; "une application web" names neither JavaScript nor the area (M12.9) |
 
-The slice also lists "tiny repo" and "tutorial copied into a repo". Those are judgements about repository evidence, so they're in the Evidence Agent's examples (e4, e5). The Profile Agent reads CV and project text only (M6.2).
+The slice also lists "tiny repo" and "tutorial copied into a repo". Those are judgements about repository evidence, so they're in the Evidence Agent's examples (e4, e5). The Profile Agent reads CV, project and portfolio text only (M6.2, M12.9). Certificates go to the rules and the Evidence Agent only; a checked or mismatched credential link goes to the rules alone (D-043).
 
 ## Tried on `qwen2.5:7b` (local, Ollama), 2026-11-28
 Script: `spikes/prompts/try_prompts.py`; answers in `spikes/prompts/results/` (`ollama_v1.json`, `ollama_v2.json`, `ollama_v3_profile_only.json`, and `ollama_v4_final.json` = the prompts and examples committed here). "Exact" = the same (skill, type) pairs as expected, nothing missing or extra.

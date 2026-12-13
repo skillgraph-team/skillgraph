@@ -1,5 +1,6 @@
-"""The Profile Agent (M6.2): finds the skills one source (a CV, or a project the person
-typed) names or describes, maps each to the skill list, and quotes the text it came from.
+"""The Profile Agent (M6.2): finds the skills one source (a CV, a project the person
+typed, or their portfolio website's text, M12.9) names or describes, maps each to the
+skill list, and quotes the text it came from.
 
     catalogue = load_catalogue(session)              # or catalogue_from_taxonomy(...)
     runner = profile_runner(llm, catalogue)          # a Runner for the orchestrator (M5.3)
@@ -16,8 +17,9 @@ How it works, step by step:
    prompt alone can't guarantee these:
    - the quote is in the source text, word for word (a trailing "…" is allowed: the
      prompt asks the model to cut long sentences that way), else `quote_not_in_source`;
-   - a typed project's findings are all `manual_project` (fixed), and a CV finding can't
-     be one (`wrong_evidence_type`);
+   - a typed project's findings are all `manual_project` and a portfolio's all
+     `portfolio_project` (fixed, D-043), and a CV finding can't be either
+     (`wrong_evidence_type`);
    - a broad area (skill list category `area`) is kept only if the quote names it, by its
      name or an alias (the same names System A matches), else `area_not_named`;
    - a quote over 300 characters is cut at a word and marked "…" (evidence model §6);
@@ -55,9 +57,15 @@ PROFILE_PROMPT = PROMPT_FILE.read_text(encoding="utf-8")
 
 QUOTE_MAX = 300
 ELLIPSIS = "…"
-SourceKind = Literal["cv", "manual_project"]
+SourceKind = Literal["cv", "manual_project", "portfolio"]
 ProfileEvidenceType = Literal[
-    "cv_skills_list", "cv_summary", "cv_experience", "cv_project", "cv_education", "manual_project"
+    "cv_skills_list",
+    "cv_summary",
+    "cv_experience",
+    "cv_project",
+    "cv_education",
+    "manual_project",
+    "portfolio_project",
 ]
 
 
@@ -158,6 +166,13 @@ def profile_runner(llm: LLMClient, catalogue: SkillCatalogue) -> Runner:
     return run
 
 
+FIXED_TYPES: dict[str, ProfileEvidenceType] = {
+    "manual_project": "manual_project",
+    "portfolio": "portfolio_project",
+}
+"""Sources whose every finding has one type, whatever the model says."""
+
+
 def check_findings(
     findings: Iterable[ProfileFinding], *, kind: SourceKind, text: str, catalogue: SkillCatalogue
 ) -> tuple[list[ProfileFinding], list[Rejected]]:
@@ -172,9 +187,7 @@ def check_findings(
             continue
         fixed = finding.model_copy(
             update={
-                "evidence_type": "manual_project"
-                if kind == "manual_project"
-                else finding.evidence_type,
+                "evidence_type": FIXED_TYPES.get(kind, finding.evidence_type),
                 "quote": cut_long_quote(finding.quote.strip()),
             }
         )
@@ -192,7 +205,7 @@ def _problem(
 ):
     if skill is None:
         return "unknown_skill"  # the loop already refuses these; checked again to be safe
-    if kind == "cv" and finding.evidence_type == "manual_project":
+    if kind == "cv" and finding.evidence_type in FIXED_TYPES.values():
         return "wrong_evidence_type"
     quote = finding.quote.strip().removesuffix(ELLIPSIS).rstrip()
     if not quote or quote not in text:

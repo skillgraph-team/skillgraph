@@ -1,0 +1,14 @@
+{
+  "id": "n01",
+  "language": "en",
+  "about": "Certificates (M12.9): one checked on the issuer's site, one whose page shows another name, one not checked. Everyone and every credential is made up.",
+  "cv_text": "Skills\nPython, Git\n\nEducation\nBSc Computer Science, Example University",
+  "certificates": [
+    {"title": "AWS Certified Cloud Practitioner", "text": "Amazon Web Services\nAWS Certified Cloud Practitioner\nAwarded to Sam Example", "link_status": "checked"},
+    {"title": "Google Data Analytics Professional Certificate", "text": "Coursera\nGoogle Data Analytics Professional Certificate\nData analysis with SQL and Tableau", "link_status": "mismatch"},
+    {"title": "Introduction to Docker", "text": "Example Academy\nIntroduction to Docker\nContainers and images", "link_status": "unchecked"}
+  ],
+  "expected": ["aws", "docker", "python", "git"],
+  "must_not_find": ["kubernetes"],
+  "expected_status": {"aws": ["claimed", "high"], "data-analysis": ["unverified", "low"]}
+}

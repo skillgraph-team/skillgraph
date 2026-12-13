@@ -6,15 +6,18 @@ How it works, step by step:
 1. Read (no writes yet): the user's sources, the skill list, and what the rules find in
    each source (the same finders as System A, D-006 choice 4: the systems differ in how
    they judge evidence).
-2. Plan 1, one optional step per CV or typed project: the Profile Agent (M6.2) finds the
-   skills it names or describes. A step that fails only loses the agent's extras: that
-   source still has what the rules found.
+2. Plan 1, one optional step per CV (or LinkedIn export), typed project or portfolio
+   website (M12.9): the Profile Agent (M6.2) finds the skills it names or describes.
+   A step that fails only loses the agent's extras: that source still has what the
+   rules found.
 3. Merge per source: the rules' findings, plus the agent's findings for (skill, type)
    pairs the rules missed (a finding with the same quote and type gets the skill added).
    Repos come from the rules only (the Profile Agent reads text). Every piece gets a
    short draft id ("e1", "e2", ...) for the agents to cite.
    Self-test results (M11.8, D-040) come from the rules too, and are never sent to an
-   agent: step 4 skips them and adds the rules' judgement (`RULES_ONLY_TYPES`).
+   agent: step 4 skips them and adds the rules' judgement (`rules_only`). So does a
+   certificate whose credential link was checked or didn't match (D-043, M12.9): the check
+   is a fact, not a reading.
 4. Plan 2, one optional step per batch of `BATCH_SIZE` skills: the Evidence Agent (M6.3)
    judges each skill's evidence, one call per skill. A batch that still fails after its
    retries falls back to the rules' judgement (`judge`, as System A) for its skills, so
@@ -91,13 +94,13 @@ LIMITS = RunLimits(max_llm_calls=150, max_tokens=600_000, max_seconds=900)
 """One call per text source plus one per skill, with room for repairs and retries. 900 s
 fits ~40 skills on the local model (~5 s a call); Gemini's ~95 s a call won't fit a big
 profile, and the run stops with `max_time` (the free tier is the fallback's job)."""
-TEXT_KINDS = (*CV_KINDS, "manual_project")
+TEXT_KINDS = (*CV_KINDS, "manual_project", "portfolio")
 GOOD_ENDINGS: tuple[RunStatus, ...] = ("succeeded", "partial")
 
 
 def _agent_kind(kind: str) -> str:
-    """The Profile Agent reads a LinkedIn export as a CV (D-043): it knows `cv` and
-    `manual_project` only."""
+    """The Profile Agent reads a LinkedIn export as a CV (D-043): it knows `cv`,
+    `manual_project` and `portfolio`."""
     return "cv" if kind in CV_KINDS else kind
 
 
@@ -226,12 +229,12 @@ def run_profile_agents(
 
     drafts = _drafts(sources, rule_findings, agent_findings)
     all_evidence = _evidence_by_skill(drafts)
-    # Self-test and assessment evidence is judged from the result alone, never by an
-    # agent (D-040): only the other pieces go to the Evidence Agent.
+    # Self-test and assessment evidence, and checked certificate links, are judged from the
+    # facts alone, never by an agent (D-040, D-043): the rest goes to the Evidence Agent.
     evidence_by_skill = {
         skill_id: agent_items
         for skill_id, items in all_evidence.items()
-        if (agent_items := [i for i in items if i.type not in RULES_ONLY_TYPES])
+        if (agent_items := [i for i in items if not rules_only(i)])
     }
 
     # Plan 2: the Evidence Agent on every skill, in batches.
@@ -281,7 +284,7 @@ def run_profile_agents(
                         links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
                         judged_by_rules.append(skill_id)
     for skill_id, items in all_evidence.items():
-        fixed = [i for i in items if i.type in RULES_ONLY_TYPES]
+        fixed = [i for i in items if rules_only(i)]
         if fixed:
             links[skill_id] = links.get(skill_id, []) + _rules_judgements(fixed)
     return AgentProfileRun(
@@ -294,6 +297,15 @@ def run_profile_agents(
 
 RULES_ONLY_TYPES = frozenset({"self_test", "assessment"})
 """Evidence types no agent ever judges (D-040): the result alone decides."""
+CHECKED_LINK = frozenset({"checked", "mismatch"})
+
+
+def rules_only(item: EvidenceItem) -> bool:
+    """Evidence no agent judges: self-tests and confirmations (D-040), and a certificate
+    whose credential link was checked or didn't match (D-043): a fact from the check."""
+    if item.type in RULES_ONLY_TYPES:
+        return True
+    return item.type == "certificate" and item.location.get("link_status") in CHECKED_LINK
 
 
 def _rules_judgements(items: list[EvidenceItem]) -> list[JudgedLink]:
@@ -441,6 +453,8 @@ def _location(source: AgentSource, finding: ProfileFinding) -> dict[str, JsonVal
     line = source.text[:at].count("\n") + 1 if at >= 0 else None
     if source.kind == "manual_project":
         return {"project_id": str(source.project_id), "line": line}
+    if source.kind == "portfolio":
+        return {"heading": finding.section, "line": line}
     return {"section": finding.section, "line": line}
 
 

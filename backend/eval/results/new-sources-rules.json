@@ -1,0 +1,149 @@
+{
+  "system": "rules",
+  "profiles": [
+    {
+      "id": "n01",
+      "language": "en",
+      "found": [
+        "aws",
+        "docker",
+        "git",
+        "python"
+      ],
+      "missed": [],
+      "wrongly_found": [],
+      "status_right": [
+        "aws",
+        "data-analysis"
+      ],
+      "status_wrong": {},
+      "skills": {
+        "aws": [
+          "claimed",
+          "high"
+        ],
+        "cloud-computing": [
+          "claimed",
+          "high"
+        ],
+        "data-analysis": [
+          "unverified",
+          "low"
+        ],
+        "docker": [
+          "claimed",
+          "medium"
+        ],
+        "git": [
+          "claimed",
+          "medium"
+        ],
+        "python": [
+          "claimed",
+          "medium"
+        ]
+      }
+    },
+    {
+      "id": "n02",
+      "language": "fr",
+      "found": [
+        "docker",
+        "mongodb",
+        "node.js",
+        "react",
+        "rest-api",
+        "typescript",
+        "unit-testing"
+      ],
+      "missed": [],
+      "wrongly_found": [],
+      "status_right": [],
+      "status_wrong": {},
+      "skills": {
+        "docker": [
+          "demonstrated",
+          "medium"
+        ],
+        "git": [
+          "claimed",
+          "medium"
+        ],
+        "javascript": [
+          "claimed",
+          "medium"
+        ],
+        "jest": [
+          "demonstrated",
+          "medium"
+        ],
+        "mongodb": [
+          "unverified",
+          "low"
+        ],
+        "node.js": [
+          "demonstrated",
+          "medium"
+        ],
+        "react": [
+          "unverified",
+          "low"
+        ],
+        "rest-api": [
+          "demonstrated",
+          "medium"
+        ],
+        "typescript": [
+          "demonstrated",
+          "medium"
+        ],
+        "unit-testing": [
+          "demonstrated",
+          "medium"
+        ]
+      }
+    },
+    {
+      "id": "n03",
+      "language": "en",
+      "found": [
+        "excel",
+        "power-bi",
+        "scrum",
+        "sql"
+      ],
+      "missed": [],
+      "wrongly_found": [],
+      "status_right": [],
+      "status_wrong": {},
+      "skills": {
+        "excel": [
+          "unverified",
+          "low"
+        ],
+        "power-bi": [
+          "demonstrated",
+          "high"
+        ],
+        "scrum": [
+          "claimed",
+          "medium"
+        ],
+        "sql": [
+          "demonstrated",
+          "high"
+        ],
+        "statistics": [
+          "unverified",
+          "low"
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "recall": 1.0,
+    "wrongly_found": 0,
+    "status_accuracy": 1.0
+  },
+  "seconds": 0.0
+}

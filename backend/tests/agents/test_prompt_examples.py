@@ -7,9 +7,10 @@ drift from the evidence model before M6.2 / M6.3 turn them into agent tests.
 - Evidence examples: every piece is judged exactly once, with a known reason code; the
   expected status and confidence are what app/skills/status_rules.py computes from the
   judgements (so they pass the guardrails); explanations are in the answer language.
-- Both: 6-8 examples, at least two French ones, one injection case; each example in ONE
-  language, the user's (input and answer alike, never Arabic: CVs are en / fr, D-030);
-  the prompts state the rules every agent prompt must state.
+- Both: 6-9 examples (8, plus a portfolio one since M12.9), at least two French ones,
+  one injection case; each example in ONE language, the user's (input and answer alike,
+  never Arabic: CVs are en / fr, D-030); the prompts state the rules every agent prompt
+  must state.
 No database needed: the skill list is read from its CSV.
 """
 
@@ -58,6 +59,7 @@ PROFILE_TYPES = {
     "cv_project",
     "cv_education",
     "manual_project",
+    "portfolio_project",
 }
 ARABIC = re.compile(r"[؀-ۿ]")
 FRENCH_HINTS = re.compile(r"[éèàçêù]|\b(le|la|les|des|une|est|pas)\b", re.IGNORECASE)
@@ -74,10 +76,11 @@ SKILL_IDS = {row["id"] for row in csv.DictReader(SKILLS_CSV.open(encoding="utf-8
 
 
 @pytest.mark.parametrize("examples", [PROFILE, EVIDENCE], ids=["profile", "evidence"])
-def test_each_agent_has_6_to_8_examples_covering_the_required_cases(
+def test_each_agent_has_6_to_9_examples_covering_the_required_cases(
     examples: list[dict[str, Any]],
 ) -> None:
-    assert 6 <= len(examples) <= 8
+    # 6-8 (M6.1), plus one for the portfolio source the Profile Agent reads since M12.9.
+    assert 6 <= len(examples) <= 9
     assert len({e["id"] for e in examples}) == len(examples)
     assert sum(e["input_language"] == "fr" for e in examples) >= 2
     assert any("injection" in e["tags"] for e in examples)
@@ -106,6 +109,8 @@ def test_profile_example_is_consistent(example: dict[str, Any]) -> None:
             assert f["section"] in text.splitlines()
         if example["source"]["kind"] == "manual_project":
             assert f["evidence_type"] == "manual_project"
+        if example["source"]["kind"] == "portfolio":
+            assert f["evidence_type"] == "portfolio_project"
     expected_ids = {f["skill_id"] for f in findings}
     assert not expected_ids & set(example["must_not_find"])
     pairs = [(f["skill_id"], f["evidence_type"], f["quote"]) for f in findings]

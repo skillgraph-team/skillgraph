@@ -1,0 +1,9 @@
+{
+  "id": "n03",
+  "language": "en",
+  "about": "A LinkedIn PDF export (M12.9), read as a CV: Top Skills, Experience and Certifications. Made up.",
+  "linkedin_text": "Contact\nwww.linkedin.com/in/sam-example\nTop Skills\nPower BI\nSQL\nScrum\nSam Example\nData analyst intern\nExperience\nExample Retail\nData Analyst Intern\nJune 2025 - September 2025\nBuilt Power BI dashboards on sales data and wrote the SQL queries behind them.\nEducation\nExample University\nBSc, Statistics\nLicenses & Certifications\nExcel Expert",
+  "expected": ["power-bi", "sql", "scrum", "excel"],
+  "must_not_find": ["python"],
+  "expected_status": {}
+}

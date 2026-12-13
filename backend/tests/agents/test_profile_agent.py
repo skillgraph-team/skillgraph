@@ -174,6 +174,29 @@ def test_a_typed_projects_findings_get_type_manual_project() -> None:
     assert result["findings"] == [finding("html", "manual_project", quote, None)]
 
 
+P9 = next(e for e in EXAMPLES if e["id"] == "p9_fr_portfolio_site")
+
+
+def test_a_portfolios_findings_get_type_portfolio_project() -> None:
+    """M12.9 (D-043): whatever type the model gives, a portfolio finding is a portfolio's."""
+    quote = "Déployée avec Docker sur un petit serveur."
+    result, _ = run(
+        [answer([finding("docker", "cv_project", quote, "Carte des pistes cyclables")])],
+        "portfolio",
+        P9["source"]["text"],
+        "fr",
+    )
+    assert result["findings"] == [
+        finding("docker", "portfolio_project", quote, "Carte des pistes cyclables")
+    ]
+
+
+def test_a_cv_finding_cant_be_a_portfolio_project() -> None:
+    wrong = finding("python", "portfolio_project", "Python, Git", "Skills")
+    result, _ = run([answer([wrong])], "cv", P1["source"]["text"])
+    assert result["rejected"] == [{"finding": wrong, "reason": "wrong_evidence_type"}]
+
+
 def test_a_cv_finding_cant_be_a_typed_project() -> None:
     wrong = finding("python", "manual_project", "Python, Git", "Skills")
     result, _ = run([answer([wrong])], "cv", P1["source"]["text"])

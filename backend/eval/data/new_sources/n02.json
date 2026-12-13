@@ -1,0 +1,18 @@
+{
+  "id": "n02",
+  "language": "fr",
+  "about": "Un site portfolio (M12.9) : des projets nommés et un savoir-faire décrit sans son nom (les tests unitaires). Personnes et projets inventés.",
+  "cv_text": "Compétences\nJavaScript, Git",
+  "portfolio": {
+    "url": "https://camille.example/",
+    "pages": [
+      {"url": "https://camille.example/", "title": "Camille Exemple", "sections": [
+        {"heading": "Carte des pistes cyclables", "text": "Une application web en React qui affiche les pistes cyclables de Lyon, avec une base MongoDB.\nJ'ai écrit les tests unitaires de chaque composant avec Jest."},
+        {"heading": "Agenda partagé", "text": "Une API REST en Node.js et TypeScript, déployée avec Docker."}
+      ]}
+    ]
+  },
+  "expected": ["react", "mongodb", "node.js", "typescript", "docker", "rest-api", "unit-testing"],
+  "must_not_find": ["web-development", "kubernetes"],
+  "expected_status": {}
+}

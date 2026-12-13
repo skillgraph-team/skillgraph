@@ -319,6 +319,45 @@
       "must_not_find": [
         "javascript"
       ]
+    },
+    {
+      "id": "p9_fr_portfolio_site",
+      "about": "A portfolio website's text (M12.9): every finding is portfolio_project, its section is the project's heading. \"Une application web\" names neither JavaScript nor the web development area.",
+      "input_language": "fr",
+      "answer_language": "fr",
+      "tags": [
+        "portfolio"
+      ],
+      "source": {
+        "kind": "portfolio",
+        "text": "Projets\nCarte des pistes cyclables\nUne application web en React qui affiche les pistes cyclables de Lyon, avec une base MongoDB.\nDéployée avec Docker sur un petit serveur."
+      },
+      "expected": {
+        "findings": [
+          {
+            "skill_id": "react",
+            "evidence_type": "portfolio_project",
+            "quote": "Une application web en React qui affiche les pistes cyclables de Lyon, avec une base MongoDB.",
+            "section": "Carte des pistes cyclables"
+          },
+          {
+            "skill_id": "mongodb",
+            "evidence_type": "portfolio_project",
+            "quote": "Une application web en React qui affiche les pistes cyclables de Lyon, avec une base MongoDB.",
+            "section": "Carte des pistes cyclables"
+          },
+          {
+            "skill_id": "docker",
+            "evidence_type": "portfolio_project",
+            "quote": "Déployée avec Docker sur un petit serveur.",
+            "section": "Carte des pistes cyclables"
+          }
+        ]
+      },
+      "must_not_find": [
+        "javascript",
+        "web-development"
+      ]
     }
   ]
 }
