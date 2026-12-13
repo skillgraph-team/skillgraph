@@ -1,6 +1,6 @@
 # Demo script (M10.3)
 
-About **8 minutes**, three personas, with a fallback for every step that can fail live.
+About **9 minutes**, three personas, with a fallback for every step that can fail live.
 The CVs are in `docs/demo/cvs/` (made-up evaluation test profiles; regenerate with
 `cd backend && uv run python ../scripts/demo_cvs.py`).
 
@@ -28,6 +28,10 @@ matches; their measured quality is in `backend/eval/results/` (M9.2).
    the Xbox Game Bar recorder) as the last fallback.
 4. Don't run evaluations with the demo's Gemini key that day (D-008: 500 requests a day).
 5. Have the laptop backup ready: `docker compose up --build app` → http://localhost:8000.
+6. For the plan beat (M16.3): as a platform admin, create one student activation code
+   (`/api/docs` → `POST /api/admin/activation-codes`, `{"audience": "student", "days": 30,
+   "max_uses": 5}`) and write it down. On account C, start AI analyses until **Plan**
+   shows "3 of 3 · limit reached" (or show the limit message on the 4th).
 
 ## On the day
 
@@ -45,9 +49,11 @@ matches; their measured quality is in `backend/eval/results/` (M9.2).
 | 1:30 | **Skills** → **Build my profile** (rules, instant). Open a skill under **Demonstrated**: show the quote and the status | "Every skill points to its evidence: *demonstrated* when there's work behind it, *claimed* when it's only listed." | — |
 | 2:30 | **Rebuild with the AI agents**; open the run page while it works | "A Profile Agent finds the skills and Evidence Agents judge each quote; every step is logged with its time and tokens." | Open account A's finished run page (the recorded run). |
 | 3:30 | **Opportunities** → the three strong matches; open one | "Each match says which required skills are shown, which are only claimed, and what's missing." | Account A. |
+| 4:00 | Still account A: **Skills → graph**, then the dashboard's **Recent profile updates** | "The same evidence as a graph; and every rebuild says which skills changed and why." | Skip: go on to B. |
 | 4:30 | Log into prepared account **B**; switch to **العربية** | "The whole interface is right-to-left, but quotes from the French CV stay in French." | Laptop backup. |
 | 5:30 | Log into prepared account **C**; **Report** | "Only one partial match: the report says which gaps matter most and gives concrete next steps." | Screenshot / video. |
-| 6:30 | Back to slides: the evaluation results (M9.4) | "We measured how well the multi-agent system does, with the fixed rules as a reference." | — |
+| 6:30 | Account C: **Plan** → type the activation code → **Upgrade** | "Free plan: 3 AI analyses a week. Premium comes from a code during pilots; the limits rise at once. Card payment (Chargily) comes with a registered company." | Skip: the business-model slide says it. |
+| 7:30 | Back to slides: the evaluation results (M9.4) | "We measured how well the multi-agent system does, with the fixed rules as a reference." | — |
 
 ## Fallbacks, in order
 
