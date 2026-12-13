@@ -205,7 +205,8 @@
       "missing": "Choose a file first.",
       "sending": "Sending the file",
       "reading": "Reading the CV…",
-      "done": "CV added."
+      "done": "CV added.",
+      "linkedin_hint": "You can also upload your LinkedIn profile here: on LinkedIn, open your profile, then More → Save to PDF."
     },
     "github": {
       "title": "GitHub",
@@ -244,6 +245,43 @@
       "fr": "French",
       "ar": "Arabic",
       "other": "other language"
+    },
+    "certificate": {
+      "title": "Certificates",
+      "intro": "Add a course certificate or certification, as a PDF or a photo. If it has a Credly, Coursera or Udemy link, SkillGraph checks that the page shows your name (from your profile) and the certificate's title.",
+      "file": "Certificate (PDF, PNG or JPEG)",
+      "entry": "Backs this entry (optional)",
+      "no_entry": "None",
+      "upload": "Add the certificate",
+      "uploading": "Reading the certificate and checking its link…",
+      "added": "Added: {{title}}."
+    },
+    "link_status": {
+      "none": "No credential link.",
+      "unchecked": "Link not checked",
+      "checked": "Link checked",
+      "mismatch": "Name or title differs on the issuer's page"
+    },
+    "portfolio": {
+      "title": "Portfolio website",
+      "consent": {
+        "what": "SkillGraph reads the public pages of your portfolio website (the home page and a few project pages at most), following the site's robots.txt, and keeps their text as evidence.",
+        "withdraw": "You can withdraw this at any time: the imported portfolio is then deleted.",
+        "allow": "Allow"
+      },
+      "url": "Your portfolio's address",
+      "url_invalid": "Enter a full web address, starting with https://",
+      "import": "Import",
+      "importing": "Reading your portfolio…",
+      "imported": "Portfolio imported.",
+      "withdraw": "Withdraw consent",
+      "confirm_withdraw": "Withdraw and delete the imported portfolio?"
+    },
+    "resync": {
+      "title": "Weekly update",
+      "label": "Read my GitHub and portfolio again each week and update my profile",
+      "hint": "Only sources you've allowed are read. Changes appear in your profile updates.",
+      "saved": "Saved."
     }
   },
   "runs": {
@@ -1090,5 +1128,29 @@
     "code_hint": "During the pilots, SkillGraph's team or your university gives you a code, for example SG-7KQ2-M9XD.",
     "redeem": "Upgrade",
     "redeemed": "Done: premium applies now."
+  },
+  "history": {
+    "title": "Profile updates",
+    "intro": "Each time your profile is rebuilt, the skills that changed and why.",
+    "recent": "Recent profile updates",
+    "loading": "Loading the updates…",
+    "empty": "No changes yet. They appear after your profile is built.",
+    "all": "See all updates",
+    "state": "{{status}}, {{confidence}} confidence",
+    "added": "added ({{state}})",
+    "removed": "removed: no evidence left",
+    "went_up": "went up: {{from}} → {{to}}",
+    "went_down": "went down: {{from}} → {{to}}",
+    "cause": {
+      "rebuild": "Profile rebuilt",
+      "new_source": "New or changed source",
+      "resync": "Weekly update",
+      "assessment": "Self-test or confirmation",
+      "correction": "Source removed"
+    },
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}"
   }
 }

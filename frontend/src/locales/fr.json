@@ -205,7 +205,8 @@
       "missing": "Choisissez d'abord un fichier.",
       "sending": "Envoi du fichier",
       "reading": "Lecture du CV…",
-      "done": "CV ajouté."
+      "done": "CV ajouté.",
+      "linkedin_hint": "Vous pouvez aussi envoyer votre profil LinkedIn ici : sur LinkedIn, ouvrez votre profil, puis Plus → Enregistrer au format PDF."
     },
     "github": {
       "title": "GitHub",
@@ -244,6 +245,43 @@
       "fr": "français",
       "ar": "arabe",
       "other": "autre langue"
+    },
+    "certificate": {
+      "title": "Certificats",
+      "intro": "Ajoutez un certificat de cours ou une certification, en PDF ou en photo. S'il a un lien Credly, Coursera ou Udemy, SkillGraph vérifie que la page affiche votre nom (celui de votre profil) et le titre du certificat.",
+      "file": "Certificat (PDF, PNG ou JPEG)",
+      "entry": "Justifie cette entrée (facultatif)",
+      "no_entry": "Aucune",
+      "upload": "Ajouter le certificat",
+      "uploading": "Lecture du certificat et vérification de son lien…",
+      "added": "Ajouté : {{title}}."
+    },
+    "link_status": {
+      "none": "Pas de lien de certificat.",
+      "unchecked": "Lien non vérifié",
+      "checked": "Lien vérifié",
+      "mismatch": "Nom ou titre différent sur la page de l'émetteur"
+    },
+    "portfolio": {
+      "title": "Site portfolio",
+      "consent": {
+        "what": "SkillGraph lit les pages publiques de votre site portfolio (l'accueil et quelques pages de projets au plus), en respectant son robots.txt, et garde leur texte comme preuve.",
+        "withdraw": "Vous pouvez retirer cet accord à tout moment : le portfolio importé est alors supprimé.",
+        "allow": "Autoriser"
+      },
+      "url": "Adresse de votre portfolio",
+      "url_invalid": "Saisissez une adresse web complète, commençant par https://",
+      "import": "Importer",
+      "importing": "Lecture de votre portfolio…",
+      "imported": "Portfolio importé.",
+      "withdraw": "Retirer l'accord",
+      "confirm_withdraw": "Retirer l'accord et supprimer le portfolio importé ?"
+    },
+    "resync": {
+      "title": "Mise à jour hebdomadaire",
+      "label": "Relire mon GitHub et mon portfolio chaque semaine et mettre à jour mon profil",
+      "hint": "Seules les sources que vous avez autorisées sont lues. Les changements apparaissent dans les mises à jour de votre profil.",
+      "saved": "Enregistré."
     }
   },
   "runs": {
@@ -1090,5 +1128,29 @@
     "code_hint": "Pendant les pilotes, l'équipe SkillGraph ou votre université vous donne un code, par exemple SG-7KQ2-M9XD.",
     "redeem": "Passer à premium",
     "redeemed": "C'est fait : premium s'applique dès maintenant."
+  },
+  "history": {
+    "title": "Mises à jour du profil",
+    "intro": "À chaque reconstruction de votre profil, les compétences qui ont changé et pourquoi.",
+    "recent": "Mises à jour récentes du profil",
+    "loading": "Chargement des mises à jour…",
+    "empty": "Aucun changement pour l'instant. Ils apparaissent après la construction de votre profil.",
+    "all": "Voir toutes les mises à jour",
+    "state": "{{status}}, confiance {{confidence}}",
+    "added": "ajoutée ({{state}})",
+    "removed": "retirée : plus aucune preuve",
+    "went_up": "en hausse : {{from}} → {{to}}",
+    "went_down": "en baisse : {{from}} → {{to}}",
+    "cause": {
+      "rebuild": "Profil reconstruit",
+      "new_source": "Source nouvelle ou modifiée",
+      "resync": "Mise à jour hebdomadaire",
+      "assessment": "Auto-test ou confirmation",
+      "correction": "Source supprimée"
+    },
+    "pages": "Pages",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{page}} sur {{pages}}"
   }
 }

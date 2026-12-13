@@ -70,15 +70,23 @@ def test_list_gives_a_summary_without_the_text(
         text="# README",
         details={"html_url": "https://github.com/test-student/shop-api", "readme": "big"},
     )
+    f.make_source(db_session, user, kind="certificate", details={"link_status": "checked"})
+    f.make_source(db_session, user, kind="portfolio", details={"url": "https://sam.example/"})
     db_session.commit()
 
     sources = {source["kind"]: source for source in client.get("/sources").json()}
 
-    assert set(sources["cv"]) == {"id", "kind", "title", "language", "url", "created_at"}
+    assert set(sources["cv"]) == {
+        "id", "kind", "title", "language", "url", "link_status", "created_at"
+    }  # fmt: skip
     assert sources["cv"]["title"] == "cv.pdf"
     assert sources["cv"]["language"] == "en"
     assert sources["cv"]["url"] is None
     assert sources["github_repo"]["url"] == "https://github.com/test-student/shop-api"
+    # M12.8: a certificate's link check, a portfolio's address; nothing for the others.
+    assert sources["certificate"]["link_status"] == "checked"
+    assert sources["portfolio"]["url"] == "https://sam.example/"
+    assert sources["cv"]["link_status"] is None
 
 
 def test_list_shows_only_the_users_own_sources(client: TestClient, upload_dir: Path) -> None:

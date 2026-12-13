@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-13, after M16.3 (plan page and activation codes)._
+_Last updated: 2026-12-13, after M12.8 (certificates, portfolio, weekly update and profile updates screens)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -104,7 +104,7 @@ Click **Privacy** at the top of the page.
 - **Who viewed your profile** lists each employer that saw you in its search results or opened your profile in the last 12 months, how many times, and the last time. You see the employer, not which of its members looked.
 - **Contact requests** (from the link on the Privacy page, or **See the request** in Notifications): each employer's message, the posting it's about, and until when you can answer. To **Accept**, tick "Share my name and email with this employer" (and, if you want, "Also share my GitHub profile"). **Decline** shows the employer only that there was no answer. After accepting, **Stop sharing my details** hides them from that employer in SkillGraph; it can't recall what they already copied. Unanswered requests expire after 30 days.
 
-## 6. Adding your CV and GitHub
+## 6. Adding your CV, GitHub, certificates and portfolio
 
 Click **Sources** at the top of the page.
 
@@ -125,7 +125,21 @@ If the CV can't be used, the message says why: the file is too large, it isn't a
 
 GitHub limits how often it can be asked. If it says "GitHub is limiting requests for now", try again later.
 
+**Certificates**
+1. Under **Certificates**, choose a PDF or a photo (PNG or JPEG) of a course certificate or certification. If it backs a degree or a job you typed in your profile, pick it under **Backs this entry**.
+2. Click **Add the certificate**. SkillGraph reads its title, issuer and date, and its credential link if it has one.
+3. If the link is on **Credly, Coursera or Udemy**, SkillGraph opens the issuer's page and checks it shows your name (the display name in your profile) and the certificate's title. The list then says **Link checked**, **Name or title differs on the issuer's page**, or **Link not checked** (another site, or the site didn't answer). A checked link makes the skill more certain; a certificate is still a claim, never "assessed".
+
+**Portfolio website**
+1. Under **Portfolio website**, read what SkillGraph reads: the public pages of your site (the home page and a few project pages at most), following its robots.txt.
+2. Click **Allow**, type the full address (starting with `https://`) and click **Import**. The site appears in the list, linked to its address. Importing again updates it.
+3. **Withdraw consent** (then **Yes, delete**) deletes the imported portfolio.
+
+**Weekly update.** Under **Weekly update**, the box **Read my GitHub and portfolio again each week and update my profile** is on by default. Untick it to stop; it's saved at once.
+
 **Deleting a source:** click **Delete** next to it, then **Yes, delete**. A CV's file is deleted too. A deleted repository comes back if you import GitHub again.
+
+**Profile updates.** The dashboard's **Recent profile updates** shows the last skills that changed: added (with their status and confidence), removed (no evidence left), or went up or down, with why (a new or changed source, the weekly update, a self-test, a removed source, a rebuild) and when. **See all updates** opens the full list, 20 per page.
 
 ## 7. Checking that SkillGraph is working
 
@@ -318,9 +332,6 @@ These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 - Entering your institution's invite code from the screen, as a student (it works in the backend already)
 - A full explanation of each gap, on its own page
 - Screens for universities to confirm skills (it works in the backend already)
-- Uploading certificates (PDF or photo), linked to an education or experience entry, and checking a Credly, Coursera or Udemy credential link against your name ("link checked", never "verified skill"; they work in the backend already)
-- A history of what changed in your profile at each rebuild, and why (it works in the backend already)
-- Adding your portfolio website, and a weekly automatic update of your GitHub and portfolio with a switch to turn it off (they work in the backend already)
 
 ---
 

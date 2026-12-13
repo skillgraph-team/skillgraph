@@ -5,13 +5,15 @@
  * - Skills, Opportunities, Gaps and next steps: summaries of the skills, the best matches
  *   and the latest report's next steps (components/DashboardSections.tsx, M8.4);
  * - Recent activity: the latest sources added (`GET /sources`), or a prompt to add a CV
- *   or GitHub when there are none yet.
+ *   or GitHub when there are none yet;
+ * - Recent profile updates (M12.8): the latest skill changes and why, linking to /history.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
+import { getHistory, type ProfileChange } from "../api/history";
 import { listSources, type SourceSummary } from "../api/sources";
 import { useAuth } from "../auth/context";
 import {
@@ -20,6 +22,7 @@ import {
   SkillsCard,
 } from "../components/DashboardSections";
 import { EmailNotice } from "../components/EmailNotice";
+import { ProfileChanges } from "../components/ProfileChanges";
 import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
 
@@ -81,6 +84,34 @@ function RecentActivity() {
   );
 }
 
+function RecentUpdates() {
+  const { t } = useTranslation();
+  const [changes, setChanges] = useState<ProfileChange[] | null>(null);
+  const [failure, setFailure] = useState<ErrorKey | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getHistory(1, RECENT)
+      .then((loaded) => active && setChanges(loaded.items))
+      .catch((error: unknown) => active && setFailure(errorKey(error)));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (failure) return <p className="alert alert-error" role="alert">{t(failure)}</p>;
+  if (!changes) return <p className="loading" role="status">{t("history.loading")}</p>;
+  if (changes.length === 0) return <p>{t("history.empty")}</p>;
+  return (
+    <>
+      <ProfileChanges changes={changes} />
+      <p>
+        <Link to="/history">{t("history.all")}</Link>
+      </p>
+    </>
+  );
+}
+
 export function HomePage() {
   const { t } = useTranslation();
   const { state } = useAuth();
@@ -101,6 +132,10 @@ export function HomePage() {
         <section className="card" aria-labelledby="dash-activity">
           <h2 id="dash-activity">{t("dashboard.activity.title")}</h2>
           <RecentActivity />
+        </section>
+        <section className="card" aria-labelledby="dash-updates">
+          <h2 id="dash-updates">{t("history.recent")}</h2>
+          <RecentUpdates />
         </section>
       </div>
     </main>

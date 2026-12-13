@@ -51,6 +51,7 @@ import { ContactRequestsPage } from "./pages/ContactRequestsPage";
 import { SentRequestsPage } from "./pages/SentRequestsPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { PlanPage } from "./pages/PlanPage";
+import { HistoryPage } from "./pages/HistoryPage";
 import { OrganizationPostingsPage } from "./pages/OrganizationPostingsPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
@@ -283,6 +284,14 @@ export function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
+        <Route
+          path="/history"
+          element={
+            <RequireLogin>
+              <HistoryPage />
+            </RequireLogin>
+          }
+        />
         <Route
           path="/plan"
           element={

@@ -22,9 +22,20 @@ export interface SourceSummary {
     | "linkedin_pdf";
   title: string;
   language: "en" | "fr" | "ar" | "other" | null;
-  /** A repo's GitHub page; null for other kinds. */
+  /** A repo's GitHub page or a portfolio's address; null for other kinds. */
   url: string | null;
+  /** A certificate's credential link check (M12.3); null for other kinds. */
+  link_status?: LinkStatus | null;
   created_at: string;
+}
+
+export type LinkStatus = "none" | "unchecked" | "checked" | "mismatch";
+
+/** A certificate as the upload and the link check answer (backend SourceOut). */
+export interface CertificateSource {
+  id: string;
+  title: string;
+  details: { link_status?: LinkStatus; issuer?: string | null };
 }
 
 export interface GitHubConsent {
@@ -91,4 +102,69 @@ export function uploadCv(
     form.append("file", file);
     xhr.send(form);
   });
+}
+
+/** Uploads a certificate (PDF, PNG or JPEG), optionally backing a typed entry (M12.2). */
+export async function uploadCertificate(
+  file: File,
+  entry?: { education_id?: string; experience_id?: string },
+): Promise<CertificateSource> {
+  const form = new FormData();
+  form.append("file", file);
+  if (entry?.education_id) form.append("education_id", entry.education_id);
+  if (entry?.experience_id) form.append("experience_id", entry.experience_id);
+  let response: Response;
+  try {
+    response = await fetch(apiUrl("/sources/certificate"), {
+      method: "POST",
+      credentials: "same-origin",
+      body: form,
+    });
+  } catch (error) {
+    throw new BackendUnreachableError(error);
+  }
+  const json: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (json === null && response.status >= 500) throw new BackendUnreachableError(response);
+    throw apiError(response.status, json);
+  }
+  return json as CertificateSource;
+}
+
+/** Opens the certificate's credential link on the issuer's site (M12.3). */
+export function checkCertificateLink(id: string): Promise<CertificateSource> {
+  return request<CertificateSource>("POST", `/sources/${encodeURIComponent(id)}/certificate-check`);
+}
+
+export interface PortfolioConsent {
+  consented_at: string | null;
+}
+
+export function getPortfolioConsent(): Promise<PortfolioConsent> {
+  return request<PortfolioConsent>("GET", "/profile/portfolio-consent");
+}
+
+export function givePortfolioConsent(): Promise<PortfolioConsent> {
+  return request<PortfolioConsent>("PUT", "/profile/portfolio-consent");
+}
+
+/** Also deletes the imported portfolio. */
+export function withdrawPortfolioConsent(): Promise<void> {
+  return request<void>("DELETE", "/profile/portfolio-consent");
+}
+
+export function importPortfolio(url: string): Promise<unknown> {
+  return request<unknown>("POST", "/sources/portfolio", { url });
+}
+
+export interface ResyncSetting {
+  enabled: boolean;
+}
+
+export function getResync(): Promise<ResyncSetting> {
+  return request<ResyncSetting>("GET", "/profile/resync");
+}
+
+export function setResync(enabled: boolean): Promise<ResyncSetting> {
+  return request<ResyncSetting>("PUT", "/profile/resync", { enabled });
 }

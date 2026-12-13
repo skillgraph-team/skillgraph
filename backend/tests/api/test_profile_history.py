@@ -43,6 +43,7 @@ def test_adding_a_source_records_added_skills_with_their_evidence(student: TestC
     items = history(student)["items"]
     django = next(h for h in items if h["skill_id"] == "django")
     assert (django["change"], django["cause"]) == ("added", "new_source")
+    assert django["names"]["en"] == "Django"  # names for the screens (M12.8)
     assert (django["status_before"], django["status_after"]) == (None, "unverified")
     assert [e["type"] for e in django["evidence"]] == ["manual_project"]
     assert django["evidence"][0]["reason_code"]

@@ -56,17 +56,23 @@ class SourceSummary(BaseModel):
     title: str
     language: str | None
     url: str | None
+    """A repo's GitHub page, or a portfolio's address (M12.8)."""
+    link_status: str | None = None
+    """A certificate's credential link check (M12.3): none / unchecked / checked / mismatch."""
     created_at: datetime
 
 
 def _summary(source: Source) -> SourceSummary:
-    url = source.details.get("html_url")
+    details = source.details or {}
+    url = details.get("html_url") if source.kind == "github_repo" else details.get("url")
+    status = details.get("link_status") if source.kind == "certificate" else None
     return SourceSummary(
         id=source.id,
         kind=source.kind,
         title=source.title,
         language=source.language,
         url=url if isinstance(url, str) else None,
+        link_status=status if isinstance(status, str) else None,
         created_at=source.created_at,
     )
 

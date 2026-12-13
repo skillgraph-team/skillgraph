@@ -24,7 +24,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Evidence, ProfileChange, User, UserSkill, UserSkillEvidence
+from app.db.models import Evidence, ProfileChange, Skill, User, UserSkill, UserSkillEvidence
 from app.db.values import Confidence, ProfileChangeCause, ProfileChangeKind, Status
 
 STATUS_ORDER = ("unverified", "claimed", "demonstrated", "assessed")
@@ -118,6 +118,8 @@ class ChangeView(BaseModel):
     id: uuid.UUID
     build_id: uuid.UUID
     skill_id: str
+    names: dict[str, str]
+    """The skill's name in en / fr / ar (M12.8), for the history screens."""
     change: ProfileChangeKind
     cause: ProfileChangeCause
     status_before: Status | None
@@ -148,8 +150,9 @@ def list_history(session: Session, user: User, *, page: int, page_size: int) -> 
     """The user's changes, newest first (rows of one rebuild by skill id)."""
     where = ProfileChange.user_id == user.id
     total = session.scalar(select(func.count()).select_from(ProfileChange).where(where)) or 0
-    rows = session.scalars(
-        select(ProfileChange)
+    rows = session.execute(
+        select(ProfileChange, Skill)
+        .join(Skill, Skill.id == ProfileChange.skill_id)
         .where(where)
         .order_by(ProfileChange.created_at.desc(), ProfileChange.build_id, ProfileChange.skill_id)
         .limit(page_size)
@@ -160,6 +163,11 @@ def list_history(session: Session, user: User, *, page: int, page_size: int) -> 
             id=row.id,
             build_id=row.build_id,
             skill_id=row.skill_id,
+            names={
+                "en": skill.name_en,
+                "fr": skill.name_fr or skill.name_en,
+                "ar": skill.name_ar or skill.name_en,
+            },
             change=row.change,
             cause=row.cause,
             status_before=row.status_before,
@@ -171,6 +179,6 @@ def list_history(session: Session, user: User, *, page: int, page_size: int) -> 
             evidence=row.evidence,
             created_at=row.created_at,
         )
-        for row in rows
+        for row, skill in rows
     ]
     return HistoryPage(items=items, total=total, page=page, page_size=page_size)

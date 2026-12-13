@@ -1,14 +1,18 @@
 /**
- * Sources page (/sources, logged-in users only): upload a CV, connect GitHub, and see
- * the list of sources. The list reloads after every upload or import.
+ * Sources page (/sources, logged-in users only): upload a CV or a LinkedIn export, connect
+ * GitHub, add certificates and a portfolio website (M12.8), turn the weekly update on or
+ * off, and see the list of sources. The list reloads after every upload or import.
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { listSources, type SourceSummary } from "../api/sources";
+import { CertificateUpload } from "../components/CertificateUpload";
 import { CvUpload } from "../components/CvUpload";
 import { GitHubConnect } from "../components/GitHubConnect";
+import { PortfolioConnect } from "../components/PortfolioConnect";
+import { ResyncSwitch } from "../components/ResyncSwitch";
 import { SourceList } from "../components/SourceList";
 
 export function SourcesPage() {
@@ -33,10 +37,23 @@ export function SourcesPage() {
       <section className="card entry-section" aria-labelledby="section-cv">
         <h2 id="section-cv">{t("sources.cv.title")}</h2>
         <CvUpload onUploaded={reload} />
+        <p className="hint">{t("sources.cv.linkedin_hint")}</p>
       </section>
       <section className="card entry-section" aria-labelledby="section-github">
         <h2 id="section-github">{t("sources.github.title")}</h2>
         <GitHubConnect onChanged={reload} />
+      </section>
+      <section className="card entry-section" aria-labelledby="section-certificate">
+        <h2 id="section-certificate">{t("sources.certificate.title")}</h2>
+        <CertificateUpload onUploaded={reload} />
+      </section>
+      <section className="card entry-section" aria-labelledby="section-portfolio">
+        <h2 id="section-portfolio">{t("sources.portfolio.title")}</h2>
+        <PortfolioConnect onChanged={reload} />
+      </section>
+      <section className="card entry-section" aria-labelledby="section-resync">
+        <h2 id="section-resync">{t("sources.resync.title")}</h2>
+        <ResyncSwitch />
       </section>
       <section className="card entry-section" aria-labelledby="section-list">
         <h2 id="section-list">{t("sources.list.title")}</h2>

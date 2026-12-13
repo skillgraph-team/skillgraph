@@ -1,7 +1,7 @@
 /**
- * The list of the user's sources (CVs and GitHub repos), newest first, each with its
- * kind, detected language and date, and a delete button that asks to confirm.
- * Repo titles link to the repo on GitHub.
+ * The list of the user's sources, newest first, each with its kind, detected language,
+ * a certificate's link check (M12.8) and date, and a delete button that asks to confirm.
+ * Repo and portfolio titles link to the repo or the site.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +52,8 @@ export function SourceList({ sources, onDeleted }: Props) {
               <div className="dates">
                 {t(`sources.kind.${source.kind}`)}
                 {source.language && ` · ${t(`sources.language.${source.language}`)}`}
+                {source.link_status && source.link_status !== "none" &&
+                  ` · ${t(`sources.link_status.${source.link_status}`)}`}
                 {" · "}
                 {formatDate(new Date(source.created_at), language, { dateStyle: "medium" })}
               </div>

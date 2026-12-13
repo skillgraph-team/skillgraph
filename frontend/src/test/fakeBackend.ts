@@ -29,6 +29,7 @@ import type { SourceSummary } from "../api/sources";
 import type { NotificationItem } from "../api/notifications";
 import type { SearchItem } from "../api/opportunities";
 import type { Language } from "../i18n/languages";
+import { fakeNewSources } from "./fakeNewSources";
 import { fakeOrganizations } from "./fakeOrganizations";
 import { fakePlans } from "./fakePlans";
 import { fakePrivacy } from "./fakePrivacy";
@@ -139,6 +140,7 @@ export function fakeBackend() {
   const orgs = fakeOrganizations();
   const privacy = fakePrivacy();
   const plans = fakePlans();
+  const newSources = fakeNewSources();
   const recruiting = fakeRecruiting();
   /** One-time email links already used (M13.9), by path. */
   const usedTokens = new Set<string>();
@@ -359,7 +361,10 @@ export function fakeBackend() {
   ): Promise<Response> {
     const method = init.method ?? "GET";
     const path = url.replace(/^\/api/, "");
-    const body = (init.body ? JSON.parse(String(init.body)) : {}) as Body;
+    // A FormData body (file uploads) has no JSON: the fake endpoints don't read it.
+    const body = (
+      init.body && !(init.body instanceof FormData) ? JSON.parse(String(init.body)) : {}
+    ) as Body;
     calls.push(`${method} ${path}`);
     bodies.push(body);
     if (down) throw new TypeError("Failed to fetch");
@@ -429,6 +434,7 @@ export function fakeBackend() {
       return orgs.handle(method, path, body, loggedIn?.user ?? null);
     if (privacy.owns(path)) return privacy.handle(method, path, body, loggedIn?.user ?? null);
     if (plans.owns(path)) return plans.handle(method, path, body, loggedIn?.user ?? null);
+    if (newSources.owns(path)) return newSources.handle(method, path, body, loggedIn ?? null);
 
     const sourcePath = /^\/sources\/([^/]+)$/.exec(path);
     if (sourcePath && method === "DELETE") {
@@ -748,6 +754,8 @@ export function fakeBackend() {
     privacy,
     /** Plans and activation codes (M16.3). */
     plans,
+    /** Certificates, portfolio, weekly update and profile history (M12.8). */
+    newSources,
     /** Skill list, candidates, comparison and sent contact requests (M14.6). */
     recruiting,
     /** What GET /skills/relations gives this account. */
