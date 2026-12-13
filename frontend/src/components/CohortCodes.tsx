@@ -56,7 +56,7 @@ export function CohortCodes({ orgId, cohorts, onCreated }: Props) {
         </div>
         {failure && <p className="form-error" role="alert">{t(failure)}</p>}
         <div className="buttons">
-          <button type="submit">{t("institution_dashboard.create_cohort")}</button>
+          <button className="primary" type="submit">{t("institution_dashboard.create_cohort")}</button>
         </div>
       </form>
     </section>

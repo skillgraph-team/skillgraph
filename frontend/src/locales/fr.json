@@ -651,7 +651,7 @@
     "intro": "Les employeurs vérifiés peuvent vous trouver grâce à vos compétences, seulement si vous activez ce partage. Ils ne voient jamais votre CV, votre nom ni vos coordonnées, sauf si vous acceptez leur demande.",
     "level": {
       "hidden": "Désactivé : aucun employeur ne peut vous voir",
-      "skills": "Compétences seulement : vos compétences, leur statut et leur niveau de confiance, votre domaine d'études et votre ville, sans votre nom",
+      "skills": "Compétences seulement : vos compétences, leur statut et leur niveau de confiance, et vos études (domaine et niveau de diplôme), sans votre nom",
       "skills_with_evidence": "Compétences et preuves : comme ci-dessus, avec ce sur quoi repose chaque compétence (par exemple « dépôt GitHub, 2026 »), jamais cité mot pour mot"
     },
     "consent": "J'accepte que les employeurs vérifiés sur SkillGraph voient les informations ci-dessus, au niveau que j'ai choisi, pour envisager ma candidature à des stages et des emplois. Je peux modifier ou désactiver ce partage à tout moment, avec effet immédiat.",

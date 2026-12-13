@@ -137,7 +137,7 @@ function RequestItem({
       )}
       {request.status === "accepted" && (
         <div className="buttons">
-          <button type="button" onClick={() => onAnswer(() => withdrawContactRequest(request.id))}>
+          <button className="danger" type="button" onClick={() => onAnswer(() => withdrawContactRequest(request.id))}>
             {t("contact_requests.withdraw")}
           </button>
         </div>

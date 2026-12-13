@@ -177,6 +177,13 @@ button.danger:hover:not(:disabled) {
   border-color: var(--color-danger-hover);
 }
 
+/* A toggle in a button group (graph / list view): the chosen one looks selected. */
+.buttons button[aria-pressed="true"] {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

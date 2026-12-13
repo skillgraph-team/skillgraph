@@ -13,10 +13,10 @@ Stored per student (M14.2: `profiles.sharing_level`, `GET`/`PUT /profile/sharing
 | Level | Recruiters (members of a verified employer) see |
 |---|---|
 | `hidden` (default) | Nothing. The student never appears in search, comparison or any count. |
-| `skills` | A **pseudonymous candidate card**: skills with their status (claimed / demonstrated / assessed / unverified) and confidence; field of study and degree level; city. |
+| `skills` | A **pseudonymous candidate card**: skills with their status (claimed / demonstrated / assessed / unverified) and confidence; field of study and degree level. No city: profiles don't store one. |
 | `skills_with_evidence` | The card above, plus for each skill a short **evidence summary**: the kind of evidence (CV, GitHub repository, project, experience, self-test, assessment), its date, and the reason code that set the status. |
 
-- **Built (M14.3):** `GET /organizations/{id}/candidates` and `/candidates/{code}` (`backend/app/services/candidates.py`). Cards show studies (degree and field) and skills; **city isn't shown yet**: profiles don't store one. Evidence summaries are kind, month and reason code.
+- **Built (M14.3):** `GET /organizations/{id}/candidates` and `/candidates/{code}` (`backend/app/services/candidates.py`). Cards show studies (degree and field) and skills; no city (the sharing text promised one until M10.8, now fixed). Evidence summaries are kind, month and reason code.
 - **Built (M14.4):** `POST /organizations/{id}/candidates/compare` compares 2–5 codes against one posting; the Matching Agent sees summaries, never quotes, and its text passes guardrails (no verdict, no personal trait, no quote) or the rules' codes are shown.
 - **Built (M14.6):** recruiter screens under `/organizations/{id}/`: `candidates` (search; skills picked from `GET /skills/catalog`), `candidates/{code}` (card and contact form), `compare`, `contacts` (sent requests).
 - **Pseudonymous** means: no name, photo, email, phone, institution, GitHub username or links. Each organization sees a stable candidate code of its own (`C-4F2A`), different for every organization, so two organizations can't join what they saw.
@@ -82,7 +82,7 @@ In all three languages in `frontend/src/locales/{en,fr,ar}.json` under `sharing.
 | `sharing.title` | Sharing with employers |
 | `sharing.intro` | Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request. |
 | `sharing.level.hidden` | Off: no employer can see you |
-| `sharing.level.skills` | Skills only: your skills, their status and confidence, your field of study and city, without your name |
+| `sharing.level.skills` | Skills only: your skills, their status and confidence, and your studies (field and degree level), without your name |
 | `sharing.level.skills_with_evidence` | Skills and evidence: as above, plus what each skill rests on (for example "GitHub repository, 2026"), never quoted |
 | `sharing.consent` | I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once. |
 | `sharing.views_kept` | Employers' views of your profile are listed for you and kept for 12 months. |

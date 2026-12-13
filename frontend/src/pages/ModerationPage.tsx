@@ -107,7 +107,7 @@ export function ModerationPage() {
       {failure && <p className="alert alert-error" role="alert">{t(failure)}</p>}
       {done && <p className="alert alert-success" role="status">{done}</p>}
       {organizations && (
-        <section className="entry-section" aria-labelledby="moderation-orgs">
+        <section className="card entry-section" aria-labelledby="moderation-orgs">
           <h2 id="moderation-orgs">{t("moderation.organizations")}</h2>
           {organizations.length === 0 && <p className="empty-state">{t("moderation.no_organizations")}</p>}
           <ul className="entries">
@@ -124,7 +124,7 @@ export function ModerationPage() {
         </section>
       )}
       {postings && (
-        <section className="entry-section" aria-labelledby="moderation-postings">
+        <section className="card entry-section" aria-labelledby="moderation-postings">
           <h2 id="moderation-postings">{t("moderation.postings")}</h2>
           {postings.length === 0 && <p className="empty-state">{t("moderation.no_postings")}</p>}
           <ul className="entries">

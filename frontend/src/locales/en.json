@@ -651,7 +651,7 @@
     "intro": "Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request.",
     "level": {
       "hidden": "Off: no employer can see you",
-      "skills": "Skills only: your skills, their status and confidence, your field of study and city, without your name",
+      "skills": "Skills only: your skills, their status and confidence, and your studies (field and degree level), without your name",
       "skills_with_evidence": "Skills and evidence: as above, plus what each skill rests on (for example \"GitHub repository, 2026\"), never quoted"
     },
     "consent": "I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once.",
