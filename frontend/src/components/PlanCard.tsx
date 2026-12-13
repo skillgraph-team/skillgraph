@@ -10,6 +10,7 @@ import { type ErrorKey, errorKey } from "../api/errors";
 import type { PlanUsage } from "../api/plans";
 import { formatDate } from "../i18n/format";
 import { useInterfaceLanguage } from "../i18n/skillNames";
+import { TableScroll } from "./TableScroll";
 
 interface Props {
   title: string;
@@ -58,27 +59,29 @@ export function PlanCard({ title, load, redeem }: Props) {
       )}
       {usage && usage.limits.length === 0 && <p>{t("plan.no_limits")}</p>}
       {usage && usage.limits.length > 0 && (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th scope="col">{t("plan.limit_column")}</th>
-              <th scope="col">{t("plan.used_column")}</th>
-              <th scope="col">{t("plan.resets_column")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usage.limits.map((l) => (
-              <tr key={l.limit}>
-                <th scope="row">{t(`plan.limit.${l.limit}`)}</th>
-                <td>
-                  {t("plan.used", { used: l.used, max: l.max })}
-                  {l.used >= l.max && <> · <strong>{t("plan.reached")}</strong></>}
-                </td>
-                <td>{l.resets_at ? date(l.resets_at) : t("plan.never_resets")}</td>
+        <TableScroll label={title}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{t("plan.limit_column")}</th>
+                <th scope="col">{t("plan.used_column")}</th>
+                <th scope="col">{t("plan.resets_column")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {usage.limits.map((l) => (
+                <tr key={l.limit}>
+                  <th scope="row">{t(`plan.limit.${l.limit}`)}</th>
+                  <td>
+                    {t("plan.used", { used: l.used, max: l.max })}
+                    {l.used >= l.max && <> · <strong>{t("plan.reached")}</strong></>}
+                  </td>
+                  <td>{l.resets_at ? date(l.resets_at) : t("plan.never_resets")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
       <form className="stack" onSubmit={(e) => void submit(e)}>
         <label htmlFor={`${id}-code`}>{t("plan.code_label")}</label>

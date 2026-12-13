@@ -11,7 +11,7 @@
   --color-surface: #ffffff;
   --color-surface-sunken: #eef1f5;
   --color-border: #d3d9e0;
-  --color-border-strong: #9aa4b0;
+  --color-border-strong: #848e9a; /* 3:1 on surface and bg: form field edges (WCAG 1.4.11, M16.6) */
   --color-text: #1a1f26;
   --color-text-muted: #525a65;
   --color-link: #1c5d8c;

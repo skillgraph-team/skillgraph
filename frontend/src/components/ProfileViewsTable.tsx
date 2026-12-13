@@ -10,6 +10,7 @@ import { type ErrorKey, errorKey } from "../api/errors";
 import { getProfileViews, type ProfileViews } from "../api/privacy";
 import { formatDate, formatNumber } from "../i18n/format";
 import { useInterfaceLanguage } from "../i18n/skillNames";
+import { TableScroll } from "./TableScroll";
 
 export function ProfileViewsTable() {
   const { t } = useTranslation();
@@ -33,26 +34,28 @@ export function ProfileViewsTable() {
       {failure && <p className="form-error" role="alert">{t(failure)}</p>}
       {views?.length === 0 && <p className="empty-state">{t("sharing.views_none")}</p>}
       {views && views.length > 0 && (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th scope="col">{t("sharing.views_employer")}</th>
-              <th scope="col">{t("sharing.views_viewed")}</th>
-              <th scope="col">{t("sharing.views_listed")}</th>
-              <th scope="col">{t("sharing.views_last")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {views.map((v, i) => (
-              <tr key={`${String(i)}-${v.organization}`}>
-                <th scope="row"><bdi>{v.organization}</bdi></th>
-                <td>{formatNumber(v.viewed, language)}</td>
-                <td>{formatNumber(v.listed, language)}</td>
-                <td>{formatDate(new Date(v.last_at), language)}</td>
+        <TableScroll label={t("sharing.views_title")}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{t("sharing.views_employer")}</th>
+                <th scope="col">{t("sharing.views_viewed")}</th>
+                <th scope="col">{t("sharing.views_listed")}</th>
+                <th scope="col">{t("sharing.views_last")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {views.map((v, i) => (
+                <tr key={`${String(i)}-${v.organization}`}>
+                  <th scope="row"><bdi>{v.organization}</bdi></th>
+                  <td>{formatNumber(v.viewed, language)}</td>
+                  <td>{formatNumber(v.listed, language)}</td>
+                  <td>{formatDate(new Date(v.last_at), language)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
     </section>
   );

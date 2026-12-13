@@ -28,6 +28,7 @@ Step-by-step scripts for every user journey, to run by hand in a browser. The au
 | [07-report.md](07-report.md) | Find internships: the report, gaps, next steps, print | §11 |
 | [08-deletion.md](08-deletion.md) | Delete sources, withdraw GitHub, delete the account | §6, §12 |
 | [09-accessibility.md](09-accessibility.md) | Keyboard, focus, labels, contrast, announced errors, on every screen | – |
+| [10-phone-and-accessibility.md](10-phone-and-accessibility.md) | M16.6: what is checked automatically, what was fixed for phones, and the per-screen list | – |
 
 ## When something is wrong
 

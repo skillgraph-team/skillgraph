@@ -103,7 +103,7 @@
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); /* one column on a phone (M16.6) */
   gap: 1rem;
 }
 

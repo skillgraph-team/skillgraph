@@ -598,3 +598,15 @@ label.checkbox {
   align-items: baseline;
   margin-block: var(--space-1);
 }
+
+/* ---- Wide tables on phones (M16.6) ---- */
+/* The table scrolls sideways inside its box instead of widening the page. */
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

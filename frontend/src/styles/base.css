@@ -16,6 +16,8 @@
 :where(body) {
   margin: 0;
   min-block-size: 100vh;
+  /* A long address, email or word wraps instead of widening a phone screen (M16.6). */
+  overflow-wrap: break-word;
 }
 
 :where(h1, h2, h3, h4) {
