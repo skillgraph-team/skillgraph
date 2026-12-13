@@ -43,6 +43,7 @@ from app.api import (
     profile,
     projects,
     report,
+    resync,
     runs,
     sharing,
     skills,
@@ -74,6 +75,7 @@ app.include_router(github.router)
 app.include_router(github_consent.router)
 app.include_router(portfolio.router)
 app.include_router(portfolio_consent.router)
+app.include_router(resync.router)
 app.include_router(sharing.router)
 app.include_router(attempts_sharing.router)
 app.include_router(institution_links.router)

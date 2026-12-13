@@ -47,6 +47,7 @@ Two kinds of entry:
 | D-039 | How the interface is styled: plain CSS with design tokens, no UI library | Decided (Claude Code, autonomous mode; Rasen may overturn) | M10.7 |
 | D-042 | Cohort figures over time: store protected snapshots or not | Open | M15.3 follow-up |
 | D-043 | Certificates, portfolio websites and LinkedIn exports as evidence | Decided (contract) | M12.1–M12.9 |
+| D-044 | Weekly re-sync: started by GitHub Actions; rebuilt by the system that last built the profile | Decided | M12.6 |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
@@ -371,6 +372,14 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-044 · Weekly re-sync: what starts it, and who rebuilds
+- **Status:** Decided (Rasen, 2026-12-13). Raised by M12.6.
+- **Question:** the free Render service (D-008) sleeps after 15 minutes and has no free cron jobs. What starts the weekly re-import, and which system rebuilds the profile?
+- **Choice:**
+  1. **A scheduled GitHub Actions workflow** (`.github/workflows/resync.yml`, weekly plus a manual button) runs `python -m app.jobs.resync` against the database directly, with `DATABASE_URL` and the API keys as repository secrets. Chosen over a scheduler inside the backend, which never runs while the free service sleeps.
+  2. **The profile is rebuilt by the system that last built it:** rules-built profiles by the rules; agent-built ones by a paced agent run, at most `--max-agent-runs` a week. Over the cap they wait for next week and are never downgraded to the rules. Chosen over "rules only", which would replace the agents' judgements every week.
+- **Consequences:** a per-user switch (`profiles.resync_enabled`, on by default); nothing runs for users without GitHub or portfolio consent. The notifications jobs (M13.10) can reuse the same workflow pattern.
 
 ### D-043 · Certificates, portfolio websites and LinkedIn exports as evidence (contract)
 - **Status:** Decided (Rasen, 2026-12-13). Extends the evidence model (D-006, D-033). **Contract owner: Rasen.** Raised by M12.1.

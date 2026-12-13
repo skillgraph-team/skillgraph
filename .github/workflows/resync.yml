@@ -1,0 +1,44 @@
+# Weekly re-sync (M12.6, D-044): re-imports every consenting user's GitHub and portfolio and
+# rebuilds their profile (app/jobs/resync.py). It runs here because the free web host sleeps
+# when idle and can't schedule anything itself. It talks to the production database directly.
+#
+# Repository secrets it needs (Settings → Secrets and variables → Actions):
+#   DATABASE_URL    the same database address the web service uses (Neon, direct, not pooled)
+#   GEMINI_API_KEY  for the agents' rebuilds of agent-built profiles
+# GITHUB_TOKEN is GitHub's own per-run token (public data only; raises the API rate limit).
+name: Weekly re-sync
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"  # Mondays, 03:00 UTC
+  workflow_dispatch:  # the "Run workflow" button, for a manual run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resync
+  cancel-in-progress: false  # never two re-syncs at once; a second one waits
+
+jobs:
+  resync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      LLM_MODE: live
+      LLM_PROVIDERS: gemini  # no local model on GitHub's machines
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0  # same pinned version as ci.yml
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --no-dev
+      - run: uv run python -m app.jobs.resync --pace 30 --max-agent-runs 20

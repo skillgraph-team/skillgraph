@@ -61,6 +61,8 @@ class Profile(Base):
     github_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     portfolio_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     """When the user agreed that we read their portfolio website (M12.4)."""
+    resync_enabled: Mapped[bool] = mapped_column(default=True, server_default="true")
+    """Weekly re-import and rebuild (M12.6, D-044); the user can turn it off."""
     sharing_level: Mapped[str] = mapped_column(
         String(30), default="hidden", server_default="hidden"
     )
