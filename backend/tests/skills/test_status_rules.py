@@ -123,6 +123,44 @@ def test_9_5_certificate_and_list_are_claimed_high() -> None:
     ) == ("claimed", "high")
 
 
+# --- 9.5b / 9.5c: new sources (D-043) ---------------------------------------------------------
+
+PORTFOLIO = "portfolio-1"
+LINKEDIN = "linkedin-1"
+
+
+def test_9_5b_a_checked_certificate_alone_is_claimed_high() -> None:
+    assert result(link("certificate", "supports", "certificate_link_checked", CERT)) == (
+        "claimed",
+        "high",
+    )
+
+
+def test_an_unchecked_certificate_alone_stays_medium() -> None:
+    assert result(link("certificate", "supports", "certificate_match", CERT)) == (
+        "claimed",
+        "medium",
+    )
+
+
+def test_9_5b_a_mismatched_certificate_is_unverified_low() -> None:
+    assert result(link("certificate", "weak", "certificate_link_mismatch", CERT)) == (
+        "unverified",
+        "low",
+    )
+
+
+def test_9_5c_a_portfolio_project_is_work() -> None:
+    assert result(link("portfolio_project", "supports", "concrete_work", PORTFOLIO)) == (
+        "demonstrated",
+        "medium",
+    )
+    assert result(
+        link("portfolio_project", "supports", "concrete_work", PORTFOLIO),
+        link("cv_skills_list", "supports", "named_in_list", LINKEDIN),
+    ) == ("demonstrated", "high")
+
+
 # --- 9.6 a small language share --------------------------------------------------------------
 
 

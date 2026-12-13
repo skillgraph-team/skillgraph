@@ -221,7 +221,9 @@
       "github_repo": "GitHub repository",
       "certificate": "Certificate",
       "manual_project": "Project",
-      "confirmation": "Confirmation by an organization"
+      "confirmation": "Confirmation by an organization",
+      "portfolio": "Portfolio website",
+      "linkedin_pdf": "LinkedIn export"
     },
     "language": {
       "en": "English",
@@ -366,7 +368,8 @@
       "user_added": "Added by you",
       "self_test": "Self-test",
       "assessment": "Assessment",
-      "typed_experience": "Your experience"
+      "typed_experience": "Your experience",
+      "portfolio_project": "Your portfolio"
     },
     "reason": {
       "concrete_work": "Describes concrete work done with this skill.",
@@ -394,7 +397,9 @@
       "assessment_failed": "Assessment not passed.",
       "not_judged": "The analysis didn't judge this piece, so it doesn't count.",
       "no_evidence": "No evidence yet.",
-      "assessment_confirmed": "A person from a verified organization checked this skill."
+      "assessment_confirmed": "A person from a verified organization checked this skill.",
+      "certificate_link_checked": "A certificate about this skill, confirmed on the issuer's website.",
+      "certificate_link_mismatch": "The certificate's link shows a different name or title."
     },
     "confirmed": "Assessed · confirmed by {{organization}} · {{date}}"
   },

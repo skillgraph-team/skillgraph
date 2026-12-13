@@ -21,6 +21,7 @@ export type EvidenceType =
   | "repo_code"
   | "repo_readme"
   | "manual_project"
+  | "portfolio_project"
   | "user_added"
   | "self_test"
   | "assessment";

@@ -67,6 +67,7 @@ ALLOWED_REASONS: dict[str, dict[str, tuple[str, ...]]] = {
     "cv_experience": {"supports": ("concrete_work",), "weak": ("vague_mention",)},
     "cv_project": {"supports": ("concrete_work",), "weak": ("vague_mention",)},
     "manual_project": {"supports": ("concrete_work",), "weak": ("vague_mention",)},
+    "portfolio_project": {"supports": ("concrete_work",), "weak": ("vague_mention",)},
     "certificate": {"supports": ("certificate_match",), "weak": ("certificate_loose",)},
     "repo_language": {
         "supports": ("language_share_ok",),

@@ -194,7 +194,7 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
                 return _judged("weak", "wants_to_learn")
             reason = "named_in_list" if type_ == "cv_skills_list" else "named_in_summary"
             return _judged("supports", reason)
-        case "cv_experience" | "cv_project" | "manual_project":
+        case "cv_experience" | "cv_project" | "manual_project" | "portfolio_project":
             if _has(key, VAGUE) or key.split(" ", 1)[0] in STARTS_VAGUE:
                 return _judged("weak", "vague_mention")
             if _has(key, ACTION_VERBS):
@@ -217,6 +217,11 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
                 return _judged("supports", "language_share_ok")
             return _judged("weak", "language_share_low")
         case "certificate":
+            # D-043: the credential link check is a fact, so it decides first (§2.1).
+            if location.get("link_status") == "mismatch":
+                return _judged("weak", "certificate_link_mismatch")
+            if location.get("link_status") == "checked":
+                return _judged("supports", "certificate_link_checked")
             return _judged("supports", "certificate_match")
         case "user_added":
             return _judged("supports", "added_by_user")

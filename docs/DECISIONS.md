@@ -46,6 +46,7 @@ Two kinds of entry:
 | D-038 | What the three-system evaluation compares: shared inputs, precision@k on labeled postings, no extraction for System B | Decided (Claude Code, autonomous mode; Rasen may overturn) | M9.1 |
 | D-039 | How the interface is styled: plain CSS with design tokens, no UI library | Decided (Claude Code, autonomous mode; Rasen may overturn) | M10.7 |
 | D-042 | Cohort figures over time: store protected snapshots or not | Open | M15.3 follow-up |
+| D-043 | Certificates, portfolio websites and LinkedIn exports as evidence | Decided (contract) | M12.1–M12.9 |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
@@ -370,6 +371,16 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-043 · Certificates, portfolio websites and LinkedIn exports as evidence (contract)
+- **Status:** Decided (Rasen, 2026-12-13). Extends the evidence model (D-006, D-033). **Contract owner: Rasen.** Raised by M12.1.
+- **Question:** how M12's new sources fit the evidence model: what a checked certificate link changes, and how a portfolio website's projects count.
+- **Choice:**
+  1. **A checked certificate link raises confidence only** (chosen over "a known exam-based certification counts as `assessed`"). A certificate stays a claim type. Its link is `checked` (the issuer's page exists and matches the name and title), `mismatch` (it exists but doesn't match: the link is `weak`, `certificate_link_mismatch`), `unchecked` or `none`. A supporting certificate with a checked link (`certificate_link_checked`) counts as two independent links, the certificate and the issuer's record, so on its own it gives **claimed · high**.
+  2. **A portfolio project is a new work type, `portfolio_project`** (chosen over reusing `cv_project`), judged by the same test as `cv_project`, from a source of kind `portfolio`.
+  3. **A LinkedIn PDF export is a source of kind `linkedin_pdf` that reuses the CV types** (its Skills, About, Experience, Projects and Education sections; its "Licenses & certifications" entries are `certificate` evidence).
+- **Why:** finishing a course isn't doing the work, and we can't tell a course certificate from a proctored exam reliably; a curated "exam" list would need upkeep and a wrong entry would over-promise to employers. A separate portfolio type lets screens and reports say where a project came from.
+- **Consequences:** `docs/design/evidence-model.md` §2–§5 and §9, `schema.md`, `app/db/values.py` and a CHECK-list migration (M12.1). M12.3 stores the link status on the certificate source; M12.4/M12.5 write the new kinds; M12.9 sends checked or mismatched certificates to the rules only (the check is a fact, not a reading).
 
 ### D-042 · Cohort figures over time: store protected snapshots or not
 - **Status:** Open. Raised by M15.3 (Claude Code, 2026-12-12); M15.3 shipped without it.

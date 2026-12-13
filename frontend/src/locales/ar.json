@@ -221,7 +221,9 @@
       "github_repo": "مستودع GitHub",
       "certificate": "شهادة",
       "manual_project": "مشروع",
-      "confirmation": "تأكيد من مؤسسة"
+      "confirmation": "تأكيد من مؤسسة",
+      "portfolio": "موقع معرض الأعمال",
+      "linkedin_pdf": "ملف LinkedIn المُصدَّر"
     },
     "language": {
       "en": "الإنجليزية",
@@ -366,7 +368,8 @@
       "user_added": "أضفتها بنفسك",
       "self_test": "اختبار ذاتي",
       "assessment": "تقييم",
-      "typed_experience": "خبرتك"
+      "typed_experience": "خبرتك",
+      "portfolio_project": "معرض أعمالك"
     },
     "reason": {
       "concrete_work": "يصف عملًا ملموسًا أُنجز بهذه المهارة.",
@@ -394,7 +397,9 @@
       "assessment_failed": "لم يتم اجتياز التقييم.",
       "not_judged": "لم يحكم التحليل على هذا الدليل، لذلك لا يُحتسب.",
       "no_evidence": "لا توجد أدلة بعد.",
-      "assessment_confirmed": "تحقّق شخص من مؤسسة موثَّقة من هذه المهارة."
+      "assessment_confirmed": "تحقّق شخص من مؤسسة موثَّقة من هذه المهارة.",
+      "certificate_link_checked": "شهادة في هذه المهارة، مؤكَّدة على موقع الجهة التي أصدرتها.",
+      "certificate_link_mismatch": "رابط الشهادة يُظهر اسمًا أو عنوانًا مختلفًا."
     },
     "confirmed": "مُقيَّمة · أكّدتها {{organization}} · {{date}}"
   },

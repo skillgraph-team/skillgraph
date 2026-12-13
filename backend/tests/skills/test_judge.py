@@ -135,6 +135,34 @@ def test_repo_code_supports_unless_forked_or_not_owned() -> None:
     assert verdict("repo_code", "x", owned=False, is_fork=False) == ("weak", "not_owned_repo")
 
 
+# --- new sources (D-043) ----------------------------------------------------------------------
+
+
+def test_a_certificate_follows_its_link_check() -> None:
+    title = "AWS Certified Cloud Practitioner"
+    assert verdict("certificate", title, link_status="checked") == (
+        "supports",
+        "certificate_link_checked",
+    )
+    assert verdict("certificate", title, link_status="mismatch") == (
+        "weak",
+        "certificate_link_mismatch",
+    )
+    for status in ("none", "unchecked"):
+        assert verdict("certificate", title, link_status=status) == (
+            "supports",
+            "certificate_match",
+        )
+
+
+def test_a_portfolio_project_is_judged_like_a_cv_project() -> None:
+    assert verdict("portfolio_project", "Built a booking app with React and Firebase") == (
+        "supports",
+        "concrete_work",
+    )
+    assert verdict("portfolio_project", "Familiar with React") == ("weak", "vague_mention")
+
+
 # --- the rest -------------------------------------------------------------------------------
 
 

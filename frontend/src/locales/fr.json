@@ -221,7 +221,9 @@
       "github_repo": "Dépôt GitHub",
       "certificate": "Certificat",
       "manual_project": "Projet",
-      "confirmation": "Confirmation par une organisation"
+      "confirmation": "Confirmation par une organisation",
+      "portfolio": "Site portfolio",
+      "linkedin_pdf": "Export LinkedIn"
     },
     "language": {
       "en": "anglais",
@@ -366,7 +368,8 @@
       "user_added": "Ajoutée par vous",
       "self_test": "Auto-évaluation",
       "assessment": "Évaluation",
-      "typed_experience": "Votre expérience"
+      "typed_experience": "Votre expérience",
+      "portfolio_project": "Votre portfolio"
     },
     "reason": {
       "concrete_work": "Décrit un travail concret réalisé avec cette compétence.",
@@ -394,7 +397,9 @@
       "assessment_failed": "Évaluation non réussie.",
       "not_judged": "L'analyse n'a pas jugé cette preuve, elle ne compte donc pas.",
       "no_evidence": "Aucune preuve pour l'instant.",
-      "assessment_confirmed": "Une personne d'une organisation vérifiée a contrôlé cette compétence."
+      "assessment_confirmed": "Une personne d'une organisation vérifiée a contrôlé cette compétence.",
+      "certificate_link_checked": "Un certificat sur cette compétence, confirmé sur le site de l'organisme qui l'a délivré.",
+      "certificate_link_mismatch": "Le lien du certificat affiche un autre nom ou un autre intitulé."
     },
     "confirmed": "Évaluée · confirmée par {{organization}} · {{date}}"
   },

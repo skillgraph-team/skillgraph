@@ -90,6 +90,7 @@ TYPE_STRENGTH: dict[str, int] = {
     "cv_experience": 0,
     "cv_project": 0,
     "manual_project": 0,
+    "portfolio_project": 0,
     "repo_code": 0,
     "certificate": 1,
     "repo_language": 1,

@@ -48,7 +48,7 @@ erDiagram
 | | **profiles** | the user's profile (one per user) | `github_username`, `github_consent_at` (empty = no consent, import refuses, M3.9); `sharing_level` hidden / skills / skills_with_evidence (default hidden), `sharing_consent_at` (M14.2, D-025) |
 | | **education**, **experience** | one entry the user typed (M3.3) | `position` orders the list |
 | | **manual_projects** | a project the user described | read as a `sources` row of kind `manual_project` |
-| Evidence | **sources** | one thing we read: CV, repo, certificate, manual project | `language` = detected language; `details` (JSON) = e.g. repo owner, fork flag, language shares; `storage_path` = uploaded file to delete with the account, relative to `UPLOAD_DIR`; `text` = plain text read from an uploaded CV (M3.5) or a repo's README (M3.6) |
+| Evidence | **sources** | one thing we read: CV, repo, certificate, manual project, portfolio website, LinkedIn export (D-043) | `language` = detected language; `details` (JSON) = e.g. repo owner, fork flag, language shares; for a certificate its title, issuer, issue date, credential link or id and `link_status` none / unchecked / checked / mismatch with `link_checked_at` (M12.2, M12.3); for a portfolio its URL and pages read (M12.4); `storage_path` = uploaded file to delete with the account, relative to `UPLOAD_DIR`; `text` = plain text read from an uploaded CV (M3.5) or a repo's README (M3.6) |
 | | **evidence** | one exact quote that mentions or shows a skill | `type`, `quote` (≤ 300 chars, never translated), `location` (JSON), `language`. No source only for `user_added` |
 | | **user_skills** | one skill on one person's profile | `status`, `confidence`, `hidden`, `disputed`, `produced_by` (rules / multi_agent; single_agent was removed, D-041) |
 | | **user_skill_evidence** | an evidence link | `judgement` (supports / weak), `reason_code`, `inferred_from` (skill ids), `explanation` (the Evidence Agent's sentence, M6.4; empty for rules) |
@@ -105,6 +105,7 @@ These need data from several rows, which plain CHECK constraints can't see. Trig
 | Gaps and recommendations | JSON on `matches` | M8.1–M8.3 |
 | User's preferred language | `users.preferred_language` | M3.3 |
 | Source / quote / posting language | `sources.language`, `evidence.language`, `opportunities.language` | M3.5, M4.x |
+| Certificate, portfolio and LinkedIn details | `sources.details` (JSON), kinds `certificate`, `portfolio`, `linkedin_pdf`; type `portfolio_project` | M12.1 (D-043), M12.2–M12.5 |
 | Skill names in three languages | `skills.name_en`, `name_fr`, `name_ar` | M4.1, M4.9 |
 | Message envelope columns | `agent_messages.envelope` (JSON) for now | M2.5 / D-007 |
 | Match categories | `matches.category`, no fixed list yet | M7 |

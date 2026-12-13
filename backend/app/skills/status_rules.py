@@ -13,7 +13,9 @@ result, so no system picks a status freely.
     still the person's claim);
   - `unverified`: anything else, including no links at all.
 - **Confidence**: count the supporting links of a work, claim or assessment type, once
-  per distinct (source, type). 0 → low, 1 → medium, 2 or more → high.
+  per distinct (source, type). 0 → low, 1 → medium, 2 or more → high. A certificate
+  whose link was checked (`certificate_link_checked`, D-043) counts twice: the
+  certificate and the issuer's record.
 - **Reason**: a code plus the evidence id, never a sentence. It's the reason code of
   the first link that set the status (or `no_evidence`). The frontend turns it into
   text in the user's language.
@@ -29,7 +31,14 @@ from pydantic import BaseModel
 from app.db.values import Confidence, EvidenceType, Judgement, Status
 
 WORK_TYPES: frozenset[str] = frozenset(
-    {"cv_experience", "cv_project", "repo_language", "repo_code", "manual_project"}
+    {
+        "cv_experience",
+        "cv_project",
+        "repo_language",
+        "repo_code",
+        "manual_project",
+        "portfolio_project",
+    }
 )
 CLAIM_TYPES: frozenset[str] = frozenset(
     {"cv_skills_list", "cv_summary", "certificate", "user_added", "self_test"}
@@ -40,6 +49,8 @@ CONTEXT_TYPES: frozenset[str] = frozenset({"cv_education", "repo_dependency", "r
 ASSESSMENT_TYPE = "assessment"
 VAGUE_CLAIM_TYPES: frozenset[str] = frozenset({"cv_experience", "cv_project"})
 INFERRED = "inferred_from_related"
+LINK_CHECKED = "certificate_link_checked"
+"""A certificate whose issuer's page confirmed it (D-043, evidence-model.md §2.1)."""
 
 LANGUAGE_SHARE_MIN = 10.0
 """A `repo_language` link supports only from this share (%) up (section 3.2)."""
@@ -109,8 +120,9 @@ def compute(links: list[Link]) -> SkillResult:
         deciding = links[0] if links else None
 
     counted = WORK_TYPES | CLAIM_TYPES | {ASSESSMENT_TYPE}
-    independent = {
-        (link.source_id, link.type) for link in links if _supports(link, frozenset(counted))
+    supporting = [link for link in links if _supports(link, frozenset(counted))]
+    independent = {(link.source_id, link.type) for link in supporting} | {
+        (link.source_id, "issuer_record") for link in supporting if link.reason_code == LINK_CHECKED
     }
     confidence: Confidence = (
         "low" if not independent else "medium" if len(independent) == 1 else "high"

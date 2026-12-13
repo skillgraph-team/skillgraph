@@ -24,12 +24,15 @@ SourceKind = Literal[
     "manual_experience",
     "self_test",
     "confirmation",
+    "portfolio",
+    "linkedin_pdf",
 ]
 """`manual_experience`: an experience entry typed into the profile (M4.11, D-033).
 `self_test`: one assessment a user took alone, as practice (M11.8, D-040); its evidence
 is one record per finished attempt. `confirmation`: a person from a verified
 organization confirmed the skill (M11.12, D-040); its one evidence record makes it
-`assessed`."""
+`assessed`. `portfolio`: the person's portfolio website; `linkedin_pdf`: an uploaded
+LinkedIn profile export, read with the CV types (D-043)."""
 
 EvidenceType = Literal[
     "cv_skills_list",
@@ -43,12 +46,14 @@ EvidenceType = Literal[
     "repo_code",
     "repo_readme",
     "manual_project",
+    "portfolio_project",
     "user_added",
     "self_test",
     "assessment",
 ]
 """`self_test`: a self-service quiz or task result, a claim type (D-040). `assessment`:
-a person's confirmation, the only way to `assessed` (D-040, M11.12)."""
+a person's confirmation, the only way to `assessed` (D-040, M11.12). `portfolio_project`:
+a project on the person's portfolio website, a work type (D-043)."""
 
 Judgement = Literal["supports", "weak"]
 Status = Literal["unverified", "claimed", "demonstrated", "assessed"]

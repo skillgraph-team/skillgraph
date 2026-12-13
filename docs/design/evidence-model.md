@@ -1,6 +1,6 @@
 # Evidence model
 
-**Contract** (D-006). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
+**Contract** (D-006; extended by D-033, D-040, D-043). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
 Used by: database schema (M2.4), hand labels (M1.6), skill finders (M4.2, M4.3), status rules (M4.4), Evidence Evaluation Agent (M6.3), matching, and the UI.
 
 This page defines what counts as evidence, how a skill's **status** and **confidence** follow from its evidence, and gives worked examples. If code, labels or prompts disagree with this page, this page wins and the other thing is a bug.
@@ -11,7 +11,7 @@ This page defines what counts as evidence, how a skill's **status** and **confid
 
 | Term | What it is |
 |---|---|
-| **Source** | One thing we read: an uploaded CV, one GitHub repo, a certificate, a project the user typed in. Has a `source_id`. |
+| **Source** | One thing we read: an uploaded CV, one GitHub repo, a certificate, a project the user typed in, a portfolio website, a LinkedIn PDF export (D-043). Has a `source_id`. |
 | **Evidence record** | One exact piece of a source that mentions or shows a skill: the quote, where it is, its type and its language (section 6). |
 | **Evidence link** | Connects one skill to one evidence record, with a **judgement**: `supports` or `weak` (section 3). One evidence record can be linked to several skills ("built a REST API with FastAPI and PostgreSQL" → three skills). |
 | **Skill record** | A skill on a person's profile, with its links, its status and its confidence. **No skill record without at least one link** ("no skill without a source"). |
@@ -41,17 +41,33 @@ A fixed list. Every evidence record has exactly one type. The **level** column s
 | `repo_code` | Code in the repo that actually uses the skill (routes, queries, tests, config) | work | repo, file path, lines |
 | `repo_readme` | The repo's README mentions the skill | context only (never raises status) | repo, file path, lines |
 | `manual_project` | A project the user described in the app (not on the CV) | work | manual project id |
+| `portfolio_project` | A project on the person's portfolio website describes using the skill (D-043) | work | portfolio source, page URL, heading |
 | `user_added` | The user added the skill by hand (section 8) | claim | — (the user's action) |
 | `self_test` | Result of a SkillGraph assessment the student took alone, as practice: a quiz or a practical task (`docs/design/assessments.md`, D-040). One record per finished attempt. | claim | the assessment taken (a `self_test` source, one per user per assessment) and the attempt id |
 | `assessment` | A person from a verified organization confirmed the skill using a SkillGraph assessment (D-040, M11.12). | assessment | the confirmation (who, which organization, which assessment, when) |
 
 Groups used by the rules:
-- **Work types:** `cv_experience`, `cv_project`, `repo_language`, `repo_code`, `manual_project`
+- **Work types:** `cv_experience`, `cv_project`, `repo_language`, `repo_code`, `manual_project`, `portfolio_project`
 - **Claim types:** `cv_skills_list`, `cv_summary`, `certificate`, `user_added`, `self_test`
 - **Context types:** `cv_education`, `repo_dependency`, `repo_readme`. They are stored because they help explain a skill and point to where to look, but they never raise a status or confidence. Their links are always `weak`. A validator rejects `supports` on them.
 - **Assessment type:** `assessment`
 
-Why a certificate is only a claim: finishing a course isn't doing the work. It still raises confidence (section 5).
+Why a certificate is only a claim: finishing a course isn't doing the work. It still raises confidence (section 5), more so when its link is checked (section 2.1).
+
+**A LinkedIn PDF export (D-043)** is a source of kind `linkedin_pdf` that reuses the CV types: Skills → `cv_skills_list`, About → `cv_summary`, Experience → `cv_experience`, Projects → `cv_project`, Education → `cv_education`, Licenses & certifications → `certificate`. Its location is the section and page, as for a CV.
+
+### 2.1 Certificate links (D-043)
+
+A certificate may carry a credential link or id. M12.3 checks it and stores the result on the certificate source; the finder copies it into each certificate evidence's location as `link_status` (like `is_fork` for repos):
+
+| `link_status` | Meaning | Effect on the link |
+|---|---|---|
+| `none` | No link or id given | As before: `certificate_match` / `certificate_loose` |
+| `unchecked` | Given, not checked yet, or the issuer's site didn't answer | As `none` |
+| `checked` | The issuer's page exists and matches the person's name and the certificate's title | If it supports: reason `certificate_link_checked`, and it **counts twice** for confidence (section 5) |
+| `mismatch` | The page exists but the name or title differs | Always `weak`, reason `certificate_link_mismatch` |
+
+The status never changes: a checked certificate is still a claim. `checked` and `mismatch` are facts from the check, not readings, so they are set by the rules, never by an agent.
 
 ---
 
@@ -69,10 +85,10 @@ This is the only judgement a rule or an agent makes. Judge **this one piece of e
 |---|---|---|
 | `cv_skills_list`, `cv_summary` | The skill is named as something the person has, at any level ("Python", "notions de Docker"). | The person only says they want to learn it ("interested in Kubernetes"), or the skill is only guessed from another one. |
 | `cv_experience`, `cv_project` | The text names the skill **used in concrete work**: what was built or done with it. "Built a REST API with FastAPI", "Développement d'un tableau de bord en React". | Vague or passive: "familiar with Docker", "exposure to Agile", a bare "Technologies: …" line without saying what was done. **A weak link here still makes the skill claimed** (section 4), because the person says it. |
-| `certificate` | The certificate names the skill or is clearly about it. | Only loosely related ("Digital skills fundamentals" for SQL). |
+| `certificate` | The certificate names the skill or is clearly about it (`certificate_link_checked` when its link is checked, section 2.1). | Only loosely related ("Digital skills fundamentals" for SQL), or its link is a `mismatch` (`certificate_link_mismatch`). |
 | `repo_language` | **All three hold:** the language is **≥ 10 %** of the repo's code (GitHub's byte share); the repo is **owned by the person's GitHub account**; the repo **is not a fork**. | Any of the three fails. |
 | `repo_code` | The code in a repo owned by the person (not a fork) really uses the skill: defines routes, runs queries, configures the tool, has tests for it. | Generated or template code only, a one-line import, or the repo is a fork / not owned by the person. |
-| `manual_project` | Same test as `cv_project`. | Same as `cv_project`. |
+| `manual_project`, `portfolio_project` | Same test as `cv_project`. | Same as `cv_project`. |
 | `user_added` | Always `supports` (it's the person's own claim). | — |
 | `cv_education`, `repo_dependency`, `repo_readme` | Never. | Always. |
 | `self_test` | The person passed the self-test (`self_test_passed`). Set from the result alone, never by an agent. | Not passed (`self_test_not_passed`) or not finished in time (`self_test_incomplete`). |
@@ -86,7 +102,7 @@ A skill that doesn't appear anywhere, but follows from others ("Python + REST AP
 ### 3.4 Reason codes
 Each link carries a short reason code so the UI can explain it in the user's language (the backend never returns sentences). The starting list; M4.4 and M6.3 may add codes but must not reuse one for a different meaning:
 
-`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `self_test_passed`, `self_test_not_passed`, `self_test_incomplete` (D-040), `assessment_confirmed` (M11.12). `assessment_passed` and `assessment_failed` were D-020's codes; nothing produces them since D-040.
+`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `certificate_link_checked`, `certificate_link_mismatch` (D-043), `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `self_test_passed`, `self_test_not_passed`, `self_test_incomplete` (D-040), `assessment_confirmed` (M11.12). `assessment_passed` and `assessment_failed` were D-020's codes; nothing produces them since D-040.
 
 ---
 
@@ -124,6 +140,7 @@ Count the person's **independent supporting links**: links marked `supports`, of
 - `unverified` is always **low** (it has 0 supporting links by definition).
 - Weak links never add to confidence. So a skill claimed only through a vague CV project mention is **claimed · low**.
 - Two `repo_code` links in the same repo count once. One CV project description alone is at most **medium**.
+- A supporting `certificate` link with a checked link (`certificate_link_checked`) counts as **two** independent links: the certificate and the issuer's record (D-043). On its own it gives **high**.
 - Adding a supporting link can only keep or raise the count, so **more supporting evidence never lowers confidence**. This is a property test in M4.4.
 
 Confidence is about how well-backed the skill is overall, so links below the status's level still count: a skill demonstrated by a repo and also listed on the CV is high.
@@ -235,6 +252,24 @@ Certificate "AWS Certified Cloud Practitioner"; the CV skills list says "AWS".
 | Skill | Links | Status · confidence |
 |---|---|---|
 | AWS | `certificate` supports · `cv_skills_list` supports | **claimed · high**: claimed because neither is work; high because two independent links |
+
+### 9.5b Checked certificate, and a mismatch (D-043)
+
+Certificate "AWS Certified Cloud Practitioner" with a credential link the issuer's page confirms; nothing else about AWS. A second certificate, "Google Data Analytics", links to a page in someone else's name.
+
+| Skill | Links | Status · confidence |
+|---|---|---|
+| AWS | `certificate` supports (`certificate_link_checked`) | **claimed · high**: still a claim; the certificate and the issuer's record count as two links |
+| Data analysis | `certificate` weak (`certificate_link_mismatch`) | **unverified · low**: the only link is weak |
+
+### 9.5c Portfolio and LinkedIn export (D-043)
+
+Portfolio page "Projects": "Built a booking app with React and Firebase". LinkedIn export, Skills section: "React".
+
+| Skill | Links | Status · confidence |
+|---|---|---|
+| React | `portfolio_project` supports (`concrete_work`) · `cv_skills_list` supports (from the `linkedin_pdf` source) | **demonstrated · high**: a work link; two independent links |
+| Firebase | `portfolio_project` supports | **demonstrated · medium** |
 
 ### 9.6 A small language share
 

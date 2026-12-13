@@ -12,7 +12,14 @@ import { apiError, apiUrl, BackendUnreachableError, request } from "./client";
 export interface SourceSummary {
   id: string;
   /** `confirmation`: an organization confirmed a skill (M11.12); deleting it removes `assessed`. */
-  kind: "cv" | "github_repo" | "certificate" | "manual_project" | "confirmation";
+  kind:
+    | "cv"
+    | "github_repo"
+    | "certificate"
+    | "manual_project"
+    | "confirmation"
+    | "portfolio"
+    | "linkedin_pdf";
   title: string;
   language: "en" | "fr" | "ar" | "other" | null;
   /** A repo's GitHub page; null for other kinds. */
@@ -55,13 +62,17 @@ export function importGitHub(username: string): Promise<unknown[]> {
  * Uploads a CV (PDF or .docx). `onProgress` gets the share sent so far, 0 to 1.
  * Resolves when the backend has read the file and stored it as a source.
  */
-export function uploadCv(file: File, onProgress?: (sent: number) => void): Promise<void> {
+export function uploadCv(
+  file: File,
+  onProgress?: (sent: number) => void,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", apiUrl("/sources/cv"));
     // Same origin (the Vite proxy in dev), so the login cookie goes along by itself.
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) onProgress?.(event.loaded / event.total);
+      if (event.lengthComputable && event.total > 0)
+        onProgress?.(event.loaded / event.total);
     };
     xhr.onerror = () => reject(new BackendUnreachableError());
     xhr.onload = () => {
@@ -72,7 +83,8 @@ export function uploadCv(file: File, onProgress?: (sent: number) => void): Promi
       } catch {
         // Not JSON: handled below.
       }
-      if (json === null && xhr.status >= 500) return reject(new BackendUnreachableError(xhr));
+      if (json === null && xhr.status >= 500)
+        return reject(new BackendUnreachableError(xhr));
       reject(apiError(xhr.status, json));
     };
     const form = new FormData();
