@@ -34,7 +34,7 @@ Stored per student (M14.2: `profiles.sharing_level`, `GET`/`PUT /profile/sharing
 - Every time a candidate appears in an organization's search results, and every time a card is opened or compared, an audit entry is written (`profile_viewed` / `profile_listed`): organization, member, candidate, time. Codes only (D-023).
 - The student sees **which organizations viewed their profile, and when** (M14.7), not which member.
 - **Built (M14.7):** `GET /profile/sharing/views`: per organization, times listed and times opened or compared, and the last time, for the last 12 months (`profile_views` in `backend/app/services/sharing.py`). Screens: `/privacy` (setting and views) and `/contact-requests` (inbox).
-- View entries are **kept 12 months**, then deleted. Other audit entries follow `roles.md`.
+- View entries are **kept 12 months**, then deleted by the daily job `python -m app.jobs.retention` (`delete_old_views` in `services/sharing.py`). Other audit entries follow `roles.md`.
 - Rate limits per organization (M14.3) stop bulk copying of candidates.
 
 ## 5. Contact requests

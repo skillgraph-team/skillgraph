@@ -11,6 +11,8 @@
 - `profile_views(user)` (M14.7, sharing.md §4): which organizations listed the student in
   a search (`profile_listed`) or opened or compared their card (`profile_viewed`) in the
   last `VIEWS_KEPT_DAYS`, with counts and the latest time; never which member.
+- `delete_old_views(now)` (sharing.md §4): deletes those view entries once they're older
+  than `VIEWS_KEPT_DAYS`; other audit entries are kept. Run daily by `app.jobs.retention`.
 
 Flushes but never commits.
 """
@@ -20,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import AuditEntry, Organization, Profile, User
@@ -82,7 +84,7 @@ def profile_views(session: Session, user: User) -> list[ProfileViews]:
         .join(Organization, Organization.id == AuditEntry.organization_id)
         .where(
             AuditEntry.target_user_id == user.id,
-            action.in_(("profile_listed", "profile_viewed")),
+            action.in_(VIEW_ACTIONS),
             AuditEntry.created_at >= datetime.now(UTC) - timedelta(days=VIEWS_KEPT_DAYS),
         )
         .group_by(Organization.id, Organization.name)
@@ -92,6 +94,22 @@ def profile_views(session: Session, user: User) -> list[ProfileViews]:
         ProfileViews(organization=name, listed=listed, viewed=viewed, last_at=last)
         for name, listed, viewed, last in rows
     ]
+
+
+VIEW_ACTIONS = ("profile_listed", "profile_viewed")
+"""The audit actions that record an organization seeing a student: kept 12 months."""
+
+
+def delete_old_views(session: Session, *, now: datetime | None = None) -> int:
+    """Delete view entries older than `VIEWS_KEPT_DAYS`; return how many were deleted."""
+    cutoff = (now or datetime.now(UTC)) - timedelta(days=VIEWS_KEPT_DAYS)
+    result = session.execute(
+        delete(AuditEntry).where(
+            AuditEntry.action.in_(VIEW_ACTIONS), AuditEntry.created_at < cutoff
+        )
+    )
+    session.flush()
+    return result.rowcount  # type: ignore[attr-defined, no-any-return]
 
 
 def shared_students(
