@@ -2,6 +2,21 @@
 
 Evidence-based skills profiles for students: what you can actually do, the evidence behind it, and the internships it fits. In English, French and Arabic. Built by a team of four as a semester startup project.
 
+## What it does
+
+A student uploads a CV and links GitHub. SkillGraph lists their skills, and links each one to its **evidence** with a status: *claimed* (only listed), *demonstrated* (shown by real work), *assessed* (passed a test) or *unverified*. It then matches the profile with curated internships and explains each match and its gaps, with next steps. Students choose what verified employers may see; institutions see figures about groups of students, never a person.
+
+Under the hood, **fixed rules** build a first profile at once, and a **multi-agent system** (five specialised agents, a custom orchestrator, no framework) does the deeper analysis in the background, falling back to the rules when an agent fails.
+
+New here? Read in this order:
+1. [docs/USER_GUIDE.md](docs/USER_GUIDE.md): what a user sees, screen by screen
+2. [docs/architecture.md](docs/architecture.md): how it's built
+3. [docs/agents.md](docs/agents.md): the agents and how they work together
+4. [docs/evaluation.md](docs/evaluation.md): how well it works, and its limitations
+
+## Project documents
+
+
 - **Original project report:** [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md)
 - **Spec (what we're actually building):** [docs/SPEC.md](docs/SPEC.md)
 - **Plan (milestones and slices):** [docs/MILESTONES.md](docs/MILESTONES.md)
@@ -45,6 +60,19 @@ docker compose up -d db          # from M0.3
 cd backend && uv sync && uv run alembic upgrade head && uv run pytest   # from M0.2/M0.3
 cd ../frontend && npm install && npm run dev                            # from M0.4
 ```
+
+Then load the data, in `backend/` (once, and again after the data files change):
+
+```bash
+uv run python -m app.skills.taxonomy           # the skill list
+uv run python -m app.opportunities.seed        # the curated internships
+uv run python -m app.opportunities.extract --system rules   # their requirements
+uv run python -m app.assessments.bank          # the self-test questions
+uv run python -m app.assessments.practical     # the practical tasks
+uv run uvicorn app.main:app --reload           # the API, http://localhost:8000/docs
+```
+
+The app works without any AI: the rules build profiles and matches. For the agents, set `LLM_MODE=live` and a provider in `.env` (`GEMINI_API_KEY`, or a local [Ollama](https://ollama.com) with `OLLAMA_MODEL`); see `.env.example`. Tests never call a model: they replay recorded answers.
 
 If you use Claude Code (it updates the board for you), also run `gh auth refresh -s project` once.
 

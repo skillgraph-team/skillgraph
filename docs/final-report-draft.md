@@ -1,0 +1,67 @@
+# Final report: draft sections
+
+_M10.5 draft, 2026-12-13, for the team to edit into the final report. It covers the system, its architecture, the multi-agent design, the evaluation and the limitations. Problem, market and business model come from [PROJECT_REPORT.md](PROJECT_REPORT.md) and `docs/research/`. Each section links the document with the details._
+
+## 1. What we built
+
+SkillGraph is an evidence-based skills platform for students and recent graduates, in English, French and Arabic (right-to-left). A student uploads a CV and links GitHub; SkillGraph lists their skills, links each to its evidence with a status (claimed, demonstrated, assessed, unverified), matches the profile with curated internships, explains each match and its gaps, and suggests next steps. Students can prove a skill with a timed self-test or a practical task, print a report, and choose what verified employers may see. Employers search pseudonymous candidates and send contact requests; institutions see skills figures for groups of at least 10 students.
+
+How it meets the original objectives:
+
+| Objective (PROJECT_REPORT.md §2) | What SkillGraph does |
+|---|---|
+| 1. Evidence-based profiles | CV (PDF), public GitHub repositories, and typed projects and experience. Every skill keeps references to its evidence; no skill without a source. |
+| 2. Evaluate and organise skills | Each piece of evidence is judged (`supports` / `weak`, with a reason); the status and confidence follow fixed rules ([design/evidence-model.md](design/evidence-model.md)). Skills sit in a taxonomy with parent skills, shown as a graph. |
+| 3. Match with opportunities | 33 curated internships; requirements read from the posting text; each match is `strong`, `partial` or `weak`, with what's matched, to strengthen or missing. |
+| 4. Development recommendations | One next step per gap: a small project that would prove the skill, or a learning resource. |
+| 5. A practical multi-agent system | Five specialised agents under a custom orchestrator, with a message envelope, retries, run limits, a step-by-step run log, and the rules as fallback (section 3). |
+
+## 2. Architecture
+
+A React frontend talks to a FastAPI backend; PostgreSQL stores everything. Inside the backend, only the services layer writes to the database. The fixed rules (skill finders, status rules, rule-based matching) and the agents both work on plain data and return checked results, and all language-model calls go through one client that supports several providers (Gemini hosted, a local model as fallback) and replays recorded answers in tests. Details and a diagram: [architecture.md](architecture.md).
+
+Design choices worth reporting:
+- **Rules first, agents second.** A student has a profile from the moment the CV is uploaded; the agents improve it in the background.
+- **Model-agnostic.** The answer shape is stated in the prompt and checked on return, so any provider works (D-005).
+- **Privacy by design.** Employers never see names, quotes or contact details unless the student accepts; institutions only see groups of 10 or more.
+
+## 3. The multi-agent design
+
+Five agents each do one narrow job: **Profile** (find skills in text), **Evidence Evaluation** (judge each piece of evidence), **Opportunity** (read a posting's requirements), **Matching** (categorise and explain a match) and **Development** (next steps for gaps). Two more serve other users: **Assessment** drafts quiz questions for human review, and **Training** suggests courses to institutions from cohort figures.
+
+- **The loop** runs one agent: a strict answer shape, at most 3 steps, and answers that may cite only the ids they were given. Untrusted text (CVs, postings) is passed in data blocks that are never treated as instructions.
+- **The orchestrator** runs a plan of steps, passes results along in a common message envelope, retries failures (3 attempts, growing waits), and replaces an optional step that still fails with the rules' result. Every run has a budget of calls, tokens and seconds.
+- **Three workflows:** build a profile, find internships (end to end, the example of PROJECT_REPORT.md §5.2), and re-match one posting.
+
+Details: [agents.md](agents.md).
+
+## 4. Evaluation
+
+We built a test set of 17 made-up profiles (11 English, 6 French CVs), 243 labelled skills and 57 labelled profile × posting pairs, and ran the agents 3 times on all of it, with the rules as the baseline. Full results: [evaluation.md](evaluation.md).
+
+| | Rules | Agents |
+|---|---|---|
+| Skills found (F1) | 96 % | 94 % |
+| Right evidence status | 76 % | **89 %** |
+| Right status, French CVs | 62 % | **92 %** |
+| Top-ranked internship relevant (precision@1) | 94 % | 96 % |
+| Postings called `strong` per run (precision) | 12 (100 %) | 21–23 (94 %) |
+| Time per profile, both analyses | instant | about 4 minutes |
+
+With failures injected on purpose, every job finished at a 10 % failure rate; at 30 %, 11 of 12 finished, and the one lost run saved nothing, so the student kept the rules' profile.
+
+**Main findings:** the agents' value is in **judging evidence** (especially in French) and **explaining matches**; finding skills and ranking postings, the rules were already strong. The cost is **time**, and dependence on the model's availability.
+
+## 5. Limitations
+
+- **Small, made-up test data**, and one author wrote the rules, the prompts and the labels; there was no second labeller.
+- **Mixed models:** free-tier limits meant many agent calls were answered by a smaller local model, which lowered the agents' scores.
+- **Failure-recovery runs:** one run per failure rate, on 6 profiles.
+- **Not measured:** the quality of written explanations and next steps (checked by hand only), Arabic CVs (Arabic is an interface language), paid models.
+- **Product limits:** curated internships only (no live job feed); self-tests are unsupervised, so a chatbot could answer them; real users have not used it yet (pilots with students, recruiters and an institution are planned: M11.11, M14.8, M15.6).
+
+## 6. Next steps
+
+- New evidence sources: certificates, a portfolio website, a LinkedIn PDF, and weekly GitHub re-sync (M12).
+- Plans, usage limits and payments (M16).
+- Pilots with real students, recruiters and an institution, then a second labeller for the evaluation set.
