@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-13, after M16.1 (plans and usage limits)._
+_Last updated: 2026-12-13, after M16.3 (plan page and activation codes)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -304,7 +304,11 @@ Everyone starts on the **free** plan. Building your profile with the rules, matc
 | Employers | Postings waiting for review or published | 2 | 25 |
 | Employers | Contact requests per week | 10 | 100 |
 
-Weeks start on Monday at 00:00 (UTC). When you reach a limit, SkillGraph says so; deleting a document or withdrawing a posting frees a place. Universities and training centers have no limits during the pilots. A screen showing your plan and how to upgrade comes later.
+Weeks start on Monday at 00:00 (UTC). When you reach a limit, SkillGraph says so; deleting a document or withdrawing a posting frees a place. Universities and training centers have no limits during the pilots.
+
+**Seeing your plan and upgrading.** Open **Plan** in the menu: it shows your plan, each limit with how much you've used and when it resets, and a field for an **activation code** (for example `SG-7KQ2-M9XD`). During the pilots there is no card payment in the app: SkillGraph's team or your university gives you a code. Type it and press **Upgrade**: you are premium at once, for the number of days the code gives (a second code adds its days to the end). If you administer an employer organization, its plan is on the same page with its own code field; organization codes and student codes aren't interchangeable.
+
+**For SkillGraph's team:** a platform admin creates codes with `POST /admin/activation-codes` (in the API page at `/docs`): who they're for (`student` or `organization`), how many days, how many uses, and how many codes.
 
 ## 18. Coming later
 

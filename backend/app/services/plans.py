@@ -97,6 +97,15 @@ def _organization_used(
     return session.scalar(query) or 0
 
 
+def effective_plan(account: User | Organization, now: datetime | None = None) -> str:
+    """The plan that applies now: premium from an activation code ends at `plan_expires_at`
+    (M16.3, D-028); premium with no end date (set by hand) doesn't end."""
+    expires = account.plan_expires_at
+    if account.plan == "premium" and expires is not None and expires <= (now or datetime.now(UTC)):
+        return "free"
+    return account.plan
+
+
 def _check(limit: str, plan: str, used: int, now: datetime | None) -> None:
     maximum = LIMITS[limit][plan]
     if used >= maximum:
@@ -107,7 +116,7 @@ def check_user(
     session: Session, user: User, limit: UserLimit, *, now: datetime | None = None
 ) -> None:
     """Raise `PlanLimitReachedError` if one more would go over the user's plan."""
-    _check(limit, user.plan, _user_used(session, user, limit, now), now)
+    _check(limit, effective_plan(user, now), _user_used(session, user, limit, now), now)
 
 
 def check_organization(
@@ -115,7 +124,7 @@ def check_organization(
 ) -> None:
     if org.kind == "university":
         return
-    _check(limit, org.plan, _organization_used(session, org, limit, now), now)
+    _check(limit, effective_plan(org, now), _organization_used(session, org, limit, now), now)
 
 
 # --- reading -------------------------------------------------------------------------------
@@ -130,6 +139,8 @@ class LimitUsage(BaseModel):
 
 class PlanUsage(BaseModel):
     plan: Plan
+    plan_expires_at: datetime | None = None
+    """When premium ends (from an activation code); null on free or for premium set by hand."""
     limits: list[LimitUsage]
 
 
@@ -139,9 +150,11 @@ class _Row:
     used: int
 
 
-def _view(plan: str, rows: list[_Row], now: datetime | None) -> PlanUsage:
+def _view(account: User | Organization, rows: list[_Row], now: datetime | None) -> PlanUsage:
+    plan = effective_plan(account, now)
     return PlanUsage(
         plan=plan,
+        plan_expires_at=account.plan_expires_at if plan == "premium" else None,
         limits=[
             LimitUsage(
                 limit=r.limit,
@@ -157,14 +170,14 @@ def _view(plan: str, rows: list[_Row], now: datetime | None) -> PlanUsage:
 def user_usage(session: Session, user: User, *, now: datetime | None = None) -> PlanUsage:
     limits = ("agent_runs_per_week", "documents")
     rows = [_Row(limit, _user_used(session, user, limit, now)) for limit in limits]
-    return _view(user.plan, rows, now)
+    return _view(user, rows, now)
 
 
 def organization_usage(
     session: Session, org: Organization, *, now: datetime | None = None
 ) -> PlanUsage:
     if org.kind == "university":
-        return PlanUsage(plan=org.plan, limits=[])
+        return PlanUsage(plan=effective_plan(org, now), limits=[])
     limits = ("active_postings", "contact_requests_per_week")
     rows = [_Row(limit, _organization_used(session, org, limit, now)) for limit in limits]
-    return _view(org.plan, rows, now)
+    return _view(org, rows, now)

@@ -64,6 +64,7 @@ erDiagram
 | | **memberships** | one account in one organization | `role` admin / member; one per (user, organization) |
 | | audit_log | one sensitive action | `action`, `actor_id`, `organization_id`, `target_user_id` (SET NULL on delete: entries stay), `details` (codes only) |
 | Profile history (M12.7, D-046) | profile_changes | one skill that changed in one rebuild | `build_id`, `skill_id`, `change` (added / removed / changed), `cause` (rebuild / new_source / resync / assessment / correction), status and confidence before and after, `evidence` (a copy: type, source, judgement, reason code); deleted with the user |
+| Activation codes (M16.3, D-028) | activation_codes, activation_redemptions | a code that grants premium; one use of it | `code`, `audience` (student / organization), `days`, `max_uses`, `valid_until`; a use is by a user or an organization, once each; `users.plan_expires_at` / `organizations.plan_expires_at` say when premium ends |
 | Usage (M16.8) | usage_counts | one product event's count on one day | `day`, `event` (signed_up / source_added / profile_built / match_opened / assessment_finished), `count`; no user id or anything that could name a person |
 | Institutions (M15.2) | cohorts | one invite code of a university or training center, per programme and year | `code` (8 characters, unique), `closed_at` (no new links); CASCADE from the organization |
 | | institution_links | one student linked to one cohort | `consented_at`; unique per student and cohort; CASCADE from the user and the cohort (D-026, `docs/design/institutions.md`) |

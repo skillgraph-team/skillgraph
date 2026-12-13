@@ -43,6 +43,7 @@ USAGE_TABLES = {"usage_counts"}  # M16.8
 EMAIL_TABLES = {"email_tokens"}  # M13.9
 NOTIFICATION_TABLES = {"notifications", "contact_requests"}  # M13.10, M14.5
 HISTORY_TABLES = {"profile_changes"}  # M12.7
+PLAN_TABLES = {"activation_codes", "activation_redemptions"}  # M16.3
 
 
 def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine: Engine) -> None:
@@ -60,6 +61,7 @@ def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, test_engine
         | EMAIL_TABLES
         | NOTIFICATION_TABLES
         | HISTORY_TABLES
+        | PLAN_TABLES
         | {"alembic_version"}
     )
     assert set(inspect(test_engine).get_table_names()) == expected

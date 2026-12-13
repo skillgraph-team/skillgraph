@@ -30,6 +30,7 @@ import type { NotificationItem } from "../api/notifications";
 import type { SearchItem } from "../api/opportunities";
 import type { Language } from "../i18n/languages";
 import { fakeOrganizations } from "./fakeOrganizations";
+import { fakePlans } from "./fakePlans";
 import { fakePrivacy } from "./fakePrivacy";
 import { fakeRecruiting } from "./fakeRecruiting";
 
@@ -137,6 +138,7 @@ export function fakeBackend() {
   let loggedIn: Account | null = null;
   const orgs = fakeOrganizations();
   const privacy = fakePrivacy();
+  const plans = fakePlans();
   const recruiting = fakeRecruiting();
   /** One-time email links already used (M13.9), by path. */
   const usedTokens = new Set<string>();
@@ -426,6 +428,7 @@ export function fakeBackend() {
     if (path.startsWith("/organizations") || path.startsWith("/admin"))
       return orgs.handle(method, path, body, loggedIn?.user ?? null);
     if (privacy.owns(path)) return privacy.handle(method, path, body, loggedIn?.user ?? null);
+    if (plans.owns(path)) return plans.handle(method, path, body, loggedIn?.user ?? null);
 
     const sourcePath = /^\/sources\/([^/]+)$/.exec(path);
     if (sourcePath && method === "DELETE") {
@@ -743,6 +746,8 @@ export function fakeBackend() {
     organizations: orgs,
     /** Sharing setting, profile views and contact requests (M14.7), by user. */
     privacy,
+    /** Plans and activation codes (M16.3). */
+    plans,
     /** Skill list, candidates, comparison and sent contact requests (M14.6). */
     recruiting,
     /** What GET /skills/relations gives this account. */

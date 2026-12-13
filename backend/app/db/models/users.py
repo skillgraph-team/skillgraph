@@ -34,6 +34,8 @@ class User(Base):
     is_platform_admin: Mapped[bool] = mapped_column(server_default="false")
     plan: Mapped[str] = mapped_column(String(10), server_default="free")
     """`free` or `premium` (M16.1, D-027); the limits are in app/services/plans.py."""
+    plan_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """When premium from an activation code ends (M16.3); after it, the plan counts as free."""
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     """When the owner proved the address is theirs (a verification or reset link, M13.9).
     Until then it gets only verification and reset emails."""

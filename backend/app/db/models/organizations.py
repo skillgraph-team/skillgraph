@@ -31,6 +31,8 @@ class Organization(Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     plan: Mapped[str] = mapped_column(String(10), server_default="free")
     """`free` or `premium` (M16.1, D-027)."""
+    plan_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """When premium from an activation code ends (M16.3)."""
     created_at: Mapped[created_at]
 
 

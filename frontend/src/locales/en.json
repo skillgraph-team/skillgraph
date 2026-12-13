@@ -74,7 +74,7 @@
     "candidate_not_found": "This candidate isn't available any more.",
     "rate_limited": "Too many requests from your organization for now. Try again later.",
     "institution_consent_required": "Please read and accept the consent text to link your profile.",
-    "code_not_found": "This code doesn't exist or is no longer open. Check it with your institution.",
+    "code_not_found": "No such activation code. Check it and try again.",
     "already_linked": "Your profile is already linked to this group.",
     "already_confirmed": "Your organization has already confirmed this skill for this candidate.",
     "attempts_not_shared": "This candidate hasn't agreed to show their self-test answers.",
@@ -90,7 +90,10 @@
     "image_too_large": "This image is too large. Take a smaller photo or upload a PDF.",
     "ocr_unavailable": "SkillGraph can't read images right now. Upload the certificate as a PDF instead.",
     "one_entry_link": "A certificate can back one entry only: choose an education or an experience entry.",
-    "plan_limit_reached": "You've reached a limit of your plan. Upgrade, or wait until it resets."
+    "plan_limit_reached": "You've reached a limit of your plan. See Plan in the menu to upgrade, or wait until it resets.",
+    "code_used_up": "This code has no uses left or has expired.",
+    "code_already_redeemed": "You've already used this code.",
+    "code_wrong_audience": "This code is for another kind of account (a student or an organization)."
   },
   "auth": {
     "checking": "Checking your login…",
@@ -130,7 +133,8 @@
     "organizations": "Organizations",
     "moderation": "Moderation",
     "notifications": "Notifications",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "plan": "Plan"
   },
   "profile": {
     "title": "Your profile",
@@ -1058,5 +1062,33 @@
       "code_uses_skill": "Code in the candidate's repository really uses it.",
       "added_by_user": "Added by the candidate."
     }
+  },
+  "plan": {
+    "title": "Plan and usage",
+    "intro": "What your plan includes, how much you've used this week, and how to upgrade with an activation code.",
+    "mine": "Your plan",
+    "organization": "{{name}}'s plan",
+    "name": {
+      "free": "Free",
+      "premium": "Premium"
+    },
+    "until": "until {{date}}",
+    "no_limits": "No limits apply.",
+    "limit_column": "Limit",
+    "used_column": "Used",
+    "resets_column": "Resets",
+    "used": "{{used}} of {{max}}",
+    "reached": "limit reached",
+    "never_resets": "Doesn't reset: delete one to free a place",
+    "limit": {
+      "agent_runs_per_week": "AI analyses this week",
+      "documents": "Uploaded documents",
+      "active_postings": "Postings in review or published",
+      "contact_requests_per_week": "Contact requests this week"
+    },
+    "code_label": "Activation code",
+    "code_hint": "During the pilots, SkillGraph's team or your university gives you a code, for example SG-7KQ2-M9XD.",
+    "redeem": "Upgrade",
+    "redeemed": "Done: premium applies now."
   }
 }

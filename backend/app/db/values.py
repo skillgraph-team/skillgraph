@@ -164,6 +164,8 @@ source (`new_source`), the weekly re-sync (`resync`), a self-test or a person's 
 
 Plan = Literal["free", "premium"]
 """A student's or an organization's plan (M16.1, D-027). Limits: app/services/plans.py."""
+CodeAudience = Literal["student", "organization"]
+"""Who can redeem an activation code (M16.3, D-028): a student, or an organization's admin."""
 
 
 def values(literal: object) -> tuple[str, ...]:

@@ -74,7 +74,7 @@
     "candidate_not_found": "Ce candidat n'est plus disponible.",
     "rate_limited": "Trop de demandes de votre organisation pour le moment. Réessayez plus tard.",
     "institution_consent_required": "Veuillez lire et accepter le texte de consentement pour lier votre profil.",
-    "code_not_found": "Ce code n'existe pas ou n'est plus ouvert. Vérifiez-le auprès de votre établissement.",
+    "code_not_found": "Ce code d'activation n'existe pas. Vérifiez-le et réessayez.",
     "already_linked": "Votre profil est déjà lié à ce groupe.",
     "already_confirmed": "Votre organisation a déjà confirmé cette compétence pour ce candidat.",
     "attempts_not_shared": "Ce candidat n'a pas accepté de montrer ses réponses aux auto-tests.",
@@ -90,7 +90,10 @@
     "image_too_large": "Cette image est trop grande. Prenez une photo plus petite ou envoyez un PDF.",
     "ocr_unavailable": "SkillGraph ne peut pas lire les images pour le moment. Envoyez plutôt le certificat en PDF.",
     "one_entry_link": "Un certificat ne peut appuyer qu'une seule entrée : choisissez une formation ou une expérience.",
-    "plan_limit_reached": "Vous avez atteint une limite de votre formule. Passez à la formule premium, ou attendez sa remise à zéro."
+    "plan_limit_reached": "Vous avez atteint une limite de votre formule. Ouvrez Formule dans le menu pour passer à premium, ou attendez sa remise à zéro.",
+    "code_used_up": "Ce code n'a plus d'utilisations ou a expiré.",
+    "code_already_redeemed": "Vous avez déjà utilisé ce code.",
+    "code_wrong_audience": "Ce code est destiné à un autre type de compte (étudiant ou organisation)."
   },
   "auth": {
     "checking": "Vérification de la connexion…",
@@ -130,7 +133,8 @@
     "organizations": "Organisations",
     "moderation": "Modération",
     "notifications": "Notifications",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "plan": "Formule"
   },
   "profile": {
     "title": "Votre profil",
@@ -1058,5 +1062,33 @@
       "code_uses_skill": "Du code dans un dépôt du candidat l'utilise vraiment.",
       "added_by_user": "Ajoutée par le candidat."
     }
+  },
+  "plan": {
+    "title": "Formule et utilisation",
+    "intro": "Ce que comprend votre formule, ce que vous avez utilisé cette semaine, et comment passer à premium avec un code d'activation.",
+    "mine": "Votre formule",
+    "organization": "Formule de {{name}}",
+    "name": {
+      "free": "Gratuite",
+      "premium": "Premium"
+    },
+    "until": "jusqu'au {{date}}",
+    "no_limits": "Aucune limite ne s'applique.",
+    "limit_column": "Limite",
+    "used_column": "Utilisé",
+    "resets_column": "Remise à zéro",
+    "used": "{{used}} sur {{max}}",
+    "reached": "limite atteinte",
+    "never_resets": "Pas de remise à zéro : supprimez-en un pour libérer une place",
+    "limit": {
+      "agent_runs_per_week": "Analyses IA cette semaine",
+      "documents": "Documents envoyés",
+      "active_postings": "Offres en relecture ou publiées",
+      "contact_requests_per_week": "Demandes de contact cette semaine"
+    },
+    "code_label": "Code d'activation",
+    "code_hint": "Pendant les pilotes, l'équipe SkillGraph ou votre université vous donne un code, par exemple SG-7KQ2-M9XD.",
+    "redeem": "Passer à premium",
+    "redeemed": "C'est fait : premium s'applique dès maintenant."
   }
 }
