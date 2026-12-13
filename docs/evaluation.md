@@ -144,7 +144,7 @@ xychart-beta
 **What it means:**
 
 - **Retries absorb most failures.** At 10 %, retries and repairs turned 11 % failed calls into only 1 point more failed steps, and every job finished. The price is more calls: 40 a profile instead of 29.
-- **At 30 %, one job was lost.** The Profile Agent step for p14 failed all its attempts. That step is required (the later agents need its output), so the run ended `failed` and **saved nothing**: in the app, the student keeps the rules' profile from the upload, and can run the analysis again. Every other step that failed was optional (an Evidence Agent batch, the Development Agent) and was filled in by the rules, so those jobs finished.
+- **At 30 %, one job was lost.** p14 has 7 skills, so its evidence is judged in a single Evidence Agent batch, and that batch failed all its attempts. A failed batch normally falls back to the rules for its skills, but when *every* batch fails the agents have judged nothing, so the run ends `failed` and **saves nothing** (by design, `build_profile_workflow.py` step 4): in the app, the student keeps the rules' profile from the upload and can run the analysis again. Every other failed step was filled in by the rules (a failed Profile Agent step keeps the rules' findings for that source), so those jobs finished.
 - **The F1 drop is that one lost job.** At 30 %, p14 scored 0 (7 skills missed); the other 5 profiles found every labelled skill, and their F1 alone is 94 %, the same as without failures.
 - **Matching held up:** precision@1 100 % in both fault runs. Don't read that as "failures help": see the next point.
 - **Read the rows with care (T-418).** The normal runs had 45–75 % of calls answered by the local model; the fault runs were almost all Gemini (10 %: 19 of 213 calls local; 30 %: none). So the fault runs' quality and speed partly reflect the better, faster model, and *seconds a profile* isn't comparable across rows (left out of the table; it's in `recovery.md`). And each failure rate is **one run**, so a single unlucky step moves a row.
@@ -163,7 +163,7 @@ xychart-beta
 - **Matching accuracy.** On ranking, the agents were about as good as the rules (precision@1 96 % against 94 %, precision@2 84 % against 88 %).
 - **Speed.** About 4 minutes a profile. The app softens this: the rules' profile is there from the upload, and the agents run in the background.
 - **Sensitivity to the model.** Many calls means hitting free-tier limits sooner and depending more on the fallback model, which is where most of the agents' matching misses came from.
-- **A failed required step loses the run.** At high failure rates, a Profile Agent failure ends the analysis with nothing new saved (the rules' profile stays).
+- **A profile whose every Evidence batch fails loses the run.** A small profile has a single batch, so at high failure rates one unlucky batch ends the analysis with nothing new saved (the rules' profile stays).
 
 **Conclusion:** on this data, the agents' measurable value is in **judging evidence** and **explaining matches**; their cost is **time** and dependence on the model's availability. The rules remain a strong, instant first pass and a safe fallback.
 
