@@ -23,6 +23,9 @@ description: 'Use when you need to run, test, lint, type-check, migrate, load da
 - Weekly re-sync (M12.6, D-044; run by `.github/workflows/resync.yml`): `cd backend && uv run python -m app.jobs.resync [--pace 30] [--max-agent-runs 20]`
 - Import postings from Arbeitnow (D-022, M13.4; once a day, e.g. a host cron job): `cd backend && uv run python -m app.opportunities.importers arbeitnow --pages 3` (then the agent extraction below reads them)
 - Extract the postings' requirements (after loading them): `cd backend && uv run python -m app.opportunities.extract --system rules` (the agent: `--system agent [--only ollama]`, needs `LLM_MODE=live` or `record`)
+- Export the API description (after changing an endpoint; commit it): `cd backend && uv run python ../scripts/export_openapi.py` → `docs/openapi.json`
+- New-sources check (M12.9; certificates, portfolio, LinkedIn): `cd backend && uv run python -m eval.new_sources --system rules|agents` (`agents` needs a live model)
+- Slides (M10.6): `NODE_PATH=<folder with pptxgenjs>/node_modules node docs/presentation/build_slides.js` → `docs/presentation/skillgraph.pptx`
 - Frontend: `cd frontend && npm install && npm run dev` / checks: `npm run lint && npm run check && npm test`
 - Whole app in Docker (website + API on one address, http://localhost:8000; the demo backup): `docker compose up --build app`. Online version: `docs/deploy.md` (D-008)
 - Eval (skills found, matching precision@k, completion, failures, time, cost, coordination overhead): `cd backend && uv run python -m eval.run --system <baseline|multi|agents>` (`multi` and `agents` need a live model: `LLM_MODE=live ... --only ollama`; `agents` alone took about 50 minutes locally; `--profiles p01,p12` runs a quick subset)
