@@ -35,7 +35,7 @@ Two kinds of entry:
 | D-025 | What recruiters may see, and student consent | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M14.1 |
 | D-026 | Institution data: linking, aggregates, minimum group size | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M15.1 |
 | D-027 | Free and premium plans: weekly AI runs and documents for students, postings and contacts for employers | Decided (Rasen took the recommendation) | M16.1 |
-| D-028 | How upgrades are paid for | Open | M16.2 |
+| D-028 | How upgrades are paid for: activation codes now, Chargily Pay later | Decided (Rasen took the recommendation) | M16.2 |
 | D-029 | MVP plus full product: M11–M16 are full milestones | Decided | — |
 | D-030 | CVs and postings: English and French only; Arabic is interface-only (narrows D-012) | Decided | — |
 | D-033 | Typed education and experience: education counts only through a certificate; experience counts like CV experience | Decided (contract) | M4.11, M12.2 |
@@ -285,8 +285,11 @@ Two kinds of entry:
 - **Consequences:** `users.plan`, `organizations.plan`; `app/services/plans.py` holds the numbers; over a limit → 403 `plan_limit_reached` with the limit and reset time. How to pay: D-028 (M16.2).
 
 ### D-028 · How upgrades are paid for
-- **Status:** Open — decided in M16.2, after checking current options.
+- **Status:** Decided (Rasen, 2026-12-13, took the recommendation). M16.2; research in `docs/research/payments.md`.
 - **Question:** which payment options actually work for a team in Algeria with no company yet; fallbacks are a provider's test mode for the demo or activation codes during pilots.
+- **Options:** *(1) activation codes now, Chargily Pay later*; *(2) Chargily Pay (EDAHABIA, CIB) in test mode now*; *(3) a merchant of record (Lemon Squeezy, Polar)*. 2 shows a card payment in the demo but can't go live without a business; 3 pays out to Algeria but students rarely have international cards.
+- **Choice:** 1. A platform admin creates activation codes (plan, number of days, number of uses); a student or an organization admin redeems one and is premium until it ends. Payment happens outside the app during pilots (a transfer, or a partner paying for a batch). Once there is a registered business, a Chargily checkout and webhook grant premium the same way.
+- **Consequences:** M16.3 builds codes and their redemption (no provider); a plan gets an end date (`plan_expires_at`).
 
 ### D-029 · MVP plus full product
 - **Status:** Decided (Rasen, 2026-11-25)
