@@ -33,6 +33,8 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LLM_MODE: live
       LLM_PROVIDERS: gemini  # no local model on GitHub's machines
+      GEMINI_MODEL: gemini-3.5-flash-lite  # same as render.yaml (the default was overloaded)
+      GEMINI_RETRIES: "3"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0  # same pinned version as ci.yml
