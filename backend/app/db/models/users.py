@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.db.models._columns import created_at, one_of, updated_at, user_ref, uuid_pk
-from app.db.values import Language, SharingLevel
+from app.db.values import Language, Plan, SharingLevel
 
 
 class User(Base):
@@ -22,6 +22,7 @@ class User(Base):
     __tablename__ = "users"
     __table_args__ = (
         one_of("preferred_language", Language),
+        one_of("plan", Plan),
         # Emails are stored lowercase, so the unique rule also catches "A@x.com" vs "a@x.com".
         CheckConstraint("email = lower(email)", name="email_lowercase"),
     )
@@ -31,6 +32,8 @@ class User(Base):
     password_hash: Mapped[str]
     preferred_language: Mapped[str] = mapped_column(String(2), server_default="en")
     is_platform_admin: Mapped[bool] = mapped_column(server_default="false")
+    plan: Mapped[str] = mapped_column(String(10), server_default="free")
+    """`free` or `premium` (M16.1, D-027); the limits are in app/services/plans.py."""
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     """When the owner proved the address is theirs (a verification or reset link, M13.9).
     Until then it gets only verification and reset emails."""

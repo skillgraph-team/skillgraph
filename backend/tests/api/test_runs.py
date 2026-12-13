@@ -23,6 +23,7 @@ from app.services import run_log
 from app.services.background_runs import BackgroundRuns
 from app.services.workflows import WORKFLOWS
 from tests.api.test_profile import error_code, log_in, sign_up
+from tests.db.factories import make_run
 from tests.llm.fakes import ScriptedProvider
 from tests.services.test_background_runs import WAIT, PausingWorkflow
 
@@ -179,6 +180,34 @@ def test_post_while_a_run_is_active_answers_409(client: TestClient, background: 
     response = client.post("/runs", json={"workflow": "test_workflow"})
     assert response.status_code == 409
     assert error_code(response) == "run_already_active"
+
+
+def test_post_over_the_plan_limit_answers_403(
+    client: TestClient, background: Background, db_session: Session
+) -> None:
+    sign_up(client, "owner@example.com")
+    user = db_session.scalars(select(User).where(User.email == "owner@example.com")).one()
+    for _ in range(3):  # the free plan's AI runs this week (M16.1)
+        make_run(db_session, user, status="succeeded")
+
+    response = client.post("/runs", json={"workflow": "test_workflow"})
+    assert response.status_code == 403
+    detail = response.json()["detail"]
+    assert (detail["code"], detail["limit"], detail["max"], detail["used"]) == (
+        "plan_limit_reached",
+        "agent_runs_per_week",
+        3,
+        3,
+    )
+    assert detail["resets_at"]
+    plan = client.get("/account/plan").json()
+    assert plan["plan"] == "free"
+    assert plan["limits"][0] == {
+        "limit": "agent_runs_per_week",
+        "used": 3,
+        "max": 3,
+        "resets_at": plan["limits"][0]["resets_at"],
+    }
 
 
 def test_post_with_an_unknown_workflow_answers_404(

@@ -30,7 +30,7 @@ from app.db.models import Opportunity, OpportunityRequirement, Organization, Use
 from app.db.values import OpportunityKind, RejectionReason
 from app.opportunities.quality import quality_problems
 from app.opportunities.visibility import DisplayStatus, display_status
-from app.services import audit
+from app.services import audit, plans
 
 
 class PostingNotFoundError(Exception):
@@ -110,6 +110,7 @@ def view(posting: Opportunity) -> PostingView:
 
 def submit(session: Session, user: User, org_id: uuid.UUID, fields: PostingFields) -> PostingView:
     org = _employer(session, user, org_id)
+    plans.check_organization(session, org, "active_postings")  # M16.1
     posting = Opportunity(
         **fields.model_dump(exclude={"url"}),
         url=str(fields.url) if fields.url else None,

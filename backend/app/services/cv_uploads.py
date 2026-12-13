@@ -23,6 +23,7 @@ from app.db.models import Source, User
 from app.ingestion.cv_text import read_cv
 from app.ingestion.language import detect_language
 from app.ingestion.linkedin import is_linkedin_export
+from app.services import plans
 
 TITLE_MAX_CHARS = 200
 DEFAULT_TITLE = "cv"
@@ -31,6 +32,7 @@ DEFAULT_TITLE = "cv"
 def upload_cv(
     session: Session, user: User, *, filename: str | None, data: bytes, upload_dir: Path
 ) -> Source:
+    plans.check_user(session, user, "documents")  # M16.1: before reading the file
     cv = read_cv(data)
     source = Source(
         user_id=user.id,

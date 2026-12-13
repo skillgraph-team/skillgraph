@@ -34,7 +34,7 @@ from app.db.models import (
     Profile,
     User,
 )
-from app.services import audit
+from app.services import audit, plans
 from app.services.candidates import RateLimitedError, candidate_code, require_employer, resolve
 
 EXPIRY_DAYS = 30
@@ -103,6 +103,9 @@ def request_contact(
     )
     if (today or 0) >= REQUESTS_PER_DAY:
         raise RateLimitedError(org_id)
+    plans.check_organization(
+        session, session.get_one(Organization, org_id), "contact_requests_per_week"
+    )
     now = datetime.now(UTC)
     pending = session.scalar(
         select(ContactRequest.id).where(

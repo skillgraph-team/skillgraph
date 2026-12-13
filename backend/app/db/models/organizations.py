@@ -18,17 +18,19 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.db.models._columns import created_at, one_of, user_ref, uuid_pk
-from app.db.values import AuditAction, MemberRole, OrganizationKind
+from app.db.values import AuditAction, MemberRole, OrganizationKind, Plan
 
 
 class Organization(Base):
     __tablename__ = "organizations"
-    __table_args__ = (one_of("kind", OrganizationKind),)
+    __table_args__ = (one_of("kind", OrganizationKind), one_of("plan", Plan))
 
     id: Mapped[uuid_pk]
     name: Mapped[str] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(20))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    plan: Mapped[str] = mapped_column(String(10), server_default="free")
+    """`free` or `premium` (M16.1, D-027)."""
     created_at: Mapped[created_at]
 
 

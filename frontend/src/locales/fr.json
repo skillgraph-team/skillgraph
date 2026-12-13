@@ -89,7 +89,8 @@
     "portfolio_unreachable": "Le site n'a pas répondu. Vérifiez l'adresse et réessayez plus tard.",
     "image_too_large": "Cette image est trop grande. Prenez une photo plus petite ou envoyez un PDF.",
     "ocr_unavailable": "SkillGraph ne peut pas lire les images pour le moment. Envoyez plutôt le certificat en PDF.",
-    "one_entry_link": "Un certificat ne peut appuyer qu'une seule entrée : choisissez une formation ou une expérience."
+    "one_entry_link": "Un certificat ne peut appuyer qu'une seule entrée : choisissez une formation ou une expérience.",
+    "plan_limit_reached": "Vous avez atteint une limite de votre formule. Passez à la formule premium, ou attendez sa remise à zéro."
   },
   "auth": {
     "checking": "Vérification de la connexion…",

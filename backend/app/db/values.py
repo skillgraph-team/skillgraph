@@ -162,6 +162,10 @@ source (`new_source`), the weekly re-sync (`resync`), a self-test or a person's 
 (`assessment`), or they removed a source or its evidence (`correction`)."""
 
 
+Plan = Literal["free", "premium"]
+"""A student's or an organization's plan (M16.1, D-027). Limits: app/services/plans.py."""
+
+
 def values(literal: object) -> tuple[str, ...]:
     """The allowed strings of one of the types above, e.g. `values(Status)`."""
     return get_args(literal)

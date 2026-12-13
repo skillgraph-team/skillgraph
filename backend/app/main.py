@@ -11,7 +11,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
@@ -39,6 +39,7 @@ from app.api import (
     notifications,
     opportunities,
     organizations,
+    plans,
     portfolio,
     portfolio_consent,
     profile,
@@ -53,6 +54,7 @@ from app.api import (
 )
 from app.db.session import DbSession, SessionLocal
 from app.services.background_runs import end_interrupted_runs
+from app.services.plans import PlanLimitReachedError
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +69,22 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="SkillGraph API", lifespan=lifespan)
+
+
+@app.exception_handler(PlanLimitReachedError)
+def plan_limit_reached(_: Request, error: PlanLimitReachedError) -> JSONResponse:
+    """Any endpoint over a plan limit (M16.1): 403 with the limit, so the screen can say
+    which one and when it resets."""
+    detail = {
+        "code": error.code,
+        "limit": error.limit,
+        "max": error.max,
+        "used": error.used,
+        "resets_at": error.resets_at.isoformat() if error.resets_at else None,
+    }
+    return JSONResponse(status_code=403, content={"detail": detail})
+
+
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(education.router)
@@ -80,6 +98,7 @@ app.include_router(portfolio.router)
 app.include_router(portfolio_consent.router)
 app.include_router(resync.router)
 app.include_router(profile_history.router)
+app.include_router(plans.router)
 app.include_router(sharing.router)
 app.include_router(attempts_sharing.router)
 app.include_router(institution_links.router)

@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-13, after M12.7 (profile history, backend only)._
+_Last updated: 2026-12-13, after M16.1 (plans and usage limits)._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -293,7 +293,20 @@ Create your institution under **Organizations** (kind: university or training ce
 - **Training suggestions:** with at least one posting chosen, **Suggest training** asks SkillGraph's AI for up to 5 suggestions from these figures (it never sees a student). Each says why, with the figures; when the AI's text didn't match the figures, only the figures and resources are shown.
 - **Export CSV** downloads the figures; **Print or save as PDF** opens your browser's print window (choose "Save as PDF").
 
-## 17. Coming later
+## 17. Plans and limits
+
+Everyone starts on the **free** plan. Building your profile with the rules, matching, the report and self-tests are never limited. The free plan has these limits:
+
+| For | Limit | Free | Premium |
+|---|---|---|---|
+| Students | AI analyses (profile or internships) per week | 3 | 30 |
+| Students | Uploaded documents (CVs, LinkedIn exports, certificates) | 5 | 50 |
+| Employers | Postings waiting for review or published | 2 | 25 |
+| Employers | Contact requests per week | 10 | 100 |
+
+Weeks start on Monday at 00:00 (UTC). When you reach a limit, SkillGraph says so; deleting a document or withdrawing a posting frees a place. Universities and training centers have no limits during the pilots. A screen showing your plan and how to upgrade comes later.
+
+## 18. Coming later
 
 These are planned (see `docs/MILESTONES.md`) but **not available yet**:
 

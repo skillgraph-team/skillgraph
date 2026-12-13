@@ -27,6 +27,7 @@ from app.db.models import Education, Experience, Profile, Source, User
 from app.ingestion.certificate_fields import read_fields
 from app.ingestion.certificate_file import read_certificate
 from app.ingestion.language import detect_language
+from app.services import plans
 from app.services.cv_uploads import TITLE_MAX_CHARS, file_title
 from app.services.skill_profile import recompute_skills
 
@@ -72,6 +73,7 @@ def upload_certificate(
     education_id: uuid.UUID | None = None,
     experience_id: uuid.UUID | None = None,
 ) -> Source:
+    plans.check_user(session, user, "documents")  # M16.1: before reading the file
     read = read_certificate(data)
     fields = read_fields(read.text)
     _check_entry(session, user, education_id, experience_id)

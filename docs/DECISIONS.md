@@ -34,7 +34,7 @@ Two kinds of entry:
 | D-024 | Email provider | Decided (Claude Code, autonomous mode; Rasen may overturn) | M13.9 |
 | D-025 | What recruiters may see, and student consent | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M14.1 |
 | D-026 | Institution data: linking, aggregates, minimum group size | Decided (contract; Claude Code, autonomous mode; Rasen may overturn) | M15.1 |
-| D-027 | Free and premium plans | Open | M16.1 |
+| D-027 | Free and premium plans: weekly AI runs and documents for students, postings and contacts for employers | Decided (Rasen took the recommendation) | M16.1 |
 | D-028 | How upgrades are paid for | Open | M16.2 |
 | D-029 | MVP plus full product: M11–M16 are full milestones | Decided | — |
 | D-030 | CVs and postings: English and French only; Arabic is interface-only (narrows D-012) | Decided | — |
@@ -278,8 +278,11 @@ Two kinds of entry:
 - **Where:** `docs/design/institutions.md`; wording under `institution.*` in the locale files.
 
 ### D-027 · Free and premium plans
-- **Status:** Open — decided in M16.1.
+- **Status:** Decided (Rasen, 2026-12-13, took the recommendation). M16.1.
 - **Question:** what the free and premium plans include, for students and for organizations; limits also protect the free LLM allowance.
+- **Options:** *(A) limit only what costs us* (AI agent runs, stored documents; employers' postings and contact requests), everything else free. *(B) premium-only features* (e.g. the report, assessments or candidate comparison only on premium). A protects the LLM allowance and keeps the core promise (evidence-based profile, matching) free for students; B is a stronger upsell but hides the product's main value from the pilot students.
+- **Choice:** A. Students: AI runs per week 3 free / 30 premium, uploaded documents (CVs, LinkedIn exports, certificates) 5 / 50. Employers: active postings (pending or approved) 2 / 25, contact requests per week 10 / 100. Universities: no limits during pilots. Weeks start Monday 00:00 UTC. The rules, matching, report and self-tests are never limited.
+- **Consequences:** `users.plan`, `organizations.plan`; `app/services/plans.py` holds the numbers; over a limit → 403 `plan_limit_reached` with the limit and reset time. How to pay: D-028 (M16.2).
 
 ### D-028 · How upgrades are paid for
 - **Status:** Open — decided in M16.2, after checking current options.
