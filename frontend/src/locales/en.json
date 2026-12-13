@@ -80,7 +80,13 @@
     "attempts_not_shared": "This candidate hasn't agreed to show their self-test answers.",
     "invalid_or_expired_link": "This link has already been used or has expired. Ask for a new one.",
     "already_verified": "Your email is already confirmed.",
-    "already_requested": "You already have a request waiting for this candidate's answer."
+    "already_requested": "You already have a request waiting for this candidate's answer.",
+    "portfolio_consent_required": "Allow SkillGraph to read your portfolio website first.",
+    "portfolio_address_refused": "Enter the public address of a website, starting with http:// or https://.",
+    "portfolio_robots_disallowed": "This website asks automated tools not to read it, so SkillGraph can't.",
+    "portfolio_not_html": "This address isn't a web page. Enter your portfolio's home page.",
+    "portfolio_too_large": "A page of this website is too large to read.",
+    "portfolio_unreachable": "The website didn't answer. Check the address and try again later."
   },
   "auth": {
     "checking": "Checking your login…",

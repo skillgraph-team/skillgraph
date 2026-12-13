@@ -59,6 +59,8 @@ class Profile(Base):
     headline: Mapped[str | None]
     github_username: Mapped[str | None] = mapped_column(String(39))
     github_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    portfolio_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """When the user agreed that we read their portfolio website (M12.4)."""
     sharing_level: Mapped[str] = mapped_column(
         String(30), default="hidden", server_default="hidden"
     )

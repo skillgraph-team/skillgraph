@@ -57,6 +57,7 @@ from app.services.confirmation_evidence import save_confirmation_evidence
 from app.services.cv_evidence import save_cv_evidence
 from app.services.evidence_records import FoundEvidence
 from app.services.experience_evidence import save_experience_evidence
+from app.services.portfolio_evidence import save_portfolio_evidence
 from app.services.project_evidence import save_project_evidence
 from app.services.repo_evidence import save_repo_evidence
 from app.services.self_test_evidence import save_self_test_evidence
@@ -183,6 +184,8 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
             found += save_project_evidence(session, source, index)
         elif source.kind == "manual_experience":
             found += save_experience_evidence(session, source, index)
+        elif source.kind == "portfolio":
+            found += save_portfolio_evidence(session, source, index)
         elif source.kind == "github_repo":
             found += save_repo_evidence(
                 session, source, index, github_username=username, today=today

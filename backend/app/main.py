@@ -38,6 +38,8 @@ from app.api import (
     notifications,
     opportunities,
     organizations,
+    portfolio,
+    portfolio_consent,
     profile,
     projects,
     report,
@@ -70,6 +72,8 @@ app.include_router(projects.router)
 app.include_router(sources.router)
 app.include_router(github.router)
 app.include_router(github_consent.router)
+app.include_router(portfolio.router)
+app.include_router(portfolio_consent.router)
 app.include_router(sharing.router)
 app.include_router(attempts_sharing.router)
 app.include_router(institution_links.router)

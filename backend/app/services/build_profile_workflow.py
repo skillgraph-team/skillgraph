@@ -73,6 +73,7 @@ from app.services.background_runs import Workflow, WorkflowContext
 from app.services.confirmation_evidence import confirmation_findings
 from app.services.cv_evidence import cv_findings
 from app.services.experience_evidence import experience_findings
+from app.services.portfolio_evidence import portfolio_findings
 from app.services.project_evidence import project_findings
 from app.services.repo_evidence import repo_findings
 from app.services.self_test_evidence import self_test_findings
@@ -369,6 +370,10 @@ class _Inputs:
                 # Typed experience (M4.11): the rules find its skills and the Evidence
                 # Agents judge them, like a repo's; it isn't sent to the Profile Agent.
                 self.rule_findings[row.id] = experience_findings(session, row, index)
+            elif row.kind == "portfolio":
+                # A portfolio (M12.4): the rules find its skills, the Evidence Agents judge
+                # them; the Profile Agent reading it is M12.9.
+                self.rule_findings[row.id] = portfolio_findings(row, index)
             elif row.kind == "github_repo":
                 self.rule_findings[row.id] = repo_findings(
                     row, index, github_username=username, today=today
