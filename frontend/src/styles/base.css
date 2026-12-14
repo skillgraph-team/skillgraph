@@ -181,3 +181,13 @@
 :where(dl) {
   margin: 0;
 }
+
+/* Quotes keep their own language's marks: in the Arabic interface Chrome took the
+   parent's Arabic marks, which read backwards around an English or French quote. */
+:where(q:lang(en)) {
+  quotes: "\201C" "\201D" "\2018" "\2019";
+}
+
+:where(q:lang(fr)) {
+  quotes: "\00AB\202F" "\202F\00BB" "\201C" "\201D";
+}

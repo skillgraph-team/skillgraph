@@ -28,17 +28,20 @@ _Done 2026-12-13 by Claude Code. Automated checks run with every `npm test`; the
 
 | Screen | axe en / ar | Tables scroll | By hand: 360 px, keyboard, screen reader |
 |---|---|---|---|
-| Log in, Sign up, Forgot password | ✓ / ✓ | – | to do |
-| Dashboard (with recent activity and profile updates) | ✓ / ✓ | – | to do |
-| Profile | ✓ / ✓ | – | to do |
-| Sources (CV, GitHub, certificates, portfolio, weekly update) | ✓ / ✓ | – | to do |
-| Skills, Skill graph | ✓ / ✓ | – | to do (the graph itself is a picture; the list beside it is the accessible version) |
-| Opportunities, search | ✓ / ✓ | – | to do |
-| Report | ✓ / ✓ | – | to do |
-| Notifications, Privacy, Contact requests | ✓ / ✓ | ✓ (profile views) | to do |
-| Organizations | ✓ / ✓ | – | to do |
-| Plan, Profile updates | ✓ / ✓ | ✓ (plan usage) | to do |
+| Log in, Sign up, Forgot password | ✓ / ✓ | – | **Pass** (en, ar) |
+| Dashboard (with recent activity and profile updates) | ✓ / ✓ | – | **Pass** (en, ar) |
+| Profile | ✓ / ✓ | – | **Pass** (en, ar) |
+| Sources (CV, GitHub, certificates, portfolio, weekly update) | ✓ / ✓ | – | **Pass** (en, ar) |
+| Skills, Skill graph | ✓ / ✓ | – | **Pass after fixes**: the graph had a black canvas (it followed the system's dark mode), blank zoom buttons and clipped node labels. On a phone the graph is small; the List view is the readable version |
+| Opportunities, search, one match | ✓ / ✓ | – | **Pass after fixes**: on a phone a match's skill rows squeezed each quote into a narrow column (rows now wrap); in Arabic, English and French quotes had reversed quote marks |
+| Report | ✓ / ✓ | – | **Pass** (en, ar) |
+| Notifications, Privacy, Contact requests | ✓ / ✓ | ✓ (profile views) | **Pass** (en, ar) |
+| Organizations | ✓ / ✓ | – | **Pass** (en, ar) |
+| Plan, Profile updates | ✓ / ✓ | ✓ (plan usage) | **Pass** (en, ar) |
 | Run page | not in the axe list (needs a run) | ✓ (timeline) | to do |
-| Status page (`/health`) | ✓ / ✓ | – | to do |
+| Status page (`/health`) | ✓ / ✓ | – | **Pass** (en, ar) |
+
+**By hand, 2026-12-14** (Chrome, made-up accounts, en and ar): each screen at 360 px and at 320 px, the WCAG reflow width (it equals 400 % zoom on a 1280 px screen, so it also covers 200 %). Pass means: nothing wider than the screen; Tab and Shift+Tab reach every control in order and wrap around, with no trap; every focused element shows the focus ring; `lang`/`dir` are `ar`/`rtl` in Arabic. Screenshots: `screenshots/m16.6/`. **Not done: a screen-reader pass** (Narrator or VoiceOver needs a person), so reading order is unchecked.
+Seen but not changed: on a phone the menu takes about a third of the first screen (a collapsible menu would be a design change); the file picker's "Choose File" follows the browser's language, not the app's.
 
 **Not automated:** the actual look at 360 px (jsdom draws nothing), screen-reader reading order, 200 % zoom. Run script 09 at 360 px for these and file a Bug issue for each problem.
