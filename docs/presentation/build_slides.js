@@ -40,10 +40,11 @@ pres.defineSlideMaster({
   background: { color: HEX.dk2 },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: 0.7, y: 1.6, w: 8.6, h: 1.3,
-      fontSize: 44, bold: true, color: "FFFFFF", fontFace: THEME.headFontFace, valign: "bottom" },
+      fontSize: 44, bold: true, color: "FFFFFF", fontFace: THEME.headFontFace, valign: "bottom",
+      align: "center" },
       text: "" } },
     { placeholder: { options: { name: "body", type: "body", x: 0.7, y: 3.0, w: 8.6, h: 1.4,
-      fontSize: 18, color: "D7E3EE", valign: "top" }, text: "" } },
+      fontSize: 18, color: "D7E3EE", valign: "top", align: "center" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -65,14 +66,14 @@ function content(title) {
   return slide;
 }
 
-function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
+function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize = 13 }) {
   slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
     x, y, w, h, fill: { color: fill }, line: { color: fill }, rectRadius: 0.08, objectName: name,
   });
   slide.addText(
     [
       { text: head, options: { bold: true, fontSize: 16, color: headColor || HEX.dk2, breakLine: true } },
-      { text: body, options: { fontSize: 13, color: HEX.dk1 } },
+      { text: body, options: { fontSize: bodySize, color: HEX.dk1 } },
     ],
     { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: h - 0.2, valign: "top", isTextBox: true, margin: 0,
       paraSpaceAfter: 4, objectName: `${name} text` },
@@ -90,11 +91,11 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
 // 2. The problem
 {
   const s = content("A CV lists skills nobody checks");
-  card(s, { x: 0.5, y: 1.3, w: 2.85, h: 3.3, fill: HEX.lt2, name: "student",
+  card(s, { x: 0.5, y: 1.45, w: 2.85, h: 2.4, bodySize: 15, fill: HEX.lt2, name: "student",
     head: "Students", body: "Don't know which of their skills count for an internship, or what to learn next. Many look for jobs on their phone first." });
-  card(s, { x: 3.575, y: 1.3, w: 2.85, h: 3.3, fill: HEX.lt2, name: "employer",
+  card(s, { x: 3.575, y: 1.45, w: 2.85, h: 2.4, bodySize: 15, fill: HEX.lt2, name: "employer",
     head: "Employers", body: "Read \"Python, Docker, SQL\" on every CV and can't tell a course from a project. Keyword filters reward the best-worded CV." });
-  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 3.3, fill: HEX.lt2, name: "university",
+  card(s, { x: 6.65, y: 1.45, w: 2.85, h: 2.4, bodySize: 15, fill: HEX.lt2, name: "university",
     head: "Universities", body: "Have no picture of their students' real skills against what local employers ask for." });
   s.addNotes(notesFor("___", "Who has the problem and why it hurts. Keep to one example: two CVs both say Docker; one student took a video course, the other deployed a project. Today nothing shows the difference."));
 }
@@ -175,9 +176,9 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
     }
   });
   s.addText([
-    { text: "One LLM client for every model call: Gemini hosted, a local model as fallback; tests replay recorded answers.", options: { bullet: true, breakLine: true } },
-    { text: "Agents never write to the database or call outside services; a service saves their checked result.", options: { bullet: true, breakLine: true } },
-    { text: "Privacy by design: employers see no names or quotes unless the student accepts.", options: { bullet: true } },
+    { text: "One LLM client for every model call: Gemini hosted, a local model as fallback; tests replay recorded answers.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Agents never write to the database or call outside services; a service saves their checked result.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Privacy by design: employers see no names or quotes unless the student accepts.", options: { bullet: { indent: 15 } } },
   ], { x: 0.5, y: 3.45, w: 9, h: 1.6, fontSize: 14, color: HEX.dk1, paraSpaceAfter: 6,
     isTextBox: true, objectName: "architecture points" });
   s.addNotes(notesFor("___", "Rules first, agents second: a student has a profile the moment the CV is uploaded. Model-agnostic: any provider works because the answer shape is stated in the prompt and checked on return. Details: docs/architecture.md."));
@@ -197,6 +198,8 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
     const x = 0.5 + i * 1.84;
     s.addShape(pres.shapes.OVAL, { x: x + 0.47, y: 1.3, w: 0.7, h: 0.7, fill: { color: HEX.accent1 },
       line: { color: HEX.accent1 }, objectName: `${name} dot` });
+    s.addText(name[0], { x: x + 0.47, y: 1.3, w: 0.7, h: 0.7, align: "center", valign: "middle",
+      fontSize: 22, bold: true, color: "FFFFFF", isTextBox: true, margin: 0, objectName: `${name} initial` });
     s.addText([
       { text: name, options: { bold: true, fontSize: 15, color: HEX.dk2, breakLine: true } },
       { text: job, options: { fontSize: 13, color: HEX.dk1 } },
@@ -204,10 +207,10 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
       objectName: `${name} text` });
   });
   s.addText([
-    { text: "Strict answer shape, at most 3 steps, may cite only the ids it was given.", options: { bullet: true, breakLine: true } },
-    { text: "Retries with growing waits; a step that still fails is replaced by the rules' result.", options: { bullet: true, breakLine: true } },
-    { text: "Every run has a budget of calls, tokens and seconds, and a step-by-step log the user can open.", options: { bullet: true, breakLine: true } },
-    { text: "CV and posting text is data, never instructions (prompt-injection tests).", options: { bullet: true } },
+    { text: "Strict answer shape, at most 3 steps, may cite only the ids it was given.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Retries with growing waits; a step that still fails is replaced by the rules' result.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Every run has a budget of calls, tokens and seconds, and a step-by-step log the user can open.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "CV and posting text is data, never instructions (prompt-injection tests).", options: { bullet: { indent: 15 } } },
   ], { x: 0.5, y: 3.15, w: 9, h: 2.0, fontSize: 14, color: HEX.dk1, paraSpaceAfter: 6,
     isTextBox: true, objectName: "orchestrator points" });
   s.addNotes(notesFor("___", "A custom loop and orchestrator, no framework. Show the run page from the demo if there's time. Details: docs/agents.md."));
@@ -216,7 +219,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
 // 8. Results chart
 {
   const s = content("Where the agents pay off: judging evidence");
-  const labels = ["Skills found (F1)", "Right status", "Right status, French CVs", "Top internship relevant"];
+  const labels = ["Skills found (F1)", "Right status", "Right status,\nFrench CVs", "Top internship\nrelevant"];
   s.addChart(pres.charts.BAR, [
     { name: "Rules", labels, values: [96, 76, 62, 94] },
     { name: "Agents", labels, values: [94, 89, 92, 96] },
@@ -227,7 +230,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
     dataLabelFontFace: "+mn-lt",
     valAxisMinVal: 0, valAxisMaxVal: 100, valAxisHidden: true,
     valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    catAxisLabelColor: "525A65", catAxisLabelFontSize: 11, catAxisLabelFontFace: "+mn-lt",
+    catAxisLabelColor: "525A65", catAxisLabelFontSize: 11, catAxisLabelRotate: 0, catAxisLabelFontFace: "+mn-lt",
     showLegend: true, legendPos: "b", legendFontSize: 12, legendFontFace: "+mn-lt",
     objectName: "results chart",
   });
@@ -250,16 +253,16 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
   ];
   stats.forEach(([big, small], i) => {
     const x = 0.5 + i * 3.07;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 2.85, h: 2.8, fill: { color: HEX.lt2 },
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 2.85, h: 2.1, fill: { color: HEX.lt2 },
       line: { color: HEX.lt2 }, rectRadius: 0.08, objectName: `stat ${i + 1} card` });
     s.addText([
       { text: big, options: { fontSize: 40, bold: true, color: HEX.accent1, breakLine: true } },
       { text: small, options: { fontSize: 14, color: HEX.dk1 } },
-    ], { x: x + 0.2, y: 1.55, w: 2.45, h: 2.5, valign: "top", isTextBox: true, margin: 0,
+    ], { x: x + 0.2, y: 1.55, w: 2.45, h: 1.85, valign: "top", isTextBox: true, margin: 0,
       paraSpaceAfter: 6, objectName: `stat ${i + 1} text` });
   });
   s.addText("Free-tier limits meant part of the agents' calls were answered by a smaller local model.", {
-    x: 0.5, y: 4.45, w: 9, h: 0.5, fontSize: 13, italic: true, color: "525A65", isTextBox: true,
+    x: 0.5, y: 3.75, w: 9, h: 0.5, fontSize: 13, italic: true, color: "525A65", isTextBox: true,
     objectName: "cost caveat" });
   s.addNotes(notesFor("___", "Be honest about the cost. Failures were injected on purpose (M9.3). The rules are the safe fallback, so a student never loses their profile."));
 }
@@ -267,11 +270,11 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
 // 10. Competitors
 {
   const s = content("Doesn't LinkedIn already do this?");
-  card(s, { x: 0.5, y: 1.3, w: 2.85, h: 3.4, fill: HEX.lt2, name: "difference 1",
+  card(s, { x: 0.5, y: 1.45, w: 2.85, h: 2.8, bodySize: 15, fill: HEX.lt2, name: "difference 1",
     head: "Evidence for every skill", body: "LinkedIn and Emploitic take skills as typed; Jobscan and Teal count keywords." });
-  card(s, { x: 3.575, y: 1.3, w: 2.85, h: 3.4, fill: HEX.lt2, name: "difference 2",
+  card(s, { x: 3.575, y: 1.45, w: 2.85, h: 2.8, bodySize: 15, fill: HEX.lt2, name: "difference 2",
     head: "Checks the evidence itself", body: "Reads the student's code, opens the certificate's issuer page, reads the portfolio. HackerRank tests one skill at a time." });
-  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 3.4, fill: HEX.lt2, name: "difference 3",
+  card(s, { x: 6.65, y: 1.45, w: 2.85, h: 2.8, bodySize: 15, fill: HEX.lt2, name: "difference 3",
     head: "Explained to the student, free", body: "In English, French or Arabic, for local internships. Eightfold explains to employers only; LinkedIn's match level needs Premium." });
   s.addNotes(notesFor("___", "From docs/research/competitors.md. Careful wording: others explain a little and HackerRank verifies test results. Our claim: evidence for every skill, checked where it can be, explained to the student."));
 }
@@ -308,10 +311,10 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
 // 12. Limits and next steps
 {
   const s = content("What we haven't proven yet");
-  card(s, { x: 0.5, y: 1.3, w: 4.4, h: 3.5, fill: HEX.lt2, name: "limitations",
+  card(s, { x: 0.5, y: 1.45, w: 4.4, h: 2.3, bodySize: 15, fill: HEX.lt2, name: "limitations",
     head: "Limitations",
     body: "Small, made-up test data; one author wrote rules, prompts and labels. Explanations judged by hand only. Self-tests are practice: a chatbot could answer them. No real users yet." });
-  card(s, { x: 5.1, y: 1.3, w: 4.4, h: 3.5, fill: "E4EEF7", name: "next steps",
+  card(s, { x: 5.1, y: 1.45, w: 4.4, h: 2.3, bodySize: 15, fill: "E4EEF7", name: "next steps",
     head: "Next steps",
     body: "Pilots with students, a recruiter and a university. A second person labelling the test set. Card payments with a registered company. A live job feed instead of curated internships." });
   s.addNotes(notesFor("___", "Say the limits before the jury does. Details: docs/evaluation.md section 7 and docs/final-report-draft.md section 5."));
@@ -327,7 +330,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name }) {
 
 (async () => {
   const out = path.join(__dirname, "skillgraph.pptx");
-  await pres.writeFile({ fileName: out });
+  await pres.writeFile({ fileName: out, compression: true });
   const skill = process.env.PPTX_SKILL;
   if (skill) {
     const { applyTheme } = require(path.join(skill, "scripts", "apply_theme.js"));
