@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.models import Education, Experience, ManualProject, Profile, User
@@ -35,10 +36,18 @@ class EntryNotFoundError(Exception):
 
 def get_or_create_profile(session: Session, user: User) -> Profile:
     profile = session.scalar(select(Profile).where(Profile.user_id == user.id))
-    if profile is None:
-        profile = Profile(user_id=user.id)
-        session.add(profile)
-        session.flush()
+    if profile is not None:
+        return profile
+    try:
+        # A savepoint: after sign-up the pages load several endpoints at once, and another
+        # request may insert the same profile first (unique user_id). Then read theirs.
+        with session.begin_nested():
+            profile = Profile(user_id=user.id)
+            session.add(profile)
+    except IntegrityError:
+        profile = session.scalar(select(Profile).where(Profile.user_id == user.id))
+        if profile is None:
+            raise
     return profile
 
 
