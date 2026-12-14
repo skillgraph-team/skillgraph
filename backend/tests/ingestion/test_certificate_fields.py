@@ -44,3 +44,16 @@ def test_a_generic_heading_is_not_the_title() -> None:
 def test_a_generic_french_heading_is_not_the_title() -> None:
     text = "Attestation de réussite\nLes bases de Docker\nDécernée à Étudiant Test B"
     assert read_fields(text).title == "Les bases de Docker"
+
+
+def test_an_nvidia_style_certificate() -> None:
+    # Reported 2026-12-14: a Deep Learning Institute certificate added no skill, because
+    # "Certificate of Competency" was taken as its title. Text made up, same layout.
+    text = (
+        "CERTIFICATE OF COMPETENCY\nThis certificate is awarded to\nTest Student\n"
+        "for demonstrating competence in the completion of\nFundamentals of Deep Learning\n"
+        "Senior Director, Developer Programs, NVIDIA"
+    )
+    fields = read_fields(text)
+    assert fields.title == "Fundamentals of Deep Learning"
+    assert fields.issuer == "NVIDIA"

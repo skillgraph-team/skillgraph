@@ -25,11 +25,13 @@ from datetime import date
 
 KNOWN_ISSUERS = (
     "Coursera", "Udemy", "edX", "OpenClassrooms", "Amazon Web Services", "AWS", "Google",
-    "Microsoft", "Cisco", "Oracle", "IBM", "Meta", "freeCodeCamp", "LinkedIn Learning",
+    "Microsoft", "NVIDIA", "Cisco", "Oracle", "IBM", "Meta", "freeCodeCamp", "LinkedIn Learning",
     "DataCamp", "Codecademy", "Udacity", "HackerRank", "Kaggle", "Salesforce", "Red Hat",
     "CompTIA", "The Linux Foundation", "Scrum.org",
 )  # fmt: skip
 COMPLETION_PHRASES = (
+    "for demonstrating competence in the completion of", "in the completion of",
+    "for the successful completion of", "for the completion of", "upon completion of",
     "has successfully completed the course", "has successfully completed", "has completed",
     "successfully completed", "for completing the course", "for completing",
     "for successfully completing", "a suivi avec succes le cours", "a suivi avec succes",
@@ -38,6 +40,8 @@ COMPLETION_PHRASES = (
 GENERIC_HEADINGS = (
     "certificate", "certificate of completion", "certificate of achievement",
     "certificate of accomplishment", "certificate of participation", "certification",
+    "certificate of competency", "certificate of competence", "certificate of attendance",
+    "certificate of excellence", "certificat de competence", "attestation de competence",
     "attestation", "attestation de reussite", "attestation de formation",
     "attestation de suivi", "certificat", "certificat de reussite",
 )  # fmt: skip

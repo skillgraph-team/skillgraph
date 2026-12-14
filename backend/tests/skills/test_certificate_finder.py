@@ -33,3 +33,14 @@ def test_only_the_title_counts(index: SkillIndex) -> None:
         "Issued by QA Training Academy\nTopics covered: SQL and PostgreSQL"
     )
     assert find_in_certificate("Certificate of Completion", text, index, link_status="none") == []
+
+
+def test_an_nvidia_style_certificate_names_its_skill(index: SkillIndex) -> None:
+    from app.ingestion.certificate_fields import read_fields
+
+    text = (
+        "CERTIFICATE OF COMPETENCY\nThis certificate is awarded to\nTest Student\n"
+        "for demonstrating competence in the completion of\nFundamentals of Deep Learning"
+    )
+    [finding] = find_in_certificate(read_fields(text).title, text, index, link_status="none")
+    assert finding.skill_ids == ["deep-learning"]
