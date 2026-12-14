@@ -184,3 +184,11 @@ def test_no_link_or_someone_elses_certificate(
     assert check(student, source["id"])["link_status"] == "none"
     missing = student.post("/sources/00000000-0000-0000-0000-000000000001/certificate-check")
     assert (missing.status_code, missing.json()["detail"]["code"]) == (404, "not_found")
+
+
+def test_the_students_own_name_is_never_the_title(student: TestClient) -> None:
+    # A name the "looks like a name" rule misses (a lowercase "del"): the display name
+    # catches it (Kaggle-style layout, name before the course).
+    student.patch("/profile", json={"display_name": "Maria del Carmen López García"})
+    text = "Certificate of Completion\nMaria del Carmen López García\nIntro to Machine Learning"
+    assert upload(student, text).json()["title"] == "Intro to Machine Learning"

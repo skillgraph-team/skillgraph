@@ -75,7 +75,9 @@ def upload_certificate(
 ) -> Source:
     plans.check_user(session, user, "documents")  # M16.1: before reading the file
     read = read_certificate(data)
-    fields = read_fields(read.text)
+    # The student's own name is never the title (Kaggle and LinkedIn put it first).
+    display_name = session.scalar(select(Profile.display_name).where(Profile.user_id == user.id))
+    fields = read_fields(read.text, recipient=display_name)
     _check_entry(session, user, education_id, experience_id)
     has_link = fields.credential_url is not None or fields.credential_id is not None
     source = Source(

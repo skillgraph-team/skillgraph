@@ -1,6 +1,9 @@
 """Reading a certificate's title, issuer, date and credential (M12.2). All text made up."""
 
+import pytest
+
 from app.ingestion.certificate_fields import read_fields
+from tests.fixtures.certificates.layouts import LAYOUTS, RECIPIENT
 from tests.fixtures.certificates.texts import CERT_EN, CERT_FR, CERT_PLAIN
 
 
@@ -57,3 +60,25 @@ def test_an_nvidia_style_certificate() -> None:
     fields = read_fields(text)
     assert fields.title == "Fundamentals of Deep Learning"
     assert fields.issuer == "NVIDIA"
+
+
+# Common issuers' layouts (tests/fixtures/certificates/layouts.py), checked 2026-12-14:
+# 10 of these 14 gave a wrong title before, so their skills were lost.
+@pytest.mark.parametrize(
+    ("text", "title"),
+    [(text, title) for _, text, title, _ in LAYOUTS],
+    ids=[n for n, *_ in LAYOUTS],
+)
+def test_common_layouts_give_the_course_title(text: str, title: str) -> None:
+    assert read_fields(text, recipient=RECIPIENT).title == title
+
+
+def test_a_name_before_the_course_is_skipped_even_without_the_display_name() -> None:
+    text = "Certificate of Completion\nSam Example\nIntro to Machine Learning\nJanuary 1, 2026"
+    assert read_fields(text).title == "Intro to Machine Learning"
+
+
+def test_a_course_named_like_a_person_is_kept_when_it_is_the_only_line() -> None:
+    assert read_fields("Certificate of Completion\nData Visualization\nJanuary 1, 2026").title == (
+        "Data Visualization"
+    )

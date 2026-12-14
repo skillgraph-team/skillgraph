@@ -1,13 +1,18 @@
 """Reading a certificate's fields from its text (M12.2): title, issuer, date, credential
 link and id. Fixed rules, English and French; a best guess the user can correct.
 
-    fields = read_fields(text)
+    fields = read_fields(text, recipient="Sam Example")
     fields.title, fields.issuer, fields.issued_on, fields.credential_url, fields.credential_id
 
-- **Title:** the words after a completion phrase ("has successfully completed", "for
-  completing", "a suivi avec succès le cours", "a réussi"…), on the same line or, when
-  the phrase ends the line, the next line. None found: the first line that isn't a generic
-  heading like "Certificate of Completion" (`GENERIC_HEADINGS`).
+- **Title:** the words after the longest completion phrase on a line ("has successfully
+  completed", "for completing", "a validé et obtenu le certificat"…), without filler such
+  as "the online, non-credit Professional Certificate" (`LEAD_INS`) or a run-on ("course
+  administered by…"); nothing left: the next line. No phrase: the first line that is none
+  of a generic heading ("Certificate of Completion"), a greeting or award line ("This is
+  to certify that", "Congratulations, …"), a date, a link, a label ("Instructors …"), an
+  issuer's name or the student's own name (`recipient`, the profile's display name); a
+  line that looks like a person's name ("Sam Example") only if nothing else is left.
+  Checked against 14 issuers' layouts (tests/fixtures/certificates/layouts.py).
 - **Issuer:** a well-known issuer named in the text (`KNOWN_ISSUERS`), else the words after
   "issued by" / "délivré par" (up to " on " / " le ").
 - **Date:** the first date written as `2024-03-05`, `March 5, 2024`, `5 March 2024` or
@@ -36,12 +41,49 @@ COMPLETION_PHRASES = (
     "successfully completed", "for completing the course", "for completing",
     "for successfully completing", "a suivi avec succes le cours", "a suivi avec succes",
     "a reussi le cours", "a reussi", "pour avoir suivi le cours", "pour avoir suivi",
+    "successfully completed and received a passing grade in",
+    "has successfully cleared the assessment for the skill", "cleared the assessment for",
+    "has completed the following course", "a valide et obtenu le certificat",
+    "a obtenu le certificat",
 )  # fmt: skip
+"""The longest one found on a line wins (`_after_phrase`)."""
+LEAD_INS = tuple(
+    re.compile(pattern)
+    for pattern in (
+        r"^(?:the|an?) online,? non-credit (?:professional certificate|specialization|course)",
+        r"^(?:the )?(?:[\w.-]+ )*requirements (?:to be|and has been) recognized as(?: an?\b)?",
+        r"^and received a passing grade in",
+        r"^the following (?:course|courses|track|program)s?",
+        r"^the assessment for the skill",
+        r"^the (?:course|program|programme|track|specialization)\b",
+        r"^(?:le|la) (?:cours|parcours|programme|formation)\b",
+        r"^the$",
+    )
+)
+"""Filler between a completion phrase and the course name (folded text)."""
+RUN_ON = re.compile(
+    r"\s+(?:course\s+)?(?:administered|offered|authorized|delivered) by\b.*$|\.\s.*$"
+)
+"""Where a title written inside a sentence ends."""
+NOT_A_TITLE = re.compile(
+    r"^(?:congratulations|this is to certify|this certifies|this certificate is awarded"
+    r"|awarded to|presented to|is hereby awarded|certifie que|decernee? a|instructors?\b"
+    r"|date\b|length\b|certificate (?:no|url|number|id)|verify|validation number"
+    r"|course completed on|id\s*:)"
+)
+"""Lines that start like a greeting, an award formula or a label: never the title."""
+_DATE_WORDS = re.compile(
+    r"^(?:\d+|on|le|at|am|pm|utc|[a-z]{3}\.?|january|february|march|april|may|june|july"
+    r"|august|september|october|november|december|janvier|fevrier|mars|avril|mai|juin"
+    r"|juillet|aout|septembre|octobre|novembre|decembre)$"
+)
 GENERIC_HEADINGS = (
     "certificate", "certificate of completion", "certificate of achievement",
     "certificate of accomplishment", "certificate of participation", "certification",
     "certificate of competency", "certificate of competence", "certificate of attendance",
     "certificate of excellence", "certificat de competence", "attestation de competence",
+    "certificate of course completion", "statement of accomplishment",
+    "verified certificate of achievement", "verified certificate",
     "attestation", "attestation de reussite", "attestation de formation",
     "attestation de suivi", "certificat", "certificat de reussite",
 )  # fmt: skip
@@ -85,22 +127,67 @@ def _lines(text: str) -> list[str]:
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
-def _title(lines: list[str]) -> str:
+def _title(lines: list[str], recipient: str | None) -> str:
     for n, line in enumerate(lines):
-        folded = fold(line)
-        for phrase in COMPLETION_PHRASES:
-            at = folded.find(phrase)
-            if at < 0:
-                continue
-            rest = line[at + len(phrase) :].strip(" :,.")
-            if rest:
-                return rest
-            if n + 1 < len(lines):
-                return lines[n + 1]
-    for line in lines:
-        if fold(line).strip(" :,.!") not in GENERIC_HEADINGS:
+        rest = _after_phrase(line)
+        if rest is None:
+            continue
+        if rest:
+            return rest
+        if n + 1 < len(lines):
+            return lines[n + 1]
+    candidates = [line for line in lines if not _never_title(line, recipient)]
+    for line in candidates:
+        if not _looks_like_a_name(line):
             return line
+    if candidates:
+        return candidates[0]
     return lines[0] if lines else ""
+
+
+def _after_phrase(line: str) -> str | None:
+    """The course name after the line's longest completion phrase ("" if it ends the line);
+    None without a phrase."""
+    folded = fold(line)
+    found = [(len(p), folded.find(p)) for p in COMPLETION_PHRASES if p in folded]
+    if not found:
+        return None
+    length, at = max(found)
+    start = at + length
+    changed = True
+    while changed:
+        changed = False
+        rest = fold(line[start:]).lstrip(" :,.")
+        start = len(line) - len(rest)
+        for lead_in in LEAD_INS:
+            match = lead_in.match(rest)
+            if match and match.end() > 0:
+                start += match.end()
+                changed = True
+                break
+    title = line[start:]
+    run_on = RUN_ON.search(fold(title))
+    if run_on:
+        title = title[: run_on.start()]
+    return title.strip(" :,.")
+
+
+def _never_title(line: str, recipient: str | None) -> bool:
+    folded = fold(line).strip(" :,.!")
+    return (
+        folded in GENERIC_HEADINGS
+        or folded in {fold(name) for name in KNOWN_ISSUERS}
+        or bool(NOT_A_TITLE.match(folded))
+        or bool(URL.search(line))
+        or all(_DATE_WORDS.match(word) for word in re.findall(r"[a-z0-9]+", folded))
+        or (bool(recipient and recipient.strip()) and fold(recipient or "").strip() == folded)
+    )
+
+
+def _looks_like_a_name(line: str) -> bool:
+    """Two to four capitalised words, nothing else ("Sam Example", "Marie-Claire Dupont")."""
+    words = line.split()
+    return 2 <= len(words) <= 4 and all(re.fullmatch(r"[A-ZÀ-Ý][\w'’.-]*", w) for w in words)
 
 
 def _issuer(text: str, lines: list[str]) -> str | None:
@@ -138,12 +225,13 @@ def _date(text: str) -> str | None:
     return min(candidates)[1].isoformat() if candidates else None
 
 
-def read_fields(text: str) -> CertificateFields:
+def read_fields(text: str, recipient: str | None = None) -> CertificateFields:
+    """`recipient`: the student's display name, so their own name is never the title."""
     lines = _lines(text)
     url = URL.search(text)
     credential = CREDENTIAL_ID.search(fold(text))
     return CertificateFields(
-        title=_title(lines),
+        title=_title(lines, recipient),
         issuer=_issuer(text, lines),
         issued_on=_date(text),
         credential_url=url.group(0).rstrip(".,") if url else None,

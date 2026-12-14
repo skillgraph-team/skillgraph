@@ -5,6 +5,7 @@ import pytest
 
 from app.skills.certificate_finder import find_in_certificate
 from app.skills.index import SkillIndex
+from tests.fixtures.certificates.layouts import LAYOUTS, RECIPIENT
 
 
 @pytest.fixture(scope="module")
@@ -44,3 +45,18 @@ def test_an_nvidia_style_certificate_names_its_skill(index: SkillIndex) -> None:
     )
     [finding] = find_in_certificate(read_fields(text).title, text, index, link_status="none")
     assert finding.skill_ids == ["deep-learning"]
+
+
+@pytest.mark.parametrize(
+    ("text", "skills"),
+    [(text, skills) for _, text, _, skills in LAYOUTS],
+    ids=[n for n, *_ in LAYOUTS],
+)
+def test_common_layouts_name_their_skills(index: SkillIndex, text: str, skills: set[str]) -> None:
+    from app.ingestion.certificate_fields import read_fields
+
+    title = read_fields(text, recipient=RECIPIENT).title
+    found = {
+        i for f in find_in_certificate(title, text, index, link_status="none") for i in f.skill_ids
+    }
+    assert skills <= found
