@@ -43,4 +43,5 @@ One problem per issue. Then note the issue number in the log below.
 
 | Date | Who | Script | Languages | Result (pass, or bug numbers) |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-14 | Claude (for Rasen) | 10 (phone and accessibility, by hand) | en, ar | Pass after CSS fixes (skill graph, match rows, quote marks); screen reader not done |
+| 2026-12-14 | Claude (for Rasen) | New screens (M12.8): display name, certificate, portfolio consent and withdrawal, weekly update, profile updates, activation code | en, ar | Pass; screenshots in `screenshots/m12.8/`. The certificate rules also read the name and issuer lines (a "C" skill from "Student C", Software testing from "QA") |
