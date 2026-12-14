@@ -17,6 +17,7 @@ from app.opportunities.requirements import PostingRequirements
 from app.opportunities.seed import SEED_FILE
 from app.skills.index import SkillIndex
 from app.skills.posting_finder import experience_in, find_requirements, is_qualification
+from tests.fixtures.postings.headings import POSTINGS
 
 ENGLISH = """We build a booking platform. A 6-month internship in the backend team.
 
@@ -142,3 +143,23 @@ def test_every_committed_posting_asks_for_at_least_one_skill(index: SkillIndex) 
         assert required, posting["id"]
         for item in [*found.skills, *found.experience, *found.qualifications]:
             assert item.raw_text in posting["description"] or item.raw_text.endswith("…")
+
+
+# Common posting headings (tests/fixtures/postings/headings.py), checked 2026-12-14.
+COMMON = {
+    "us-university-form": ({"python", "sql"}, {"docker", "aws"}),
+    "big-tech": ({"java", "python"}, {"apache-spark", "kafka"}),
+    "startup": ({"postgresql", "linux", "git"}, {"kubernetes", "terraform"}),
+    "french": ({"php", "symfony", "mysql"}, {"docker", "redis"}),
+}
+
+
+@pytest.mark.parametrize("name", list(COMMON))
+def test_common_headings_say_what_is_required(index: SkillIndex, name: str) -> None:
+    required, nice = COMMON[name]
+    found = find_requirements(POSTINGS[name], index)
+    importance = {s.skill_id: s.importance for s in found.skills}
+    assert {skill: importance.get(skill) for skill in required} == dict.fromkeys(
+        required, "required"
+    )
+    assert {skill: importance.get(skill) for skill in nice} == dict.fromkeys(nice, "nice_to_have")

@@ -5,8 +5,9 @@ returns what it asks for (`PostingRequirements`, app/opportunities/requirements.
 
 How it works, step by step:
 1. Split the text into lines and sort each line into a section, from the heading above
-   it (`HEADINGS`): `required` ("Required", "Profile", "Profil recherché", …),
-   `nice` ("Nice to have", "A plus", "Un plus", …), `missions` ("You will",
+   it (`HEADINGS`): `required` ("Required", "Minimum qualifications", "What we're looking
+   for", "Profil recherché", …), `nice` ("Nice to have", "Preferred qualifications",
+   "Compétences souhaitées", …), `missions` ("You will",
    "Missions", …), or `intro` before any heading. A heading can carry its content after
    a colon ("Un plus : Docker, JavaScript.").
 2. Skills: every skill-list name or alias in a line (`skills_in`, the same matching as
@@ -47,11 +48,25 @@ _HEADING_TEXT: dict[Section, tuple[str, ...]] = {
     "required": (
         "Required", "Requirements", "Profile", "Your profile", "You have", "Who you are",
         "Profil", "Profil recherché", "Votre profil", "Compétences requises", "Prérequis",
+        # Common in postings (checked 2026-12-14, tests/fixtures/postings/headings.py):
+        "Qualifications", "Required qualifications", "Minimum qualifications",
+        "Basic qualifications", "Required skills", "Skills", "Your skills", "Must have",
+        "What we're looking for", "What you'll need", "What you bring", "What you'll bring",
+        "About you", "Profil souhaité", "Qualifications requises", "Ce que nous recherchons",
+        "Qui êtes-vous", "Compétences", "Vos compétences",
     ),
-    "nice": ("Nice to have", "A plus", "Bonus", "Un plus", "Atouts", "Serait un plus"),
+    "nice": (
+        "Nice to have", "A plus", "Bonus", "Un plus", "Atouts", "Serait un plus",
+        "Preferred qualifications", "Preferred", "Preferred skills", "Desired qualifications",
+        "Desired skills", "Bonus points", "Pluses", "Compétences souhaitées", "Les plus",
+        "Ce serait un plus", "Idéalement",
+    ),
     "missions": (
         "You will", "What you'll do", "Your missions", "Responsibilities", "Topic",
         "Missions", "Vos missions", "Sujet", "Ce que vous ferez",
+        "Key responsibilities", "What you'll be doing", "The role", "Your role",
+        "Job description", "Duties", "Description du poste", "Le poste",
+        "Missions principales", "Vos responsabilités",
     ),
 }  # fmt: skip
 HEADINGS: dict[str, Section] = {
