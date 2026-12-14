@@ -25,11 +25,11 @@ def test_the_title_names_the_skill(index: SkillIndex) -> None:
     assert finding.location == {"field": "title", "line": 1, "link_status": "unchecked"}
 
 
-def test_text_lines_count_when_the_title_names_nothing(index: SkillIndex) -> None:
-    found = find_in_certificate(
-        "Certificate of Completion", "Topics covered: SQL and PostgreSQL", index, link_status="none"
+def test_only_the_title_counts(index: SkillIndex) -> None:
+    # Decided 2026-12-14: the other lines (recipient, issuer, link) gave false skills,
+    # "C" from "Awarded to Test Student C" and Software testing from "QA Academy".
+    text = (
+        "Certificate of Completion\nAwarded to Test Student C\n"
+        "Issued by QA Training Academy\nTopics covered: SQL and PostgreSQL"
     )
-    assert [(f.location["field"], f.quote) for f in found] == [
-        ("text", "Topics covered: SQL and PostgreSQL")
-    ]
-    assert {"sql", "postgresql"} <= set(found[0].skill_ids)
+    assert find_in_certificate("Certificate of Completion", text, index, link_status="none") == []

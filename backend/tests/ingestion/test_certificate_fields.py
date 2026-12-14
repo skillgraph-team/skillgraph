@@ -34,3 +34,13 @@ def test_nothing_recognisable() -> None:
     fields = read_fields("Thank you\nfor your order")
     assert fields.title == "Thank you"  # the first line, for the user to correct
     assert (fields.issuer, fields.issued_on) == (None, None)
+
+
+def test_a_generic_heading_is_not_the_title() -> None:
+    text = "Certificate of Completion\nDocker Fundamentals\nAwarded to Test Student C"
+    assert read_fields(text).title == "Docker Fundamentals"
+
+
+def test_a_generic_french_heading_is_not_the_title() -> None:
+    text = "Attestation de réussite\nLes bases de Docker\nDécernée à Étudiant Test B"
+    assert read_fields(text).title == "Les bases de Docker"

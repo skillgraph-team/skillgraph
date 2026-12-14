@@ -6,7 +6,8 @@ link and id. Fixed rules, English and French; a best guess the user can correct.
 
 - **Title:** the words after a completion phrase ("has successfully completed", "for
   completing", "a suivi avec succès le cours", "a réussi"…), on the same line or, when
-  the phrase ends the line, the next line. None found: the first line.
+  the phrase ends the line, the next line. None found: the first line that isn't a generic
+  heading like "Certificate of Completion" (`GENERIC_HEADINGS`).
 - **Issuer:** a well-known issuer named in the text (`KNOWN_ISSUERS`), else the words after
   "issued by" / "délivré par" (up to " on " / " le ").
 - **Date:** the first date written as `2024-03-05`, `March 5, 2024`, `5 March 2024` or
@@ -34,6 +35,13 @@ COMPLETION_PHRASES = (
     "for successfully completing", "a suivi avec succes le cours", "a suivi avec succes",
     "a reussi le cours", "a reussi", "pour avoir suivi le cours", "pour avoir suivi",
 )  # fmt: skip
+GENERIC_HEADINGS = (
+    "certificate", "certificate of completion", "certificate of achievement",
+    "certificate of accomplishment", "certificate of participation", "certification",
+    "attestation", "attestation de reussite", "attestation de formation",
+    "attestation de suivi", "certificat", "certificat de reussite",
+)  # fmt: skip
+"""Headings that say what the document is, not what it's about: never the title."""
 ISSUED_BY = re.compile(r"(?:issued by|delivre par|offered by)\s+(.+?)(?:\s+(?:on|le)\s+.*)?$")
 URL = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
 CREDENTIAL_ID = re.compile(
@@ -85,6 +93,9 @@ def _title(lines: list[str]) -> str:
                 return rest
             if n + 1 < len(lines):
                 return lines[n + 1]
+    for line in lines:
+        if fold(line).strip(" :,.!") not in GENERIC_HEADINGS:
+            return line
     return lines[0] if lines else ""
 
 

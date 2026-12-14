@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-13, after M12.8 (certificates, portfolio, weekly update and profile updates screens)._
+_Last updated: 2026-12-14: certificate skills come from the title only._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -127,7 +127,7 @@ GitHub limits how often it can be asked. If it says "GitHub is limiting requests
 
 **Certificates**
 1. Under **Certificates**, choose a PDF or a photo (PNG or JPEG) of a course certificate or certification. If it backs a degree or a job you typed in your profile, pick it under **Backs this entry**.
-2. Click **Add the certificate**. SkillGraph reads its title, issuer and date, and its credential link if it has one.
+2. Click **Add the certificate**. SkillGraph reads its title, issuer and date, and its credential link if it has one. Skills come from the **title** only ("Python for Data Science" adds Python); your name, the issuer and the link never add a skill.
 3. If the link is on **Credly, Coursera or Udemy**, SkillGraph opens the issuer's page and checks it shows your name (the display name in your profile) and the certificate's title. The list then says **Link checked**, **Name or title differs on the issuer's page**, or **Link not checked** (another site, or the site didn't answer). A checked link makes the skill more certain; a certificate is still a claim, never "assessed".
 
 **Portfolio website**
