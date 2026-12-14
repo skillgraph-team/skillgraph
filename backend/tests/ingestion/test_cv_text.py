@@ -150,3 +150,43 @@ def test_clean_text_turns_arabic_letter_shapes_into_letters() -> None:
     shapes = "\ufeb3\ufe8e\ufead\ufe93"
 
     assert clean_text(shapes) == "سارة"
+
+
+# Designed Word templates (Canva-style exports) put whole columns in text boxes: they were
+# dropped, so a CV's skills column disappeared (found 2026-12-14). Word stores each box
+# twice (a modern copy and a fallback for old Word): it must be read once.
+_TEXT_BOX = (
+    '<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+    'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" '
+    'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+    'xmlns:v="urn:schemas-microsoft-com:vml">'
+    '<mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor>'
+    "<a:graphic><a:graphicData>"
+    "<wps:wsp><wps:txbx><w:txbxContent>"
+    "<w:p><w:r><w:t>Skills</w:t></w:r></w:p>"
+    "<w:p><w:r><w:t>Python, Docker, PostgreSQL</w:t></w:r></w:p>"
+    "</w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor>"
+    "</w:drawing></mc:Choice>"
+    "<mc:Fallback><w:pict><v:shape><v:textbox><w:txbxContent>"
+    "<w:p><w:r><w:t>Skills</w:t></w:r></w:p>"
+    "<w:p><w:r><w:t>Python, Docker, PostgreSQL</w:t></w:r></w:p>"
+    "</w:txbxContent></v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r>"
+)
+
+
+def test_text_in_a_text_box_is_read_once() -> None:
+    from docx import Document
+    from docx.oxml import parse_xml
+
+    doc = Document()
+    doc.add_paragraph("Sam Example")
+    holder = doc.add_paragraph("Experience")
+    holder._p.append(parse_xml(_TEXT_BOX))
+    doc.add_paragraph("Built a REST API with FastAPI.")
+    data = io.BytesIO()
+    doc.save(data)
+    text = read_cv(data.getvalue()).text
+    assert text.count("Python, Docker, PostgreSQL") == 1
+    assert text.index("Experience") < text.index("Skills") < text.index("Built a REST API")

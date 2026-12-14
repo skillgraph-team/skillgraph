@@ -6,8 +6,9 @@ browser sent: those are easy to fake, so the type is decided from the bytes.
 
 - PDF: read with pypdf, page by page. pypdf keeps Arabic letters joined and in reading
   order; pdfminer.six, tried in M3.5, gave every Arabic word back to front (T-083).
-- Word: read with python-docx, paragraphs and tables in document order. Old `.doc`
-  files (Word 97-2003) are not supported.
+- Word: read with python-docx, paragraphs and tables in document order, and the text
+  boxes designed templates use (each box once, after the paragraph holding it). Old
+  `.doc` files (Word 97-2003) are not supported.
 
 The text is then tidied by `clean_text` (see there). Nothing is translated.
 """
@@ -18,7 +19,7 @@ import re
 import unicodedata
 import zipfile
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from docx import Document
 from docx.table import Table
@@ -133,10 +134,29 @@ def _read_docx(data: bytes) -> str:
                 lines.extend(_table_lines(block))
             else:
                 lines.append(block.text)
+            lines.extend(_text_box_lines(block._element))
     except Exception as error:
         logger.warning("could not read a Word CV: %s", type(error).__name__)
         raise UnreadableFileError from error
     return "\n".join(lines)
+
+
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
+
+
+def _text_box_lines(element: Any) -> list[str]:
+    """The paragraphs of the text boxes inside `element`, each box once: designed
+    templates put whole columns (often the skills) in text boxes, which python-docx's
+    `.text` leaves out. Word keeps a second copy for old versions under mc:Fallback,
+    skipped here."""
+    lines = []
+    for box in element.iter(f"{_W}txbxContent"):
+        if any(ancestor.tag == _FALLBACK for ancestor in box.iterancestors()):
+            continue
+        for paragraph in box.iter(f"{_W}p"):
+            lines.append("".join(t.text or "" for t in paragraph.iter(f"{_W}t")))
+    return lines
 
 
 def _table_lines(table: Table) -> list[str]:
