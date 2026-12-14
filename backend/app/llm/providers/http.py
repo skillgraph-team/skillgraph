@@ -17,6 +17,7 @@ from typing import Any
 
 import httpx
 
+from app.llm import deadline
 from app.llm.errors import ProviderConfigError, ProviderUnavailableError, UnavailableReason
 
 MAX_WAIT_SECONDS = 30.0
@@ -33,14 +34,21 @@ def post_json(
     retries: int,
     sleep: Callable[[float], None],
 ) -> Any:
-    """POST `payload` as JSON and return the decoded JSON answer."""
+    """POST `payload` as JSON and return the decoded JSON answer. Inside a run, nothing
+    goes past the run's deadline (app/llm/deadline.py)."""
     for attempt in range(retries + 1):
+        left = deadline.remaining()
+        if left is not None and left <= 0:
+            raise ProviderUnavailableError(provider, "timeout", "the run's time limit was reached")
+        timeout = timeout_seconds if left is None else min(timeout_seconds, left)
         try:
-            return _post_once(http, url, payload, provider, headers, timeout_seconds)
+            return _post_once(http, url, payload, provider, headers, timeout)
         except _RetryableError as failure:
-            if attempt == retries:
+            wait = failure.wait if failure.wait is not None else min(2.0 ** (attempt + 1), 30)
+            left = deadline.remaining()
+            if attempt == retries or (left is not None and wait >= left):
                 raise failure.error from None
-            sleep(failure.wait if failure.wait is not None else min(2.0 ** (attempt + 1), 30))
+            sleep(wait)
     raise AssertionError("unreachable")
 
 

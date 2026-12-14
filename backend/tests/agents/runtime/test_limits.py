@@ -81,3 +81,21 @@ def test_limits_must_be_positive() -> None:
         RunLimits(max_llm_calls=0)
     with pytest.raises(ValidationError):
         RunLimits(max_seconds=0)
+
+
+def test_each_call_gets_the_time_left_in_the_run() -> None:
+    from app.llm import deadline
+
+    seen: list[float | None] = []
+
+    class Recorder(ScriptedProvider):
+        def complete(self, messages):  # type: ignore[no-untyped-def]
+            seen.append(deadline.remaining())
+            return super().complete(messages)
+
+    clock = Clock()
+    budget = RunBudget(RunLimits(max_seconds=60), clock=clock)
+    clock.now += 20
+    budget.client(Recorder([OK])).complete(ASK, Answer)
+    assert seen == [40.0]
+    assert deadline.remaining() is None  # only inside the call

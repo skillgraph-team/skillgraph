@@ -12,8 +12,10 @@ How it works:
 - `check()` raises `RunLimitError` with the reason (`max_llm_calls`, `max_tokens`,
   `max_time`) once a limit is reached. The orchestrator also checks before every attempt,
   so the time limit holds even for steps that make no LLM call.
-- Checks happen *between* calls: a call already running isn't cut off (the providers'
-  own timeouts bound it), and the last call can take the token count past the limit.
+- Calls and tokens are checked *between* calls: the last call can take the token count
+  past the limit. Time also holds *inside* a call (decided 2026-12-14): the call runs
+  under the run's deadline (app/llm/deadline.py), so retries, waits and HTTP timeouts
+  stop when the time is up instead of running on (a dry run took 15 min of a 5 min budget).
 
 These are per run; the agent loop's `max_steps` / `max_tokens` (M5.1) are per agent.
 """
@@ -25,6 +27,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.llm import deadline
 from app.llm.client import LLMClient
 from app.llm.types import ChatMessage, Provider, Reply
 
@@ -83,6 +86,10 @@ class RunBudget:
     def elapsed(self) -> float:
         return self.clock() - self._start
 
+    def ends_at(self) -> float:
+        """When the time limit is reached, on `clock`."""
+        return self._start + self.limits.max_seconds
+
     def check(self) -> None:
         """Raise `RunLimitError` if any limit is reached."""
         used, limits = self._used, self.limits
@@ -119,6 +126,7 @@ class LimitedProvider:
     def complete(self, messages: Sequence[ChatMessage]) -> Reply:
         self._budget.check()
         self._budget.count_call()
-        reply = self._provider.complete(messages)
+        with deadline.until(self._budget.ends_at(), self._budget.clock):
+            reply = self._provider.complete(messages)
         self._budget.count_tokens(reply)
         return reply

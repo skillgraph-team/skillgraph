@@ -7,6 +7,7 @@ from collections.abc import Callable
 import httpx
 import pytest
 
+from app.llm import deadline
 from app.llm.errors import ProviderConfigError, ProviderUnavailableError
 from app.llm.providers.gemini import GeminiProvider
 from app.llm.providers.ollama import OllamaProvider
@@ -246,3 +247,48 @@ def test_an_error_without_a_wait_has_none() -> None:
         gemini(server, retries=0).complete(ASK)
 
     assert caught.value.retry_after is None
+
+
+# The run's time limit reaches into a call (decided 2026-12-14): a dry run took 15 min
+# against a 5 min budget, because retries and timeouts ran on inside one step.
+
+
+class FakeClock:
+    def __init__(self, now: float) -> None:
+        self.now = now
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def test_a_call_never_waits_past_the_run_deadline() -> None:
+    timeouts: list[object] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        timeouts.append(request.extensions["timeout"]["read"])
+        return gemini_ok()
+
+    provider = GeminiProvider(
+        httpx.Client(transport=httpx.MockTransport(answer)), model="gemini-x", api_key=KEY,
+        timeout_seconds=30, retries=0, max_output_tokens=500, sleep=lambda s: None,
+    )  # fmt: skip
+    with deadline.until(105.0, FakeClock(100.0)):
+        provider.complete(ASK)
+    assert timeouts == [5.0]
+
+
+def test_no_attempt_after_the_run_deadline() -> None:
+    server = Server(gemini_ok())
+    with deadline.until(105.0, FakeClock(110.0)), pytest.raises(ProviderUnavailableError) as caught:
+        gemini(server).complete(ASK)
+    assert caught.value.reason == "timeout"
+    assert server.requests == []
+
+
+def test_no_retry_wait_past_the_run_deadline() -> None:
+    sleeps: list[float] = []
+    server = Server(httpx.Response(503, headers={"Retry-After": "20"}), gemini_ok())
+    with deadline.until(105.0, FakeClock(100.0)), pytest.raises(ProviderUnavailableError):
+        gemini(server, retries=1, sleeps=sleeps).complete(ASK)
+    assert sleeps == []
+    assert len(server.requests) == 1
