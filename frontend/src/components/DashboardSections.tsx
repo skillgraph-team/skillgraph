@@ -8,7 +8,7 @@
  * - `NextStepsCard`: from the latest report (GET /report), the best match's first next
  *   steps; while it runs, that it's running; if never run, a link to start it.
  */
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -75,6 +75,7 @@ export function SkillsCard() {
   const { data, failure } = useLoad<Skill[]>(listSkills);
   const skills =
     data && data !== "none" ? data.filter((s) => !s.hidden && !s.disputed) : [];
+  const backed = skills.filter((s) => s.status === "demonstrated" || s.status === "assessed").length;
   return (
     <Card id="skills" title={t("dashboard.skills.title")} failure={failure}>
       {data === null && <p className="loading" role="status">{t("dashboard.loading")}</p>}
@@ -86,7 +87,13 @@ export function SkillsCard() {
       )}
       {skills.length > 0 && (
         <>
-          <p>{t("dashboard.skills.count", { count: skills.length })}</p>
+          <p className="figure">{t("dashboard.skills.count", { count: skills.length })}</p>
+          {/* The share backed by the student's own work, as a bar (D-047); the line below
+              says the same in words, so the bar is hidden from screen readers. */}
+          <div className="meter" aria-hidden="true">
+            <span style={{ "--fraction": backed / skills.length } as CSSProperties} />
+          </div>
+          <p className="hint">{t("dashboard.skills.backed", { count: backed })}</p>
           <p>{list(skills.slice(0, TOP_SKILLS))}</p>
           <p>
             <Link to="/skills">{t("dashboard.skills.all")}</Link>

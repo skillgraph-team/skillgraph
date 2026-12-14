@@ -461,7 +461,8 @@
       "title": "Skills",
       "empty": "No skills yet.",
       "count": "Skills: {{count}}",
-      "all": "All skills"
+      "all": "All skills",
+      "backed": "{{count}} backed by your own work (demonstrated or assessed)"
     },
     "opportunities": {
       "title": "Opportunities",

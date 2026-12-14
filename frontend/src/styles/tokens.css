@@ -7,44 +7,47 @@
 
 :root {
   /* Surfaces and text */
-  --color-bg: #f5f7fa;
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
-  --color-surface-sunken: #eef1f5;
-  --color-border: #d3d9e0;
-  --color-border-strong: #848e9a; /* 3:1 on surface and bg: form field edges (WCAG 1.4.11, M16.6) */
-  --color-text: #1a1f26;
-  --color-text-muted: #525a65;
-  --color-link: #1c5d8c;
+  --color-surface-sunken: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #7d8a9e; /* 3:1 on surface and bg: form field edges (WCAG 1.4.11, M16.6) */
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-link: #4338ca;
 
   /* Brand and actions */
-  --color-primary: #1c5d8c;
-  --color-primary-hover: #154a71;
-  --color-primary-soft: #e4eef7;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #eef2ff;
   --color-on-primary: #ffffff;
-  --color-danger: #b3261e;
-  --color-danger-hover: #8f1d17;
-  --color-danger-soft: #fcebe9;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-danger-soft: #fef2f2;
   --color-on-danger: #ffffff;
-  --color-success: #1d6b3c;
-  --color-success-soft: #e2f2e7;
-  --color-info: #1c4f8f;
-  --color-info-soft: #e4ecf9;
-  --color-focus: #1c5d8c;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-info: #1e40af;
+  --color-info-soft: #eff6ff;
+  --color-focus: #4f46e5;
 
-  /* The header bar */
-  --color-nav-bg: #12324b;
-  --color-nav-text: #d7e3ee;
+  /* The sidebar (the menu): dark slate, white for the current page (D-047) */
+  --color-nav-bg: #0f172a;
+  --color-nav-text: #cbd5e1;
   --color-nav-active: #ffffff;
+  --color-nav-hover: rgb(255 255 255 / 8%);
+  --color-nav-current: #1e293b;
+  --color-nav-line: #1e293b;
 
   /* Evidence statuses (docs/design/evidence-model.md): text on its soft background */
-  --status-assessed: #1d6b3c;
-  --status-assessed-soft: #e2f2e7;
-  --status-demonstrated: #1c4f8f;
-  --status-demonstrated-soft: #e4ecf9;
-  --status-claimed: #7a4a00;
-  --status-claimed-soft: #fbefd5;
-  --status-unverified: #4b525b;
-  --status-unverified-soft: #eceff3;
+  --status-assessed: #166534;
+  --status-assessed-soft: #dcfce7;
+  --status-demonstrated: #1e40af;
+  --status-demonstrated-soft: #dbeafe;
+  --status-claimed: #92400e;
+  --status-claimed-soft: #fef3c7;
+  --status-unverified: #475569;
+  --status-unverified-soft: #f1f5f9;
 
   /* Charts (M15.5): evidence status as an ordinal blue ramp, light -> dark (claimed ->
      assessed), validated with the dataviz validator (--ordinal). Hidden counts: a neutral
@@ -56,20 +59,22 @@
   --chart-gap: #ffffff;
 
   /* Match categories (M7.7) */
-  --match-strong: #1d6b3c;
-  --match-partial: #8a5300;
-  --match-weak: #5b626b;
+  --match-strong: #15803d;
+  --match-partial: #b45309;
+  --match-weak: #64748b;
 
-  /* Type: Noto covers Latin and Arabic (index.css loads both) */
-  --font-sans: "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  /* Type (D-047): Inter for Latin, IBM Plex Sans Arabic for Arabic (main.tsx loads both) */
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --leading: 1.6;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --leading: 1.55;
   --leading-tight: 1.25;
   --weight-medium: 500;
+  --weight-semibold: 600;
   --weight-bold: 700;
 
   /* Spacing: a 4 px scale */
@@ -82,15 +87,16 @@
   --space-7: 3rem;
 
   /* Shapes */
-  --radius-sm: 0.375rem;
-  --radius: 0.5rem;
-  --radius-lg: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius: 0.625rem;
+  --radius-lg: 0.875rem;
   --radius-pill: 999px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 10%);
-  --shadow-raised: 0 4px 12px rgb(16 24 40 / 12%);
+  --shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  --shadow-raised: 0 8px 24px rgb(15 23 42 / 10%);
 
   /* Widths */
-  --page-width: 64rem;
+  --page-width: 68rem;
+  --sidebar-width: 15rem;
   --text-width: 42rem;
   --control-height: 2.5rem;
 }

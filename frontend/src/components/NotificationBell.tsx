@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router";
 
 import { listNotifications } from "../api/notifications";
+import { NavIcon } from "./NavIcon";
 
 export function NotificationBell() {
   const { t } = useTranslation();
@@ -25,7 +26,8 @@ export function NotificationBell() {
       to="/notifications"
       aria-label={unread ? t("notifications.unread_label", { count: unread }) : undefined}
     >
-      {t("nav.notifications")}
+      <NavIcon name="notifications" />
+      <span>{t("nav.notifications")}</span>
       {unread > 0 && (
         <span className="badge notification-count" aria-hidden="true">
           {unread}

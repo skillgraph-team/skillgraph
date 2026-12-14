@@ -461,7 +461,8 @@
       "title": "Compétences",
       "empty": "Aucune compétence pour l'instant.",
       "count": "Compétences : {{count}}",
-      "all": "Toutes les compétences"
+      "all": "Toutes les compétences",
+      "backed": "{{count}} prouvées par votre propre travail (démontrées ou évaluées)"
     },
     "opportunities": {
       "title": "Opportunités",

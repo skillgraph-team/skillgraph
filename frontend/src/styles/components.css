@@ -16,11 +16,15 @@
  *   .skill-graph .graph-node-*    the skill graph's canvas and nodes (M16.4)
  *   .bar-chart .data-table        a stacked bar chart and a figures table (M15.5)
  *   label.checkbox                a checkbox with its text on one line (M15.5)
+ *   .figure .meter                a big number, and a bar for a share of it (D-047)
+ *   .app-frame .with-sidebar      the page frame: the menu as a sidebar (AppFrame.tsx, D-047)
  *
  * Logical properties only: Arabic mirrors by itself.
  */
 
-/* ---- Page frame ---- */
+/* ---- Page frame (D-047) ---- */
+/* Logged in: the menu is a dark sidebar on wide screens, a bar above the page on narrow
+   ones. Logged out: a slim bar with the name and the language. */
 
 .skip-link {
   position: absolute;
@@ -53,52 +57,77 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
   color: var(--color-nav-active);
   text-decoration: none;
 }
 
-.account-menu {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
+.brand-mark {
+  flex: none;
 }
 
-.account-menu a {
+/* Narrow screens: the name and the language on the first row, the menu on its own full
+   row below, its links wrapping side by side. */
+.account-menu {
+  order: 2;
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.account-menu a,
+.account-menu button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-block-size: 2.25rem;
   padding-block: var(--space-1);
   padding-inline: var(--space-3);
+  font-weight: var(--weight-medium);
   color: var(--color-nav-text);
   text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
 }
 
-.account-menu a:hover {
+.account-menu a:hover,
+.account-menu button:hover:not(:disabled) {
   color: var(--color-nav-active);
-  background: rgb(255 255 255 / 10%);
+  background: var(--color-nav-hover);
+  border-color: transparent;
 }
 
 .account-menu a.active {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--color-nav-active);
-  background: rgb(255 255 255 / 16%);
+  background: var(--color-nav-current);
 }
 
-.account-menu button {
+.account-menu .log-out {
   margin-inline-start: auto;
-  color: var(--color-nav-active);
-  background: transparent;
-  border-color: rgb(255 255 255 / 40%);
 }
 
-.account-menu button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 12%);
-  border-color: var(--color-nav-active);
+.nav-icon {
+  flex: none;
+}
+
+.account-menu .notification-count {
+  margin-inline-start: auto;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
 }
 
 .language-switcher {
+  order: 1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -113,12 +142,101 @@
   color: var(--color-text);
 }
 
+.app-content {
+  min-inline-size: 0;
+}
+
 main {
   box-sizing: border-box;
   max-inline-size: var(--page-width);
   margin-inline: auto;
   padding-block: var(--space-6) var(--space-7);
-  padding-inline: var(--space-5);
+  padding-inline: var(--space-6);
+}
+
+@media (min-width: 60rem) {
+  .with-sidebar {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    min-block-size: 100vh;
+  }
+
+  .with-sidebar .app-header {
+    position: sticky;
+    inset-block-start: 0;
+    box-sizing: border-box;
+    block-size: 100vh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-5);
+    padding-block: var(--space-5) var(--space-4);
+    padding-inline: var(--space-3);
+    overflow-y: auto;
+  }
+
+  .with-sidebar .brand {
+    padding-inline: var(--space-2);
+  }
+
+  /* Pages start next to the menu, as in most apps, instead of floating in the middle. */
+  .with-sidebar main {
+    margin-inline: 0;
+    padding-inline: var(--space-7);
+  }
+
+  .with-sidebar .account-menu {
+    order: 0;
+    flex: 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .with-sidebar .account-menu .log-out {
+    margin-inline-start: 0;
+    margin-block-start: auto;
+  }
+
+  .with-sidebar .language-switcher {
+    order: 0;
+    margin-inline-start: 0;
+    padding-block-start: var(--space-3);
+    padding-inline: var(--space-2);
+    border-block-start: 1px solid var(--color-nav-line);
+  }
+}
+
+@media print {
+  .with-sidebar {
+    display: block;
+  }
+}
+
+/* A big figure (the dashboard's skill count) and a bar for a share of it (D-047). */
+.figure {
+  margin-block: 0 var(--space-2);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+}
+
+.meter {
+  block-size: 0.375rem;
+  margin-block-end: var(--space-2);
+  overflow: hidden;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+}
+
+.meter > span {
+  display: block;
+  block-size: 100%;
+  inline-size: calc(100% * var(--fraction, 0));
+  background: var(--color-primary);
+  border-radius: inherit;
 }
 
 /* ---- Buttons ---- */
@@ -127,6 +245,7 @@ button.primary {
   color: var(--color-on-primary);
   background: var(--color-primary);
   border-color: var(--color-primary);
+  box-shadow: var(--shadow);
 }
 
 button.primary:hover:not(:disabled) {
@@ -221,7 +340,7 @@ label.required::after {
 
 .card {
   box-sizing: border-box;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -242,8 +361,8 @@ label.required::after {
   display: inline-block;
   padding-block: 0.125rem;
   padding-inline: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   border-radius: var(--radius-pill);
   white-space: nowrap;
@@ -272,14 +391,17 @@ label.required::after {
 /* ---- Match categories ---- */
 
 .match-strong {
+  font-weight: var(--weight-semibold);
   color: var(--match-strong);
 }
 
 .match-partial {
+  font-weight: var(--weight-semibold);
   color: var(--match-partial);
 }
 
 .match-weak {
+  font-weight: var(--weight-semibold);
   color: var(--match-weak);
 }
 
@@ -288,8 +410,8 @@ label.required::after {
 .alert {
   padding-block: var(--space-3);
   padding-inline: var(--space-4);
-  border-inline-start: 4px solid currentcolor;
-  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
+  border-radius: var(--radius);
 }
 
 .alert-info {
@@ -313,7 +435,7 @@ label.required::after {
   padding: var(--space-6) var(--space-5);
   text-align: center;
   color: var(--color-text-muted);
-  background: var(--color-surface);
+  background: var(--color-bg);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
 }

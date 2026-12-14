@@ -22,12 +22,11 @@
  * The router itself (BrowserRouter) is added in main.tsx, so tests can use a MemoryRouter.
  */
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
 import { AuthProvider } from "./auth/AuthProvider";
 import { AnonymousOnly, LoggedInOr, RequireLogin } from "./auth/guards";
-import { AccountMenu } from "./components/AccountMenu";
-import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { AppFrame } from "./components/AppFrame";
 import { HealthPage } from "./pages/HealthPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { HomePage } from "./pages/HomePage";
@@ -71,14 +70,7 @@ export function App() {
       <a className="skip-link" href="#content">
         {t("nav.skip")}
       </a>
-      <header className="app-header">
-        <Link className="brand" to="/">
-          {t("app.name")}
-        </Link>
-        <AccountMenu />
-        <LanguageSwitcher />
-      </header>
-      <div id="content" tabIndex={-1}>
+      <AppFrame>
       <Routes>
         <Route
           path="/"
@@ -312,7 +304,7 @@ export function App() {
         {import.meta.env.DEV && <Route path="/style-guide" element={<StyleGuidePage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      </div>
+      </AppFrame>
     </AuthProvider>
   );
 }

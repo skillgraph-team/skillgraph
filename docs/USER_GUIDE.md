@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-14: certificate skills come from the title only._
+_Last updated: 2026-12-14: the new look (D-047), with the menu in a sidebar; certificate skills come from the title only._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -21,7 +21,7 @@ _Last updated: 2026-12-14: certificate skills come from the title only._
 3. In a second terminal, start the frontend: `cd frontend && npm run dev`
 4. Open **http://localhost:5173** in your browser.
 
-**The top bar** has the SkillGraph name (it takes you to your dashboard), the menu of pages once you're logged in, and the **Language** menu. Using the keyboard, the first **Tab** on a page shows a **Skip to content** link that jumps past the menu.
+**The menu** runs down the side of the screen once you're logged in (on a phone, across the top): the SkillGraph name (it takes you to your dashboard), a link with an icon for each page, **Log out**, and at the bottom the **Language** menu. Logged out, a slim bar at the top has the name and the language. Using the keyboard, the first **Tab** on a page shows a **Skip to content** link that jumps past the menu.
 
 **Before you log in**, the first page explains SkillGraph: the problem it solves, how evidence works (Claimed, Demonstrated, Assessed) and how your data stays yours, with **Create your profile** and **I already have an account**.
 
@@ -31,8 +31,8 @@ _Last updated: 2026-12-14: certificate skills come from the title only._
 
 SkillGraph works in **English**, **French** and **Arabic**.
 
-- Use the **Language** menu at the top of the page. Each language is listed in its own language: English, Français, العربية.
-- The whole page switches at once. In Arabic it reads right-to-left: the menu moves to the left and the text lines up on the right.
+- Use the **Language** menu at the bottom of the side menu (at the top on a phone, or when logged out). Each language is listed in its own language: English, Français, العربية.
+- The whole page switches at once. In Arabic it reads right-to-left: the side menu moves to the right and the text lines up on the right.
 - Your choice is remembered in this browser, so the next visit opens in the same language.
 - Once you're logged in, your choice is also saved to your account. When you log in on another computer, SkillGraph switches to your account's language.
 - On your first visit, SkillGraph uses your browser's language if it's one of the three, otherwise English.
@@ -52,7 +52,7 @@ Everything except the status page (section 7) needs an account. If you aren't lo
 
 After **5 wrong passwords in 15 minutes** for one email (or 30 failed logins from one connection), SkillGraph says "Too many failed attempts. Wait 15 minutes, then try again." and refuses logins for that email until then, even with the right password. This slows down anyone trying to guess passwords.
 
-**Logging out:** click **Log out** at the top of the page.
+**Logging out:** click **Log out** at the bottom of the menu.
 
 There's no "forgot my password" email yet. If you lose your password, ask whoever runs your SkillGraph.
 
@@ -72,7 +72,7 @@ There's no "forgot my password" email yet. If you lose your password, ask whoeve
 
 ## 4. The dashboard
 
-After logging in you land on the **Dashboard** (also **Home** at the top of the page). It has four parts:
+After logging in you land on the **Dashboard** (also **Home** in the menu). It has four parts:
 
 - **Skills**: how many skills you have and the strongest few, with a link to **All skills**. Hidden skills and skills you said are wrong aren't counted.
 - **Opportunities**: your three best matches with their category, with a link to all of them. With no matches yet, a link takes you to **Opportunities** to make them.
@@ -81,7 +81,7 @@ After logging in you land on the **Dashboard** (also **Home** at the top of the 
 
 ## 5. Your profile
 
-Click **Profile** at the top of the page.
+Click **Profile** in the menu.
 
 - **Name and headline:** fill them in and click **Save**. A headline is one line about you, such as "Computer science student looking for a data internship".
 - **Education, Experience, Projects:** click **Add education** (or **Add experience**, **Add a project**), fill in the form and click **Save**. Fields marked * are required. A project needs a title and a description; its link must start with `http://` or `https://`.
@@ -97,7 +97,7 @@ Click **Profile** at the top of the page.
 
 ### Privacy: sharing your profile with employers
 
-Click **Privacy** at the top of the page.
+Click **Privacy** in the menu.
 
 - **Sharing with employers** is **Off** at first: no employer sees you. Choose **Skills only** (your skills, their status and confidence, your field of study; never your name) or **Skills and evidence** (also what each skill rests on, for example "GitHub repository, 2026", never quoted). Tick the consent box, then click **Save**. It applies at once.
 - Choosing **Off** and saving hides you at once and cancels pending contact requests.
@@ -106,7 +106,7 @@ Click **Privacy** at the top of the page.
 
 ## 6. Adding your CV, GitHub, certificates and portfolio
 
-Click **Sources** at the top of the page.
+Click **Sources** in the menu.
 
 **Your CV**
 1. Under **CV**, choose a PDF or Word (.docx) file, in English or French.

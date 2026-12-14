@@ -50,6 +50,7 @@ Two kinds of entry:
 | D-044 | Weekly re-sync: started by GitHub Actions; rebuilt by the system that last built the profile | Decided | M12.6 |
 | D-045 | Certificate link check: supported issuers (Credly, Coursera, Udemy) | Decided (Claude Code, autonomous mode; Rasen may overturn) | M12.3 |
 | D-046 | Profile history: one row per changed skill per rebuild, not snapshots | Decided | M12.7 |
+| D-047 | The interface's look: the "Workspace" direction (sidebar, slate and indigo, Inter + IBM Plex Sans Arabic) | Decided (Rasen) | — |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
@@ -380,6 +381,12 @@ Two kinds of entry:
 - **Consequences:** colours, type and spacing live only in `frontend/src/styles/tokens.css`; screens use the shared classes (`components.css`) and add page rules only for layout. A test checks every text colour's contrast (WCAG AA) and that no stylesheet uses left/right.
 
 ---
+
+### D-047 · The interface's look: the "Workspace" direction
+- **Status:** Decided (Rasen, 2026-12-14). Keeps D-039 (plain CSS and tokens); changes what the tokens and shared classes say.
+- **Options:** three original directions drawn as dashboards: *(A) Ledger*, calm and editorial (warm paper, serif headings, ruled lists); *(B) Workspace*, a modern app (dark sidebar menu with icons, white content, one indigo accent, figure tiles); *(C) Campus*, friendly and bright (pill menu, rounded cards, violet and yellow).
+- **Choice:** B. Reads most like a platform, the sidebar has room for the 9–10 menu entries, and colour is kept for meaning (statuses, match categories).
+- **Consequences:** `tokens.css` holds the slate/indigo palette (every pair still WCAG AA, `contrast.test.ts`); fonts Inter and IBM Plex Sans Arabic (@fontsource, replacing Noto); `components/AppFrame.tsx` shows the menu as a sidebar while logged in on wide screens, a bar above the page on narrow ones; `NavIcon.tsx` draws the menu icons. Mock-ups: the "SkillGraph design directions" canvas.
 
 ### D-046 · Profile history: one row per change, not snapshots
 - **Status:** Decided (Rasen, 2026-12-13, took the recommendation). Raised by M12.7.
