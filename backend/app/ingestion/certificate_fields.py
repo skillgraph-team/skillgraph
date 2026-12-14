@@ -28,6 +28,8 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import date
 
+from app.skills.person_names import looks_like_a_name
+
 KNOWN_ISSUERS = (
     "Coursera", "Udemy", "edX", "OpenClassrooms", "Amazon Web Services", "AWS", "Google",
     "Microsoft", "NVIDIA", "Cisco", "Oracle", "IBM", "Meta", "freeCodeCamp", "LinkedIn Learning",
@@ -138,7 +140,7 @@ def _title(lines: list[str], recipient: str | None) -> str:
             return lines[n + 1]
     candidates = [line for line in lines if not _never_title(line, recipient)]
     for line in candidates:
-        if not _looks_like_a_name(line):
+        if not looks_like_a_name(line):
             return line
     if candidates:
         return candidates[0]
@@ -182,12 +184,6 @@ def _never_title(line: str, recipient: str | None) -> bool:
         or all(_DATE_WORDS.match(word) for word in re.findall(r"[a-z0-9]+", folded))
         or (bool(recipient and recipient.strip()) and fold(recipient or "").strip() == folded)
     )
-
-
-def _looks_like_a_name(line: str) -> bool:
-    """Two to four capitalised words, nothing else ("Sam Example", "Marie-Claire Dupont")."""
-    words = line.split()
-    return 2 <= len(words) <= 4 and all(re.fullmatch(r"[A-ZÀ-Ý][\w'’.-]*", w) for w in words)
 
 
 def _issuer(text: str, lines: list[str]) -> str | None:

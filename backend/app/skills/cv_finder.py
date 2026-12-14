@@ -11,10 +11,16 @@ How it works:
    by `:` and text ("Skills: Python, SQL"). The heading decides the evidence type of
    the lines under it: skills → `cv_skills_list`, projects → `cv_project`, and so on.
    Text before any heading (name, contact, a one-line profile) counts as `cv_summary`.
-   Sections like hobbies or references are skipped.
+   Sections like hobbies or references are skipped. The headings cover the common
+   layouts checked in tests/fixtures/cv/layouts.py (Europass, Jake's resume, US
+   career-centre headings, French student CVs, LinkedIn exports).
+   The first line that isn't a heading is skipped when it looks like a person's name
+   ("Ruby Chen" isn't Ruby). In a LinkedIn export, the name, headline and place before
+   the first main section are the summary, not part of the side column's Certifications.
 2. **Sentences.** Each line is split after `.` `!` `?` `;`, so a long paragraph gives one
    quote per sentence, not one per paragraph.
-3. **Skills.** Matched as described in app/skills/matching.py; in a skills list, short
+3. **Skills.** Links, emails and abbreviations like "R&D" are masked first (their words
+   are never skills). Matched as described in app/skills/matching.py; in a skills list, short
    words that are also ordinary words ("go", "rest") count even in lowercase.
 4. **Quote.** The sentence exactly as written. Longer than 300 characters (the evidence
    model's limit), it is cut at word boundaries around the first skill and marked `…`.
@@ -24,13 +30,16 @@ Location is `{"section": <heading as written, or None>, "line": <1-based line nu
 The extracted text has no page numbers, so there is no page (T-142).
 """
 
+import re
 from typing import Literal
 
 from app.db.values import EvidenceType
+from app.ingestion.linkedin import is_linkedin_export
 from app.skills.findings import Finding
 from app.skills.index import SkillIndex
 from app.skills.matching import cut_quote, quote_language, sentences, skills_in
 from app.skills.normalize import normalize
+from app.skills.person_names import looks_like_a_name
 
 CvSection = Literal[
     "skills", "summary", "experience", "project", "education", "certificate", "skip"
@@ -78,6 +87,20 @@ HEADINGS: dict[str, CvSection] = (
         langages
         langages de programmation
         langues
+        core competencies
+        key skills
+        technical proficiencies
+        technical competencies
+        computer skills
+        personal skills
+        digital skills
+        job related skills
+        skills tools
+        skills and tools
+        competences cles
+        competences numeriques
+        competences personnelles
+        savoir faire
         """,
     )
     | _headings(
@@ -114,6 +137,17 @@ HEADINGS: dict[str, CvSection] = (
         stage
         stages
         benevolat
+        work history
+        employment history
+        relevant experience
+        related experience
+        additional experience
+        internship experience
+        leadership experience
+        leadership
+        leadership activities
+        leadership and activities
+        extracurricular activities
         """,
     )
     | _headings(
@@ -128,6 +162,9 @@ HEADINGS: dict[str, CvSection] = (
         projets personnels
         projets academiques
         projets universitaires
+        projets realises
+        realisations
+        projets techniques
         """,
     )
     | _headings(
@@ -141,6 +178,12 @@ HEADINGS: dict[str, CvSection] = (
         diplomes
         cursus
         parcours academique
+        education and training
+        relevant coursework
+        coursework
+        formation academique
+        diplomes et formations
+        education et formation
         """,
     )
     | _headings(
@@ -168,6 +211,11 @@ HEADINGS: dict[str, CvSection] = (
         centres d interet
         centre d interet
         loisirs
+        awards
+        honors
+        honors and awards
+        personal information
+        informations personnelles
         """,
     )
 )
@@ -179,11 +227,24 @@ def find_in_cv(text: str, index: SkillIndex, *, cv_language: str | None) -> list
     findings: list[Finding] = []
     section: CvSection = "summary"
     section_name: str | None = None
-    for line_number, raw_line in enumerate(text.split("\n"), start=1):
+    lines = text.split("\n")
+    header = _linkedin_header(lines) if is_linkedin_export(text) else set()
+    name_line_due = True  # the first line that isn't a heading may be the name
+    for line_number, raw_line in enumerate(lines, start=1):
         line = raw_line.strip()
         if not line:
             continue
         heading = _heading(line)
+        if heading is None and line_number in header:
+            # A LinkedIn export's name, headline and place, between the side column and
+            # the main sections: the profile's own words (summary), never a certificate.
+            section, section_name = "summary", None
+            if line_number == min(header) and looks_like_a_name(line):
+                continue
+        elif heading is None and name_line_due:
+            name_line_due = False
+            if looks_like_a_name(line):
+                continue  # the CV's name line: "Ruby Chen" isn't the Ruby language
         if heading is not None:
             section_name, section, rest_starts = heading
             if not line[rest_starts:].strip():
@@ -196,7 +257,7 @@ def find_in_cv(text: str, index: SkillIndex, *, cv_language: str | None) -> list
 
         for start, sentence in sentences(line):
             # The heading itself ("Skills:") is quoted but not searched for skills.
-            searched = sentence[max(0, rest_starts - start) :]
+            searched = _masked(sentence[max(0, rest_starts - start) :])
             found = skills_in(searched, index, in_skills_list=section == "skills")
             if not found:
                 continue
@@ -211,6 +272,29 @@ def find_in_cv(text: str, index: SkillIndex, *, cv_language: str | None) -> list
                 )
             )
     return findings
+
+
+# Links, emails and "R&D"-style abbreviations: their words are never skills
+# ("github.com/sam" isn't GitHub, "R&D" isn't R).
+_NOT_WORDS = re.compile(
+    r"\b(?:https?://|www\.)\S+|\S+@\S+\.\w+|\b[\w-]+(?:\.[\w-]+)+/\S*|\b[A-Za-z]&[A-Za-z]\b"
+)
+_MAIN_SECTIONS = frozenset({"summary", "experience", "education"})
+
+
+def _masked(text: str) -> str:
+    return _NOT_WORDS.sub(lambda match: " " * len(match.group()), text)
+
+
+def _linkedin_header(lines: list[str]) -> set[int]:
+    """Line numbers of a LinkedIn export's name, headline and place: the (up to) three
+    lines just before its first main section (Summary, Experience, Education)."""
+    for number, line in enumerate(lines, start=1):
+        heading = _heading(line.strip())
+        if heading is not None and heading[1] in _MAIN_SECTIONS:
+            before = [n for n in range(1, number) if lines[n - 1].strip()]
+            return set(before[-3:])
+    return set()
 
 
 def _heading(line: str) -> tuple[str, CvSection, int] | None:
