@@ -38,7 +38,7 @@ _Done 2026-12-13 by Claude Code. Automated checks run with every `npm test`; the
 | Notifications, Privacy, Contact requests | ✓ / ✓ | ✓ (profile views) | **Pass** (en, ar) |
 | Organizations | ✓ / ✓ | – | **Pass** (en, ar) |
 | Plan, Profile updates | ✓ / ✓ | ✓ (plan usage) | **Pass** (en, ar) |
-| Run page | not in the axe list (needs a run) | ✓ (timeline) | to do |
+| Run page | not in the axe list (needs a run) | ✓ (timeline) | **Pass** (en, ar; a failed and a stopped run) |
 | Status page (`/health`) | ✓ / ✓ | – | **Pass** (en, ar) |
 
 **By hand, 2026-12-14** (Chrome, made-up accounts, en and ar): each screen at 360 px and at 320 px, the WCAG reflow width (it equals 400 % zoom on a 1280 px screen, so it also covers 200 %). Pass means: nothing wider than the screen; Tab and Shift+Tab reach every control in order and wrap around, with no trap; every focused element shows the focus ring; `lang`/`dir` are `ar`/`rtl` in Arabic. Screenshots: `screenshots/m16.6/`. **Not done: a screen-reader pass** (Narrator or VoiceOver needs a person), so reading order is unchecked.
