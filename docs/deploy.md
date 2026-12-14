@@ -43,6 +43,20 @@ postings, then starts the server, so a new deploy needs no manual step.
 
 Every push to `main` deploys again by itself (`autoDeploy`).
 
+## Keeping it awake within the free limits
+
+A free job on cron-job.org opens the home page (`/`) **every 10 minutes from 08:00 to
+23:59** (the owner's time zone), so visitors in the day never wait for the server to wake.
+
+- **Render:** 750 free hours a month. 16 hours × 31 days ≈ 500, which leaves about 250 for
+  visits at night (the first one waits about a minute). Around the clock would take 744.
+- **Neon:** 100 compute-hours a month; it pauses 5 minutes after the last query. The job
+  and Render's own health check (`healthCheckPath: /` in `render.yaml`) open pages that
+  don't touch the database, so Neon only runs while people use the site: about 400 hours
+  of use at its smallest size. Never point either one at `/api/health`, which runs a query:
+  Neon would then run whenever Render does and run out mid-month.
+- **Gemini** stays the real limit: 500 requests a day ≈ 12 full walkthroughs.
+
 ## Before a demo or the presentation
 
 - Open the site **5 minutes early** so it's awake.

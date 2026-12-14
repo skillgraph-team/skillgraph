@@ -8,7 +8,10 @@ services:
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /api/health
+    # Render checks this every few seconds while the service is awake. `/` is the website
+    # page, which doesn't touch the database; `/api/health` runs a query, which would keep
+    # Neon awake whenever Render is and use up its free compute hours (docs/deploy.md).
+    healthCheckPath: /
     autoDeploy: true
     envVars:
       - key: APP_ENV
