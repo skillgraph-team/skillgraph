@@ -330,7 +330,9 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
 
 (async () => {
   const out = path.join(__dirname, "skillgraph.pptx");
-  await pres.writeFile({ fileName: out, compression: true });
+  // pptxgenjs 4.0.1 only compresses on the "STREAM" output path, so write the buffer here.
+  const data = await pres.write({ outputType: "STREAM", compression: true });
+  require("fs").writeFileSync(out, data);
   const skill = process.env.PPTX_SKILL;
   if (skill) {
     const { applyTheme } = require(path.join(skill, "scripts", "apply_theme.js"));
