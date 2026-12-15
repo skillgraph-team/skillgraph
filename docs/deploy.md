@@ -47,6 +47,11 @@ Every push to `main` deploys again by itself (`autoDeploy`).
 
 A free job on cron-job.org opens the home page (`/`) **every 10 minutes from 08:00 to
 23:59** (the owner's time zone), so visitors in the day never wait for the server to wake.
+The job sends the header **`Accept: */*`**: to a request that accepts HTML, a sleeping
+Render service answers with a 250 KB "Application loading" page (503) without waking, which
+is over cron-job.org's size limit, so the job failed and was disabled (2026-12-15). The
+08:00 run times out after 30 s while the server wakes (about 2 minutes); the wake carries
+on and the 08:10 run succeeds.
 
 - **Render:** 750 free hours a month. 16 hours × 31 days ≈ 500, which leaves about 250 for
   visits at night (the first one waits about a minute). Around the clock would take 744.
