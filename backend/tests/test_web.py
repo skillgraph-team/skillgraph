@@ -43,6 +43,14 @@ def test_website_pages_get_the_app_page(site: Path, path: str) -> None:
     assert "SkillGraph" in response.text
 
 
+def test_website_pages_answer_head_requests_without_a_body(site: Path) -> None:
+    # The keep-awake job (docs/deploy.md) sends HEAD: a sleeping Render service wakes for
+    # it, and a reply with no body never goes over the job's size limit.
+    response = client(site).head("/")
+    assert response.status_code == 200
+    assert response.content == b""
+
+
 def test_built_files_are_served_as_they_are(site: Path) -> None:
     web = client(site)
     assert web.get("/assets/app.js").text == "console.log(1)"

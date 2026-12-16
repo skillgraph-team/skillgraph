@@ -32,7 +32,10 @@ def create_web_app(web_dir: Path) -> FastAPI:
     root = web_dir.resolve()
     index = root / "index.html"
 
-    @web.get("/{path:path}", include_in_schema=False, response_model=None)
+    # HEAD too: the keep-awake job sends it (docs/deploy.md); Starlette drops the body.
+    @web.api_route(
+        "/{path:path}", methods=["GET", "HEAD"], include_in_schema=False, response_model=None
+    )
     def website(path: str) -> FileResponse | JSONResponse:
         if not index.is_file():
             return JSONResponse({"detail": "the website isn't built"}, status_code=404)
