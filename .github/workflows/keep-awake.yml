@@ -1,0 +1,34 @@
+# Keep the demo site awake in the day (M10.1, docs/deploy.md "Keeping it awake").
+# Render's free service sleeps after 15 minutes without visits. cron-job.org pings it every
+# 10 minutes, but a sleeping service doesn't wake for cron-job.org's requests (2026-12-16),
+# so one missed ping left it asleep for hours. This plain request from GitHub does wake it.
+# GitHub may start a scheduled run late; together the two keep the site up.
+# Hours match the cron-job.org job: 08:00-23:59 Lagos time (UTC+1), so Render's free hours
+# last the month. It opens `/`, which doesn't touch the database (Neon stays paused).
+name: Keep the site awake
+
+on:
+  schedule:
+    - cron: "*/10 7-22 * * *"  # every 10 minutes, 07:00-22:59 UTC
+  workflow_dispatch:  # the "Run workflow" button, for a manual run
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false  # a run waiting for the site to wake is never cut short
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the home page (waits up to 3 minutes while it wakes)
+        # A failure is only a warning: the next run tries again, without an email each time.
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 180 \
+            https://skillgraph-qzec.onrender.com/ || true)
+          echo "HTTP ${code}"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::The site answered ${code:-nothing} (it may be waking up)."
+          fi

@@ -54,6 +54,12 @@ and was disabled (2026-12-15 and 16; an `Accept: */*` header didn't change that)
 has no body and wakes the service. The 08:00 run fails (503) while the server wakes
 (about 2 minutes); the 08:10 run succeeds.
 
+**Second pinger, GitHub Actions** (`.github/workflows/keep-awake.yml`, same hours): on
+2026-12-16 one cron-job.org ping was refused (403), the site slept, and cron-job.org's pings
+then got 502 for two hours without waking it. A plain request from GitHub wakes it and waits
+up to 3 minutes for the start (`docker/start.sh` takes about 2). GitHub can start a run late,
+so the two together keep it up. A failed run is a warning, not an email.
+
 - **Render:** 750 free hours a month. 16 hours × 31 days ≈ 500, which leaves about 250 for
   visits at night (the first one waits about a minute). Around the clock would take 744.
 - **Neon:** 100 compute-hours a month; it pauses 5 minutes after the last query. The job
