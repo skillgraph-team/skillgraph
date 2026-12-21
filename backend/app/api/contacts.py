@@ -3,7 +3,8 @@ of a verified employer. The rules: app/services/contacts.py.
 
 POST /organizations/{id}/candidates/{code}/contact → 201. Body: `{"message",
      "opportunity_id"?}`. 409 `already_requested` (one pending at a time), 429
-     `rate_limited` (50 a day), 404 `candidate_not_found`
+     `rate_limited` (50 a day), 404 `candidate_not_found`, 404 `posting_not_found` (the
+     posting isn't one of the organization's own that students can see)
 GET  /organizations/{id}/contacts → 200 every request sent, newest first: `code`,
      `status` (pending / accepted / no_answer: declined, expired, withdrawn and cancelled
      all look the same), `contact` (name, email, github) only while accepted
@@ -29,6 +30,7 @@ STATUS = {
     CandidateNotFoundError: status.HTTP_404_NOT_FOUND,
     RateLimitedError: status.HTTP_429_TOO_MANY_REQUESTS,
     contacts.AlreadyRequestedError: status.HTTP_409_CONFLICT,
+    contacts.PostingNotFoundError: status.HTTP_404_NOT_FOUND,
 }
 HANDLED: tuple[type[Exception], ...] = (*ERRORS, *STATUS)
 

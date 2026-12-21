@@ -50,6 +50,13 @@ export function QuizForm({ attempt, busy, onSubmit }: Props) {
     latest.current = answers;
   }, [answers]);
 
+  // A send that ended without leaving the quiz (a network error) may be tried again.
+  const wasBusy = useRef(busy);
+  useEffect(() => {
+    if (wasBusy.current && !busy) sent.current = false;
+    wasBusy.current = busy;
+  }, [busy]);
+
   useEffect(() => {
     if (secondsLeft === 0 && !sent.current) {
       sent.current = true;
@@ -87,7 +94,7 @@ export function QuizForm({ attempt, busy, onSubmit }: Props) {
                   type="radio"
                   name={question.id}
                   checked={answers[question.id] === index}
-                  onChange={() => setAnswers({ ...answers, [question.id]: index })}
+                  onChange={() => setAnswers((current) => ({ ...current, [question.id]: index }))}
                 />
                 <QuizText text={option} inline />
               </label>

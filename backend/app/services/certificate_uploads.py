@@ -99,8 +99,12 @@ def upload_certificate(
     path = upload_dir / relative
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
-    source.storage_path = relative
-    session.flush()
+    try:
+        source.storage_path = relative
+        session.flush()
+    except Exception:
+        path.unlink(missing_ok=True)  # no row points to it: don't leave it on disk
+        raise
     return source
 
 

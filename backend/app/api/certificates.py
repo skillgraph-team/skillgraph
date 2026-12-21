@@ -32,6 +32,7 @@ from app.ingestion.certificate_file import OcrUnavailableError
 from app.ingestion.cv_text import CvFileError, UnsupportedFileTypeError
 from app.ingestion.safe_fetch import TIMEOUT_SECONDS, SafeFetcher
 from app.services import certificate_link_check, certificate_uploads, usage
+from app.services.cv_uploads import discard_file
 
 router = APIRouter(prefix="/sources", tags=["sources"])
 
@@ -45,7 +46,7 @@ class CertificateLinkIn(BaseModel):
 
 def get_credential_fetcher() -> Iterator[SafeFetcher]:
     """One fetcher per request. Tests replace this with one on saved pages."""
-    with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
+    with httpx.Client(timeout=TIMEOUT_SECONDS, trust_env=False) as client:
         yield SafeFetcher(client)
 
 
@@ -89,8 +90,12 @@ def upload_certificate(
         raise _error(status.HTTP_422_UNPROCESSABLE_CONTENT, error.code) from None
     except certificate_uploads.EntryNotFoundError as error:
         raise _error(status.HTTP_404_NOT_FOUND, error.code) from None
-    usage.count(session, "source_added")
-    session.commit()
+    try:
+        usage.count(session, "source_added")
+        session.commit()
+    except Exception:
+        discard_file(settings.upload_dir, source)
+        raise
     return SourceOut.model_validate(source)
 
 

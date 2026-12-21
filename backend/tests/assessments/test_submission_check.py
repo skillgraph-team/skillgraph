@@ -139,8 +139,35 @@ def test_windows_line_endings_and_extra_files() -> None:
         ("import os.path as p\n", True),
         ("x = __import__('sys')\n", True),
         ("eval('1')\n", True),
+        ("import builtins\nbuiltins.exec('1')\n", True),
+        ("getattr(__builtins__, 'eval')('1')\n", True),
+        ("run = exec\nrun('1')\n", True),
+        ("__builtins__.__import__('os')\n", True),
+        ("import importlib\n", True),
+        ("import re\nre.compile('a+')\n", False),
         ("def f(:\n", False),  # doesn't parse: the tests will fail it
     ],
 )
 def test_forbidden_code(source: str, forbidden: bool) -> None:
     assert uses_forbidden(source, {"os", "sys"}) is forbidden
+
+
+def test_an_empty_repo_is_waiting_not_a_crash(tmp_path: Path) -> None:
+    fake = PracticalGitHub()
+    fake.override(fake.key("passing", "/commits/"), 409)  # GitHub: "Git Repository is empty"
+    result = check("passing", fake=fake, tmp=tmp_path)
+    assert (result.state, result.reason) == ("waiting", "no_run_yet")
+
+
+def test_a_student_file_github_wont_send_is_not_accepted(tmp_path: Path) -> None:
+    """Over 1 MB, GitHub sends no content (`encoding: "none"`): the check used to skip it."""
+    fake = PracticalGitHub()
+    body = fake.responses[fake.key("passing", "/contents/")]["body"]
+    body["encoding"] = "none"
+    body.pop("content")
+    result = check("passing", fake=fake, tmp=tmp_path)
+    assert (result.state, result.reason, result.files) == (
+        "failed",
+        "forbidden_code",
+        ["solution.py"],
+    )

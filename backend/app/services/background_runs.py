@@ -97,6 +97,8 @@ class BackgroundRuns:
                 session.rollback()
                 raise RunAlreadyActiveError from None
             run_id = run.id
+        # Forget runs that are over, so a long-running server doesn't keep them all.
+        self.futures = {k: f for k, f in self.futures.items() if not f.done()}
         self.futures[run_id] = self._executor.submit(
             self._execute, run_id, user_id, workflow, language
         )
@@ -127,9 +129,15 @@ class BackgroundRuns:
             except Exception:
                 logger.exception("run %s (workflow %s) crashed", run_id, workflow.name)
                 session.rollback()
-                run_log.fail_run(session, run, "run_crashed")
+                # The rollback expired `run`; it may be gone (the account was deleted).
+                if (ended := session.get(AgentRun, run_id)) is None:
+                    return
+                run_log.fail_run(session, ended, "run_crashed")
             else:
-                run_log.finish_run(session, run, result)
+                session.expire_all()
+                if (ended := session.get(AgentRun, run_id)) is None:
+                    return  # deleted while it ran (e.g. the account): nothing to record
+                run_log.finish_run(session, ended, result)
             session.commit()
 
 

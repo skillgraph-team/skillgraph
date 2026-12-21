@@ -71,7 +71,7 @@ def test_fetches_a_public_page() -> None:
 
 def test_a_redirect_to_a_private_address_is_refused() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.host == "portfolio.example":
+        if request.headers["host"] == "portfolio.example":
             return httpx.Response(302, headers={"location": "http://169.254.169.254/"})
         return ok(request)
 
@@ -135,3 +135,36 @@ def test_robots_txt() -> None:
 def test_no_robots_txt_allows_everything() -> None:
     robots = fetcher(httpx.MockTransport(ok)).robots("https://portfolio.example/")
     assert robots.can_fetch("https://portfolio.example/anything")
+
+
+def test_connects_to_the_checked_address_not_the_name_again() -> None:
+    """Audit fix (DNS rebinding, T-425): the request goes to the IP that was checked; the
+    name travels as the Host header and the TLS server name."""
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return ok(request)
+
+    page = fetcher(httpx.MockTransport(handler)).page("https://portfolio.example/work")
+    [request] = seen
+    assert request.url.host == "93.184.216.34" and request.url.path == "/work"
+    assert request.headers["host"] == "portfolio.example"
+    assert request.extensions["sni_hostname"] == "portfolio.example"
+    assert page.url == "https://portfolio.example/work"
+
+
+def test_an_error_or_a_non_html_page_is_refused_before_its_body_is_read() -> None:
+    read: list[bool] = []
+
+    class Body(httpx.SyncByteStream):
+        def __iter__(self):  # type: ignore[no-untyped-def]
+            read.append(True)
+            yield b"%PDF-"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"content-type": "application/pdf"}, stream=Body())
+
+    with pytest.raises(NotHtmlError):
+        fetcher(httpx.MockTransport(handler)).page("https://portfolio.example/")
+    assert read == []

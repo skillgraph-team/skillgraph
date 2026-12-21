@@ -7,7 +7,9 @@ The rules come from the M11.2 spike (docs/spikes/code-execution.md):
    blob hashes, LF or CRLF line endings both accepted, T-353). A changed test, a changed
    workflow or an extra file (a `conftest.py` that rewrites results) → `files_changed`.
 4. A Python solution may not import modules that could tamper with the test run (the
-   task's `forbidden_imports`) or call `__import__`, `exec`, `eval` → `forbidden_code`.
+   task's `forbidden_imports`) or reach `__import__`, `exec`, `eval` or the
+   `builtins` module in any way → `forbidden_code`. A student file GitHub won't send
+   (over 1 MB) counts as forbidden: code we can't read isn't accepted.
 5. The run of our workflow for exactly that commit decides: none yet → `waiting`; not
    finished → `checking`; started after the deadline → `submitted_late` (GitHub's clock,
    not the commit date a student can set); success → `passed`; else `tests_failed`.
@@ -20,7 +22,7 @@ own errors (rate limit, unavailable) from the client.
 import ast
 import base64
 from datetime import datetime
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -29,6 +31,7 @@ from app.ingestion.github_client import GitHubClient
 
 CheckState = Literal["waiting", "checking", "passed", "failed"]
 FORBIDDEN_CALLS = frozenset({"__import__", "exec", "eval"})
+FORBIDDEN_MODULES = frozenset({"builtins", "__builtins__", "importlib"})
 
 
 class CheckResult(BaseModel):
@@ -53,10 +56,14 @@ def check_submission(
         return CheckResult(state="failed", reason="wrong_owner")
 
     commit = github.get(f"/repos/{repo}/commits/{info['default_branch']}")
+    if commit is None:  # an empty repository: nothing pushed yet
+        return CheckResult(state="waiting", reason="no_run_yet")
     sha = commit["sha"]
     tree = github.get(
         f"/repos/{repo}/git/trees/{commit['commit']['tree']['sha']}", params={"recursive": 1}
     )
+    if tree is None:
+        return CheckResult(state="waiting", reason="no_run_yet", commit=sha)
     if tree.get("truncated"):
         return CheckResult(state="failed", reason="tree_too_large", commit=sha)
     files = {item["path"]: item["sha"] for item in tree["tree"] if item["type"] == "blob"}
@@ -97,15 +104,20 @@ def changed_files(task: Task, files: dict[str, str]) -> list[str]:
 
 def _forbidden(github: GitHubClient, repo: str, path: str, sha: str, task: Task) -> bool:
     content = github.get(f"/repos/{repo}/contents/{path}", params={"ref": sha})
-    if not content or content.get("encoding") != "base64":
+    if not content:
         return False
+    if content.get("encoding") != "base64" or "content" not in content:
+        return True  # GitHub doesn't send files over 1 MB: unreadable code isn't accepted
     source = base64.b64decode(content["content"]).decode("utf-8", errors="replace")
     return uses_forbidden(source, set(task.forbidden_imports))
 
 
 def uses_forbidden(source: str, modules: set[str]) -> bool:
-    """True if the code imports one of `modules` (or a submodule) or calls __import__,
-    exec or eval. Code that doesn't parse is left to the tests (they'll fail)."""
+    """True if the code imports one of `modules` (or a submodule), or reaches __import__,
+    exec, eval or the `builtins` module by any name: a call (`eval(...)`,
+    `builtins.eval(...)`), an attribute (`__builtins__.exec`), a name passed around
+    (`f = eval`) or a string given to `getattr` (`getattr(__builtins__, "eval")`).
+    Code that doesn't parse is left to the tests (they'll fail)."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -116,13 +128,18 @@ def uses_forbidden(source: str, modules: set[str]) -> bool:
             names = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom) and node.module:
             names = [node.module]
-        if any(name.split(".")[0] in modules for name in names):
+        if any(name.split(".")[0] in modules | FORBIDDEN_MODULES for name in names):
             return True
-        if isinstance(node, ast.Call) and _called(node) in FORBIDDEN_CALLS:
+        if _forbidden_name(node):
             return True
     return False
 
 
-def _called(node: ast.Call) -> str | None:
-    func: Any = node.func
-    return func.id if isinstance(func, ast.Name) else None
+def _forbidden_name(node: ast.AST) -> bool:
+    if isinstance(node, ast.Name):
+        return node.id in FORBIDDEN_CALLS or node.id in FORBIDDEN_MODULES
+    if isinstance(node, ast.Attribute):
+        return node.attr in FORBIDDEN_CALLS
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value in FORBIDDEN_CALLS  # getattr(x, "eval"), globals()["exec"]
+    return False

@@ -163,6 +163,7 @@ def build_profile(
         result = compute([link for _, link in pairs])
         row = existing.get(skill_id) or UserSkill(user_id=user.id, skill_id=skill_id)
         row.status, row.confidence, row.produced_by = result.status, result.confidence, "rules"
+        row.agent_run_id = None  # no agent run built it any more
         session.add(row)
         session.flush()
         # The old links went with the old evidence records (ON DELETE CASCADE).

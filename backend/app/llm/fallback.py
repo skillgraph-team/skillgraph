@@ -12,7 +12,8 @@ waiting on retries that can't work. One that gave no wait is asked again next ti
 When **every** provider is resting and the shortest rest ends within `SHORT_WAIT_SECONDS`
 (a per-minute limit), the call waits for it instead of failing: with Gemini alone (the
 cloud, D-008) a per-minute limit must not fail a whole run. A long rest (a used-up daily
-quota asks for hours) still fails at once.
+quota asks for hours) still fails at once, and so does any wait longer than what is
+left of the run's deadline (app/llm/deadline.py).
 
 In replay mode, a provider with no cassette for this request is skipped too: answers
 recorded while Gemini had no key exist only for Ollama. Only when no provider has one
@@ -23,6 +24,7 @@ import logging
 import time
 from collections.abc import Callable, Sequence
 
+from app.llm import deadline
 from app.llm.errors import (
     AllProvidersUnavailableError,
     CassetteMissingError,
@@ -89,6 +91,9 @@ class FallbackProvider:
         if len(self._resting) < len(self.providers):
             return  # someone can be asked now
         wait = min(until for until, _ in self._resting.values()) - self._now()
+        left = deadline.remaining()
+        if left is not None and wait > left:
+            return  # the run would be over before anyone answers: fail now, don't sleep
         if 0 < wait <= SHORT_WAIT_SECONDS:
             logger.warning("every LLM provider is resting: waiting %.0f s", wait)
             self._sleep(wait)

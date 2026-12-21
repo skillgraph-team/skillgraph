@@ -33,7 +33,7 @@ class PortfolioImportIn(BaseModel):
 
 def get_portfolio_fetcher() -> Iterator[SafeFetcher]:
     """One fetcher per request. Tests replace this with one on saved pages."""
-    with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
+    with httpx.Client(timeout=TIMEOUT_SECONDS, trust_env=False) as client:
         yield SafeFetcher(client)
 
 

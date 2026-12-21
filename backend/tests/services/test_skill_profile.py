@@ -16,7 +16,7 @@ from app.services.skill_profile import (
     update_skill,
 )
 from app.skills.taxonomy import load_taxonomy
-from tests.db.factories import make_profile, make_source, make_user
+from tests.db.factories import make_profile, make_run, make_source, make_user
 
 TODAY = date(2026, 11, 26)
 
@@ -128,6 +128,21 @@ def test_corrections_survive_a_rebuild(db_session: Session, user: User) -> None:
         "Only a course",
     )
     assert (again.status, again.confidence) == ("claimed", "medium")
+
+
+def test_a_rules_rebuild_forgets_the_agent_run(db_session: Session, user: User) -> None:
+    """Audit fix: a skill rebuilt by the rules kept the old agent run's id, so the screen
+    showed the run's language and linked to its timeline."""
+    build_profile(db_session, user, today=TODAY)
+    run = make_run(db_session, user, language="fr")
+    row = db_session.query(UserSkill).filter_by(user_id=user.id, skill_id="docker").one()
+    row.produced_by, row.agent_run_id = "multi_agent", run.id
+    db_session.flush()
+
+    build_profile(db_session, user, today=TODAY)
+
+    docker = next(s for s in list_skills(db_session, user) if s.skill_id == "docker")
+    assert (docker.produced_by, docker.agent_run_id, docker.agent_language) == ("rules", None, None)
 
 
 def test_a_skill_whose_evidence_is_gone_is_removed(db_session: Session, user: User) -> None:

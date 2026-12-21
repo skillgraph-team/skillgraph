@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from pydantic import JsonValue
+from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -215,3 +216,52 @@ def test_runs_left_running_by_a_restart_end_failed(
         assert saved.finished_at is not None
     finished = db_session.get(AgentRun, done.id)
     assert finished is not None and finished.stop_reason == "step_failed"  # untouched
+
+
+@pytest.mark.parametrize("crash", [False, True])
+def test_an_account_deleted_during_the_run_ends_quietly(
+    db_session: Session, session_factory: Callable[[], Session], user: User, crash: bool
+) -> None:
+    """Audit fix: recording the end of a run whose row went with the account (CASCADE)
+    used to raise in the worker. The worker and the workflow share one session here: on
+    the test's shared connection, separate sessions' savepoints would undo the delete."""
+    shared = session_factory()
+
+    class NotClosing:
+        def __enter__(self) -> Session:
+            return shared
+
+        def __exit__(self, *exc: object) -> None:
+            pass
+
+    def delete_then_end(ctx: WorkflowContext) -> PlanResult:
+        shared.execute(delete(User).where(User.id == ctx.user_id))
+        shared.commit()
+        if crash:
+            raise RuntimeError("bug after the account went")
+        return run_plan(Plan(steps=()), context={}, language="en", runners={})
+
+    executor = ThreadPoolExecutor(max_workers=1)
+    runs = BackgroundRuns(lambda: NotClosing(), executor)  # type: ignore[arg-type, return-value]
+    run_id = runs.start(
+        user_id=user.id,
+        workflow=Workflow(name="test_workflow", system="multi_agent", run=delete_then_end),
+        language="en",
+    )
+    runs.futures[run_id].result(timeout=WAIT)  # raises if the worker crashed
+    executor.shutdown(wait=True)
+    assert shared.get(AgentRun, run_id) is None
+
+
+def test_finished_runs_are_forgotten_when_the_next_one_starts(
+    db_session: Session, runs: BackgroundRuns, user: User
+) -> None:
+    def quick(ctx: WorkflowContext) -> PlanResult:
+        return run_plan(Plan(steps=()), context={}, language="en", runners={})
+
+    workflow = Workflow(name="test_workflow", system="multi_agent", run=quick)
+    first = runs.start(user_id=user.id, workflow=workflow, language="en")
+    finish(runs, first)
+    second = runs.start(user_id=user.id, workflow=workflow, language="en")
+    finish(runs, second)
+    assert list(runs.futures) == [second]

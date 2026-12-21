@@ -60,6 +60,21 @@ def db_session(test_engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture(autouse=True)
+def isolated_storage(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    """Uploads, sent emails and the GitHub cache go to a temporary folder, never to
+    backend/storage/ (tests used to leave thousands of files there)."""
+    root = tmp_path_factory.mktemp("storage")
+    monkeypatch.setenv("UPLOAD_DIR", str(root / "uploads"))
+    monkeypatch.setenv("EMAIL_OUTBOX", str(root / "outbox"))
+    monkeypatch.setenv("GITHUB_CACHE_DIR", str(root / "github_cache"))
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
 def fresh_login_limiter() -> Iterator[None]:
     """Failed logins counted in one test never block another (M10.2)."""
     get_login_limiter.cache_clear()

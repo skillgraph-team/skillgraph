@@ -100,8 +100,12 @@ def upload_cv(
         raise _error(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, error.code) from None
     except CvFileError as error:
         raise _error(status.HTTP_422_UNPROCESSABLE_CONTENT, error.code) from None
-    usage.count(session, "source_added")
-    session.commit()
+    try:
+        usage.count(session, "source_added")
+        session.commit()
+    except Exception:
+        cv_uploads.discard_file(settings.upload_dir, source)
+        raise
     return SourceOut.model_validate(source)
 
 

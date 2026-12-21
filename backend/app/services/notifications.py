@@ -15,7 +15,7 @@ in the app and, if they chose it, in a weekly email digest.
 address is confirmed (`may_email`, M13.9), one email listing their notifications not yet
 emailed from the last 7 days, with an unsubscribe link that works without logging in.
 The rest (list, unread count, mark read, preferences, unsubscribe) serves the API.
-Flushes, never commits.
+Flushes, never commits (except `send_digests`, which commits after each email).
 """
 
 import secrets
@@ -228,7 +228,9 @@ def unsubscribe(session: Session, token: str) -> None:
 
 
 def send_digests(session: Session, settings: Settings, *, now: datetime | None = None) -> int:
-    """Returns how many emails were sent."""
+    """Returns how many emails were sent. Unlike the other functions here it **commits**
+    after each email: if a later one fails (SMTP down), the ones already sent stay marked
+    `emailed_at` and are never sent twice."""
     now = now or datetime.now(UTC)
     sent = 0
     for profile, student in session.execute(
@@ -261,6 +263,6 @@ def send_digests(session: Session, settings: Settings, *, now: datetime | None =
         send(Email(to=student.email, kind="digest", subject=subject, text=text), settings)
         for notification, _ in rows:
             notification.emailed_at = now
-        session.flush()
+        session.commit()
         sent += 1
     return sent

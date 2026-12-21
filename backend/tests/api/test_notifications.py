@@ -147,3 +147,45 @@ def test_preferences_and_the_digest(
     assert client.get("/notifications/preferences").json()["weekly_digest"] is False
     bad = client.post("/notifications/unsubscribe", json={"token": "nope"})
     assert bad.status_code == 400
+
+
+def test_a_failed_digest_doesnt_resend_the_ones_before_it(
+    db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Audit fix: `emailed_at` was committed only after the loop, so one SMTP failure
+    made the next run send every earlier digest again."""
+    from tests.db.factories import make_profile, make_user
+
+    posting = make_opportunity(db_session)
+    students = []
+    for _ in range(2):
+        student = make_user(db_session, email_verified_at=datetime.now(UTC))
+        make_profile(db_session, student, weekly_digest=True)
+        db_session.add(
+            Notification(user_id=student.id, opportunity_id=posting.id, category="strong")
+        )
+        students.append(student)
+    db_session.flush()
+    sent: list[str] = []
+
+    def send(email: Any, settings: Any) -> None:
+        if sent:
+            raise OSError("SMTP down")
+        sent.append(email.to)
+
+    monkeypatch.setattr(notifications, "send", send)
+    with pytest.raises(OSError):
+        notifications.send_digests(db_session, Settings())
+    db_session.rollback()  # what the job does when it crashes
+
+    emailed = {
+        n.user_id: n.emailed_at
+        for n in db_session.scalars(
+            select(Notification).where(Notification.user_id.in_([s.id for s in students]))
+        )
+    }
+    first = next(s for s in students if s.email == sent[0])
+    assert emailed[first.id] is not None
+    assert [uid for uid, at in emailed.items() if at is None] == [
+        s.id for s in students if s is not first
+    ]

@@ -8,6 +8,7 @@ get in touch, through her candidate code.
 - ANA is notified; turning sharing off cancels pending requests and hides accepted ones.
 """
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -18,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.db.models import ContactRequest, Notification, Profile
 from tests.api.test_candidates import ANA, EMPLOYER, org, search, user  # noqa: F401, F811
 from tests.api.test_profile import error_code, log_in
+from tests.db.factories import make_opportunity, make_organization
 
 Org = dict[str, Any]
 """The `org` fixture's value (test_candidates.py)."""
@@ -142,3 +144,27 @@ def test_one_pending_request_at_a_time(client: TestClient, org: Org) -> None:  #
     assert request(client, org, code).status_code == 201
     again = request(client, org, code)
     assert again.status_code == 409 and error_code(again) == "already_requested"
+
+
+def test_a_request_names_only_the_organizations_own_visible_posting(
+    client: TestClient,
+    org: Org,  # noqa: F811
+    db_session: Session,
+) -> None:
+    """Audit fix: an unknown posting used to fail with a 500, and another organization's
+    (or a pending one) was accepted and its title shown to the student."""
+    other = make_opportunity(db_session, organization_id=make_organization(db_session).id)
+    pending = make_opportunity(db_session, organization_id=org["id"], status="pending")
+    own = make_opportunity(db_session, organization_id=org["id"], status="approved")
+    code = ana_code(client, org)
+
+    def ask(opportunity_id: object):  # type: ignore[no-untyped-def]
+        return client.post(
+            f"/organizations/{org['id']}/candidates/{code}/contact",
+            json={"message": "Hello", "opportunity_id": str(opportunity_id)},
+        )
+
+    for wrong in (uuid.uuid4(), other.id, pending.id):
+        response = ask(wrong)
+        assert response.status_code == 404 and error_code(response) == "posting_not_found"
+    assert ask(own.id).status_code == 201

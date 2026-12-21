@@ -22,10 +22,12 @@ EMAIL = "portfolio-student@example.com"
 
 
 def handler(request: httpx.Request) -> httpx.Response:
-    if request.url.host == "down.example":
+    if request.headers["host"] == "down.example":
         return httpx.Response(503)
     if request.url.path == "/robots.txt":
-        robots = "User-agent: *\nDisallow: /\n" if request.url.host == "closed.example" else ""
+        robots = (
+            "User-agent: *\nDisallow: /\n" if request.headers["host"] == "closed.example" else ""
+        )
         return httpx.Response(200, text=robots)
     name = PAGES.get(request.url.path)
     if name is None:

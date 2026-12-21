@@ -30,7 +30,7 @@ from pydantic import BaseModel, JsonValue
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.evidence import EvidenceItem
+from app.agents.evidence import EvidenceItem, rules_only
 from app.agents.matching import (
     FinalSkill,
     MatchSkill,
@@ -92,7 +92,7 @@ def profile_for_matching(session: Session, user: User) -> list[MatchSkill]:
     for skill in list_skills(session, user):
         if skill.hidden or skill.disputed:
             continue
-        evidence = [
+        items = [
             EvidenceItem(
                 evidence_id=str(e.id),
                 source_id=str(e.source_id) if e.source_id else None,
@@ -102,10 +102,11 @@ def profile_for_matching(session: Session, user: User) -> list[MatchSkill]:
                 location=e.location,
             )
             for e in skill.evidence
-            # Agents never re-judge self-test or assessment results (D-040); the
-            # skill's status already counts them.
-            if e.type not in ("self_test", "assessment")
         ]
+        # Agents never re-judge self-test or assessment results (D-040), nor a
+        # certificate whose credential link was checked (D-043): the skill's status
+        # already counts them.
+        evidence = [item for item in items if not rules_only(item)]
         out.append(
             MatchSkill(
                 skill_id=skill.skill_id,

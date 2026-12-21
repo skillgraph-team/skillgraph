@@ -107,6 +107,19 @@ class EvidenceItem(BaseModel):
     location: dict[str, JsonValue] = {}
 
 
+RULES_ONLY_TYPES = frozenset({"self_test", "assessment"})
+"""Evidence types no agent ever judges (D-040): the result alone decides."""
+CHECKED_LINK = frozenset({"checked", "mismatch"})
+
+
+def rules_only(item: EvidenceItem) -> bool:
+    """Evidence no agent judges: self-tests and confirmations (D-040), and a certificate
+    whose credential link was checked or didn't match (D-043): a fact from the check."""
+    if item.type in RULES_ONLY_TYPES:
+        return True
+    return item.type == "certificate" and item.location.get("link_status") in CHECKED_LINK
+
+
 class LinkJudgement(BaseModel):
     evidence_id: EvidenceRef
     judgement: Judgement

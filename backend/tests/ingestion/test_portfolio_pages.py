@@ -9,6 +9,8 @@ import pytest
 
 from app.ingestion.portfolio_pages import (
     MAX_PAGES,
+    MAX_SECONDS,
+    MAX_TRIES,
     RobotsDisallowedError,
     parse_page,
     read_portfolio,
@@ -97,3 +99,52 @@ def test_at_most_max_pages() -> None:
         httpx.Client(transport=httpx.MockTransport(handler)), resolve=lambda h: ["93.184.216.34"]
     )
     assert len(read_portfolio("https://sam.example/", fetcher)) == MAX_PAGES
+
+
+def test_broken_links_and_slow_sites_stop_the_crawl() -> None:
+    """Audit fix: failed project links didn't count, so a home page full of broken links
+    made us fetch every one of them (up to 10 s each)."""
+    links = "".join(f'<a href="/projects/{n}">p</a>' for n in range(30))
+    fetched: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        fetched.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        if request.url.path == "/":
+            body = html("home_en.html").replace("<h1>", links + "<h1>", 1)
+            return httpx.Response(200, headers={"content-type": "text/html"}, text=body)
+        return httpx.Response(500)
+
+    fetcher = SafeFetcher(
+        httpx.Client(transport=httpx.MockTransport(handler)), resolve=lambda h: ["93.184.216.34"]
+    )
+
+    def tried() -> int:
+        return len([p for p in fetched if p not in ("/", "/robots.txt")])
+
+    read_portfolio("https://sam.example/", fetcher)
+    assert tried() == MAX_TRIES
+
+    fetched.clear()
+    ticks = iter([0.0, 0.0, MAX_SECONDS + 1] + [MAX_SECONDS + 1] * 40)
+    read_portfolio("https://sam.example/", fetcher, clock=lambda: next(ticks))
+    assert tried() == 1
+
+
+def test_a_redirect_to_another_site_reads_that_sites_robots_txt() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        host = request.headers["host"]
+        if request.url.path == "/robots.txt":
+            if host == "new.example":
+                return httpx.Response(200, text="User-agent: *\nDisallow: /\n")
+            return httpx.Response(404)
+        if host == "sam.example":
+            return httpx.Response(301, headers={"location": "https://new.example/"})
+        return httpx.Response(200, headers={"content-type": "text/html"}, text=html("home_en.html"))
+
+    fetcher = SafeFetcher(
+        httpx.Client(transport=httpx.MockTransport(handler)), resolve=lambda h: ["93.184.216.34"]
+    )
+    with pytest.raises(RobotsDisallowedError):
+        read_portfolio("https://sam.example/", fetcher)

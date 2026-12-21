@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
+from app.llm import deadline
 from app.llm.cassettes import CassetteProvider
 from app.llm.client import LLMClient
 from app.llm.errors import (
@@ -198,6 +199,21 @@ def test_when_every_provider_rests_for_a_short_while_the_call_waits_instead_of_f
 
     assert fallback.complete(ASK).provider == "gemini"
     assert clock.slept == [30.0]
+
+
+def test_no_wait_past_the_runs_deadline() -> None:
+    """Audit fix: the short wait used to sleep its whole length with 2 s of the run left."""
+    clock = SleepingClock()
+    only = ScriptedProvider(
+        [ProviderUnavailableError("gemini", "rate_limited", retry_after=40.0), '{"ok": true}'],
+        name="gemini",
+    )
+    fallback = FallbackProvider([only], now=clock, sleep=clock.sleep)
+    with pytest.raises(AllProvidersUnavailableError):
+        fallback.complete(ASK)
+    with deadline.until(12.0, clock), pytest.raises(AllProvidersUnavailableError):
+        fallback.complete(ASK)  # 40 s to wait, 12 s left
+    assert clock.slept == []
 
 
 def test_a_long_rest_still_fails_at_once() -> None:

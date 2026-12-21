@@ -49,9 +49,19 @@ def upload_cv(
     path = upload_dir / relative
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
-    source.storage_path = relative
-    session.flush()
+    try:
+        source.storage_path = relative
+        session.flush()
+    except Exception:
+        path.unlink(missing_ok=True)  # no row points to it: don't leave it on disk
+        raise
     return source
+
+
+def discard_file(upload_dir: Path, source: Source) -> None:
+    """Deletes an upload's file when its row won't be saved after all (the commit failed)."""
+    if source.storage_path:
+        (upload_dir / source.storage_path).unlink(missing_ok=True)
 
 
 def file_title(filename: str | None) -> str:

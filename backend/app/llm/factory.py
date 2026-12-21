@@ -7,9 +7,13 @@ Each provider in `LLM_PROVIDERS` is built, wrapped in a cassette when `LLM_MODE`
 `record` or `replay`, and put in a `FallbackProvider` in that order. Gemini without a key
 is left out of the list (with a warning) unless it was asked for with `only`; replay
 needs no key at all, so tests and CI run without one.
+
+Every provider shares one `httpx.Client` (`shared_http()`, thread-safe, made once per
+process): building a provider per request used to leave a connection pool open each time.
 """
 
 import logging
+import threading
 
 import httpx
 
@@ -26,6 +30,18 @@ logger = logging.getLogger(__name__)
 
 KNOWN_PROVIDERS = ("gemini", "ollama")
 
+_http: httpx.Client | None = None
+_http_lock = threading.Lock()
+
+
+def shared_http() -> httpx.Client:
+    """The one HTTP client every LLM provider uses (connection pool reused, never leaked)."""
+    global _http
+    with _http_lock:
+        if _http is None:
+            _http = httpx.Client()
+        return _http
+
 
 def build_client(settings: Settings | None = None, *, only: str | None = None) -> LLMClient:
     return LLMClient(build_provider(settings or get_settings(), only=only))
@@ -33,7 +49,7 @@ def build_client(settings: Settings | None = None, *, only: str | None = None) -
 
 def build_provider(settings: Settings, *, only: str | None = None) -> FallbackProvider:
     names = [only] if only else [n.strip() for n in settings.llm_providers.split(",") if n.strip()]
-    http = httpx.Client()
+    http = shared_http()
     providers: list[Provider] = []
     for name in names:
         provider = _build_one(name, settings, http, required=only is not None)

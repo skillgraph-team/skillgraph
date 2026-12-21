@@ -34,6 +34,7 @@ from app.db.models import (
     Profile,
     User,
 )
+from app.opportunities.visibility import is_visible
 from app.services import audit, plans
 from app.services.candidates import RateLimitedError, candidate_code, require_employer, resolve
 
@@ -43,6 +44,10 @@ REQUESTS_PER_DAY = 50
 
 class AlreadyRequestedError(Exception):
     code = "already_requested"
+
+
+class PostingNotFoundError(Exception):
+    code = "posting_not_found"
 
 
 class NotPendingError(Exception):
@@ -92,6 +97,8 @@ def request_contact(
 ) -> SentRequest:
     require_employer(session, user, org_id)
     student_id = resolve(session, org_id, code, secret=secret)
+    if opportunity_id is not None:
+        _check_own_posting(session, org_id, opportunity_id)
     today = session.scalar(
         select(func.count())
         .select_from(AuditEntry)
@@ -127,6 +134,14 @@ def request_contact(
     audit.record(session, "contact_requested", actor=user.id, organization=org_id,
                  target=student_id, details={"code": code})  # fmt: skip
     return _sent(session, row, code)
+
+
+def _check_own_posting(session: Session, org_id: uuid.UUID, opportunity_id: uuid.UUID) -> None:
+    """A request may name only one of the organization's own postings that students can
+    see: never another organization's, nor a pending, rejected or withdrawn one."""
+    posting = session.get(Opportunity, opportunity_id)
+    if posting is None or posting.organization_id != org_id or not is_visible(posting):
+        raise PostingNotFoundError(opportunity_id)
 
 
 def organization_contacts(

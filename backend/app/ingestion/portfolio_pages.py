@@ -13,9 +13,13 @@ How it works:
 3. Links on the same site whose address or words look like projects ("project", "work",
    "portfolio", "projet", "réalisation"…) are followed, in page order, until
    `MAX_PAGES` pages are read. A link robots.txt forbids, or a page that fails, is
-   skipped; only the home page has to work.
+   skipped; only the home page has to work. At most `MAX_TRIES` links are tried and none
+   is started after `MAX_SECONDS`. If the home page redirected to another site, that
+   site's robots.txt is read too, and it is the one that applies to the links.
 """
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urldefrag, urljoin, urlsplit
 
@@ -25,6 +29,11 @@ from app.ingestion.safe_fetch import FetchError, Page, SafeFetcher
 from app.skills.normalize import normalize
 
 MAX_PAGES = 5
+MAX_TRIES = 8
+"""Project links tried at most (failed ones count), so a site of broken links can't keep
+us fetching."""
+MAX_SECONDS = 60.0
+"""No new project page is started after this long: the request is waiting on us."""
 HEADINGS = ("h1", "h2", "h3", "h4")
 TEXT_TAGS = ("p", "li", "dd", "figcaption", "blockquote")
 DROPPED = ("script", "style", "noscript", "nav", "header", "footer", "form", "svg", "template")
@@ -105,18 +114,28 @@ def parse_page(page: Page) -> PortfolioPage:
     return PortfolioPage(url=page.url, title=title, sections=sections, links=links)
 
 
-def read_portfolio(url: str, fetcher: SafeFetcher) -> list[PortfolioPage]:
+def read_portfolio(
+    url: str, fetcher: SafeFetcher, *, clock: Callable[[], float] = time.monotonic
+) -> list[PortfolioPage]:
+    started = clock()
     robots = fetcher.robots(url)
     if not robots.can_fetch(url):
         raise RobotsDisallowedError
     home = parse_page(fetcher.page(url))
-    pages, seen = [home], {home.url}
+    if urlsplit(home.url).netloc != urlsplit(url).netloc:  # redirected to another site
+        robots = fetcher.robots(home.url)
+        if not robots.can_fetch(home.url):
+            raise RobotsDisallowedError
+    pages, seen, tried = [home], {home.url}, 0
     for link in home.links:
-        if len(pages) >= MAX_PAGES:
+        if len(pages) >= MAX_PAGES or tried >= MAX_TRIES:
+            break
+        if clock() - started > MAX_SECONDS:
             break
         if link in seen or not robots.can_fetch(link):
             continue
         seen.add(link)
+        tried += 1
         try:
             pages.append(parse_page(fetcher.page(link)))
         except FetchError:

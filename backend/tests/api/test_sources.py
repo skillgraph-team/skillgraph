@@ -172,3 +172,18 @@ def test_settings_default_upload_folder_is_git_ignored() -> None:
     default = Settings.model_fields["upload_dir"].default
 
     assert default.parts[-3:] == ("backend", "storage", "uploads")
+
+
+def test_a_failed_save_leaves_no_file_behind(
+    student: TestClient, upload_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Audit fix: the file was written before the commit and stayed when it failed."""
+
+    def fail(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("database gone")
+
+    monkeypatch.setattr("app.api.sources.usage.count", fail)
+    data = (FIXTURES / "cv_en.pdf").read_bytes()
+    with pytest.raises(RuntimeError):
+        upload(student, "cv.pdf", data)
+    assert stored_files(upload_dir) == []

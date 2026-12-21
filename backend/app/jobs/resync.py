@@ -74,26 +74,31 @@ def run(
     for n, user in enumerate(eligible_users(session)):
         if n:
             deps.sleep(pace)
-        agents = built_by_agents(session, user.id)
+        user_id = user.id  # the commit below expires `user`
+        agents = built_by_agents(session, user_id)
         try:
             with session.begin_nested():
                 resync_user(session, user, sources)
                 if not agents:
                     build_profile(session, user, cause="resync")
         except ResyncFailedError as error:
-            report.failed[user.id] = error.code
+            report.failed[user_id] = error.code
             continue
         except Exception:
-            logger.exception("re-sync of user %s crashed", user.id)
-            report.failed[user.id] = "resync_crashed"
+            logger.exception("re-sync of user %s crashed", user_id)
+            report.failed[user_id] = "resync_crashed"
             continue
         session.commit()
-        report.resynced.append(user.id)
+        report.resynced.append(user_id)
         if agents and agent_runs < max_agent_runs:
             agent_runs += 1
-            deps.start_agent_run(user)
+            try:  # one failed start (e.g. the account was just deleted) stops nobody else
+                deps.start_agent_run(user)
+            except Exception:
+                logger.exception("agent rebuild of user %s didn't start", user_id)
+                report.failed[user_id] = "agent_run_failed"
         elif agents:
-            report.waiting.append(user.id)
+            report.waiting.append(user_id)
     return report
 
 
@@ -112,7 +117,7 @@ def main() -> None:
     token = settings.github_token.get_secret_value() if settings.github_token else None
     with (
         httpx.Client(base_url=settings.github_api_url, headers={"User-Agent": "skillgraph"}) as gh,
-        httpx.Client(timeout=TIMEOUT_SECONDS) as web,
+        httpx.Client(timeout=TIMEOUT_SECONDS, trust_env=False) as web,
         ThreadPoolExecutor(max_workers=1) as executor,
         SessionLocal() as session,
     ):

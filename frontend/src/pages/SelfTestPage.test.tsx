@@ -161,6 +161,20 @@ describe("the self-test screens", () => {
     expect(screen.getByText(T.incomplete_note)).toBeTruthy();
   });
 
+  it("a submission that failed for a moment can be sent again", async () => {
+    // Audit fix: the form remembered it had been sent and ignored every later click.
+    const backend = open();
+    fireEvent.click(await screen.findByRole("button", { name: T.start }));
+    await screen.findByRole("timer");
+    answer(5, "en");
+    backend.answerNextWith(500, { detail: { code: "server_error" } });
+    fireEvent.click(screen.getByRole("button", { name: T.submit }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: T.submit }));
+    expect(await screen.findByText(T.passed)).toBeTruthy();
+  });
+
   it("is reached from a skill on the skills screen", async () => {
     const backend = fakeBackend();
     backend.addUser(EMAIL, "a long enough password", "en");

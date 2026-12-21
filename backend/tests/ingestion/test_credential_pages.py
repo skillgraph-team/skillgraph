@@ -156,7 +156,7 @@ def test_robots_txt_is_respected() -> None:
 
 def test_a_redirect_off_the_issuer_is_not_trusted() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.host == "www.coursera.org":
+        if request.headers["host"] == "www.coursera.org":
             return httpx.Response(302, headers={"location": "https://fake-issuer.example/c"})
         return page("coursera_verify.html")
 

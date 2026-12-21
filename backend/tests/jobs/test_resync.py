@@ -2,6 +2,7 @@
 from the saved fake (tests/fixtures/github), and the agents' rebuild is a stand-in.
 """
 
+import dataclasses
 import uuid
 from pathlib import Path
 
@@ -130,3 +131,26 @@ def test_an_agent_built_profile_gets_an_agent_run_within_the_weekly_cap(
     assert len(report.waiting) == 1  # over the cap: next week, never the rules
     assert set(started) | set(report.waiting) == {u.id for u in users}
     assert set(report.resynced) == {u.id for u in users}  # every import still ran
+
+
+def test_an_agent_run_that_fails_to_start_stops_nobody_else(
+    db_session: Session, fake: FakeGitHub, deps: ResyncDeps, started: list[uuid.UUID]
+) -> None:
+    """Audit fix: one failed start used to end the whole job."""
+    users = [student(db_session, fake, deps) for _ in range(2)]
+    db_session.execute(
+        update(UserSkill)
+        .where(UserSkill.user_id.in_([u.id for u in users]))
+        .values(produced_by="multi_agent")
+    )
+    db_session.flush()
+
+    def start(user: User) -> None:
+        if not started:
+            started.append(user.id)
+            raise RuntimeError("the account was just deleted")
+        started.append(user.id)
+
+    report = run(db_session, dataclasses.replace(deps, start_agent_run=start))
+    assert len(started) == 2
+    assert list(report.failed.values()) == ["agent_run_failed"]
