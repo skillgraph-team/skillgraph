@@ -526,3 +526,23 @@ def test_a_step_can_carry_its_own_context() -> None:
         {"user_language": "fr", "text": "A"},
         {"user_language": "fr", "text": "B"},
     ]
+
+
+def test_a_retry_never_waits_past_the_time_limit() -> None:
+    """Audit fix: the wait before a retry ignored the run's time limit."""
+    clock = Clock()
+    budget = RunBudget(RunLimits(max_seconds=10), clock=clock)
+    waits = Waits()
+    policy = RetryPolicy(max_attempts=3, first_wait=30.0, factor=1.0, max_wait=30.0)
+
+    class LateFailure(FakeAgent):
+        def __call__(self, message: AgentMessage) -> dict[str, JsonValue]:
+            clock.now += 8
+            return super().__call__(message)
+
+    runners: dict[AgentName, FakeAgent] = {"opportunity": LateFailure(unavailable(), {"ids": []})}
+    run_plan(
+        Plan(steps=(step("opportunities", "opportunity"),)),
+        context={}, language="en", runners=runners, sleep=waits, budget=budget, retry=policy,
+    )  # fmt: skip
+    assert waits.seconds == [2.0]  # 10 s limit, 8 s used: not the policy's 30 s

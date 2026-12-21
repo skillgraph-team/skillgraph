@@ -114,7 +114,8 @@ def compare(
     secret: str,
 ) -> Comparison:
     require_employer(session, user, org_id)
-    check_limit(session, org_id, "profile_viewed", timedelta(days=1), VIEWS_PER_DAY)
+    check_limit(session, org_id, "profile_viewed", timedelta(days=1), VIEWS_PER_DAY,
+                adding=len(codes))  # fmt: skip
     students = [(code, resolve(session, org_id, code, secret=secret)) for code in codes]
     posting = posting_for_matching(session, posting_id, "multi_agent")
     row = session.get_one(Opportunity, posting_id)

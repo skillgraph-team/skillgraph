@@ -12,6 +12,7 @@
 Error messages carry the provider's own short error text, never the key or the prompt.
 """
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -98,10 +99,7 @@ def _asked_wait(response: httpx.Response) -> float | None:
     """Seconds the provider asks us to wait: `Retry-After`, or Gemini's `retryDelay`."""
     value = response.headers.get("Retry-After")
     if value:
-        try:
-            return float(value)
-        except ValueError:  # an HTTP date instead of seconds: use our own wait
-            return None
+        return _seconds(value)  # an HTTP date instead of seconds: None, use our own wait
     try:
         body = response.json()
     except ValueError:
@@ -113,11 +111,24 @@ def _asked_wait(response: httpx.Response) -> float | None:
         for detail in details if isinstance(details, list) else []:
             delay = detail.get("retryDelay") if isinstance(detail, dict) else None
             if isinstance(delay, str) and delay.endswith("s"):
-                try:
-                    return float(delay[:-1])
-                except ValueError:
-                    return None
+                return _seconds(delay[:-1])
     return None
+
+
+def as_dict(value: Any) -> dict[str, Any]:
+    """`value` if it's a JSON object, else an empty one: a provider's answer of an
+    unexpected shape becomes an empty answer (the client repairs it), never a crash."""
+    return value if isinstance(value, dict) else {}
+
+
+def _seconds(value: str) -> float | None:
+    """A wait in seconds, or None if it isn't one: `float()` also accepts "inf", "nan"
+    and negative numbers, which would make us sleep forever or crash."""
+    try:
+        seconds = float(value)
+    except ValueError:
+        return None
+    return seconds if math.isfinite(seconds) and seconds >= 0 else None
 
 
 def _short(response: httpx.Response) -> str:

@@ -113,6 +113,12 @@ class Settings(BaseSettings):
             raise ValueError("set SECRET_KEY to a long random value in production")
         return self
 
+    @model_validator(mode="after")
+    def _secure_cookie_in_production(self) -> "Settings":
+        if self.app_env == "prod" and not self.cookie_secure:
+            raise ValueError("set COOKIE_SECURE=true in production (the site runs on HTTPS)")
+        return self
+
 
 @lru_cache
 def get_settings() -> Settings:

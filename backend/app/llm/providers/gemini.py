@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 
 import httpx
 
-from app.llm.providers.http import post_json
+from app.llm.providers.http import as_dict, post_json
 from app.llm.types import ChatMessage, Reply
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
@@ -59,13 +59,16 @@ class GeminiProvider:
             retries=self._retries,
             sleep=self._sleep,
         )
-        choices = data.get("choices") or [{}]
-        usage = data.get("usage") or {}
+        data = as_dict(data)
+        choices = data.get("choices")
+        first = as_dict(choices[0] if isinstance(choices, list) and choices else None)
+        usage = as_dict(data.get("usage"))
+        content = as_dict(first.get("message")).get("content")
         return Reply(
             provider=self.name,
             model=self.model,
             # No content (e.g. a blocked answer) is an empty answer: the client repairs it.
-            text=(choices[0].get("message") or {}).get("content") or "",
+            text=content if isinstance(content, str) else "",
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
         )

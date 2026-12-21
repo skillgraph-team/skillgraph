@@ -113,6 +113,23 @@ def test_deleting_a_cv_removes_its_row_and_file(
     assert len(stored_files(upload_dir)) == 1
 
 
+def test_a_failed_commit_keeps_the_file(
+    client: TestClient, db_session: Session, upload_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Audit fix: the file was deleted before the commit, so a failed commit left a row
+    pointing to a file that was gone."""
+    sign_up(client, "keep@example.com")
+    source_id = upload_cv(client)
+
+    def fail() -> None:
+        raise RuntimeError("database gone")
+
+    monkeypatch.setattr(db_session, "commit", fail)
+    with pytest.raises(RuntimeError):
+        client.delete(f"/sources/{source_id}")
+    assert len(stored_files(upload_dir)) == 1
+
+
 def test_cannot_delete_someone_elses_source(client: TestClient, upload_dir: Path) -> None:
     sign_up(client, "owner@example.com")
     source_id = upload_cv(client)

@@ -68,3 +68,13 @@ def test_without_a_built_website_the_api_still_works(tmp_path: Path) -> None:
     web = client(tmp_path / "missing")
     assert web.get("/api/openapi.json").status_code == 200
     assert web.get("/").status_code == 404
+
+
+def test_every_answer_carries_the_security_headers(site: Path) -> None:
+    """Audit fix: reset and verify links carry a token in the address; without
+    `Referrer-Policy` it could leak to a site the page links to."""
+    for path in ("/", "/assets/app.js", "/api/health-not-a-route"):
+        headers = client(site).get(path).headers
+        assert headers["referrer-policy"] == "no-referrer"
+        assert headers["x-content-type-options"] == "nosniff"
+        assert headers["x-frame-options"] == "DENY"

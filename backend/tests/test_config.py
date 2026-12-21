@@ -61,3 +61,14 @@ def test_secret_key_must_be_long(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_production_needs_a_secure_cookie(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Audit fix: production could run with a login cookie sent over plain HTTP."""
+    monkeypatch.setenv("APP_ENV", "prod")
+    monkeypatch.setenv("SECRET_KEY", "a-real-production-secret-that-is-long-enough-0123456789")
+    monkeypatch.setenv("COOKIE_SECURE", "false")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+    monkeypatch.setenv("COOKIE_SECURE", "true")
+    assert Settings(_env_file=None).cookie_secure

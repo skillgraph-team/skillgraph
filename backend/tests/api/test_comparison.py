@@ -21,7 +21,9 @@ from sqlalchemy.orm import Session
 from app.api.candidates import get_comparison_provider
 from app.db.models import AuditEntry, Opportunity
 from app.main import app
+from app.services import candidate_comparison
 from tests.api.test_candidates import org, search  # noqa: F401, F811 (fixture)
+from tests.api.test_profile import error_code
 from tests.db.factories import make_opportunity, make_requirement
 from tests.llm.fakes import ScriptedProvider
 
@@ -173,3 +175,15 @@ def test_bad_requests_are_refused(
     db_session.flush()
     hidden, _ = compare(client, org, posting, [])
     assert hidden.status_code == 404 and hidden.json()["detail"]["code"] == "not_found"
+
+
+def test_comparing_counts_every_candidate_against_the_daily_views(
+    client: TestClient,
+    org: Org,  # noqa: F811
+    posting: Opportunity,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Audit fix: the cap was checked once, then 2 to 5 views were written."""
+    monkeypatch.setattr(candidate_comparison, "VIEWS_PER_DAY", 1)
+    response, _ = compare(client, org, posting, [CLEAN, CLEAN])
+    assert response.status_code == 429 and error_code(response) == "rate_limited"

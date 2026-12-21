@@ -146,6 +146,8 @@ def edit(
     posting = _own(session, org_id, posting_id)
     if posting.status == "withdrawn":
         raise PostingWithdrawnError(posting_id)
+    if posting.status == "rejected":  # it becomes pending again: active once more
+        plans.check_organization(session, org, "active_postings")
     for name, value in changes.model_dump(exclude_unset=True).items():
         setattr(posting, name, str(value) if name == "url" and value else value)
     posting.organization = org.name

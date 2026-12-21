@@ -52,7 +52,9 @@ from app.api import (
     skills,
     sources,
 )
+from app.config import get_settings
 from app.db.session import DbSession, SessionLocal
+from app.security_headers import add_security_headers
 from app.services.background_runs import end_interrupted_runs
 from app.services.plans import PlanLimitReachedError
 
@@ -69,6 +71,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="SkillGraph API", lifespan=lifespan)
+add_security_headers(app, https=get_settings().cookie_secure)
 
 
 @app.exception_handler(PlanLimitReachedError)

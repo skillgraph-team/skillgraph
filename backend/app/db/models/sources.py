@@ -68,10 +68,10 @@ class Source(Base):
         ForeignKey("experience.id", ondelete="CASCADE"), unique=True
     )
     education_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("education.id", ondelete="SET NULL")
+        ForeignKey("education.id", ondelete="SET NULL"), index=True
     )
     linked_experience_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("experience.id", ondelete="SET NULL")
+        ForeignKey("experience.id", ondelete="SET NULL"), index=True
     )
     created_at: Mapped[created_at]
 

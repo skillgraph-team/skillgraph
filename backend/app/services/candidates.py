@@ -162,8 +162,16 @@ def require_employer(session: Session, user: User, org_id: uuid.UUID) -> None:
 
 
 def check_limit(
-    session: Session, org_id: uuid.UUID, action: AuditAction, window: timedelta, limit: int
+    session: Session,
+    org_id: uuid.UUID,
+    action: AuditAction,
+    window: timedelta,
+    limit: int,
+    *,
+    adding: int = 1,
 ) -> None:
+    """`adding`: how many entries the action is about to write (a comparison writes one
+    view per candidate)."""
     since = datetime.now(UTC) - window
     count = session.scalar(
         select(func.count())
@@ -174,7 +182,7 @@ def check_limit(
             AuditEntry.created_at >= since,
         )
     )
-    if (count or 0) >= limit:
+    if (count or 0) + adding > limit:
         raise RateLimitedError(org_id)
 
 

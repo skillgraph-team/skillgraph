@@ -340,7 +340,9 @@ def _run_step(
             if error.retryable and message.attempt < policy.max_attempts:
                 message = message.retry(error)
                 history.append(message)
-                sleep(policy.wait_before(message.attempt))
+                # Never wait past the run's time limit: the next check then stops the run.
+                left = max(0.0, budget.ends_at() - budget.clock())
+                sleep(min(policy.wait_before(message.attempt), left))
                 continue
             message = message.fail(error)
             history.append(message)

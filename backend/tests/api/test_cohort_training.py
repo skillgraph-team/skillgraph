@@ -149,3 +149,14 @@ def test_a_withheld_cohort_gets_nothing(
         "explained_by": "rules",
     }
     assert provider.requests == []
+
+
+def test_a_resource_named_twice_is_listed_once(
+    client: TestClient,
+    uni: Uni,  # noqa: F811
+) -> None:
+    """Audit fix: the same resource id twice showed the same course twice."""
+    twice = json.loads(answer("21 of 21 students have no Docker."))
+    twice["answer"]["suggestions"][0]["resource_ids"] = [DOCKER[0], DOCKER[0]]
+    [docker] = train(client, uni, [json.dumps(twice)])[0].json()["suggestions"]
+    assert docker["written_by"] == "agent" and len(docker["resources"]) == 1

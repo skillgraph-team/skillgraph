@@ -21,6 +21,8 @@ reach the network.
 import hashlib
 import json
 import logging
+import os
+import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -87,10 +89,16 @@ class GitHubClient:
             logger.warning("GitHub request failed: %s", type(error).__name__)
             raise GitHubUnavailableError from error
 
+        etag = response.headers.get("ETag")
         if response.status_code == 304 and cached:
             body = cached["body"]
+            etag = etag or cached.get("etag")  # a 304 need not repeat it: keep ours
         elif response.status_code == 200:
-            body = response.json()
+            try:
+                body = response.json()
+            except ValueError:  # not JSON (a proxy's error page): GitHub isn't answering
+                logger.warning("GitHub answered 200 with a body that isn't JSON")
+                raise GitHubUnavailableError from None
         elif response.status_code in _MISSING:
             body = None
         elif _is_rate_limited(response):
@@ -98,7 +106,7 @@ class GitHubClient:
         else:
             logger.warning("GitHub answered %s for a request", response.status_code)
             raise GitHubUnavailableError
-        self._write_cache(url, body, response.headers.get("ETag"))
+        self._write_cache(url, body, etag)
         return body
 
     # --- cache files -----------------------------------------------------------
@@ -119,7 +127,11 @@ class GitHubClient:
     def _write_cache(self, url: str, body: Any, etag: str | None) -> None:
         self._cache_dir.mkdir(parents=True, exist_ok=True)
         entry = {"url": url, "saved_at": self._clock(), "etag": etag, "body": body}
-        self._cache_file(url).write_text(json.dumps(entry), encoding="utf-8")
+        path = self._cache_file(url)
+        # Written aside, then moved in place: a reader never sees half a file.
+        temporary = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        temporary.write_text(json.dumps(entry), encoding="utf-8")
+        os.replace(temporary, path)
 
 
 def _is_rate_limited(response: httpx.Response) -> bool:

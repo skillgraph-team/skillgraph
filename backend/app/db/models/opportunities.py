@@ -66,7 +66,7 @@ class Opportunity(Base):
         ForeignKey("organizations.id", ondelete="CASCADE"), index=True
     )
     submitted_by: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     rejection_reason: Mapped[str | None] = mapped_column(String(30))
     closes_on: Mapped[date | None] = mapped_column(Date)
@@ -131,7 +131,7 @@ class Match(Base):
     )
     produced_by: Mapped[str] = mapped_column(String(20))
     agent_run_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("agent_runs.id", ondelete="SET NULL")
+        ForeignKey("agent_runs.id", ondelete="SET NULL"), index=True
     )
     score: Mapped[float | None]
     category: Mapped[str | None] = mapped_column(String(30))

@@ -145,3 +145,12 @@ def test_only_the_institution_sees_its_figures(client: TestClient, uni: dict[str
     employer = client.post("/organizations", json={"name": "Acme", "kind": "employer"}).json()
     refused = client.get(f"/organizations/{employer['id']}/analytics")
     assert refused.status_code == 403 and error_code(refused) == "not_allowed"
+
+
+def test_a_posting_without_requirements_is_a_conflict_not_a_crash(
+    client: TestClient, uni: dict[str, Any], db_session: Session
+) -> None:
+    """Audit fix: this was an unhandled 500."""
+    bare = make_opportunity(db_session, title="No requirements yet")
+    response = analytics(client, uni, cohort_id=uni["a"], posting_id=str(bare.id))
+    assert response.status_code == 409 and error_code(response) == "no_requirements"

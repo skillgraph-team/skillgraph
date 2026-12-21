@@ -15,6 +15,7 @@ failure would leave their CV on disk with no account left to delete it from.
 """
 
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlalchemy import select
@@ -74,16 +75,21 @@ def change_password(session: Session, user: User, *, current: str, new: str) -> 
 
 def delete_account(
     session: Session, user: User, *, password: str, upload_dir: Path, github_cache_dir: Path
-) -> None:
+) -> Callable[[], None]:
+    """Deletes the rows and returns the step that deletes the files: run it **after** the
+    commit, so a failed commit never leaves rows pointing to files that are gone."""
     if not verify_password(password, user.password_hash):
         raise WrongPasswordError
 
     user_folder = upload_dir / str(user.id)  # the id is a UUID: it can't point elsewhere
-    if user_folder.exists():
-        shutil.rmtree(user_folder)
     username = session.scalar(select(Profile.github_username).where(Profile.user_id == user.id))
-    if username:
-        forget_cached_user(github_cache_dir, username)
-
     session.delete(user)
     session.flush()
+
+    def delete_files() -> None:
+        if user_folder.exists():
+            shutil.rmtree(user_folder)
+        if username:
+            forget_cached_user(github_cache_dir, username)
+
+    return delete_files

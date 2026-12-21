@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from app.config import get_settings
 from app.main import app as api
 from app.main import lifespan
+from app.security_headers import add_security_headers
 
 
 def create_web_app(web_dir: Path) -> FastAPI:
@@ -29,6 +30,7 @@ def create_web_app(web_dir: Path) -> FastAPI:
     # lifespan doesn't.
     web = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     web.mount("/api", api)
+    add_security_headers(web, https=get_settings().cookie_secure)
     root = web_dir.resolve()
     index = root / "index.html"
 

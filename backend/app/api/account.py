@@ -40,7 +40,7 @@ def delete_my_account(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> None:
     try:
-        delete_account(
+        delete_files = delete_account(
             session,
             user,
             password=body.password,
@@ -50,4 +50,5 @@ def delete_my_account(
     except WrongPasswordError:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"code": "wrong_password"}) from None
     session.commit()
+    delete_files()
     clear_login_cookie(response)

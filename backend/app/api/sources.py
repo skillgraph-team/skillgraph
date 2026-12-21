@@ -122,7 +122,10 @@ def delete_source(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> None:
     try:
-        source_service.delete_source(session, user, source_id, upload_dir=settings.upload_dir)
+        delete_file = source_service.delete_source(
+            session, user, source_id, upload_dir=settings.upload_dir
+        )
     except source_service.SourceNotFoundError:
         raise _error(status.HTTP_404_NOT_FOUND, "not_found") from None
     session.commit()
+    delete_file()

@@ -28,13 +28,15 @@ class ContactRequest(Base):
     organization_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("organizations.id", ondelete="CASCADE"), index=True
     )
-    sender_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    sender_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
     student_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     message: Mapped[str] = mapped_column(Text)
     opportunity_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("opportunities.id", ondelete="SET NULL")
+        ForeignKey("opportunities.id", ondelete="SET NULL"), index=True
     )
     status: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")
     share_github: Mapped[bool] = mapped_column(default=False, server_default="false")

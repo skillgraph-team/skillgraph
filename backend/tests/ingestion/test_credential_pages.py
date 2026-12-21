@@ -164,3 +164,18 @@ def test_a_redirect_off_the_issuer_is_not_trusted() -> None:
         COURSERA, holder="Sam Example", title="Python for Data Science", fetcher=fetcher(handler)
     )
     assert (result.status, result.reason) == ("unchecked", "unsupported_issuer")
+
+
+def test_a_redirect_to_another_page_of_the_issuer_is_not_trusted() -> None:
+    """Audit fix: only the host was checked after redirects, so a credential link that
+    redirected to, say, a forum profile on the same site could pass as `checked`."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/verify/"):
+            return httpx.Response(302, headers={"location": "https://www.coursera.org/forum/u/sam"})
+        return page("coursera_verify.html")
+
+    result = check_credential(
+        COURSERA, holder="Sam Example", title="Python for Data Science", fetcher=fetcher(handler)
+    )
+    assert (result.status, result.reason) == ("unchecked", "unsupported_issuer")

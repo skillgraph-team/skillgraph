@@ -105,6 +105,17 @@ def test_retry_after_header_sets_the_wait_but_is_capped() -> None:
     assert sleeps == [30.0]
 
 
+@pytest.mark.parametrize("value", ["inf", "nan", "-5"])
+def test_a_retry_after_that_isnt_a_wait_is_ignored(value: str) -> None:
+    """Audit fix: `float()` accepted these, so the client slept forever or crashed."""
+    sleeps: list[float] = []
+    server = Server(httpx.Response(429, headers={"Retry-After": value}), gemini_ok())
+
+    gemini(server, retries=1, sleeps=sleeps).complete(ASK)
+
+    assert len(sleeps) == 1 and 0 < sleeps[0] <= 30
+
+
 @pytest.mark.parametrize(
     ("step", "reason"),
     [
@@ -292,3 +303,12 @@ def test_no_retry_wait_past_the_run_deadline() -> None:
         gemini(server, retries=1, sleeps=sleeps).complete(ASK)
     assert sleeps == []
     assert len(server.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "body", [[], ["x"], {"choices": "x"}, {"choices": [None]}, {"message": 3}, "text", 7]
+)
+def test_an_answer_of_the_wrong_shape_is_an_empty_answer_not_a_crash(body: object) -> None:
+    """Audit fix: a list or a string where an object was expected raised AttributeError."""
+    assert gemini(Server(httpx.Response(200, json=body))).complete(ASK).text == ""
+    assert ollama(Server(httpx.Response(200, json=body))).complete(ASK).text == ""

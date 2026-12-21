@@ -54,6 +54,7 @@ from app.agents.profile import (
 from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.messages import AgentMessage
 from app.agents.runtime.orchestrator import (
+    MAX_PLAN_STEPS,
     Plan,
     PlanResult,
     PlanStep,
@@ -192,8 +193,9 @@ def run_profile_agents(
     """Steps 2-4 of the workflow, without a database: Plan 1, the merge, Plan 2. Also run
     by the evaluation on the test profiles (eval/agents.py, M6.6). `retry`: the steps'
     retry policy (default: 3 attempts); the evaluation's tests pass one without waits."""
-    # Plan 1: the Profile Agent on every CV and typed project.
-    text_sources = [s for s in sources if s.kind in TEXT_KINDS and s.text]
+    # Plan 1: the Profile Agent on every CV and typed project (at most MAX_PLAN_STEPS;
+    # any more keep only the rules' findings, like a failed optional step).
+    text_sources = [s for s in sources if s.kind in TEXT_KINDS and s.text][:MAX_PLAN_STEPS]
     found: PlanResult | None = None
     if text_sources:
         found = run_plan(
@@ -240,8 +242,11 @@ def run_profile_agents(
     # Plan 2: the Evidence Agent on every skill, in batches.
     judged: PlanResult | None = None
     skill_ids = sorted(evidence_by_skill)
+    overflow: list[list[str]] = []
     if skill_ids:
         batches = [skill_ids[i : i + BATCH_SIZE] for i in range(0, len(skill_ids), BATCH_SIZE)]
+        # Over MAX_PLAN_STEPS batches, the rest are judged by the rules (below).
+        batches, overflow = batches[:MAX_PLAN_STEPS], batches[MAX_PLAN_STEPS:]
         judged = run_plan(
             Plan(
                 steps=tuple(
@@ -273,6 +278,9 @@ def run_profile_agents(
             links[skill_id] = skill.judgements
 
     judged_by_rules: list[str] = []
+    for skill_id in (s for batch in overflow for s in batch):
+        links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
+        judged_by_rules.append(skill_id)
     if judged is not None and judged.status == "partial":
         failed = set(judged.failed_optional)
         if len(failed) == len(batches):

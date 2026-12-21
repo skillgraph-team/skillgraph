@@ -55,3 +55,17 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-364 · `scripts/locale_keys.py` edits a text in en, fr and ar at once
 - **What/why:** `set` / `get` / `delete` / `check` by dotted key without opening the 97 KB of locale JSON; French spacing applied automatically. Key parity is also tested by `frontend/src/locales/locales.test.ts`.
 - **Where:** `scripts/locale_keys.py`.
+
+### Audit fixes (#146, 2026-12)
+
+#### T-442 · The safe fetcher connects to the IP it checked (closes T-425's gap)
+- **What/why:** each request goes to the checked IP (`copy_with(host=ip)`), with the name as the `Host` header and as `sni_hostname`, so TLS still checks the certificate against the name; clients for user-given addresses use `trust_env=False` (a proxy would connect for us). Status and type are checked before the body is read; the portfolio crawl tries at most 8 links in 60 s.
+- **Where:** `backend/app/ingestion/safe_fetch.py`, `portfolio_pages.py`. Tests route fake sites by `request.headers["host"]`, not `request.url.host` (now the IP).
+
+#### T-443 · Files are deleted after the commit, written before it with clean-up on failure
+- **What/why:** `delete_account` / `delete_source` delete rows and return the step that deletes the files; the API runs it after `commit()`, so a failed commit loses nothing. Uploads unlink their file if the flush or commit fails (`cv_uploads.discard_file`).
+- **Where:** `backend/app/services/{accounts,sources,cv_uploads,certificate_uploads}.py`, `backend/app/api/{account,sources,certificates}.py`.
+
+#### T-444 · `send_digests` commits after each email; the build workflow never builds a plan over MAX_PLAN_STEPS
+- **What/why:** the one service that commits, so a failed send never re-sends earlier digests. Text sources and Evidence Agent batches past 20 keep the rules' result (like a failed optional step) instead of a refused plan.
+- **Where:** `backend/app/services/notifications.py`, `build_profile_workflow.py`.

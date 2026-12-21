@@ -55,7 +55,7 @@ class UserSkill(Base):
     note: Mapped[str | None] = mapped_column(Text)
     produced_by: Mapped[str] = mapped_column(String(20))
     agent_run_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("agent_runs.id", ondelete="SET NULL")
+        ForeignKey("agent_runs.id", ondelete="SET NULL"), index=True
     )
     created_at: Mapped[created_at]
     updated_at: Mapped[updated_at]

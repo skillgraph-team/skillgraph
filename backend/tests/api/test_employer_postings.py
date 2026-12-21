@@ -249,3 +249,21 @@ def test_every_step_is_audited(
         "posting_edited",
         "posting_withdrawn",
     ]
+
+
+def test_editing_a_rejected_posting_counts_against_the_plan(
+    client: TestClient, org: dict[str, Any]
+) -> None:
+    """Audit fix: a rejected posting doesn't count as active, and editing it made it
+    pending (active) again without checking the plan's limit (free: 2)."""
+    rejected = submit(client, org)
+    as_user(client, STAFF)
+    client.post(f"/admin/postings/{rejected['id']}/reject", json={"reason": "spam"})
+    as_user(client, EMPLOYER)
+    submit(client, org)
+    submit(client, org)  # the free plan's 2 active postings
+    response = client.patch(
+        f"/organizations/{org['id']}/postings/{rejected['id']}", json={"title": "Data intern"}
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "plan_limit_reached"

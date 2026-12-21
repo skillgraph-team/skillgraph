@@ -215,7 +215,7 @@ def check_training(
         if problem:
             corrections.append(Correction(skill_id=s.skill_id, why=problem, given=s.why))
         chosen: list[ChosenResource] = []
-        for rid in s.resource_ids:
+        for rid in dict.fromkeys(s.resource_ids):  # the same resource named twice: once
             if rid not in offered.get(s.skill_id, set()) or rid not in by_id:
                 corrections.append(
                     Correction(skill_id=s.skill_id, why="resource_not_offered", given=rid)

@@ -18,7 +18,7 @@ import uuid
 from datetime import UTC, datetime
 
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.permissions import (
@@ -208,12 +208,13 @@ def _membership(session: Session, user_id: uuid.UUID, org_id: uuid.UUID) -> Memb
 
 
 def _keep_an_admin(session: Session, org_id: uuid.UUID) -> None:
-    admins = session.scalar(
-        select(func.count())
-        .select_from(Membership)
+    # Locked: two admins demoting each other at once can't both see "two admins left".
+    admins = session.scalars(
+        select(Membership.id)
         .where(Membership.organization_id == org_id, Membership.role == "admin")
-    )
-    if (admins or 0) <= 1:
+        .with_for_update()
+    ).all()
+    if len(admins) <= 1:
         raise LastAdminError(org_id)
 
 

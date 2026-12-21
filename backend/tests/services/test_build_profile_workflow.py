@@ -338,6 +338,25 @@ def test_a_failed_batch_falls_back_to_the_rules_and_the_profile_is_saved(
     assert all(link.explanation is not None for link in links("ci-cd"))  # still the agent's
 
 
+def test_a_profile_too_big_for_one_plan_is_built_not_refused(
+    db_session: Session, student: User, runs: BackgroundRuns, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Audit fix: more than MAX_PLAN_STEPS batches (or text sources) made a plan the
+    orchestrator refused, and the run crashed. The extra skills get the rules' judgement."""
+    monkeypatch.setattr(workflow, "BATCH_SIZE", 1)
+    monkeypatch.setattr(workflow, "MAX_PLAN_STEPS", 2)
+    llm = RecordedLLM()
+    run_id = build(runs, student, llm)
+
+    run = db_session.get(AgentRun, run_id)
+    assert run is not None and run.status == "succeeded"
+    assert llm.tasks.count("judge_skill") == 2  # one LLM call per skill in a batch
+    saved = skills(db_session, student)
+    assert {"python", "docker", "fastapi", "postgresql", "ci-cd"} <= saved.keys()
+    result = run_log.get_run(db_session, student, run_id).result
+    assert result is not None and len(result["judged_by_rules"]) == len(saved) - 2
+
+
 def test_when_every_batch_fails_nothing_falls_back(
     db_session: Session, student: User, runs: BackgroundRuns, monkeypatch: pytest.MonkeyPatch
 ) -> None:

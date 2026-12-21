@@ -138,7 +138,9 @@ def check_credential(
         page = fetcher.page(url)
     except FetchError:
         return CheckResult("unchecked", "unreachable", issuer.key)
-    if httpx.URL(page.url).host.lower() not in issuer.hosts:
+    if find_issuer(page.url) is not issuer:
+        # Redirected off the issuer's credential pages (another site, or another page of
+        # the same site, such as a forum profile showing the same name and title).
         return CheckResult("unchecked", "unsupported_issuer", issuer.key)
     words = set(page_words(page.text))
     if not name_matches(holder, words):

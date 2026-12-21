@@ -115,9 +115,9 @@ def _new_token(
 
 def _use(session: Session, token: str, purpose: EmailPurpose) -> EmailToken:
     row = session.scalar(
-        select(EmailToken).where(
-            EmailToken.token_hash == _hash(token), EmailToken.purpose == purpose
-        )
+        select(EmailToken)
+        .where(EmailToken.token_hash == _hash(token), EmailToken.purpose == purpose)
+        .with_for_update()  # two clicks at once: the second waits, then sees it used
     )
     now = datetime.now(UTC)
     if row is None or row.used_at is not None or row.expires_at <= now:

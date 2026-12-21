@@ -63,7 +63,7 @@ class AuditEntry(Base):
         ForeignKey("organizations.id", ondelete="SET NULL"), index=True
     )
     target_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     """The account it was done to (a member added, removed or changed), if any."""
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")

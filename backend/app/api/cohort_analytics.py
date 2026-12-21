@@ -36,11 +36,17 @@ from app.services import cohort_analytics, cohort_training
 from app.services.cohort_analytics import Analytics
 from app.services.cohort_training import TrainingResult
 from app.services.institutions import LinkNotFoundError
+from app.services.matches import NoRequirementsError
 from app.services.opportunities import OpportunityNotFoundError
 
 router = APIRouter(prefix="/organizations/{org_id}/analytics", tags=["organizations"])
 
-HANDLED: tuple[type[Exception], ...] = (*ERRORS, LinkNotFoundError, OpportunityNotFoundError)
+HANDLED: tuple[type[Exception], ...] = (
+    *ERRORS,
+    LinkNotFoundError,
+    OpportunityNotFoundError,
+    NoRequirementsError,
+)
 
 
 @router.get("")
@@ -56,6 +62,8 @@ def analytics(
     except HANDLED as error:
         if isinstance(error, (LinkNotFoundError, OpportunityNotFoundError)):
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"code": "not_found"}) from None
+        if isinstance(error, NoRequirementsError):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail={"code": error.code}) from None
         raise http_error(error) from None
     session.commit()  # the audit entry
     return result
@@ -90,6 +98,8 @@ def training(
     except HANDLED as error:
         if isinstance(error, (LinkNotFoundError, OpportunityNotFoundError)):
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"code": "not_found"}) from None
+        if isinstance(error, NoRequirementsError):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail={"code": error.code}) from None
         raise http_error(error) from None
     session.commit()  # the audit entry
     return result

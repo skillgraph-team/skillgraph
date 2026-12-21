@@ -109,7 +109,7 @@ def _fetch_repo(client: GitHubClient, username: str, repo: dict[str, Any]) -> Re
         by_user=sum(
             person["contributions"]
             for person in contributors
-            if person.get("login", "").lower() == username.lower()
+            if (person.get("login") or "").lower() == username.lower()  # null: anonymous
         ),
         total=sum(person["contributions"] for person in contributors),
     )
@@ -155,7 +155,10 @@ def dependency_paths(tree: list[dict[str, Any]]) -> list[str]:
 
 
 def _file(path: str, content: dict[str, Any]) -> RepoFile:
-    """A file from GitHub's contents API: base64 text, decoded as UTF-8."""
+    """A file from GitHub's contents API: base64 text, decoded as UTF-8. Over 1 MB GitHub
+    sends no content (`encoding: "none"`): the file is kept, empty and marked truncated."""
+    if content.get("encoding", "base64") != "base64":
+        return RepoFile(path=path, content="", truncated=True)
     raw = base64.b64decode(content.get("content", "")).decode("utf-8", errors="replace")
     text = raw.replace("\x00", "")
     return RepoFile(path=path, content=text[:MAX_FILE_CHARS], truncated=len(text) > MAX_FILE_CHARS)

@@ -176,3 +176,36 @@ def test_forget_cached_user_deletes_only_that_users_answers(tmp_path: Path) -> N
 
 def test_forget_cached_user_without_a_cache_folder(tmp_path: Path) -> None:
     assert forget_cached_user(tmp_path / "missing", "test-student") == 0
+
+
+class NoEtagOn304(FakeGitHub):
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        response = super().handle(request)
+        if response.status_code == 304:
+            return httpx.Response(304)  # allowed: a 304 need not repeat the ETag
+        return response
+
+
+def test_a_304_without_an_etag_keeps_the_saved_one(tmp_path: Path) -> None:
+    """Audit fix: the saved ETag was replaced by None, so later checks downloaded again."""
+    fake = NoEtagOn304()
+    clock = Clock()
+    client = fake.client(tmp_path, cache_seconds=60, clock=clock)
+    client.get(LANGUAGES)
+    for _ in range(2):
+        clock.now += 61
+        client.get(LANGUAGES)
+    etag = fake.responses[LANGUAGES]["headers"]["ETag"]
+    assert [h.get("If-None-Match") for h in fake.seen_headers] == [None, etag, etag]
+
+
+def test_a_200_that_isnt_json_is_github_unavailable(tmp_path: Path) -> None:
+    """Audit fix: a proxy's HTML error page crashed the import with a JSON error."""
+    fake = FakeGitHub()
+
+    def html(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>proxy error</html>")
+
+    fake.handle = html  # type: ignore[method-assign]
+    with pytest.raises(GitHubUnavailableError):
+        fake.client(tmp_path, cache_seconds=0).get(LANGUAGES)

@@ -9,7 +9,9 @@ A key (an email, or a client address) is blocked once it has `max_failures` fail
 the last `window_seconds`, until the oldest of them leaves the window. The counts live in
 this process's memory: the API runs as one process (D-035), and a restart forgets them,
 which is fine for a limit meant to slow down guessing, not to lock accounts for good.
-Old failures are dropped as new ones come in, so memory stays bounded.
+Old failures are dropped as new ones come in, so memory stays bounded: the full sweep of
+every key runs at most once every `PRUNE_SECONDS`, not on every failure (with many keys,
+a sweep per failure slowed every login down under the lock).
 """
 
 import threading
@@ -19,6 +21,8 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from app.config import get_settings
+
+PRUNE_SECONDS = 60.0
 
 
 class FailureLimiter:
@@ -34,6 +38,7 @@ class FailureLimiter:
         self._now = now
         self._failures: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
+        self._pruned_at = now()
 
     def wait(self, key: str) -> float | None:
         """Seconds until `key` may try again, or None if it may try now."""
@@ -45,7 +50,8 @@ class FailureLimiter:
 
     def fail(self, key: str) -> None:
         with self._lock:
-            self._forget_old()
+            if self._now() - self._pruned_at >= PRUNE_SECONDS:
+                self._forget_old()
             self._failures.setdefault(key, deque()).append(self._now())
 
     def clear(self, key: str) -> None:
@@ -65,6 +71,7 @@ class FailureLimiter:
         return times
 
     def _forget_old(self) -> None:
+        self._pruned_at = self._now()
         for key in [k for k, times in self._failures.items() if not self._recent(k)]:
             del self._failures[key]
 

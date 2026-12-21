@@ -37,7 +37,7 @@ class ProfileChange(Base):
     id: Mapped[uuid_pk]
     user_id: Mapped[user_ref]
     build_id: Mapped[uuid.UUID]
-    skill_id: Mapped[str] = mapped_column(ForeignKey("skills.id", ondelete="CASCADE"))
+    skill_id: Mapped[str] = mapped_column(ForeignKey("skills.id", ondelete="CASCADE"), index=True)
     change: Mapped[str] = mapped_column(String(10))
     cause: Mapped[str] = mapped_column(String(20))
     status_before: Mapped[str | None] = mapped_column(String(20))

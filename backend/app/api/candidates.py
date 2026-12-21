@@ -36,6 +36,7 @@ from app.llm.types import Provider
 from app.services import candidate_comparison, candidates
 from app.services.candidate_comparison import Comparison
 from app.services.candidates import CandidateCard, CandidateQuery
+from app.services.matches import NoRequirementsError
 from app.services.opportunities import OpportunityNotFoundError
 
 router = APIRouter(prefix="/organizations/{org_id}/candidates", tags=["organizations"])
@@ -66,6 +67,8 @@ def _error(error: Exception) -> HTTPException:
         return HTTPException(status.HTTP_404_NOT_FOUND, detail={"code": error.code})
     if isinstance(error, OpportunityNotFoundError):
         return HTTPException(status.HTTP_404_NOT_FOUND, detail={"code": "not_found"})
+    if isinstance(error, NoRequirementsError):
+        return HTTPException(status.HTTP_409_CONFLICT, detail={"code": error.code})
     if isinstance(error, candidates.RateLimitedError):
         return HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail={"code": error.code})
     return http_error(error)
@@ -76,6 +79,7 @@ HANDLED: tuple[type[Exception], ...] = (
     candidates.CandidateNotFoundError,
     candidates.RateLimitedError,
     OpportunityNotFoundError,
+    NoRequirementsError,
 )
 
 

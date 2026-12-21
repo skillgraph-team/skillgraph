@@ -14,6 +14,7 @@ After a delete, skills left without evidence are removed and the rest recomputed
 """
 
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlalchemy import select
@@ -40,7 +41,11 @@ def list_sources(session: Session, user: User) -> list[Source]:
     return list(session.scalars(query))
 
 
-def delete_source(session: Session, user: User, source_id: uuid.UUID, *, upload_dir: Path) -> None:
+def delete_source(
+    session: Session, user: User, source_id: uuid.UUID, *, upload_dir: Path
+) -> Callable[[], None]:
+    """Deletes the row and returns the step that deletes its file: run it after the
+    commit (a failed commit then loses nothing)."""
     source = session.scalar(
         select(Source).where(
             Source.id == source_id, Source.user_id == user.id, Source.kind.in_(LISTED_KINDS)
@@ -48,9 +53,9 @@ def delete_source(session: Session, user: User, source_id: uuid.UUID, *, upload_
     )
     if source is None:
         raise SourceNotFoundError
-    if source.storage_path:
-        # storage_path is `<user id>/<source id>.<ext>`, written by us (cv_uploads.py).
-        (upload_dir / source.storage_path).unlink(missing_ok=True)
+    # storage_path is `<user id>/<source id>.<ext>`, written by us (cv_uploads.py).
+    stored = upload_dir / source.storage_path if source.storage_path else None
     session.delete(source)
     session.flush()
     recompute_skills(session, user)
+    return lambda: stored.unlink(missing_ok=True) if stored else None

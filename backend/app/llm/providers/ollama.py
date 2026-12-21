@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 import httpx
 
 from app.llm.errors import ProviderConfigError
-from app.llm.providers.http import post_json
+from app.llm.providers.http import as_dict, post_json
 from app.llm.types import ChatMessage, Reply
 
 CONTEXT_TOKENS = 8192
@@ -89,10 +89,12 @@ class OllamaProvider:
                     f"{err}. Is the model downloaded? Run: ollama pull {self.model}", status=404
                 ) from err
             raise
+        data = as_dict(data)
+        content = as_dict(data.get("message")).get("content")
         return Reply(
             provider=self.name,
             model=self.model,
-            text=(data.get("message") or {}).get("content") or "",
+            text=content if isinstance(content, str) else "",
             prompt_tokens=data.get("prompt_eval_count"),
             completion_tokens=data.get("eval_count"),
         )
