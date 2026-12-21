@@ -74,31 +74,36 @@ export function ReportPage() {
   const [never, setNever] = useState(false);
   const [failure, setFailure] = useState<ErrorKey | null>(null);
   const [starting, setStarting] = useState(false);
+  const [failedChecks, setFailedChecks] = useState(0);
 
   const load = useCallback(() => {
     getReport()
       .then((answer) => {
         setView(answer);
         setNever(false);
+        setFailure(null); // an earlier failed check is over
       })
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.code === "not_found") {
+          setView(null);
           setNever(true);
         } else {
           setFailure(errorKey(error));
+          setFailedChecks((n) => n + 1); // keeps the follow-up below going
         }
       });
   }, []);
 
   useEffect(load, [load]);
 
-  // Follow a running run until it has ended.
+  // Follow a running run until it has ended; a failed check keeps the report shown and
+  // tries again.
   const running = view?.run.status === "running";
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(load, REFRESH_MS);
     return () => clearTimeout(timer);
-  }, [running, view, load]);
+  }, [running, view, failedChecks, load]);
 
   const start = () => {
     setStarting(true);

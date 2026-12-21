@@ -377,4 +377,37 @@ describe("a build_profile run (M6.5)", () => {
       vi.useRealTimers();
     }
   });
+
+  it("keeps the run on screen when one check fails, and goes on checking", async () => {
+    // Audit fix: a moment without the backend replaced the run with an error, for good.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const backend = await openRun({
+        ...BUILT,
+        status: "running",
+        result: null,
+        finished_at: null,
+      });
+      const summary = within(
+        await screen.findByRole("region", { name: T.summary.title }),
+      );
+      backend.answerNextWith(500, { detail: { code: "server_error" } });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(await screen.findByRole("alert")).toBeTruthy();
+      expect(summary.getByText(T.status.running)).toBeTruthy();
+
+      backend.updateRun(EMAIL, "run-1", {
+        status: "succeeded",
+        finished_at: "2026-11-29T10:05:00Z",
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(await summary.findByText(T.status.succeeded)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

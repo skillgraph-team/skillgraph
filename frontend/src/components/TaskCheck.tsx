@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { Attempt, CheckResult } from "../api/assessments";
 import en from "../locales/en.json";
 import { polling } from "./taskPolling";
+import { safeHttpUrl } from "../links/safeUrl";
 
 type ReasonCode = keyof typeof en.practical_task.reason;
 
@@ -95,7 +96,7 @@ export function TaskCheck({ attempt, busy, onCheck, formatDate }: Props) {
           {working && <p className="hint">{t("practical_task.auto")}</p>}
           {last.run_url && (
             <p>
-              <a href={last.run_url} target="_blank" rel="noreferrer">
+              <a href={safeHttpUrl(last.run_url)} target="_blank" rel="noreferrer">
                 {t("practical_task.see_run")}
               </a>
             </p>

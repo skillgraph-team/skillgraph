@@ -71,16 +71,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp: async (email, password) =>
         enter(await api.signUp(email, password, currentLanguage())),
       logOut: async () => {
-        await api.logOut();
-        userRef.current = null;
-        setState({ status: "anonymous" });
+        try {
+          await api.logOut();
+        } finally {
+          // Even if the server didn't answer, this screen stops acting as logged in.
+          userRef.current = null;
+          setState({ status: "anonymous" });
+        }
       },
       refresh: async () => {
         const user = await api.getMe();
-        if (user) {
-          userRef.current = user;
-          setState({ status: "logged-in", user });
-        }
+        userRef.current = user;
+        setState(user ? { status: "logged-in", user } : { status: "anonymous" });
       },
     }),
     [state, enter],

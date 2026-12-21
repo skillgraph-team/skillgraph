@@ -26,6 +26,9 @@ import {
 import { type ErrorKey, errorKey } from "../api/errors";
 import { QuizText } from "../components/QuizText";
 import { TaskCheck } from "../components/TaskCheck";
+import { safeHttpUrl } from "../links/safeUrl";
+import { formatDate } from "../i18n/format";
+import { useInterfaceLanguage } from "../i18n/skillNames";
 
 const CONTENT_LANGUAGES: ContentLanguage[] = ["en", "fr"];
 
@@ -49,11 +52,10 @@ export function PracticalTaskPage() {
       .catch((error: unknown) => setFailure(errorKey(error)));
   }, [skillId]);
 
-  const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(iso));
+  // Through i18n/format.ts: Western digits in Arabic too (D-012).
+  const interfaceLanguage = useInterfaceLanguage();
+  const dateOf = (iso: string) =>
+    formatDate(new Date(iso), interfaceLanguage, { dateStyle: "medium", timeStyle: "short" });
 
   async function run(call: () => Promise<Attempt>) {
     setBusy(true);
@@ -154,7 +156,7 @@ export function PracticalTaskPage() {
               </fieldset>
               {summary.next_attempt_at && (
                 <p className="hint">
-                  {t("self_test.next_at", { date: formatDate(summary.next_attempt_at) })}
+                  {t("self_test.next_at", { date: dateOf(summary.next_attempt_at) })}
                 </p>
               )}
               <div className="buttons">
@@ -184,7 +186,7 @@ export function PracticalTaskPage() {
           <p className="hint">
             {t("practical_task.estimate", { hours: task.hours })}
             {attempt.state === "in_progress" &&
-              ` · ${t("practical_task.due", { date: formatDate(attempt.deadline_at) })}`}
+              ` · ${t("practical_task.due", { date: dateOf(attempt.deadline_at) })}`}
           </p>
           {attempt.state === "in_progress" && (
             <>
@@ -192,7 +194,7 @@ export function PracticalTaskPage() {
               <ol>
                 <li>
                   {t("practical_task.step_template")}{" "}
-                  <a href={task.template_url} target="_blank" rel="noreferrer">
+                  <a href={safeHttpUrl(task.template_url)} target="_blank" rel="noreferrer">
                     {t("practical_task.open_template")}
                   </a>
                 </li>
@@ -208,7 +210,7 @@ export function PracticalTaskPage() {
       )}
 
       {attempt?.state === "in_progress" && (
-        <TaskCheck attempt={attempt} busy={busy} onCheck={check} formatDate={formatDate} />
+        <TaskCheck attempt={attempt} busy={busy} onCheck={check} formatDate={dateOf} />
       )}
 
       {result && (
@@ -228,7 +230,7 @@ export function PracticalTaskPage() {
           </p>
           {!result.passed && result.next_attempt_at && (
             <p className="hint">
-              {t("self_test.next_at", { date: formatDate(result.next_attempt_at) })}
+              {t("self_test.next_at", { date: dateOf(result.next_attempt_at) })}
             </p>
           )}
           <p>{back}</p>

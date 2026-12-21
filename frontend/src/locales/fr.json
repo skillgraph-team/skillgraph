@@ -93,7 +93,8 @@
     "plan_limit_reached": "Vous avez atteint une limite de votre formule. Ouvrez Formule dans le menu pour passer à premium, ou attendez sa remise à zéro.",
     "code_used_up": "Ce code n'a plus d'utilisations ou a expiré.",
     "code_already_redeemed": "Vous avez déjà utilisé ce code.",
-    "code_wrong_audience": "Ce code est destiné à un autre type de compte (étudiant ou organisation)."
+    "code_wrong_audience": "Ce code est destiné à un autre type de compte (étudiant ou organisation).",
+    "reload": "Recharger la page"
   },
   "auth": {
     "checking": "Vérification de la connexion…",
@@ -995,7 +996,8 @@
     "unsubscribe_title": "E-mail hebdomadaire",
     "unsubscribed": "Vous ne recevrez plus l'e-mail hebdomadaire. Vous pouvez le réactiver dans Notifications.",
     "contact_request": "{{organization}} souhaite vous contacter",
-    "see_request": "Voir la demande"
+    "see_request": "Voir la demande",
+    "unsubscribe_working": "Désabonnement en cours…"
   },
   "contact_requests": {
     "title": "Demandes de contact",

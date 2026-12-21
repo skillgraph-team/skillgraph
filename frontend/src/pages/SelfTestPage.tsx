@@ -30,6 +30,8 @@ import { ApiError } from "../api/client";
 import { type ErrorKey, errorKey } from "../api/errors";
 import { QuizForm } from "../components/QuizForm";
 import { QuizResult } from "../components/QuizResult";
+import { formatDate } from "../i18n/format";
+import { useInterfaceLanguage } from "../i18n/skillNames";
 
 const CONTENT_LANGUAGES: ContentLanguage[] = ["en", "fr"];
 
@@ -61,11 +63,10 @@ export function SelfTestPage() {
       .catch((error: unknown) => setFailure(errorKey(error)));
   }, [skillId]);
 
-  const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(iso));
+  // Through i18n/format.ts: Western digits in Arabic too (D-012).
+  const interfaceLanguage = useInterfaceLanguage();
+  const dateOf = (iso: string) =>
+    formatDate(new Date(iso), interfaceLanguage, { dateStyle: "medium", timeStyle: "short" });
 
   async function run(call: () => Promise<Attempt>) {
     setBusy(true);
@@ -132,7 +133,7 @@ export function SelfTestPage() {
       )}
       {attempt?.state === "finished" && (
         <>
-          <QuizResult attempt={attempt} timesUp={timesUp} formatDate={formatDate} />
+          <QuizResult attempt={attempt} timesUp={timesUp} formatDate={dateOf} />
           <p>{back}</p>
         </>
       )}
@@ -158,7 +159,7 @@ export function SelfTestPage() {
           <p className="alert alert-info">{t("self_test.unsupervised")}</p>
           {quiz.last_passed_at && (
             <p className="hint">
-              {t("self_test.passed_before", { date: formatDate(quiz.last_passed_at) })}
+              {t("self_test.passed_before", { date: dateOf(quiz.last_passed_at) })}
             </p>
           )}
           {!quiz.available && <p className="empty-state">{t("self_test.unavailable")}</p>}
@@ -193,7 +194,7 @@ export function SelfTestPage() {
               </fieldset>
               {quiz.next_attempt_at && (
                 <p className="hint">
-                  {t("self_test.next_at", { date: formatDate(quiz.next_attempt_at) })}
+                  {t("self_test.next_at", { date: dateOf(quiz.next_attempt_at) })}
                 </p>
               )}
               <div className="buttons">

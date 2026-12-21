@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { type ErrorKey, errorKey } from "../api/errors";
 import { suggestTraining, type Training } from "../api/institutions";
 import { useInterfaceLanguage } from "../i18n/skillNames";
+import { safeHttpUrl } from "../links/safeUrl";
 
 interface Props {
   orgId: string;
@@ -75,7 +76,7 @@ export function TrainingSuggestions({ orgId, cohortId, postingIds }: Props) {
                 <ul>
                   {s.resources.map((r) => (
                     <li key={r.id}>
-                      <a href={r.url} target="_blank" rel="noreferrer" lang={r.language}>
+                      <a href={safeHttpUrl(r.url)} target="_blank" rel="noreferrer" lang={r.language}>
                         <bdi>{r.title}</bdi>
                       </a>
                     </li>

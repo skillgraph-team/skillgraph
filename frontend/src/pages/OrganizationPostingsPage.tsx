@@ -45,11 +45,16 @@ export function OrganizationPostingsPage() {
 
   useEffect(reload, [reload]);
 
+  const [created, setCreated] = useState(0);
+
   async function save(fields: PostingFields) {
     setFormFailure(null);
     try {
       if (editing) await editPosting(orgId, editing.id, fields);
-      else await submitPosting(orgId, fields);
+      else {
+        await submitPosting(orgId, fields);
+        setCreated((n) => n + 1); // a fresh, empty form for the next posting
+      }
       setEditing(null);
       reload();
     } catch (error) {
@@ -104,7 +109,7 @@ export function OrganizationPostingsPage() {
       </ul>
       {canPost && (
         <PostingForm
-          key={editing?.id ?? "new"}
+          key={editing?.id ?? `new-${created}`}
           posting={editing ?? undefined}
           failure={formFailure}
           onSubmit={save}

@@ -26,7 +26,7 @@ export function UnsubscribePage() {
   return (
     <main className="auth-page">
       <h1>{t("notifications.unsubscribe_title")}</h1>
-      {state === "working" && <p className="loading" role="status">…</p>}
+      {state === "working" && <p className="loading" role="status">{t("notifications.unsubscribe_working")}</p>}
       {state === "done" && <p className="alert alert-success" role="status">{t("notifications.unsubscribed")}</p>}
       {state !== "working" && state !== "done" && <p className="alert alert-error" role="alert">{t(state)}</p>}
     </main>

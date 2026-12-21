@@ -46,4 +46,16 @@ describe("analyticsCsv", () => {
   it("names skills in the interface language", () => {
     expect(analyticsCsv(DATA, "ar", LABELS)).toContain("جيت,21");
   });
+
+  it("keeps a text that looks like a formula as text", () => {
+    // Audit fix (CWE-1236): a posting titled "=HYPERLINK(...)" ran as a formula in Excel.
+    const titled = (title: string): Analytics => ({
+      ...DATA,
+      gaps: DATA.gaps.map((g) => ({ ...g, title })),
+    });
+    const risky = titled("=HYPERLINK(\"http://x\")");
+    expect(analyticsCsv(risky, "en", LABELS)).toContain(`"'=HYPERLINK(""http://x"")",Docker`);
+    const at = titled("@SUM(A1)");
+    expect(analyticsCsv(at, "en", LABELS)).toContain("'@SUM(A1),Docker");
+  });
 });

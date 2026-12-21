@@ -18,7 +18,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { type Analytics, type Cohort, getAnalytics, listCohorts } from "../api/institutions";
-import { NO_FILTERS, type SearchItem, searchOpportunities } from "../api/opportunities";
+import { NO_FILTERS, type SearchItem, allOpportunities } from "../api/opportunities";
 import { getOrganization, type Organization } from "../api/organizations";
 import { analyticsCsv, download } from "../analytics/exportCsv";
 import { GapsTable, SkillsTable } from "../components/AnalyticsTables";
@@ -103,11 +103,11 @@ export function InstitutionDashboardPage() {
   const key = params.toString();
 
   useEffect(() => {
-    Promise.all([getOrganization(orgId), listCohorts(orgId), searchOpportunities(NO_FILTERS, 1)])
+    Promise.all([getOrganization(orgId), listCohorts(orgId), allOpportunities(NO_FILTERS)])
       .then(([org, list, found]) => {
         setOrganization(org);
         setCohorts(list);
-        setPostings(found.items);
+        setPostings(found);
       })
       .catch((error: unknown) => setFailure(errorKey(error)));
   }, [orgId]);
@@ -179,7 +179,13 @@ export function InstitutionDashboardPage() {
               <GapsTable posting={posting} />
             </section>
           ))}
-          <TrainingSuggestions orgId={orgId} cohortId={cohort || null} postingIds={chosen} />
+          <TrainingSuggestions
+            // A new group or postings: start again, so old suggestions aren't shown for them.
+            key={`${cohort}|${chosen.join(",")}`}
+            orgId={orgId}
+            cohortId={cohort || null}
+            postingIds={chosen}
+          />
         </>
       )}
       <CohortCodes orgId={orgId} cohorts={cohorts} onCreated={(c) => setCohorts((list) => [c, ...list])} />

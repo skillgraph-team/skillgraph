@@ -26,6 +26,7 @@ import {
 } from "../api/opportunities";
 import { listSkills, type Skill } from "../api/skills";
 import { SearchForm } from "../components/SearchForm";
+import { safeHttpUrl } from "../links/safeUrl";
 
 function filtersFrom(params: URLSearchParams): SearchFilters {
   const read = (name: string) => params.get(name) ?? "";
@@ -114,7 +115,7 @@ export function SearchPage() {
                   <span>{t("search.not_matched")}</span>
                 )}
                 {!item.category && item.url && (
-                  <a href={item.url} target="_blank" rel="noreferrer">{t("matches.see_posting")}</a>
+                  <a href={safeHttpUrl(item.url)} target="_blank" rel="noreferrer">{t("matches.see_posting")}</a>
                 )}
               </li>
             ))}

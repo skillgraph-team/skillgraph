@@ -23,7 +23,8 @@ export function VerifyEmailPage() {
     verifyEmail(params.get("token") ?? "")
       .then(() => {
         setState("done");
-        void auth.refresh();
+        // The address is confirmed either way; a failed refresh only delays the banner.
+        auth.refresh().catch((error: unknown) => console.error("Couldn't refresh the login", error));
       })
       .catch((error: unknown) => setState(errorKey(error)));
   }, [params, auth]);

@@ -10,6 +10,7 @@ import { type ErrorKey, errorKey } from "../api/errors";
 import { deleteSource, type SourceSummary } from "../api/sources";
 import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
+import { safeHttpUrl } from "../links/safeUrl";
 
 interface Props {
   sources: SourceSummary[];
@@ -43,7 +44,7 @@ export function SourceList({ sources, onDeleted }: Props) {
           <li key={source.id} className="entry">
             <div>
               {source.url ? (
-                <a href={source.url} target="_blank" rel="noreferrer" dir="ltr">
+                <a href={safeHttpUrl(source.url)} target="_blank" rel="noreferrer" dir="ltr">
                   {source.title}
                 </a>
               ) : (

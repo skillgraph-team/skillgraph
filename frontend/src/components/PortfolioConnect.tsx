@@ -15,17 +15,9 @@ import {
   type PortfolioConsent,
   withdrawPortfolioConsent,
 } from "../api/sources";
+import { isWebAddress } from "../links/safeUrl";
 
 type Result = ErrorKey | "sources.portfolio.url_invalid" | "imported" | null;
-
-function isWebAddress(text: string): boolean {
-  try {
-    const url = new URL(text);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
 
 export function PortfolioConnect({ onChanged }: { onChanged(): void }) {
   const { t } = useTranslation();

@@ -22,5 +22,7 @@ export function formatDate(
   language: Language,
   options: Intl.DateTimeFormatOptions = { dateStyle: "long" },
 ): string {
+  // An invalid date (a missing or malformed value) makes Intl throw: show nothing instead.
+  if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat(locale(language), options).format(date);
 }

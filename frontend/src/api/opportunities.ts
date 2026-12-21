@@ -72,3 +72,14 @@ export function searchOpportunities(filters: SearchFilters, page: number): Promi
   params.set("page_size", String(PAGE_SIZE));
   return request<SearchResult>("GET", `/opportunities/search?${params.toString()}`);
 }
+
+/** Every posting matching `filters`, page after page (at most `maxPages`): for a list
+ * to choose from, where the first page alone would hide the rest. */
+export async function allOpportunities(filters: SearchFilters, maxPages = 10): Promise<SearchItem[]> {
+  const first = await searchOpportunities(filters, 1);
+  const pages = Math.min(maxPages, Math.ceil(first.total / first.page_size));
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) => searchOpportunities(filters, i + 2)),
+  );
+  return [first, ...rest].flatMap((result) => result.items);
+}

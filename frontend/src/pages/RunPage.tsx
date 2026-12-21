@@ -55,25 +55,35 @@ export function RunPage() {
     DEFAULT_LANGUAGE;
 
   useEffect(() => {
+    let active = true; // an answer for a run we've left is dropped
     getRun(runId)
-      .then((answer) => setLoaded({ id: runId, run: answer }))
-      .catch((error: unknown) =>
-        setLoaded({ id: runId, failure: errorKey(error) }),
-      );
+      .then((answer) => active && setLoaded({ id: runId, run: answer }))
+      .catch((error: unknown) => active && setLoaded({ id: runId, failure: errorKey(error) }));
+    return () => {
+      active = false;
+    };
   }, [runId]);
 
-  // Follow a running run: ask again a moment after each answer, until it has ended.
+  // Follow a running run: ask again a moment after each answer, until it has ended. A
+  // failed check keeps the run on screen (with the error) and tries again: a moment
+  // without the backend mustn't wipe what was already shown.
+  const running = run?.status === "running";
   useEffect(() => {
-    if (run?.status !== "running") return;
+    if (!running) return;
+    let active = true;
     const timer = setTimeout(() => {
       getRun(runId)
-        .then((answer) => setLoaded({ id: runId, run: answer }))
-        .catch((error: unknown) =>
-          setLoaded({ id: runId, failure: errorKey(error) }),
+        .then((answer) => active && setLoaded({ id: runId, run: answer }))
+        .catch(
+          (error: unknown) =>
+            active && setLoaded((last) => ({ id: runId, run: last?.run, failure: errorKey(error) })),
         );
     }, REFRESH_MS);
-    return () => clearTimeout(timer);
-  }, [run, runId]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [running, loaded, runId]);
 
   const when = (iso: string) =>
     formatDate(new Date(iso), language, {

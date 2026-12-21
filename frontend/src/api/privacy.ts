@@ -64,16 +64,16 @@ export function listContactRequests(): Promise<ContactRequest[]> {
 }
 
 export function acceptContactRequest(id: string, shareGithub: boolean): Promise<void> {
-  return request<void>("POST", `/profile/contact-requests/${id}/accept`, {
+  return request<void>("POST", `/profile/contact-requests/${encodeURIComponent(id)}/accept`, {
     share_github: shareGithub,
   });
 }
 
 export function declineContactRequest(id: string): Promise<void> {
-  return request<void>("POST", `/profile/contact-requests/${id}/decline`, {});
+  return request<void>("POST", `/profile/contact-requests/${encodeURIComponent(id)}/decline`, {});
 }
 
 /** An accepted contact: the organization stops seeing the student's details. */
 export function withdrawContactRequest(id: string): Promise<void> {
-  return request<void>("POST", `/profile/contact-requests/${id}/withdraw`, {});
+  return request<void>("POST", `/profile/contact-requests/${encodeURIComponent(id)}/withdraw`, {});
 }

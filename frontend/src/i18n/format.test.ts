@@ -19,6 +19,11 @@ describe("formatNumber", () => {
 });
 
 describe("formatDate", () => {
+  it("writes nothing for an invalid date instead of crashing the screen", () => {
+    // Audit fix: a malformed confirmed_at made Intl throw and blanked the skills page.
+    expect(formatDate(new Date("not a date"), "en")).toBe("");
+  });
+
   it("writes the month in the current language", () => {
     expect(formatDate(DATE, "en")).toContain("November");
     expect(formatDate(DATE, "fr")).toContain("novembre");

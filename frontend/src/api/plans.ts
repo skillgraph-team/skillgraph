@@ -31,9 +31,9 @@ export function redeemMyCode(code: string): Promise<PlanUsage> {
 }
 
 export function getOrganizationPlan(orgId: string): Promise<PlanUsage> {
-  return request<PlanUsage>("GET", `/organizations/${orgId}/plan`);
+  return request<PlanUsage>("GET", `/organizations/${encodeURIComponent(orgId)}/plan`);
 }
 
 export function redeemOrganizationCode(orgId: string, code: string): Promise<PlanUsage> {
-  return request<PlanUsage>("POST", `/organizations/${orgId}/plan/redeem`, { code });
+  return request<PlanUsage>("POST", `/organizations/${encodeURIComponent(orgId)}/plan/redeem`, { code });
 }

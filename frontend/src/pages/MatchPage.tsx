@@ -31,6 +31,7 @@ import {
 } from "../api/matches";
 import { useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
+import { safeHttpUrl } from "../links/safeUrl";
 
 const GROUPS: Group[] = [
   "matched",
@@ -201,7 +202,7 @@ export function MatchPage() {
             {o.url && (
               <>
                 {" · "}
-                <a href={o.url} target="_blank" rel="noreferrer">
+                <a href={safeHttpUrl(o.url)} target="_blank" rel="noreferrer">
                   {t("matches.see_posting")}
                 </a>
               </>

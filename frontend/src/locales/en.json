@@ -93,7 +93,8 @@
     "plan_limit_reached": "You've reached a limit of your plan. See Plan in the menu to upgrade, or wait until it resets.",
     "code_used_up": "This code has no uses left or has expired.",
     "code_already_redeemed": "You've already used this code.",
-    "code_wrong_audience": "This code is for another kind of account (a student or an organization)."
+    "code_wrong_audience": "This code is for another kind of account (a student or an organization).",
+    "reload": "Reload the page"
   },
   "auth": {
     "checking": "Checking your login…",
@@ -995,7 +996,8 @@
     "unsubscribe_title": "Weekly email",
     "unsubscribed": "You won't get the weekly email any more. You can turn it back on in Notifications.",
     "contact_request": "{{organization}} would like to get in touch",
-    "see_request": "See the request"
+    "see_request": "See the request",
+    "unsubscribe_working": "Unsubscribing…"
   },
   "contact_requests": {
     "title": "Contact requests",

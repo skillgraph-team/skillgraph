@@ -36,6 +36,7 @@ export function CertificateUpload({ onUploaded }: Props) {
   const [entry, setEntry] = useState("");
   const [education, setEducation] = useState<Entry[]>([]);
   const [experience, setExperience] = useState<Entry[]>([]);
+  const [uploads, setUploads] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{
     title: string;
@@ -75,6 +76,7 @@ export function CertificateUpload({ onUploaded }: Props) {
         status: source.details.link_status ?? "none",
       });
       setFile(null);
+      setUploads((n) => n + 1);
       setEntry("");
       onUploaded();
     } catch (error) {
@@ -91,6 +93,7 @@ export function CertificateUpload({ onUploaded }: Props) {
         <input
           id={`${id}-file`}
           type="file"
+          key={uploads} // a new input after each upload: the browser's file name is cleared
           accept={ACCEPT}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />

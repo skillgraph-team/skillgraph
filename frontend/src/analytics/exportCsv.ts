@@ -17,8 +17,11 @@ export interface CsvLabels {
 type Language = "en" | "fr" | "ar";
 
 function cell(value: string | number | null, tooFew: string): string {
-  const text = value === null ? tooFew : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  let text = value === null ? tooFew : String(value);
+  // A text starting with = + - @ (or a tab / return) is run as a formula by spreadsheet
+  // programs: a posting title like "=HYPERLINK(...)" could. A leading ' keeps it text.
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 export function analyticsCsv(data: Analytics, language: Language, labels: CsvLabels): string {
@@ -49,5 +52,5 @@ export function download(filename: string, text: string): void {
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 0); // after the click has started the download
 }

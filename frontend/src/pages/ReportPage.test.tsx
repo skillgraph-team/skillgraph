@@ -235,6 +235,34 @@ describe("the report page", () => {
     }
   });
 
+  it("a failed check while running keeps the progress, goes on, and clears the error", async () => {
+    // Audit fix: the error stayed on screen for good, and the follow-up stopped.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const backend = openReport({
+        run: { ...DONE.run, status: "running", finished_at: null,
+               agents_reached: ["opportunity"] }, // prettier-ignore
+        report: null,
+      });
+      await screen.findByRole("region", { name: T.progress.title });
+      backend.answerNextWith(500, { detail: { code: "server_error" } });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(await screen.findByRole("alert")).toBeTruthy();
+      expect(screen.getByRole("region", { name: T.progress.title })).toBeTruthy();
+
+      backend.setReport(EMAIL, DONE);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(await screen.findByRole("region", { name: T.matches.title })).toBeTruthy();
+      expect(screen.queryByRole("alert")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shows the skills, the matches, their gaps and next steps", async () => {
     openReport(DONE);
     const skills = within(

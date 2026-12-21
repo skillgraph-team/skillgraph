@@ -60,7 +60,7 @@ export function SentRequestsPage() {
                   <div>
                     <dt>{t("recruiting.github")}</dt>
                     <dd>
-                      <a href={`https://github.com/${encodeURIComponent(r.contact.github)}`} dir="ltr">
+                      <a href={`https://github.com/${encodeURIComponent(r.contact.github)}`} target="_blank" rel="noreferrer" dir="ltr">
                         {r.contact.github}
                       </a>
                     </dd>

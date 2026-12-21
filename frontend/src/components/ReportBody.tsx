@@ -19,6 +19,7 @@ import { type ErrorKey, errorKey } from "../api/errors";
 import type { Report, ReportMatch } from "../api/report";
 import { listSkills, type Skill, type Status } from "../api/skills";
 import { useSkillNames } from "../i18n/skillNames";
+import { safeHttpUrl } from "../links/safeUrl";
 
 const STATUS_ORDER: Status[] = [
   "assessed",
@@ -149,7 +150,7 @@ function MatchBlock({
                     {rec.resources.map((r) => (
                       <li key={r.id}>
                         <a
-                          href={r.url}
+                          href={safeHttpUrl(r.url)}
                           target="_blank"
                           rel="noreferrer"
                           lang={r.language}

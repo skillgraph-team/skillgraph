@@ -61,7 +61,12 @@ export function AccountMenu() {
       <button
         type="button"
         className="log-out"
-        onClick={() => void auth.logOut().then(() => navigate("/login"))}
+        onClick={() =>
+          void auth
+            .logOut()
+            .catch((error: unknown) => console.error("Logging out didn't reach the server", error))
+            .finally(() => navigate("/login"))
+        }
       >
         <NavIcon name="logout" />
         <span>{t("auth.log_out")}</span>

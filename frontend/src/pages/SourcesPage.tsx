@@ -66,7 +66,9 @@ export function SourcesPage() {
         {sources && (
           <SourceList
             sources={sources}
-            onDeleted={(id) => setSources(sources.filter((source) => source.id !== id))}
+            onDeleted={(id) =>
+              setSources((current) => current?.filter((source) => source.id !== id) ?? null)
+            }
           />
         )}
       </section>
