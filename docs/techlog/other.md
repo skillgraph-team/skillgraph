@@ -69,3 +69,7 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-444 · `send_digests` commits after each email; the build workflow never builds a plan over MAX_PLAN_STEPS
 - **What/why:** the one service that commits, so a failed send never re-sends earlier digests. Text sources and Evidence Agent batches past 20 keep the rules' result (like a failed optional step) instead of a refused plan.
 - **Where:** `backend/app/services/notifications.py`, `build_profile_workflow.py`.
+
+#### T-445 · Self-tests and confirmations update only their skill in an agent-built profile
+- **What/why:** they used to rebuild the whole profile with the rules, wiping the agents' judgements and explanations. Their evidence is rules-only anyway (D-040), so `add_rules_only_source` saves it, links it to its skill with the rules' judgement and recomputes only that skill; a rules-built profile is still rebuilt. Rasen chose this on 2026-12-21.
+- **Where:** `backend/app/services/skill_profile.py`, called from `self_test_evidence.record_self_test` and `confirmations.confirm`.

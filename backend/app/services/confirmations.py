@@ -14,7 +14,9 @@ student who shares their profile, named by the organization's candidate code (M1
   `attempts_viewed`.
 - `confirm(user, org_id, code, skill_id, assessment_id)`: one `sources` row of kind
   `confirmation` for the student (who, which organization, which assessment,
-  when), then the student's profile is rebuilt with the rules. Its finder
+  when), then it is brought into the student's profile (`add_rules_only_source`): a
+  rules-built profile is rebuilt; an agent-built one keeps the agents' judgements and
+  only the confirmed skill is recomputed. Its finder
   (`confirmation_findings`, app/services/confirmation_evidence.py) gives one
   `assessment` evidence record, judged supporting (`assessment_confirmed`) by the rules,
   never an agent: the skill becomes `assessed`.
@@ -212,7 +214,7 @@ def confirm(
     *,
     secret: str,
 ) -> ConfirmationView:
-    from app.services.skill_profile import build_profile  # here: skill_profile imports us
+    from app.services.skill_profile import add_rules_only_source  # here: it imports us
 
     org = require_checker(session, user, org_id)
     student_id = resolve(session, org_id, code, secret=secret)
@@ -245,7 +247,7 @@ def confirm(
     audit.record(session, "skill_confirmed", actor=user.id, organization=org_id,
                  target=student_id, details={"code": code, "skill_id": skill_id,
                                              "assessment_id": str(assessment_id)})  # fmt: skip
-    build_profile(session, session.get_one(User, student_id), cause="assessment")
+    add_rules_only_source(session, session.get_one(User, student_id), source, cause="assessment")
     return ConfirmationView(
         source_id=source.id, skill_id=skill_id, organization=org.name, confirmed_at=now
     )

@@ -31,7 +31,7 @@ def test_default_order_is_gemini_then_ollama(tmp_path: Path) -> None:
     assert chain(provider) == ["gemini", "ollama"]
     assert isinstance(provider.providers[0], GeminiProvider)
     assert isinstance(provider.providers[1], OllamaProvider)
-    assert provider.providers[0].model == "gemini-3.8-flash"
+    assert provider.providers[0].model == "gemini-3.5-flash-lite"
     assert provider.providers[1].model == "qwen2.5:7b"
 
 

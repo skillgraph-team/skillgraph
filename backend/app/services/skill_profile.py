@@ -211,6 +211,85 @@ def _find_evidence(session: Session, user: User, *, today: date | None) -> list[
     return found
 
 
+RULES_ONLY_SOURCES = ("self_test", "confirmation")
+"""Sources whose evidence no agent ever judges (D-040): self-tests and confirmations."""
+
+
+def add_rules_only_source(
+    session: Session,
+    user: User,
+    source: Source,
+    *,
+    today: date | None = None,
+    cause: ProfileChangeCause = "assessment",
+) -> None:
+    """A self-test finished or a person confirmed a skill: bring `source` into the profile.
+
+    A profile built by the rules is rebuilt by the rules, as before. A profile the AI
+    agents built (some skill says `multi_agent`) is **not** rebuilt: the source's evidence
+    is saved and judged by the rules (agents never judge these, D-040), linked to its
+    skill, and only that skill's status and confidence are worked out again from its links.
+    Every other skill keeps the agents' judgements, explanations and run (D-044's rule
+    that an agent profile is never downgraded to the rules)."""
+    if source.kind not in RULES_ONLY_SOURCES:
+        raise ValueError(f"{source.kind} sources are judged by the agents: rebuild instead")
+    agents_built = session.scalar(
+        select(UserSkill.id)
+        .where(UserSkill.user_id == user.id, UserSkill.produced_by == "multi_agent")
+        .limit(1)
+    )
+    if agents_built is None:
+        build_profile(session, user, today=today, cause=cause)
+        return
+
+    before = profile_history.snapshot(session, user)
+    # Replaces the source's old evidence; its old links go with it (ON DELETE CASCADE).
+    if source.kind == "self_test":
+        found = save_self_test_evidence(session, source)
+    else:
+        found = save_confirmation_evidence(session, source)
+    rows = {
+        row.skill_id: row
+        for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
+    }
+    affected: set[str] = {str(source.details.get("skill_id", ""))} - {""}
+    for item in found:
+        evidence = item.evidence
+        judged = judge(evidence.type, evidence.quote, evidence.location)  # type: ignore[arg-type]
+        for skill_id in item.skill_ids:
+            affected.add(skill_id)
+            row = rows.get(skill_id)
+            if row is None:  # a skill the profile didn't have: the rules add it
+                row = UserSkill(user_id=user.id, skill_id=skill_id, produced_by="rules",
+                                status="claimed", confidence="low")  # fmt: skip
+                session.add(row)
+                session.flush()
+                rows[skill_id] = row
+            session.add(
+                UserSkillEvidence(
+                    user_skill_id=row.id,
+                    evidence_id=evidence.id,
+                    user_id=user.id,
+                    judgement=judged.judgement,
+                    reason_code=judged.reason_code,
+                )  # fmt: skip
+            )
+    session.flush()
+    evidence_by_skill = _evidence_by_skill(session, user)
+    for skill_id in affected:
+        row = rows.get(skill_id)
+        if row is None:
+            continue
+        links = evidence_by_skill.get(row.id)
+        if not links:
+            session.delete(row)  # no skill without a source
+            continue
+        result = compute([_link(e) for e in links])
+        row.status, row.confidence = result.status, result.confidence
+    session.flush()
+    profile_history.record_changes(session, user, before, cause=cause)
+
+
 def recompute_skills(
     session: Session, user: User, *, cause: ProfileChangeCause = "correction"
 ) -> None:

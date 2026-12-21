@@ -89,7 +89,7 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=4000, ge=1)
     # Gemini free tier. Without a key, Gemini is left out of the list (in live/record mode).
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"  # gemini-3.8-flash was overloaded (D-008)
     gemini_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
     # The M2.1 spike saw 55-170 s per answer (the model "thinks" first).
     gemini_timeout_seconds: float = Field(default=180, gt=0)

@@ -8,8 +8,9 @@ each finished attempt becomes one `self_test` evidence record, a claim type.
   attempt's facts in `location`, the content language. Like the other finders, it reads
   stored data only, so a profile rebuild recreates the same evidence.
 - `record_self_test(session, user_id, assessment)` is called when an attempt finishes
-  (submitted, late, or timed out): it makes sure the source exists, then rebuilds the
-  user's profile with the rules (System A), like saving a typed project does (M4.10).
+  (submitted, late, or timed out): it makes sure the source exists, then brings it into
+  the profile (`add_rules_only_source`): a rules-built profile is rebuilt by the rules; an
+  agent-built one keeps the agents' judgements and only the tested skill is recomputed.
 
 The link is judged from the result alone by `judge` (app/skills/judge.py), never by an
 agent: passed → supports; not passed or incomplete → weak, which never lowers anything.
@@ -70,14 +71,14 @@ def save_self_test_evidence(session: Session, source: Source) -> list[FoundEvide
 
 
 def record_self_test(session: Session, user_id: uuid.UUID, assessment: Assessment) -> None:
-    """An attempt at `assessment` just finished: keep its evidence and rebuild the profile."""
-    from app.services.skill_profile import build_profile  # here: skill_profile imports us
+    """An attempt at `assessment` just finished: keep its evidence and update the profile."""
+    from app.services.skill_profile import add_rules_only_source  # here: it imports us
 
-    _source(session, user_id, assessment)
+    source = _source(session, user_id, assessment)
     usage.count(session, "assessment_finished")
     user = session.get(User, user_id)
     assert user is not None
-    build_profile(session, user, cause="assessment")
+    add_rules_only_source(session, user, source, cause="assessment")
 
 
 def _source(session: Session, user_id: uuid.UUID, assessment: Assessment) -> Source:

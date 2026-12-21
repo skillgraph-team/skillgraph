@@ -7,10 +7,11 @@ from datetime import date
 import pytest
 from sqlalchemy.orm import Session
 
-from app.db.models import Skill, User, UserSkill
+from app.db.models import Skill, Source, User, UserSkill
 from app.services.skill_profile import (
     SkillListNotLoadedError,
     UserSkillNotFoundError,
+    add_rules_only_source,
     build_profile,
     list_skills,
     update_skill,
@@ -184,3 +185,37 @@ def user_sources(session: Session, user: User):  # type: ignore[no-untyped-def]
     from app.db.models import Source
 
     return session.query(Source).filter(Source.user_id == user.id).all()
+
+
+def test_a_confirmation_on_an_agent_built_profile_changes_only_its_skill(
+    db_session: Session, user: User
+) -> None:
+    """A person's confirmation (D-040) on a profile the agents built: the confirmed skill
+    becomes `assessed` from its links; every other skill keeps the agents' values."""
+    build_profile(db_session, user, today=TODAY)
+    run = make_run(db_session, user, status="succeeded")
+    for row in db_session.query(UserSkill).filter_by(user_id=user.id):
+        row.produced_by, row.agent_run_id = "multi_agent", run.id
+        if row.skill_id == "docker":
+            row.confidence = "high"  # the agents' value; the rules would say otherwise
+    db_session.flush()
+    confirmation = make_source(
+        db_session, user, kind="confirmation", title="Acme",
+        details={"skill_id": "python", "organization": "Acme", "organization_id": "o1",
+                 "assessment_id": "a1", "confirmed_at": "2026-12-01T10:00:00+00:00"},
+    )  # fmt: skip
+
+    add_rules_only_source(db_session, user, confirmation, today=TODAY)
+
+    skills = {s.skill_id: s for s in list_skills(db_session, user)}
+    assert skills["python"].status == "assessed"
+    assert skills["python"].produced_by == "multi_agent"
+    assert (skills["docker"].confidence, skills["docker"].agent_run_id) == ("high", run.id)
+
+
+def test_only_self_tests_and_confirmations_can_skip_the_rebuild(
+    db_session: Session, user: User
+) -> None:
+    cv = db_session.query(Source).filter_by(user_id=user.id, kind="cv").one()
+    with pytest.raises(ValueError):
+        add_rules_only_source(db_session, user, cv)

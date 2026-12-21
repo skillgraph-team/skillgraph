@@ -365,7 +365,7 @@ Two kinds of entry:
 
 ### D-034 · LLM providers: Gemini first, Ollama as fallback
 - **Status:** Decided (Rasen, 2026-11-28). Supersedes the choice in D-005; D-005's measurements and model-agnostic rule still apply.
-- **Choice:** the app calls **Google's Gemini API** (free tier, `gemini-3.8-flash` today) first. When Gemini fails (daily quota used up, rate limit, "high demand", timeout), the same request goes to **a local model through Ollama** (`qwen2.5:7b` today). Provider order and models come from config, so either can be swapped without code changes.
+- **Choice:** the app calls **Google's Gemini API** (free tier, `gemini-3.5-flash-lite` today; `gemini-3.8-flash` until 2026-12-21, often overloaded) first. When Gemini fails (daily quota used up, rate limit, "high demand", timeout), the same request goes to **a local model through Ollama** (`qwen2.5:7b` today). Provider order and models come from config, so either can be swapped without code changes.
 - **Why:** Gemini judged evidence best in the M2.1 spike (100% on the calls it answered, vs 79% for qwen), but its free tier allows about 20 requests a day and is often busy. Ollama never runs out, so the app keeps working when Gemini doesn't. Rasen accepts the Gemini free tier's terms for this project.
 - **Options considered:** Ollama only (D-005's first choice: always available, but judges worse); Groq (no key yet; can be added to the list later); Anthropic API (no free tier, only a small one-time credit); a Claude subscription through `claude -p` (Anthropic's terms allow it only for personal use on one's own machine, it uses up the same limits as Claude Code, and it can't run from a server, so not feasible).
 - **Consequences:**

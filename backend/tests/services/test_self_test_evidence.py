@@ -24,6 +24,7 @@ from app.db.models import (
     Source,
     User,
     UserSkill,
+    UserSkillEvidence,
 )
 from app.services import assessments, manual_projects
 from app.services.skill_profile import build_profile, list_skills
@@ -170,3 +171,60 @@ def test_repeating_the_same_quiz_counts_once(db_session: Session, user: User) ->
     evidence = self_test_evidence(db_session, user)
     assert len(evidence) == 2
     assert len({e.source_id for e in evidence}) == 1
+
+
+def _built_by_agents(session: Session, user: User) -> object:
+    """Pretend the AI agents built the profile: every skill says `multi_agent`, every link
+    has an explanation, and the agents judged FastAPI weaker than the rules would."""
+    run = f.make_run(session, user, status="succeeded")
+    for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id)):
+        row.produced_by, row.agent_run_id = "multi_agent", run.id
+    for link in session.scalars(
+        select(UserSkillEvidence).where(UserSkillEvidence.user_id == user.id)
+    ):
+        link.explanation = "The agent's explanation."
+    fastapi = skill_row(session, user, "fastapi")
+    assert fastapi is not None
+    for link in session.scalars(
+        select(UserSkillEvidence).where(UserSkillEvidence.user_skill_id == fastapi.id)
+    ):
+        link.judgement, link.reason_code = "weak", "mentioned_only"
+    fastapi.status, fastapi.confidence = "claimed", "low"
+    session.flush()
+    return run.id
+
+
+def test_a_self_test_keeps_an_agent_built_profile_and_updates_only_its_skill(
+    db_session: Session, user: User
+) -> None:
+    """A finished self-test used to rebuild the whole profile with the rules, replacing
+    every agent judgement. Now only the tested skill is worked out again."""
+    manual_projects.add_project(
+        db_session,
+        user,
+        {"title": "Library app", "description": "Built a REST API in Python with FastAPI."},
+    )
+    run_id = _built_by_agents(db_session, user)
+    python_before = skill_row(db_session, user, "python")
+    assert python_before is not None
+
+    take_quiz(db_session, user, make_quiz(db_session, "python"), right=6)
+    take_quiz(db_session, user, make_quiz(db_session, "git"), right=6)
+
+    fastapi = skill_row(db_session, user, "fastapi")
+    assert fastapi is not None  # untouched: still the agents' (weaker) judgement
+    assert (fastapi.produced_by, fastapi.agent_run_id) == ("multi_agent", run_id)
+    assert (fastapi.status, fastapi.confidence) == ("claimed", "low")
+    python = skill_row(db_session, user, "python")
+    assert python is not None and python.id == python_before.id
+    assert (python.produced_by, python.agent_run_id) == ("multi_agent", run_id)
+    links = list(
+        db_session.scalars(
+            select(UserSkillEvidence).where(UserSkillEvidence.user_skill_id == python.id)
+        )
+    )
+    explained = [link.explanation for link in links]
+    assert "The agent's explanation." in explained  # the agents' links stay
+    assert len(links) == 2 and None in explained  # plus the self-test's, by the rules
+    git = skill_row(db_session, user, "git")  # new skill: added by the rules
+    assert git is not None and (git.produced_by, git.status) == ("rules", "claimed")
