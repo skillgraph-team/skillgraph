@@ -13,7 +13,7 @@ GET  /organizations/{id}/contacts → 200 every request sent, newest first: `cod
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.current_user import CurrentUser
@@ -51,7 +51,7 @@ def _error(error: Exception) -> HTTPException:
 @router.post("/candidates/{code}/contact", status_code=status.HTTP_201_CREATED)
 def request_contact(
     org_id: uuid.UUID,
-    code: str,
+    code: Annotated[str, Path(max_length=20)],
     body: ContactIn,
     user: CurrentUser,
     session: DbSession,

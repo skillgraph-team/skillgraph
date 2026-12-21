@@ -37,7 +37,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, JsonValue
 from sqlalchemy import func, select
@@ -368,7 +368,7 @@ class _Inputs:
             for row in rows
         ]
         self.rule_findings: dict[uuid.UUID, list[Finding]] = {}
-        today = date.today()
+        today = datetime.now(UTC).date()
         for row in rows:
             if row.kind in CV_KINDS:
                 self.rule_findings[row.id] = cv_findings(row, index)

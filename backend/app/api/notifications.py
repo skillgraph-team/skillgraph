@@ -25,7 +25,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 class ReadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    ids: list[uuid.UUID] | None = None
+    ids: list[uuid.UUID] | None = Field(default=None, max_length=200)
 
 
 class UnsubscribeIn(BaseModel):

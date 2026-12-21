@@ -9,7 +9,7 @@ with the findings (app/services/evidence_records.py).
 repo counts as "owned by the person" (evidence model §3.2).
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
@@ -37,7 +37,9 @@ def repo_findings(
     if source.kind != "github_repo":
         raise NotARepoError
     repo = RepoInfo.model_validate({**source.details, "full_name": source.title})
-    return find_in_repo(repo, index, github_username=github_username, today=today or date.today())
+    return find_in_repo(
+        repo, index, github_username=github_username, today=today or datetime.now(UTC).date()
+    )
 
 
 def save_repo_evidence(

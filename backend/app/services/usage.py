@@ -11,7 +11,7 @@ third-party tracker anywhere (the frontend loads nothing from other domains).
 Flushes but never commits: the count is saved with the action it counts.
 """
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import get_args
 
 from pydantic import BaseModel
@@ -38,7 +38,9 @@ class UsageSummary(BaseModel):
 
 
 def count(session: Session, event: UsageEvent, *, today: date | None = None) -> None:
-    statement = insert(UsageCount).values(day=today or date.today(), event=event, count=1)
+    statement = insert(UsageCount).values(
+        day=today or datetime.now(UTC).date(), event=event, count=1
+    )
     session.execute(
         statement.on_conflict_do_update(
             index_elements=["day", "event"], set_={"count": UsageCount.count + 1}
@@ -49,7 +51,7 @@ def count(session: Session, event: UsageEvent, *, today: date | None = None) -> 
 
 def summary(session: Session, user: User, days: int) -> UsageSummary:
     require_platform_admin(user)
-    first = date.today() - timedelta(days=days - 1)
+    first = datetime.now(UTC).date() - timedelta(days=days - 1)
     by_day: dict[date, dict[str, int]] = {
         first + timedelta(days=n): dict.fromkeys(EVENTS, 0) for n in range(days)
     }

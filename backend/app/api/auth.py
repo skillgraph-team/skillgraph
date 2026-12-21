@@ -101,9 +101,9 @@ class UserOut(BaseModel):
     email: str
     preferred_language: Language
     is_platform_admin: bool
+    """Shows the moderation screen (M13.8); the backend checks it again on every call."""
     email_verified: bool
     """The owner confirmed the address (M13.9); until then only account emails go to it."""
-    """Shows the moderation screen (M13.8); the backend checks it again on every call."""
 
 
 def _log_in_response(response: Response, user: User) -> UserOut:

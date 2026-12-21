@@ -4455,6 +4455,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 20,
               "title": "Code"
             }
           },
@@ -4527,6 +4528,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 20,
               "title": "Code"
             }
           }
@@ -4594,6 +4596,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 20,
               "title": "Code"
             }
           }
@@ -9407,7 +9410,8 @@
                   "type": "string",
                   "format": "uuid"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 200
               },
               {
                 "type": "null"

@@ -11,7 +11,7 @@ that an approved posting past its `closes_on` shows as `expired`. Expiry isn't s
 so it can't get out of step with the date.
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Literal
 
 from sqlalchemy import ColumnElement, and_, or_
@@ -23,7 +23,7 @@ DisplayStatus = PostingStatus | Literal["expired"]
 
 
 def visible(today: date | None = None) -> ColumnElement[bool]:
-    today = today or date.today()
+    today = today or datetime.now(UTC).date()
     return and_(
         Opportunity.status == "approved",
         or_(Opportunity.closes_on.is_(None), Opportunity.closes_on >= today),
@@ -35,7 +35,7 @@ def is_visible(posting: Opportunity, today: date | None = None) -> bool:
 
 
 def display_status(posting: Opportunity, today: date | None = None) -> DisplayStatus:
-    today = today or date.today()
+    today = today or datetime.now(UTC).date()
     if posting.status == "approved" and posting.closes_on is not None and posting.closes_on < today:
         return "expired"
     status: PostingStatus = posting.status  # type: ignore[assignment]

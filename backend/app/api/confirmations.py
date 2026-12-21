@@ -19,7 +19,7 @@ Errors: 404 `not_found` (not a member, or no such assessment for that skill), 40
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.current_user import CurrentUser
@@ -68,7 +68,7 @@ def assessment_kit(
 @router.get("/candidates/{code}/attempts")
 def attempts(
     org_id: uuid.UUID,
-    code: str,
+    code: Annotated[str, Path(max_length=20)],
     skill_id: SkillId,
     user: CurrentUser,
     session: DbSession,
@@ -87,7 +87,7 @@ def attempts(
 @router.post("/candidates/{code}/confirm", status_code=status.HTTP_201_CREATED)
 def confirm(
     org_id: uuid.UUID,
-    code: str,
+    code: Annotated[str, Path(max_length=20)],
     body: ConfirmIn,
     user: CurrentUser,
     session: DbSession,

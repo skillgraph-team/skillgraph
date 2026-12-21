@@ -24,7 +24,7 @@ Flushes but never commits.
 """
 
 from collections.abc import Sequence
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
@@ -73,7 +73,7 @@ def import_postings(
 ) -> ImportCounts:
     counts = ImportCounts()
     index = load_index(session)
-    closes_on = (today or date.today()) + timedelta(days=UNKNOWN_EXPIRY_DAYS)
+    closes_on = (today or datetime.now(UTC).date()) + timedelta(days=UNKNOWN_EXPIRY_DAYS)
     known = {
         row.external_id: row
         for row in session.scalars(select(Opportunity).where(Opportunity.source == source))

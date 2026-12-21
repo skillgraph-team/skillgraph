@@ -15,7 +15,7 @@ decides for an organization they belong to (`NotAllowedError`), like verificatio
 """
 
 import uuid
-from datetime import date
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -51,7 +51,7 @@ def list_submitted(
 def approve(session: Session, user: User, posting_id: uuid.UUID) -> PostingView:
     posting = _pending(session, user, posting_id)
     posting.status, posting.rejection_reason = "approved", None
-    posting.posted_on = date.today()
+    posting.posted_on = datetime.now(UTC).date()
     found = find_requirements(posting.description, load_index(session))
     save_requirements(session, posting.id, found, produced_by="rules")
     audit.record(
