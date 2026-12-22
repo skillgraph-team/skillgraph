@@ -1,0 +1,18 @@
+{
+  "id": "m08",
+  "language": "fr",
+  "about": "Copier-coller d'un profil, beaucoup de bruit et peu de compétences.",
+  "cv_text": "Candidat M08\nPassionné(e) | Curieux(se) | Toujours en mouvement\nConseiller de vente, magasin de téléphonie (2024) : accueil des clients, réglage des téléphones Android et iPhone, objectifs dépassés de 12 %.\nBTS SIO 1re année : cours de réseaux, installation de Windows Server sur une machine virtuelle, câblage de la salle, configuration d'un switch Cisco.\nCentres d'intérêt : jeux vidéo, montage vidéo, football en club, lecture (Swift, Asimov).\nPermis B\n",
+  "expected": [
+    "networking",
+    "windows-administration",
+    "cisco"
+  ],
+  "arguable": [
+    "it-support",
+    "communication",
+    "operating-systems",
+    "android",
+    "ios"
+  ]
+}

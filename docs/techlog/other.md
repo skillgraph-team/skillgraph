@@ -111,3 +111,8 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-454 · The run log keeps a task's context once, and the run page doesn't read message contents (changes T-202)
 - **What/why:** the context (a whole CV, or a batch of evidence) was saved with every copy of a message, and the run page loaded all of it every 2 seconds only to read an error code. On the local runs a saved "build profile" goes from 52 to 20 kB and "find internships" from 45 to 24 kB. Nothing is lost: the other copies' context is the first one's. Older runs keep their full copies.
 - **Where:** `_add_messages` and `get_run` in `backend/app/services/run_log.py`.
+
+#### T-455 · The Profile Agent stays: it finds what the rules miss on messy CVs
+- **What/why:** on 8 made-up messy CVs (typos, no headings, skills described without their name) the rules alone find 63% of the skills; with the agent it's 93-96% over 3 runs, for one call per CV and 1-2 wrong skills per run. On the 17 tidy CVs it adds little: 7 right skills and 14 wrong by the labels, several of them debatable (pytest tests → unit testing). Real CVs are expected to be nearer the messy ones.
+- **Where:** `backend/eval/profile_agent.py`, `eval/data/messy_cvs/`, `eval/results/profile-agent-*.md`.
+- **Watch out:** the same author wrote the messy CVs and their expected skills (before the first run), so read the numbers as a direction. Set `GEMINI_MODEL=gemini-3.5-flash-lite`: `gemini-3.8-flash` allows only 20 free requests a day (Google's 429 answer, 2026-12-22), and the limits are per model.

@@ -1,0 +1,27 @@
+{
+  "id": "m07",
+  "language": "fr",
+  "about": "Compétences décrites sans leur nom, tout en phrases.",
+  "cv_text": "Candidat M07\nEn alternance dans une mutuelle depuis un an, je m'occupe d'une application interne écrite en Java. J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit. Avant mon arrivée, tout était livré à la main ; maintenant la compilation, les tests et la mise en ligne se lancent seuls avec Jenkins à chaque modification.\nNous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective.\nÀ l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker.\nNotions de C#. Anglais professionnel.\n",
+  "expected": [
+    "java",
+    "junit",
+    "unit-testing",
+    "debugging",
+    "ci-cd",
+    "jenkins",
+    "scrum",
+    "microservices",
+    "docker",
+    "containerization",
+    "c#",
+    "english"
+  ],
+  "arguable": [
+    "agile",
+    "test-automation",
+    "software-engineering",
+    "testing",
+    "teamwork"
+  ]
+}

@@ -1,0 +1,574 @@
+{
+  "data": "messy",
+  "rules": {
+    "right": 44,
+    "wrong": 0,
+    "missed": 26,
+    "precision": 1.0,
+    "recall": 0.629
+  },
+  "rules_wrong": {
+    "m01": [],
+    "m02": [],
+    "m03": [],
+    "m04": [],
+    "m05": [],
+    "m06": [],
+    "m07": [],
+    "m08": []
+  },
+  "runs": [
+    {
+      "run": 1,
+      "total": {
+        "right": 67,
+        "wrong": 2,
+        "missed": 3,
+        "precision": 0.971,
+        "recall": 0.957
+      },
+      "added": [
+        {
+          "cv": "m01",
+          "skill": "code-review",
+          "verdict": "right",
+          "quote": "we kept all our code on github and every change was read by another person before it was merged"
+        },
+        {
+          "cv": "m01",
+          "skill": "python",
+          "verdict": "right",
+          "quote": "last summer i helped my uncles shop, they had everything on paper so i made them a small program in pyhton that keeps the stock in a sqlite file and prints a warning when something runs out."
+        },
+        {
+          "cv": "m01",
+          "skill": "rust",
+          "verdict": "right",
+          "quote": "i also know a bit of java from the uni and i want to learn rust this year"
+        },
+        {
+          "cv": "m01",
+          "skill": "version-control",
+          "verdict": "arguable",
+          "quote": "we kept all our code on github and every change was read by another person before it was merged"
+        },
+        {
+          "cv": "m02",
+          "skill": "ci-cd",
+          "verdict": "right",
+          "quote": "- Every push now builds the app and\nruns the checks by itself before it\ngoes online"
+        },
+        {
+          "cv": "m02",
+          "skill": "rest-api",
+          "verdict": "arguable",
+          "quote": "- Wired the page to the booking\nservice (JSON over HTTP)"
+        },
+        {
+          "cv": "m03",
+          "skill": "excel",
+          "verdict": "right",
+          "quote": "Made a spreadsheet for the shop rota, with formulas that add up the hours."
+        },
+        {
+          "cv": "m04",
+          "skill": "aws",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "docker",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "grafana",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "infrastructure-as-code",
+          "verdict": "right",
+          "quote": "Final year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow."
+        },
+        {
+          "cv": "m04",
+          "skill": "kubernetes",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "monitoring",
+          "verdict": "right",
+          "quote": "Final year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow."
+        },
+        {
+          "cv": "m04",
+          "skill": "terraform",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m05",
+          "skill": "etl",
+          "verdict": "right",
+          "quote": "MSc student, statistics and data\nthesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows\nstudent job at the library: every monday i pull the loan numbers out of the…"
+        },
+        {
+          "cv": "m05",
+          "skill": "llms",
+          "verdict": "right",
+          "quote": "MSc student, statistics and data\nthesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows\nstudent job at the library: every monday i pull the loan numbers out of the…"
+        },
+        {
+          "cv": "m05",
+          "skill": "machine-learning",
+          "verdict": "right",
+          "quote": "MSc student, statistics and data\nthesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows\nstudent job at the library: every monday i pull the loan numbers out of the…"
+        },
+        {
+          "cv": "m05",
+          "skill": "rag",
+          "verdict": "right",
+          "quote": "MSc student, statistics and data\nthesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows\nstudent job at the library: every monday i pull the loan numbers out of the…"
+        },
+        {
+          "cv": "m05",
+          "skill": "xgboost",
+          "verdict": "wrong",
+          "quote": "MSc student, statistics and data\nthesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows\nstudent job at the library: every monday i pull the loan numbers out of the…"
+        },
+        {
+          "cv": "m06",
+          "skill": "data-structures",
+          "verdict": "wrong",
+          "quote": "- TP: algo en C, BDD (MySql, un peu d'Oracle), réseau"
+        },
+        {
+          "cv": "m06",
+          "skill": "rest-api",
+          "verdict": "arguable",
+          "quote": "- a l'aise avec Git, VScode, un peu de Postman pour tester les routes"
+        },
+        {
+          "cv": "m07",
+          "skill": "agile",
+          "verdict": "arguable",
+          "quote": "Nous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective."
+        },
+        {
+          "cv": "m07",
+          "skill": "ci-cd",
+          "verdict": "right",
+          "quote": "Avant mon arrivée, tout était livré à la main ; maintenant la compilation, les tests et la mise en ligne se lancent seuls avec Jenkins à chaque modification."
+        },
+        {
+          "cv": "m07",
+          "skill": "containerization",
+          "verdict": "right",
+          "quote": "À l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker."
+        },
+        {
+          "cv": "m07",
+          "skill": "debugging",
+          "verdict": "right",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m07",
+          "skill": "microservices",
+          "verdict": "right",
+          "quote": "À l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker."
+        },
+        {
+          "cv": "m07",
+          "skill": "scrum",
+          "verdict": "right",
+          "quote": "Nous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective."
+        },
+        {
+          "cv": "m07",
+          "skill": "test-automation",
+          "verdict": "arguable",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m07",
+          "skill": "unit-testing",
+          "verdict": "right",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m08",
+          "skill": "ios",
+          "verdict": "arguable",
+          "quote": "Conseiller de vente, magasin de téléphonie (2024) : accueil des clients, réglage des téléphones Android et iPhone, objectifs dépassés de 12 %."
+        },
+        {
+          "cv": "m08",
+          "skill": "networking",
+          "verdict": "right",
+          "quote": "BTS SIO 1re année : cours de réseaux, installation de Windows Server sur une machine virtuelle, câblage de la salle, configuration d'un switch Cisco."
+        }
+      ],
+      "failed": []
+    },
+    {
+      "run": 2,
+      "total": {
+        "right": 65,
+        "wrong": 1,
+        "missed": 5,
+        "precision": 0.985,
+        "recall": 0.929
+      },
+      "added": [
+        {
+          "cv": "m01",
+          "skill": "code-review",
+          "verdict": "right",
+          "quote": "we kept all our code on github and every change was read by another person before it was merged"
+        },
+        {
+          "cv": "m01",
+          "skill": "python",
+          "verdict": "right",
+          "quote": "last summer i helped my uncles shop, they had everything on paper so i made them a small program in pyhton that keeps the stock in a sqlite file and prints a warning when something runs out."
+        },
+        {
+          "cv": "m01",
+          "skill": "rust",
+          "verdict": "right",
+          "quote": "i also know a bit of java from the uni and i want to learn rust this year"
+        },
+        {
+          "cv": "m03",
+          "skill": "excel",
+          "verdict": "right",
+          "quote": "Made a spreadsheet for the shop rota, with formulas that add up the hours."
+        },
+        {
+          "cv": "m04",
+          "skill": "aws",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "docker",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "grafana",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "infrastructure-as-code",
+          "verdict": "right",
+          "quote": "Final year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow."
+        },
+        {
+          "cv": "m04",
+          "skill": "kubernetes",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "monitoring",
+          "verdict": "right",
+          "quote": "Final year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow."
+        },
+        {
+          "cv": "m04",
+          "skill": "terraform",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m05",
+          "skill": "etl",
+          "verdict": "right",
+          "quote": "student job at the library: every monday i pull the loan numbers out of the database with SQL queries, tidy them and load them in another table that feeds the charts the director looks at (Power BI)"
+        },
+        {
+          "cv": "m05",
+          "skill": "llms",
+          "verdict": "right",
+          "quote": "hackathon 2025 - bot that answers questions about the university rules, it first looks up the right paragraphs in the pdfs and gives them to GPT to write the answer"
+        },
+        {
+          "cv": "m05",
+          "skill": "machine-learning",
+          "verdict": "right",
+          "quote": "thesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows"
+        },
+        {
+          "cv": "m05",
+          "skill": "rag",
+          "verdict": "right",
+          "quote": "hackathon 2025 - bot that answers questions about the university rules, it first looks up the right paragraphs in the pdfs and gives them to GPT to write the answer"
+        },
+        {
+          "cv": "m06",
+          "skill": "data-structures",
+          "verdict": "wrong",
+          "quote": "- TP: algo en C, BDD (MySql, un peu d'Oracle), réseau"
+        },
+        {
+          "cv": "m06",
+          "skill": "rest-api",
+          "verdict": "arguable",
+          "quote": "- a l'aise avec Git, VScode, un peu de Postman pour tester les routes"
+        },
+        {
+          "cv": "m07",
+          "skill": "agile",
+          "verdict": "arguable",
+          "quote": "Nous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective."
+        },
+        {
+          "cv": "m07",
+          "skill": "ci-cd",
+          "verdict": "right",
+          "quote": "Avant mon arrivée, tout était livré à la main ; maintenant la compilation, les tests et la mise en ligne se lancent seuls avec Jenkins à chaque modification."
+        },
+        {
+          "cv": "m07",
+          "skill": "containerization",
+          "verdict": "right",
+          "quote": "À l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker."
+        },
+        {
+          "cv": "m07",
+          "skill": "debugging",
+          "verdict": "right",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m07",
+          "skill": "microservices",
+          "verdict": "right",
+          "quote": "À l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker."
+        },
+        {
+          "cv": "m07",
+          "skill": "scrum",
+          "verdict": "right",
+          "quote": "Nous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective."
+        },
+        {
+          "cv": "m07",
+          "skill": "test-automation",
+          "verdict": "arguable",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m08",
+          "skill": "ios",
+          "verdict": "arguable",
+          "quote": "Conseiller de vente, magasin de téléphonie (2024) : accueil des clients, réglage des téléphones Android et iPhone, objectifs dépassés de 12 %."
+        },
+        {
+          "cv": "m08",
+          "skill": "networking",
+          "verdict": "right",
+          "quote": "BTS SIO 1re année : cours de réseaux, installation de Windows Server sur une machine virtuelle, câblage de la salle, configuration d'un switch Cisco."
+        }
+      ],
+      "failed": []
+    },
+    {
+      "run": 3,
+      "total": {
+        "right": 66,
+        "wrong": 1,
+        "missed": 4,
+        "precision": 0.985,
+        "recall": 0.943
+      },
+      "added": [
+        {
+          "cv": "m01",
+          "skill": "code-review",
+          "verdict": "right",
+          "quote": "we kept all our code on github and every change was read by another person before it was merged"
+        },
+        {
+          "cv": "m01",
+          "skill": "python",
+          "verdict": "right",
+          "quote": "last summer i helped my uncles shop, they had everything on paper so i made them a small program in pyhton that keeps the stock in a sqlite file and prints a warning when something runs out."
+        },
+        {
+          "cv": "m01",
+          "skill": "rust",
+          "verdict": "right",
+          "quote": "i also know a bit of java from the uni and i want to learn rust this year"
+        },
+        {
+          "cv": "m01",
+          "skill": "version-control",
+          "verdict": "arguable",
+          "quote": "we kept all our code on github and every change was read by another person before it was merged"
+        },
+        {
+          "cv": "m03",
+          "skill": "excel",
+          "verdict": "right",
+          "quote": "Made a spreadsheet for the shop rota, with formulas that add up the hours. Built my own gaming PC."
+        },
+        {
+          "cv": "m04",
+          "skill": "aws",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "docker",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "grafana",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "infrastructure-as-code",
+          "verdict": "right",
+          "quote": "Final year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow."
+        },
+        {
+          "cv": "m04",
+          "skill": "kubernetes",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m04",
+          "skill": "monitoring",
+          "verdict": "right",
+          "quote": "Final year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow."
+        },
+        {
+          "cv": "m04",
+          "skill": "terraform",
+          "verdict": "right",
+          "quote": "Tech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML"
+        },
+        {
+          "cv": "m05",
+          "skill": "etl",
+          "verdict": "right",
+          "quote": "student job at the library: every monday i pull the loan numbers out of the database with SQL queries, tidy them and load them in another table that feeds the charts the director looks at (Power BI)"
+        },
+        {
+          "cv": "m05",
+          "skill": "llms",
+          "verdict": "right",
+          "quote": "hackathon 2025 - bot that answers questions about the university rules, it first looks up the right paragraphs in the pdfs and gives them to GPT to write the answer"
+        },
+        {
+          "cv": "m05",
+          "skill": "machine-learning",
+          "verdict": "right",
+          "quote": "thesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows"
+        },
+        {
+          "cv": "m05",
+          "skill": "rag",
+          "verdict": "right",
+          "quote": "hackathon 2025 - bot that answers questions about the university rules, it first looks up the right paragraphs in the pdfs and gives them to GPT to write the answer"
+        },
+        {
+          "cv": "m06",
+          "skill": "data-structures",
+          "verdict": "wrong",
+          "quote": "- TP: algo en C, BDD (MySql, un peu d'Oracle), réseau"
+        },
+        {
+          "cv": "m06",
+          "skill": "rest-api",
+          "verdict": "arguable",
+          "quote": "- a l'aise avec Git, VScode, un peu de Postman pour tester les routes"
+        },
+        {
+          "cv": "m07",
+          "skill": "agile",
+          "verdict": "arguable",
+          "quote": "Nous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective."
+        },
+        {
+          "cv": "m07",
+          "skill": "ci-cd",
+          "verdict": "right",
+          "quote": "Avant mon arrivée, tout était livré à la main ; maintenant la compilation, les tests et la mise en ligne se lancent seuls avec Jenkins à chaque modification."
+        },
+        {
+          "cv": "m07",
+          "skill": "containerization",
+          "verdict": "right",
+          "quote": "À l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker."
+        },
+        {
+          "cv": "m07",
+          "skill": "debugging",
+          "verdict": "right",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m07",
+          "skill": "microservices",
+          "verdict": "right",
+          "quote": "À l'école, projet de groupe : un service découpé en plusieurs petites applications indépendantes qui communiquent entre elles, chacune dans son conteneur Docker."
+        },
+        {
+          "cv": "m07",
+          "skill": "scrum",
+          "verdict": "right",
+          "quote": "Nous travaillons par périodes de deux semaines, avec un point debout chaque matin et une rétrospective."
+        },
+        {
+          "cv": "m07",
+          "skill": "test-automation",
+          "verdict": "arguable",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m07",
+          "skill": "unit-testing",
+          "verdict": "right",
+          "quote": "J'ai ajouté des écrans, corrigé des bugs signalés par les conseillers et écrit des petits programmes qui vérifient chaque fonction automatiquement avec JUnit."
+        },
+        {
+          "cv": "m08",
+          "skill": "ios",
+          "verdict": "arguable",
+          "quote": "Conseiller de vente, magasin de téléphonie (2024) : accueil des clients, réglage des téléphones Android et iPhone, objectifs dépassés de 12 %."
+        },
+        {
+          "cv": "m08",
+          "skill": "networking",
+          "verdict": "right",
+          "quote": "BTS SIO 1re année : cours de réseaux, installation de Windows Server sur une machine virtuelle, câblage de la salle, configuration d'un switch Cisco."
+        }
+      ],
+      "failed": []
+    }
+  ],
+  "answered_by": {
+    "gemini:gemini-3.5-flash-lite": 25
+  }
+}

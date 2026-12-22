@@ -1,0 +1,192 @@
+{
+  "data": "main",
+  "rules": {
+    "right": 233,
+    "wrong": 11,
+    "missed": 10,
+    "precision": 0.955,
+    "recall": 0.959
+  },
+  "rules_wrong": {
+    "p01": [
+      "api-design",
+      "identity-access-management"
+    ],
+    "p02": [],
+    "p03": [
+      "api-design",
+      "testing"
+    ],
+    "p04": [],
+    "p05": [],
+    "p06": [
+      "dotnet"
+    ],
+    "p07": [],
+    "p08": [
+      "cloud-computing",
+      "identity-access-management"
+    ],
+    "p09": [],
+    "p10": [],
+    "p11": [
+      "api-design"
+    ],
+    "p12": [
+      "identity-access-management"
+    ],
+    "p13": [
+      "tableau"
+    ],
+    "p14": [],
+    "p15": [],
+    "p16": [
+      "ui-ux-design"
+    ],
+    "p17": []
+  },
+  "runs": [
+    {
+      "run": 1,
+      "total": {
+        "right": 240,
+        "wrong": 25,
+        "missed": 3,
+        "precision": 0.906,
+        "recall": 0.988
+      },
+      "added": [
+        {
+          "cv": "p01",
+          "skill": "debugging",
+          "verdict": "right",
+          "quote": "Helped first-year students debug Python exercises and graded weekly labs."
+        },
+        {
+          "cv": "p01",
+          "skill": "unit-testing",
+          "verdict": "wrong",
+          "quote": "Library API - Built a REST API with FastAPI and PostgreSQL to manage book loans, with JWT authentication and pytest tests (92% coverage)."
+        },
+        {
+          "cv": "p02",
+          "skill": "data-visualization",
+          "verdict": "wrong",
+          "quote": "- Cleaned and merged two years of sales data with pandas and wrote SQL queries to build weekly reports."
+        },
+        {
+          "cv": "p03",
+          "skill": "rest-api",
+          "verdict": "wrong",
+          "quote": "Recipe finder - React app that calls a public recipe API, with search filters, React Router and unit tests with Jest and React Testing Library."
+        },
+        {
+          "cv": "p03",
+          "skill": "vercel",
+          "verdict": "wrong",
+          "quote": "Portfolio site - Designed and built my portfolio with React, TypeScript and Tailwind CSS, deployed on Netlify."
+        },
+        {
+          "cv": "p04",
+          "skill": "kotlin",
+          "verdict": "right",
+          "quote": "I would like to learn mobile development with Kotlin. Chess club member."
+        },
+        {
+          "cv": "p05",
+          "skill": "containerization",
+          "verdict": "right",
+          "quote": "- Containerized two services with Docker and took part in code reviews on GitLab."
+        },
+        {
+          "cv": "p06",
+          "skill": "llms",
+          "verdict": "wrong",
+          "quote": "Text classification: fine-tuned a BERT model with Hugging Face Transformers to classify customer reviews."
+        },
+        {
+          "cv": "p06",
+          "skill": "mlops",
+          "verdict": "wrong",
+          "quote": "Familiar with Docker and MLflow."
+        },
+        {
+          "cv": "p07",
+          "skill": "ci-cd",
+          "verdict": "right",
+          "quote": "CI pipeline for a student project: wrote a Dockerfile and a GitHub Actions workflow that runs tests and pushes the image to a registry."
+        },
+        {
+          "cv": "p07",
+          "skill": "monitoring",
+          "verdict": "right",
+          "quote": "- Monitored servers with Zabbix."
+        },
+        {
+          "cv": "p09",
+          "skill": "network-security",
+          "verdict": "wrong",
+          "quote": "Exposure to firewall configuration and Active Directory."
+        },
+        {
+          "cv": "p10",
+          "skill": "embedded-systems",
+          "verdict": "right",
+          "quote": "Electrical and Computer Engineering student (final year) looking for an embedded software internship."
+        },
+        {
+          "cv": "p11",
+          "skill": "rest-api",
+          "verdict": "wrong",
+          "quote": "- Wrote API tests in Python with pytest and the requests library."
+        },
+        {
+          "cv": "p11",
+          "skill": "scrum",
+          "verdict": "wrong",
+          "quote": "- Reported and tracked bugs in Jira and took part in sprint reviews."
+        },
+        {
+          "cv": "p12",
+          "skill": "unit-testing",
+          "verdict": "wrong",
+          "quote": "- Création des tables et des requêtes MySQL, et écriture de tests avec PHPUnit."
+        },
+        {
+          "cv": "p13",
+          "skill": "etl",
+          "verdict": "wrong",
+          "quote": "- Conception de pipelines d'ingestion avec Apache Airflow et Python."
+        },
+        {
+          "cv": "p13",
+          "skill": "web-scraping",
+          "verdict": "wrong",
+          "quote": "Tableau de bord des transports : collecte de données ouvertes, nettoyage avec pandas et visualisation dans Power BI."
+        },
+        {
+          "cv": "p14",
+          "skill": "networking",
+          "verdict": "right",
+          "quote": "Certification : Cisco CCNA 1 (Introduction aux réseaux)"
+        },
+        {
+          "cv": "p17",
+          "skill": "debugging",
+          "verdict": "wrong",
+          "quote": "- Correction d'anomalies et écriture de tests unitaires avec JUnit et Mockito."
+        },
+        {
+          "cv": "p17",
+          "skill": "orm",
+          "verdict": "wrong",
+          "quote": "- Développement de services REST avec Spring Boot et Spring Data JPA."
+        }
+      ],
+      "failed": []
+    }
+  ],
+  "answered_by": {
+    "gemini:gemini-3.5-flash-lite": 18
+  }
+}

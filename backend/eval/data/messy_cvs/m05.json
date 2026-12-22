@@ -1,0 +1,29 @@
+{
+  "id": "m05",
+  "language": "en",
+  "about": "Data student; techniques described without naming them.",
+  "cv_text": "Candidate M05\nMSc student, statistics and data\nthesis: predicting which patients miss their appointment. cleaned 3 years of records (pandas), tried logistic regression and boosted trees in sklearn, the final one caught 71% of no-shows\nstudent job at the library: every monday i pull the loan numbers out of the database with SQL queries, tidy them and load them in another table that feeds the charts the director looks at (Power BI)\nhackathon 2025 - bot that answers questions about the university rules, it first looks up the right paragraphs in the pdfs and gives them to GPT to write the answer\nR (ggplot), a little Matlab, LaTeX\n",
+  "expected": [
+    "pandas",
+    "scikit-learn",
+    "sql",
+    "power-bi",
+    "r",
+    "matlab",
+    "machine-learning",
+    "statistics",
+    "etl",
+    "rag",
+    "llms",
+    "data-visualization"
+  ],
+  "arguable": [
+    "python",
+    "nlp",
+    "data-science",
+    "data-analysis",
+    "business-intelligence",
+    "databases",
+    "prompt-engineering"
+  ]
+}

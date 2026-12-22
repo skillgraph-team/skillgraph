@@ -1,0 +1,24 @@
+{
+  "id": "m02",
+  "language": "en",
+  "about": "PDF text with broken lines and two columns mixed together.",
+  "cv_text": "Candidate M02          SKILLS\nSoftware Engineering   JS / TS, ReactJS\nstudent                Node, Postgres\nEXPERIENCE             k8s (basics)\nWeb intern, travel     Tailwind\nagency 2025\n- Rewrote the search page as\nsingle page app, load time went\nfrom 6s to 1.8s\n- Wired the page to the booking\nservice (JSON over HTTP)\n- Every push now builds the app and\nruns the checks by itself before it\ngoes online\nPROJECTS\nchatroom - messages show up live\nwithout refreshing, socket.io\n",
+  "expected": [
+    "javascript",
+    "typescript",
+    "react",
+    "node.js",
+    "postgresql",
+    "kubernetes",
+    "tailwind-css",
+    "ci-cd",
+    "websockets"
+  ],
+  "arguable": [
+    "rest-api",
+    "frontend-development",
+    "web-development",
+    "test-automation",
+    "software-engineering"
+  ]
+}

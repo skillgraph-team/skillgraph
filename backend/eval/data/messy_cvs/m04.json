@@ -1,0 +1,26 @@
+{
+  "id": "m04",
+  "language": "en",
+  "about": "Buzzwords and misspelled product names; an old skills dump.",
+  "cv_text": "Candidate M04\nResult-driven DevOps enthusiast!!! passionate about cloud native\nTech: Dockr, Kubernets, Terrafrom, AWS (EC2,S3), Linux/Ubuntu, Grafna, bash scripting, YAML\nFinal year project - moved our department's grading app from one old server into containers, wrote the files that create the machines so they can be rebuilt from scratch, and put up dashboards with alerts when it is slow.\nInternship @ telecom: on call for the internal wiki, wrote shell scripts to rotate logs, looked after nginx.\n",
+  "expected": [
+    "docker",
+    "kubernetes",
+    "terraform",
+    "aws",
+    "ec2",
+    "s3",
+    "linux",
+    "grafana",
+    "bash",
+    "containerization",
+    "infrastructure-as-code",
+    "monitoring",
+    "nginx"
+  ],
+  "arguable": [
+    "devops",
+    "cloud-computing",
+    "operating-systems"
+  ]
+}

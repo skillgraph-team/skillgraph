@@ -1,0 +1,21 @@
+{
+  "id": "m03",
+  "language": "en",
+  "about": "Mostly non-tech jobs; few real skills. Tempts an agent to over-read.",
+  "cv_text": "Candidate M03\nWORK\nBarista, 2023-now. Opened and closed the shop, trained 3 new people, handled the till.\nWarehouse picker, summer 2022. Used a handheld scanner, hit the daily targets.\nVolunteer, community centre: showed older people how to use email and their phones.\nSTUDIES\nFirst year computing. So far: intro to programming (C), maths, a module on how computers work.\nOTHER\nMade a spreadsheet for the shop rota, with formulas that add up the hours. Built my own gaming PC.\nInterested in security.\n",
+  "expected": [
+    "c",
+    "excel"
+  ],
+  "arguable": [
+    "programming",
+    "cybersecurity",
+    "teamwork",
+    "communication",
+    "leadership",
+    "microsoft-office",
+    "it-support",
+    "time-management",
+    "operating-systems"
+  ]
+}

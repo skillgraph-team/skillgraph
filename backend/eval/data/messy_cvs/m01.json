@@ -1,0 +1,24 @@
+{
+  "id": "m01",
+  "language": "en",
+  "about": "Prose only, no headings, typos; skills described more than named.",
+  "cv_text": "Candidate M01\nhi, im a 3rd year CS student and i like making things that people actually use. last summer i helped my uncles shop, they had everything on paper so i made them a small program in pyhton that keeps the stock in a sqlite file and prints a warning when something runs out. it is still running today\nfor a class project (4 people) we did a site for booking study rooms, i did the server part with flask and my friend did the pages. we kept all our code on github and every change was read by another person before it was merged\ni also know a bit of java from the uni and i want to learn rust this year\n",
+  "expected": [
+    "python",
+    "sqlite",
+    "flask",
+    "github",
+    "java",
+    "rust",
+    "code-review"
+  ],
+  "arguable": [
+    "version-control",
+    "git",
+    "teamwork",
+    "programming",
+    "databases",
+    "backend-development",
+    "web-development"
+  ]
+}

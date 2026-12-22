@@ -1,0 +1,27 @@
+{
+  "id": "m06",
+  "language": "fr",
+  "about": "Rubriques absentes, fautes, abréviations.",
+  "cv_text": "Candidat M06\netudiant en L3 info, cherche stage 2 mois\n- appli mobile pour gérer les dépenses en coloc, faite en Flutter, les données sont synchro avec Firebase\n- site vitrine d'une assoc sportive (wordpress) + modif du CSS du theme\n- TP: algo en C, BDD (MySql, un peu d'Oracle), réseau\n- a l'aise avec Git, VScode, un peu de Postman pour tester les routes\nJob d'été : caisse et mise en rayon dans un supermarché\n",
+  "expected": [
+    "flutter",
+    "firebase",
+    "wordpress",
+    "css",
+    "c",
+    "mysql",
+    "oracle-database",
+    "git",
+    "vs-code",
+    "postman",
+    "networking",
+    "mobile-development"
+  ],
+  "arguable": [
+    "databases",
+    "dart",
+    "version-control",
+    "rest-api",
+    "web-development"
+  ]
+}
