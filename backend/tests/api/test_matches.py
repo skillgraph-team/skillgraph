@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from app.api.matches import get_match_workflow
@@ -29,6 +30,7 @@ from app.main import app
 from app.opportunities.extract import extract_with_rules
 from app.opportunities.seed import SEED_FILE, load_seed, read_seed
 from app.services.background_runs import BackgroundRuns
+from app.services.find_internships_workflow import posting_candidates
 from app.services.matching_workflow import match_opportunity_workflow
 from app.skills.index import load_index
 from app.skills.taxonomy import load_taxonomy
@@ -107,6 +109,29 @@ def test_matching_again_replaces_the_results(student: TestClient) -> None:
     again = student.post("/matches").json()
     assert len(again) == len(first)
     assert [m["opportunity"]["id"] for m in again] == [m["opportunity"]["id"] for m in first]
+
+
+def test_matching_does_not_query_the_database_once_per_posting(
+    student: TestClient, db_session: Session
+) -> None:
+    statements: list[str] = []
+
+    def record(conn: Any, cursor: Any, statement: str, *args: Any) -> None:
+        statements.append(statement)
+
+    connection = db_session.connection()
+    event.listen(connection, "before_cursor_execute", record)
+    try:
+        first = student.post("/matches").json()
+        assert len(statements) < len(first)
+        statements.clear()
+        student.post("/matches")
+        assert len(statements) < len(first)
+        statements.clear()
+        assert len(posting_candidates(db_session)) == len(first)
+        assert len(statements) < 5
+    finally:
+        event.remove(connection, "before_cursor_execute", record)
 
 
 def test_the_detail_gives_each_skill_its_group_words_and_evidence(student: TestClient) -> None:
@@ -318,6 +343,18 @@ def test_matching_with_the_rules_keeps_an_agents_match_that_still_holds(
         return {s["skill_id"]: s["evidence"] and s["evidence"]["quote"] for s in match["skills"]}
 
     assert cited(after) == cited(before) and any(cited(after).values())
+
+
+def test_matching_with_the_rules_replaces_an_agents_match_in_another_language(
+    student: TestClient, background: BackgroundRuns
+) -> None:
+    opportunity_id = agent_match(student, background)
+    assert student.patch("/profile", json={"preferred_language": "fr"}).status_code == 200
+
+    student.post("/matches")
+    after = student.get(f"/matches/{opportunity_id}").json()
+    assert (after["produced_by"], after["language"]) == ("rules", "fr")
+    assert after["headline"] is None
 
 
 def test_matching_with_the_rules_replaces_an_agents_match_the_profile_outgrew(

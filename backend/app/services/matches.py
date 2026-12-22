@@ -3,7 +3,8 @@ rules, saving a result, and reading results back for the API.
 
 - `match_all_with_rules(session, user)` (System A): matches the user against every
   posting that has rule requirements, at once, and saves each result. A match the
-  Matching Agent explained is kept while it's still true (`_keep_agent_match`, T-449).
+  Matching Agent explained is kept while it's still true (`_keep_agent_match`, T-449)
+  and in the user's language (T-450).
 - The agents' match of one posting (System C) runs in the background:
   `match_opportunity_workflow` in app/services/matching_workflow.py, which saves its
   result with `save_match`.
@@ -29,7 +30,7 @@ from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, JsonValue
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.agents.evidence import EvidenceItem, rules_only
@@ -54,6 +55,8 @@ from app.services.assessments import recommendable_self_tests
 from app.services.opportunities import (
     OpportunityNotFoundError,
     OpportunitySummary,
+    RequirementView,
+    requirements_by_posting,
     requirements_of,
 )
 from app.services.skill_profile import list_skills
@@ -83,9 +86,12 @@ class NoRequirementsError(Exception):
 
 
 class PostingForMatching(BaseModel):
+    id: uuid.UUID
     title: str
     text: str
     requirements: PostingRequirements
+    read_by: System
+    """The system whose requirements these are."""
 
 
 def profile_for_matching(session: Session, user: User) -> list[MatchSkill]:
@@ -128,11 +134,30 @@ def posting_for_matching(
     row = session.get(Opportunity, opportunity_id)
     if row is None or not is_visible(row):
         raise OpportunityNotFoundError
-    rows = requirements_of(session, opportunity_id, produced_by=system)
-    if not rows and system != "rules":
-        rows = requirements_of(session, opportunity_id, produced_by="rules")
-    if not rows:
+    posting = _for_matching(row, requirements_of(session, opportunity_id), system)
+    if posting is None:
         raise NoRequirementsError
+    return posting
+
+
+def postings_for_matching(session: Session, system: System) -> list[PostingForMatching]:
+    """Every visible posting with requirements, by title, in two queries (T-451)."""
+    rows = session.scalars(
+        select(Opportunity).where(visible()).order_by(Opportunity.title, Opportunity.id)
+    ).all()
+    requirements = requirements_by_posting(session, [row.id for row in rows])
+    found = (_for_matching(row, requirements[row.id], system) for row in rows)
+    return [posting for posting in found if posting is not None]
+
+
+def _for_matching(
+    row: Opportunity, requirements: Sequence[RequirementView], system: System
+) -> PostingForMatching | None:
+    """The posting with `system`'s requirements, else the rules'; None if it has neither."""
+    read_by: System = system if any(r.produced_by == system for r in requirements) else "rules"
+    rows = [r for r in requirements if r.produced_by == read_by]
+    if not rows:
+        return None
     skills, experience, qualifications = [], [], []
     for r in rows:
         if r.kind == "skill" and r.skill_id:
@@ -150,11 +175,13 @@ def posting_for_matching(
                 QualificationRequirement(importance=r.importance, raw_text=r.raw_text)
             )
     return PostingForMatching(
+        id=row.id,
         title=row.title,
         text=row.description,
         requirements=PostingRequirements(
             skills=skills, experience=experience, qualifications=qualifications
         ),
+        read_by=read_by,
     )
 
 
@@ -174,16 +201,16 @@ def match_all_with_rules(session: Session, user: User) -> list["MatchSummary"]:
     by_id = {s.skill_id: s for s in skills}
     parents = skill_parents(session)
     catalogue = load_catalogue(session)
+    saved = {m.opportunity_id: m for m in session.scalars(_matches_of(user))}
     explained = {
-        match.opportunity_id: match
-        for match in session.scalars(
-            select(Match).where(Match.user_id == user.id, Match.produced_by == "multi_agent")
-        )
-        if match.details.get("explained_by") == "agent"
+        opportunity_id
+        for opportunity_id, m in saved.items()
+        if m.produced_by == "multi_agent"
+        and m.details.get("explained_by") == "agent"
+        and m.language == user.preferred_language  # else the sentences can't be read
     }
 
-    def compare(opportunity_id: uuid.UUID, system: System) -> _RulesMatch:
-        posting = posting_for_matching(session, opportunity_id, system)
+    def compare(posting: PostingForMatching) -> _RulesMatch:
         rules = match_posting(profile, posting.requirements, parents=parents)
         context = matching_context(
             title=posting.title,
@@ -196,25 +223,31 @@ def match_all_with_rules(session: Session, user: User) -> list["MatchSummary"]:
         )
         return _RulesMatch(posting.requirements, rules.score, rules_result(rules, context))
 
-    for opportunity_id in session.scalars(select(Opportunity.id).where(visible())):
-        try:
-            saved = explained.get(opportunity_id)
-            if saved and _keep_agent_match(saved, compare(opportunity_id, "multi_agent")):
-                continue
-            new = compare(opportunity_id, "rules")
-        except NoRequirementsError:
+    kept = {
+        posting.id
+        for posting in (postings_for_matching(session, "multi_agent") if explained else [])
+        if posting.id in explained and _keep_agent_match(saved[posting.id], compare(posting))
+    }
+    for posting in postings_for_matching(session, "rules"):
+        if posting.id in kept:
             continue
-        save_match(
-            session,
-            user.id,
-            opportunity_id,
+        row = saved.get(posting.id) or Match(user_id=user.id, opportunity_id=posting.id)
+        session.add(row)
+        new = compare(posting)
+        _fill(
+            row,
             result=new.result,
             requirements=new.requirements,
             score=new.score,
             produced_by="rules",
             language=user.preferred_language,  # type: ignore[arg-type]
         )
+    session.flush()  # every match at once
     return list_matches(session, user)
+
+
+def _matches_of(user: User) -> Select[Match]:
+    return select(Match).where(Match.user_id == user.id)
 
 
 @dataclass(frozen=True)
@@ -270,6 +303,38 @@ def save_match(
     app/skills/gaps.py) is saved with it in `matches.gaps`, most important first.
     `recommendations`: the next steps for those gaps (M8.2), saved by "Find internships"
     (M8.3); a match saved without them clears the old ones, which were about old gaps."""
+    row = session.scalars(
+        select(Match).where(Match.user_id == user_id, Match.opportunity_id == opportunity_id)
+    ).one_or_none()
+    if row is None:
+        row = Match(user_id=user_id, opportunity_id=opportunity_id)
+        session.add(row)
+    _fill(
+        row,
+        result=result,
+        requirements=requirements,
+        score=score,
+        produced_by=produced_by,
+        language=language,
+        agent_run_id=agent_run_id,
+        recommendations=recommendations,
+    )
+    session.flush()
+    return row
+
+
+def _fill(
+    row: Match,
+    *,
+    result: Mapping[str, JsonValue],
+    requirements: PostingRequirements,
+    score: float | None,
+    produced_by: System,
+    language: Language,
+    agent_run_id: uuid.UUID | None = None,
+    recommendations: Sequence[Mapping[str, Any]] = (),
+) -> None:
+    """Writes a result into the match's row (see `save_match`)."""
     raw_text = {r.skill_id: r.raw_text for r in requirements.skills}
     skills = []
     for s in result["skills"]:  # type: ignore[union-attr]
@@ -288,12 +353,6 @@ def save_match(
         )
     }
     details["skills"] = skills
-    row = session.scalars(
-        select(Match).where(Match.user_id == user_id, Match.opportunity_id == opportunity_id)
-    ).one_or_none()
-    if row is None:
-        row = Match(user_id=user_id, opportunity_id=opportunity_id)
-        session.add(row)
     row.produced_by = produced_by
     row.agent_run_id = agent_run_id
     row.score = score
@@ -303,8 +362,6 @@ def save_match(
     row.gaps = [g.model_dump(mode="json") for g in analysis.gaps()]
     row.recommendations = [dict(r) for r in recommendations]
     row.language = language
-    session.flush()
-    return row
 
 
 # --- reading -------------------------------------------------------------------------------

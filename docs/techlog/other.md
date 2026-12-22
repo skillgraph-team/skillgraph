@@ -91,3 +91,11 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-449 · Matching with the rules keeps an agent's match that still holds (changes M7.6's "latest result wins")
 - **What/why:** the Match button erased the agents' explanations and next steps. They're kept while the posting asks for the same skills and the profile has the same status and confidence for each; the evidence links are refreshed, since a rebuild gives evidence new ids. Otherwise the rules' match replaces it as before.
 - **Where:** `_keep_agent_match` in `backend/app/services/matches.py`.
+
+#### T-450 · An agent's match is kept only in the user's current language (narrows T-449)
+- **What/why:** after a language switch the Match button kept an explanation in the old language. The rules' match replaces it, since its codes are shown in any language; the agents can be asked again.
+- **Where:** `match_all_with_rules` in `backend/app/services/matches.py`.
+
+#### T-451 · Postings and their requirements are loaded in two queries, and matches saved in one
+- **What/why:** matching with the rules ran 148 statements for 35 postings and "Find internships" 77 (one or more per posting); now 13 and 2. `eager_defaults` is off for `matches`: its timestamps are set by the database, and reading them back made SQLAlchemy insert the rows one by one. The daily alerts now skip a new posting without requirements instead of stopping at it.
+- **Where:** `postings_for_matching` in `matches.py`, `requirements_by_posting` in `opportunities.py`, `Match` in `backend/app/db/models/opportunities.py`.

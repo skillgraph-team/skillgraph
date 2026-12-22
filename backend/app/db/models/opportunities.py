@@ -123,6 +123,9 @@ class Match(Base):
         CheckConstraint("score IS NULL OR (score >= 0 AND score <= 1)", name="score_range"),
         UniqueConstraint("user_id", "opportunity_id"),
     )
+    # Don't read the timestamps back after each insert: that would send one statement per
+    # match, instead of one for all of them (T-451).
+    __mapper_args__ = {"eager_defaults": False}
 
     id: Mapped[uuid_pk]
     user_id: Mapped[user_ref]

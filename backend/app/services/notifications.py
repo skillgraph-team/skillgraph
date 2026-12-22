@@ -39,7 +39,7 @@ from app.email.templates import render
 from app.llm.types import Provider
 from app.opportunities.visibility import visible
 from app.services.account_emails import may_email
-from app.services.matches import posting_for_matching, profile_for_matching, skill_parents
+from app.services.matches import postings_for_matching, profile_for_matching, skill_parents
 from app.services.matching_workflow import LIMITS
 from app.services.profiles import get_or_create_profile
 from app.skills.posting_match import ProfileSkill, match_posting
@@ -91,7 +91,8 @@ def notify_new_matches(
     )
     if not postings:
         return counts
-    readings = {p.id: posting_for_matching(session, p.id, "multi_agent") for p in postings}
+    readings = {p.id: p for p in postings_for_matching(session, "multi_agent")}
+    postings = [p for p in postings if p.id in readings]  # the others have no requirements
     parents = skill_parents(session)
     catalogue = load_catalogue(session) if provider else None
     students = session.scalars(  # no profile row yet: the defaults, alerts on

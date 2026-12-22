@@ -10,9 +10,12 @@ says which language each is in.
 `requirements_of` returns a posting's requirements (saved by
 app/services/opportunity_requirements.py): every system's, or one system's, grouped by
 system, then skills, experience, qualifications, required before nice to have.
+`requirements_by_posting` does the same for many postings in one query.
 """
 
 import uuid
+from collections import defaultdict
+from collections.abc import Collection
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict
@@ -82,11 +85,19 @@ def requirements_of(
     session: Session, opportunity_id: uuid.UUID, *, produced_by: System | None = None
 ) -> list[RequirementView]:
     _check_exists(session, opportunity_id)
+    rows = requirements_by_posting(session, [opportunity_id])[opportunity_id]
+    return [r for r in rows if produced_by in (None, r.produced_by)]
+
+
+def requirements_by_posting(
+    session: Session, opportunity_ids: Collection[uuid.UUID]
+) -> defaultdict[uuid.UUID, list[RequirementView]]:
+    """Posting id -> its requirements from every system; an empty list if it has none."""
     kinds = {"skill": 0, "experience": 1, "qualification": 2}
     order = case(kinds, value=OpportunityRequirement.kind)
     query = (
         select(OpportunityRequirement)
-        .where(OpportunityRequirement.opportunity_id == opportunity_id)
+        .where(OpportunityRequirement.opportunity_id.in_(opportunity_ids))
         .order_by(
             OpportunityRequirement.produced_by,
             order,
@@ -95,9 +106,10 @@ def requirements_of(
             OpportunityRequirement.raw_text,
         )
     )
-    if produced_by is not None:
-        query = query.where(OpportunityRequirement.produced_by == produced_by)
-    return [RequirementView.model_validate(row) for row in session.scalars(query)]
+    out: defaultdict[uuid.UUID, list[RequirementView]] = defaultdict(list)
+    for row in session.scalars(query):
+        out[row.opportunity_id].append(RequirementView.model_validate(row))
+    return out
 
 
 def _check_exists(session: Session, opportunity_id: uuid.UUID) -> None:

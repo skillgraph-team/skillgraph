@@ -38,7 +38,6 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from pydantic import BaseModel, JsonValue
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.development import (
@@ -61,25 +60,22 @@ from app.agents.runtime.orchestrator import (
     run_plan,
 )
 from app.config import get_settings
-from app.db.models import Opportunity, User
+from app.db.models import User
 from app.db.values import Language, System
 from app.llm.client import LLMClient
 from app.llm.factory import build_provider
 from app.llm.types import Provider
 from app.opportunities.requirements import PostingRequirements
-from app.opportunities.visibility import visible
 from app.services import run_log
 from app.services.background_runs import Workflow, WorkflowContext
 from app.services.matches import (
     CATEGORY_ORDER,
-    NoRequirementsError,
-    posting_for_matching,
+    postings_for_matching,
     profile_for_matching,
     save_match,
     skill_parents,
 )
 from app.services.matching_workflow import AgentMatchRun, PostingInput, match_with_agents
-from app.services.opportunities import requirements_of
 from app.services.opportunity_requirements import save_requirements
 from app.skills.gaps import Gap, analyse_gaps
 from app.skills.posting_match import ProfileSkill, match_posting
@@ -416,21 +412,13 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
 def posting_candidates(session: Session, system: System = "multi_agent") -> list[PostingCandidate]:
     """Every visible posting (M13.3) with requirements, with `system`'s set if it has read
     the posting, else the rules'. Postings no system has read are left out."""
-    out = []
-    query = select(Opportunity).where(visible()).order_by(Opportunity.title, Opportunity.id)
-    for row in session.scalars(query):
-        try:
-            posting = posting_for_matching(session, row.id, system)
-        except NoRequirementsError:
-            continue
-        read = system != "rules" and bool(requirements_of(session, row.id, produced_by=system))
-        out.append(
-            PostingCandidate(
-                id=row.id,
-                title=posting.title,
-                text=posting.text,
-                requirements=posting.requirements,
-                read_by_agent=read,
-            )
+    return [
+        PostingCandidate(
+            id=posting.id,
+            title=posting.title,
+            text=posting.text,
+            requirements=posting.requirements,
+            read_by_agent=posting.read_by != "rules",
         )
-    return out
+        for posting in postings_for_matching(session, system)
+    ]
