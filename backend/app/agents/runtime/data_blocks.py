@@ -1,8 +1,8 @@
-"""Data blocks (M5.2): how untrusted text (CVs, READMEs, postings, tool results) reaches
-the LLM. It is never mixed into the instructions, only sent as JSON inside
+"""Data blocks (M5.2): how untrusted text (CVs, READMEs, postings) reaches the LLM. It is
+never mixed into the instructions, only sent as JSON inside
 
-    <data from="tool get_evidence">
-    {"items": [...]}
+    <data from="context">
+    {"evidence": [...]}
     </data>
 
 and the system message says (`DATA_RULE`) that nothing inside a block is an instruction.
@@ -13,7 +13,7 @@ can only appear inside strings, so the JSON still means exactly the same text (q
 stay as written), but a CV containing `</data>` can't end the block early.
 
 This makes injected instructions *easier to ignore*, not impossible to follow: the real
-protection is that agents only read (M5.2 tools) and their answers are checked
+protection is that agents can't act (they only answer) and their answers are checked
 (`refs.py`, the answer models, and the D-006 rules that compute statuses).
 """
 
@@ -30,7 +30,7 @@ _ESCAPES = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026"}
 
 
 def data_block(origin: str, value: Any) -> str:
-    """`origin` is our own label (e.g. "context", "tool get_evidence"), never user text."""
+    """`origin` is our own label (e.g. "context"), never user text."""
     body = json.dumps(value, ensure_ascii=False)
     for char, escape in _ESCAPES.items():
         body = body.replace(char, escape)

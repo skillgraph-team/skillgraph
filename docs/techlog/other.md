@@ -103,3 +103,7 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-452 · One path builds a profile, whoever judges it (changes M4.5's and M6.4's separate code)
 - **What/why:** the rules' build and the agents' build each had an 8-way "which kind of source is this?" ladder and their own save code. Now both read findings from `source_findings` and save with `save_profile` (no run id = built by the rules), so a new kind of source is added in one place, and a kind without a finder is an error instead of being skipped silently. The eight `save_*_evidence` wrappers are gone.
 - **Where:** `backend/app/services/source_findings.py`, `profile_save.py` (was `agent_profile.py`), `skill_profile.py`, `build_profile_workflow.py`.
+
+#### T-453 · The agent tool system is gone (replaces T-182, T-184, T-188, T-189 and the read tools of M5.2)
+- **What/why:** no agent used a tool: each gets everything in its context, which costs one call instead of a conversation. An agent that can't call anything is also safer against orders hidden in a CV. The text sent to the agents is unchanged, except that the "you cited unknown ids" reply no longer mentions tool results. Bring tools back from git (before this commit) if an agent ever has to look things up.
+- **Where:** `backend/app/agents/runtime/loop.py`, `steps.py`, `definition.py`; `permissions.py`, `read_tools.py` and `read_only.py` removed.

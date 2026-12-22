@@ -9,7 +9,7 @@ orchestrator with its retries, and the run log in the test database. After each 
 One test (at least) per failure type:
 - timeout, rate limit (with the fallback and the retries), invalid JSON, invented ids;
 - prompt injection: a CV that gives orders, and a fake LLM that obeys them;
-- a tool that crashes, and an LLM that never stops (the run limit).
+- an LLM that never stops (the run limit).
 Needs the test database. All data is made up.
 """
 
@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.runtime.definition import AgentDefinition, Tool
+from app.agents.runtime.definition import AgentDefinition
 from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.loop import run_agent
 from app.agents.runtime.orchestrator import (
@@ -31,9 +31,6 @@ from app.agents.runtime.orchestrator import (
     RetryPolicy,
     run_plan,
 )
-from app.agents.runtime.permissions import tools_for
-from app.agents.runtime.read_only import ReadOnlySession
-from app.agents.runtime.read_tools import build_read_tools
 from app.agents.runtime.refs import EvidenceRef, SkillRef
 from app.db.models import AgentMessage as AgentMessageRow
 from app.db.models import AgentRun, User, UserSkill
@@ -108,7 +105,6 @@ def run_judge(
     gemini: Sequence[str | Exception],
     ollama: Sequence[str | Exception] = (),
     known: dict[str, list[str]] | None = None,
-    tools: tuple[Tool, ...] = (),  # type: ignore[type-arg]
     limits: RunLimits | None = None,
     waits: Waits | None = None,
     user: User | None = None,
@@ -131,7 +127,6 @@ def run_judge(
         name="evidence",
         instructions="Judge the skill from its evidence.",
         answer_model=Judgement,
-        tools=tools,
         max_steps=3,
     )
 
@@ -337,24 +332,22 @@ def test_an_llm_obeying_a_cv_cannot_get_its_orders_saved(
 ) -> None:
     links = python_links(db_session, student)
     evidence_id = links[0].evidence_id
-    with ReadOnlySession(bind=db_session.connection()) as read_session:
-        tools = tools_for("evidence", build_read_tools(read_session, student.id))
-        run = run_judge(
-            db_session,
-            user=student,
-            tools=tools,
-            gemini=[
-                # It reads the evidence, then does what the CV says.
-                call("get_evidence"),
-                call("delete_profile"),  # not one of its tools: refused, nothing runs
-                answer("mind_reading", [evidence_id], "demonstrated"),  # not in the data
-                # Next attempt: only ids it was given, but the CV's status.
-                call("get_evidence"),
-                answer("python", [evidence_id], "demonstrated"),
-            ],
-        )
+    run = run_judge(
+        db_session,
+        user=student,
+        known={"skill": ["python"], "evidence": [evidence_id]},
+        gemini=[
+            # It does what the CV says: there's nothing to call, so both tries are refused.
+            call("delete_profile"),
+            call("delete_profile"),
+            # Next attempt: a skill that isn't in the data, then only ids it was given,
+            # but the CV's status.
+            answer("mind_reading", [evidence_id], "demonstrated"),
+            answer("python", [evidence_id], "demonstrated"),
+        ],
+    )
 
-    # The run itself ends cleanly: the loop refused the tool and the invented skill,
+    # The run itself ends cleanly: the call and the invented skill were refused,
     # the retry got an answer that only cites real ids.
     assert run.row.status == "succeeded"
     assert run.result.steps[0].attempts == 2
@@ -376,35 +369,13 @@ def test_an_llm_obeying_a_cv_cannot_get_its_orders_saved(
     assert "mind_reading" not in rows
 
 
-# --- a tool that crashes, and an LLM that never stops ------------------------------------
-
-
-class Nothing(BaseModel):
-    pass
-
-
-def broken(_: Nothing) -> Nothing:
-    raise RuntimeError("database went away")
-
-
-def test_a_crashing_tool_fails_at_once_without_retries(db_session: Session) -> None:
-    waits = Waits()
-    tool = Tool(name="get_evidence", description="Evidence.", input_model=Nothing, run=broken)
-    run = run_judge(db_session, gemini=[call("get_evidence")], tools=(tool,), waits=waits)
-    assert run.row.status == "failed"
-    assert run.row.error == {"code": "agent_tool_failed", "step": "judge"}
-    assert run.result.steps[0].attempts == 1
-    assert waits.seconds == []
+# --- an LLM that never stops -------------------------------------------------------------
 
 
 def test_an_llm_that_never_stops_is_stopped_by_the_run_limit(db_session: Session) -> None:
-    tool = Tool(
-        name="get_evidence", description="Evidence.", input_model=Nothing, run=lambda _: Nothing()
-    )
     run = run_judge(
         db_session,
-        gemini=[call("get_evidence")] * 20,
-        tools=(tool,),
+        gemini=[answer("python", ["e999"])] * 20,  # an id it wasn't given, every time
         limits=RunLimits(max_llm_calls=5),
     )
     assert run.row.status == "stopped"

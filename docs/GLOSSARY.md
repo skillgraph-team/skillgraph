@@ -30,9 +30,8 @@ Plain-language meanings of the terms used in this repo. Add a term whenever some
 - **Prompt**: the instructions given to an LLM.
 - **Golden example**: an input with the exact answer we want; used to write prompts and as a test.
 - **Structured output**: making the LLM answer in a fixed JSON shape that code can check.
-- **Agent**: an LLM with instructions, a set of allowed tools, and an expected answer shape, doing one job.
-- **Tool call**: when an agent asks the system to run a function for it (e.g. "get this user's evidence").
-- **Agent loop**: ask the LLM → run any tool it asks for → give it the result → repeat until it gives a final answer or hits the step limit.
+- **Agent**: an LLM with instructions, the data it needs, and an expected answer shape, doing one job.
+- **Agent loop**: ask the LLM → check its answer → if it cites something it wasn't given, say so and ask again → repeat until an answer is accepted or the step limit is hit.
 - **Orchestrator**: the component that splits a request into tasks, gives them to agents in order, passes results along, handles failures and combines the results.
 - **State machine**: a fixed set of states and allowed moves between them (a task can go from running to succeeded, never from succeeded back to running).
 - **Record / replay, cassette**: saving real LLM answers to files (cassettes) and replaying them in tests, so tests are free, fast and give the same result every time.

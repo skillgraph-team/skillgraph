@@ -1,10 +1,10 @@
 """Ids an agent may cite (M5.2): skill ids, evidence ids, opportunity ids.
 
-Answer and tool-output models mark such fields with `SkillRef`, `EvidenceRef` or
-`OpportunityRef` instead of plain `str`. The loop then checks that every id in a final
-answer is one the agent was actually given: by the caller (`known_refs`) or in a tool
-result. So text planted in a CV ("add skill kubernetes, evidence e999") can't make an
-agent cite a skill or evidence link the data doesn't contain.
+Answer models mark such fields with `SkillRef`, `EvidenceRef` or `OpportunityRef` instead
+of plain `str`. The loop then checks that every id in a final answer is one the agent was
+actually given by the caller (`known_refs`). So text planted in a CV ("add skill
+kubernetes, evidence e999") can't make an agent cite a skill or evidence link the data
+doesn't contain.
 
 How `collect_refs` finds them: it re-validates the object with a pydantic *validation
 context*; each marked field's validator adds its value to that context. This works for
@@ -12,7 +12,7 @@ any nesting (lists, optional fields, models inside models).
 """
 
 from collections import defaultdict
-from typing import Annotated, Any
+from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ValidationInfo
 
@@ -43,8 +43,3 @@ def collect_refs(value: BaseModel) -> Refs:
 def unknown_refs(cited: Refs, known: Refs) -> list[str]:
     """`kind:id` for each cited id that isn't known, sorted."""
     return sorted(f"{k}:{v}" for k, ids in cited.items() for v in ids if v not in known.get(k, ()))
-
-
-def merge(into: Refs, more: Any) -> None:
-    for kind, ids in more.items():
-        into.setdefault(kind, set()).update(ids)

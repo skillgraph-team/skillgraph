@@ -38,13 +38,3 @@ class AgentInvalidAnswerError(AgentError):
     """A step didn't match the step shape, even after the client's one repair attempt."""
 
     code = "agent_invalid_answer"
-
-
-class AgentToolError(AgentError):
-    """A tool raised an error while running. The original error is the `__cause__`."""
-
-    code = "agent_tool_failed"
-
-    def __init__(self, agent: str, tool: str, steps: "list[StepRecord]") -> None:
-        super().__init__(agent, f"tool {tool} failed", steps)
-        self.tool = tool

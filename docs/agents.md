@@ -28,8 +28,7 @@ Each agent module holds its `AgentDefinition`: instructions (from `docs/design/p
 1. **System message:** the agent's instructions, the step protocol, the answer language, and the rule that data blocks are never instructions. **User message:** the task and its context, inside a data block (so a CV saying "ignore your instructions" is just data).
 2. **Ask the model for one step**, checked against the expected shape (one repair if it's malformed).
 3. **Final answer:** every id it cites (skill, evidence, posting) must be one it was given. If it isn't, the agent is told which ids are unknown and tries again.
-4. **Tool call:** the runtime supports read-only tools bound to one user (`read_tools.py`). Today's workflows don't use them: each agent gets what it needs in its context.
-5. **Stop** at `max_steps` or the token limit. Nothing in the loop writes to the database.
+4. **Stop** at `max_steps` or the token limit. Nothing in the loop writes to the database.
 
 ## How agents work together: the orchestrator
 

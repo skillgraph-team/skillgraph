@@ -48,8 +48,8 @@ The user talks normally ("let's do M2.3", "this is done", "review PR 12"); follo
 - Suggest `/clear` after each slice.
 
 ## Architecture
-`frontend/` → `backend/app/api` (FastAPI: auth, validation, permissions, ALL db writes) → `app/agents/runtime` (orchestrator, loop, messages, tools, retries, logs) and `app/agents/<name>.py` → `app/services` persist → `app/db` (SQLAlchemy, PostgreSQL). Also `app/llm` (providers, record/replay), `app/ingestion` (CV, GitHub), `app/skills` (taxonomy, rules), `backend/eval`.
-- **Agents never write to the database or call external services:** they get context and runtime tools and return a validated pydantic result; `app/services/*` persists it.
+`frontend/` → `backend/app/api` (FastAPI: auth, validation, permissions, ALL db writes) → `app/agents/runtime` (orchestrator, loop, messages, retries, logs) and `app/agents/<name>.py` → `app/services` persist → `app/db` (SQLAlchemy, PostgreSQL). Also `app/llm` (providers, record/replay), `app/ingestion` (CV, GitHub), `app/skills` (taxonomy, rules), `backend/eval`.
+- **Agents never write to the database or call external services:** they get everything in their context and return a validated pydantic result; `app/services/*` persists it.
 - **All LLM calls go through `app/llm`;** tests use recorded responses (cassettes), never the network.
 - **Every skill record keeps references to its evidence.** No skill without a source.
 - Agent messages use the envelope in `app/agents/runtime/messages.py`.

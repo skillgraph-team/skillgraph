@@ -16,7 +16,7 @@ flowchart LR
     SVC --> DB[("PostgreSQL<br>app/db, Alembic")]
 ```
 
-One rule holds it together: **only `app/services` writes to the database, and agents never write or call outside services.** An agent gets plain JSON, may call read-only tools, and returns a checked pydantic answer; the service decides what to save. This keeps every agent testable without a database or network.
+One rule holds it together: **only `app/services` writes to the database, and agents never write or call outside services.** An agent gets plain JSON and returns a checked pydantic answer; the service decides what to save. This keeps every agent testable without a database or network.
 
 ## The layers
 

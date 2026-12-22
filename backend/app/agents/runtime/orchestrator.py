@@ -77,7 +77,7 @@ StepStatus = Literal["succeeded", "failed", "skipped", "not_run"]
 RunStatus = Literal["succeeded", "partial", "failed", "stopped"]
 
 # Errors a new attempt may fix: the provider was busy, or the LLM answered badly this
-# time. A tool crash or the token limit would just happen again.
+# time. The token limit, or a bug of ours, would just happen again.
 _RETRYABLE: tuple[type[Exception], ...] = (
     ProviderUnavailableError,
     AllProvidersUnavailableError,

@@ -39,7 +39,6 @@
     "agent_step_limit": "L'analyse par IA a pris trop d'étapes et a été arrêtée. Réessayez.",
     "agent_token_limit": "L'analyse par IA a épuisé sa limite pour cette demande et a été arrêtée. Réessayez.",
     "agent_invalid_answer": "L'analyse par IA a donné une réponse inutilisable. Réessayez.",
-    "agent_tool_failed": "L'analyse par IA n'a pas pu lire les données nécessaires. Réessayez plus tard.",
     "step_failed": "Une étape de l'analyse par IA a échoué, elle s'est donc arrêtée. Réessayez.",
     "step_crashed": "Une étape de l'analyse par IA s'est arrêtée à cause d'une erreur de notre côté. Réessayez plus tard.",
     "optional_steps_failed": "L'analyse par IA est terminée, mais certaines vérifications supplémentaires n'ont pas pu être faites.",

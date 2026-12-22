@@ -39,7 +39,6 @@
     "agent_step_limit": "The AI analysis took too many steps and was stopped. Try again.",
     "agent_token_limit": "The AI analysis used up its allowance for this request and was stopped. Try again.",
     "agent_invalid_answer": "The AI analysis gave an answer we couldn't use. Try again.",
-    "agent_tool_failed": "The AI analysis couldn't read the data it needed. Try again later.",
     "step_failed": "A step of the AI analysis failed, so it stopped. Try again.",
     "step_crashed": "A step of the AI analysis stopped because of an error on our side. Try again later.",
     "optional_steps_failed": "The AI analysis finished, but some extra checks could not be done.",

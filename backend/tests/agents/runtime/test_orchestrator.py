@@ -11,7 +11,7 @@ from pydantic import BaseModel, JsonValue, ValidationError
 from app.agents.runtime.definition import AgentDefinition
 from app.agents.runtime.errors import (
     AgentInvalidAnswerError,
-    AgentToolError,
+    AgentTokenLimitError,
 )
 from app.agents.runtime.limits import RunBudget, RunLimits
 from app.agents.runtime.messages import AgentMessage, AgentName
@@ -235,14 +235,14 @@ def test_required_step_failing_after_all_retries_stops_the_run() -> None:
 
 def test_a_not_retryable_error_fails_at_once() -> None:
     waits = Waits()
-    runners = {"opportunity": FakeAgent(AgentToolError("opportunity", "get_opportunity", []))}
+    runners = {"opportunity": FakeAgent(AgentTokenLimitError("opportunity", "too many tokens", []))}
     result = run(Plan(steps=(step("opportunities", "opportunity"),)), runners, waits)
 
     assert result.status == "failed"
     assert result.steps[0].attempts == 1
     assert waits.seconds == []
     assert result.steps[0].error is not None
-    assert result.steps[0].error.code == "agent_tool_failed"
+    assert result.steps[0].error.code == "agent_token_limit"
     assert result.steps[0].error.retryable is False
 
 
@@ -286,7 +286,7 @@ def test_a_step_that_needs_a_failed_optional_step_is_skipped() -> None:
     )
     runners = {
         "matching": FakeAgent({"best": "o1"}),
-        "evidence": FakeAgent(AgentToolError("evidence", "get_evidence", [])),
+        "evidence": FakeAgent(AgentTokenLimitError("evidence", "too many tokens", [])),
         "development": FakeAgent(),
     }
     result = run(plan, runners)
@@ -307,7 +307,7 @@ def test_a_required_step_that_needs_a_failed_optional_step_fails_the_run() -> No
         )
     )
     runners = {
-        "evidence": FakeAgent(AgentToolError("evidence", "get_evidence", [])),
+        "evidence": FakeAgent(AgentTokenLimitError("evidence", "too many tokens", [])),
         "development": FakeAgent(),
     }
     result = run(plan, runners)
