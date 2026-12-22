@@ -201,7 +201,7 @@ Open **Opportunities** in the menu.
   - for each skill you have, the evidence it rests on, quoted exactly as written; for each missing one, **The posting asks for:** and the posting's own words;
   - **Why**: for the fixed rules, how many required and nice-to-have skills you have, which are missing, and the studies or experience the posting asks for;
   - **See the posting** opens the original posting, when SkillGraph has its address.
-- **Ask the AI agents** has SkillGraph's AI agents look at this internship again. They take a second look at your weakest required skills, read the posting's "or" requirements and level, and write a short explanation and one next step in your language. It runs in the background and opens the run's page; when it succeeds, **See the match** brings you back to the match, now marked **Matched by the AI agents**, with their explanation and whether your level fits. It can take a minute, and you can run one analysis at a time.
+- **Ask the AI agents** has SkillGraph's AI agents look at this internship again. They read the posting's "or" requirements and level, and write a short explanation and one next step in your language. It runs in the background and opens the run's page; when it succeeds, **See the match** brings you back to the match, now marked **Matched by the AI agents**, with their explanation and whether your level fits. It can take a minute, and you can run one analysis at a time.
 - Matching again with **Match me with the postings** updates every match. One the AI agents explained is kept while it's still true; it's replaced when your skills for that posting, or what the posting asks for, have changed, or when you've switched the language since (ask the AI agents again to get it in the new one).
 - When a posting closes (its last day passed, or the employer withdrew it), your match with it stays in the list, marked **Closed: this posting no longer takes applications**, without the link to apply.
 
@@ -225,7 +225,7 @@ On **Opportunities**, **Search all postings** opens the search.
 
 **Report** (at the top of the page) puts everything on one page you can print: your skills, the internships that fit you best, what's missing for each, and what to do next.
 
-- **Find internships** starts SkillGraph's AI agents. First the fixed rules compare your profile with every internship. Then the AI reads the five best postings more closely, takes a second look at your weakest required skills, and matches you with the three best. Finally it suggests next steps for what's missing. This runs in the background and can take a few minutes. The page shows which part it's in and updates by itself, and **See every step of the run** opens the step-by-step view (section 9). You can run one analysis at a time.
+- **Find internships** starts SkillGraph's AI agents. First the fixed rules compare your profile with every internship. Then the AI reads the five best postings more closely, and matches you with the three best. Finally it suggests next steps for what's missing. This runs in the background and can take a few minutes. The page shows which part it's in and updates by itself, and **See every step of the run** opens the step-by-step view (section 9). You can run one analysis at a time.
 - When it's done, the report shows:
   - **Your skills**, grouped by status (demonstrated, claimed, unverified);
   - **Your best matches**, strongest first: each internship's category and a one-line summary;

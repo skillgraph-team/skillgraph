@@ -500,7 +500,7 @@
     "nice_to_have": "nice to have",
     "posting_asks": "The posting asks for:",
     "ask_agents": "Ask the AI agents",
-    "agents_intro": "The AI agents take a second look at your weakest required skills, read the posting's “or” requirements and level, and explain the match in a few sentences. It can take a minute.",
+    "agents_intro": "The AI agents read the posting's “or” requirements and level, and explain the match in a few sentences. It can take a minute.",
     "via": "Covered through {{skill}}",
     "alternative": "The posting accepts {{skill}} instead",
     "required_covered": "Required skills covered: {{matched}} of {{total}}",
@@ -542,7 +542,7 @@
   "report": {
     "title": "Report",
     "loading": "Loading the report…",
-    "intro": "SkillGraph's AI agents compare your profile with the internships, take a second look at your weakest required skills, and suggest concrete next steps for the best matches. It runs in the background and can take a few minutes.",
+    "intro": "SkillGraph's AI agents read the internships that fit you best, compare them with your profile, and suggest concrete next steps for what's missing. It runs in the background and can take a few minutes.",
     "start": "Find internships",
     "start_again": "Find internships again",
     "see_run": "See every step of the run",

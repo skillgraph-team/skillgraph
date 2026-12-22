@@ -500,7 +500,7 @@
     "nice_to_have": "souhaitée",
     "posting_asks": "L'offre demande :",
     "ask_agents": "Demander aux agents IA",
-    "agents_intro": "Les agents IA réexaminent vos compétences requises les moins étayées, lisent les exigences « ou » et le niveau de l'offre, et expliquent la correspondance en quelques phrases. Cela peut prendre une minute.",
+    "agents_intro": "Les agents IA lisent les exigences « ou » et le niveau de l'offre, et expliquent la correspondance en quelques phrases. Cela peut prendre une minute.",
     "via": "Couverte par {{skill}}",
     "alternative": "L'offre accepte {{skill}} à la place",
     "required_covered": "Compétences requises couvertes : {{matched}} sur {{total}}",
@@ -542,7 +542,7 @@
   "report": {
     "title": "Rapport",
     "loading": "Chargement du rapport…",
-    "intro": "Les agents IA de SkillGraph comparent votre profil aux stages, réexaminent vos compétences requises les moins étayées et proposent des prochaines étapes concrètes pour les meilleures correspondances. Cela se fait en arrière-plan et peut prendre quelques minutes.",
+    "intro": "Les agents IA de SkillGraph lisent les stages qui vous correspondent le mieux, les comparent à votre profil et proposent des étapes concrètes pour ce qui manque. L'analyse se fait en arrière-plan et peut prendre quelques minutes.",
     "start": "Trouver des stages",
     "start_again": "Relancer la recherche de stages",
     "see_run": "Voir chaque étape de l'exécution",
