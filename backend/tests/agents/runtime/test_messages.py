@@ -81,7 +81,7 @@ def test_messages_are_immutable() -> None:
 
 
 def test_message_round_trips_through_json() -> None:
-    """The run log (agent_messages.envelope) stores exactly this JSON."""
+    """The run log (agent_messages.envelope) stores this JSON (`context` once per task)."""
     message = new_message().start().succeed({"judgements": [{"evidence_id": "e1"}]})
 
     assert AgentMessage.model_validate_json(message.model_dump_json()) == message

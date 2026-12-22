@@ -107,3 +107,7 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-453 · The agent tool system is gone (replaces T-182, T-184, T-188, T-189 and the read tools of M5.2)
 - **What/why:** no agent used a tool: each gets everything in its context, which costs one call instead of a conversation. An agent that can't call anything is also safer against orders hidden in a CV. The text sent to the agents is unchanged, except that the "you cited unknown ids" reply no longer mentions tool results. Bring tools back from git (before this commit) if an agent ever has to look things up.
 - **Where:** `backend/app/agents/runtime/loop.py`, `steps.py`, `definition.py`; `permissions.py`, `read_tools.py` and `read_only.py` removed.
+
+#### T-454 · The run log keeps a task's context once, and the run page doesn't read message contents (changes T-202)
+- **What/why:** the context (a whole CV, or a batch of evidence) was saved with every copy of a message, and the run page loaded all of it every 2 seconds only to read an error code. On the local runs a saved "build profile" goes from 52 to 20 kB and "find internships" from 45 to 24 kB. Nothing is lost: the other copies' context is the first one's. Older runs keep their full copies.
+- **Where:** `_add_messages` and `get_run` in `backend/app/services/run_log.py`.

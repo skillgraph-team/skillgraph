@@ -66,7 +66,7 @@ class WorkflowContext:
 @dataclass(frozen=True)
 class Workflow:
     """A named job that runs a plan (e.g. `build_profile`, M6.4). `run` builds its own
-    agents, read-only session and budget, and returns the plan result."""
+    agents and budget, and returns the plan result."""
 
     name: str
     system: System

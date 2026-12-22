@@ -139,6 +139,9 @@ def test_every_message_copy_is_saved_in_order_with_its_usage(
     assert rows[2].duration_ms is not None
     assert rows[0].duration_ms is None
     assert rows[4].envelope["result"] == {"best": "o1"}
+    # The context is the same in every copy: only a task's first row keeps it (T-454).
+    assert [r.sequence for r in rows if "context" in r.envelope] == [1, 6]
+    assert rows[0].envelope["context"] == {"note": "hi"}
 
     assert run.status == "succeeded"
     assert run.stop_reason is None

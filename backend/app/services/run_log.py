@@ -25,6 +25,8 @@ How a `PlanResult` is saved:
   (`sequence` 1, 2, ...). The copy that closes an attempt (`succeeded`, `failed`,
   `retrying`) carries that attempt's tokens and duration; the others have 0 tokens and no
   duration. `created_at` is when the copy was made, so the timeline shows real times.
+- A task's `context` is the same in all its copies, and can be long (a whole CV), so only
+  the first copy's `envelope` holds it (T-454).
 
 Like the other services this flushes but never commits.
 
@@ -184,11 +186,27 @@ def get_run(session: Session, user: User, run_id: uuid.UUID) -> RunView:
     run = session.get(AgentRun, run_id)
     if run is None or run.user_id != user.id:
         raise RunNotFoundError
-    rows = session.scalars(
-        select(AgentMessageRow)
-        .where(AgentMessageRow.run_id == run.id)
-        .order_by(AgentMessageRow.sequence)
-    )
+    # Only what the timeline shows: the run page asks every 2 seconds, and the messages'
+    # contents are long (T-454).
+    m = AgentMessageRow
+    rows = session.execute(
+        select(
+            m.sequence,
+            m.task_id,
+            m.sender,
+            m.recipient,
+            m.task,
+            m.status,
+            m.attempt,
+            m.tokens_in,
+            m.tokens_out,
+            m.duration_ms,
+            m.envelope["error"]["code"].astext.label("error_code"),
+            m.created_at.label("at"),
+        )
+        .where(m.run_id == run.id)
+        .order_by(m.sequence)
+    ).mappings()
     return RunView(
         id=run.id,
         workflow=run.workflow,
@@ -203,7 +221,7 @@ def get_run(session: Session, user: User, run_id: uuid.UUID) -> RunView:
         tokens_out=run.tokens_out,
         started_at=run.started_at,
         finished_at=run.finished_at,
-        timeline=[_entry(row) for row in rows],
+        timeline=[TimelineEntry.model_validate(dict(row)) for row in rows],
     )
 
 
@@ -234,9 +252,10 @@ def _add_messages(
         if not outcome.messages or outcome.messages[0].task_id in saved:
             continue
         usage = {u.attempt: u for u in outcome.usage}
-        for message in outcome.messages:
+        for i, message in enumerate(outcome.messages):
             sequence += 1
-            session.add(_message_row(run.id, sequence, message, usage))
+            envelope = message.model_dump(mode="json", exclude={"context"} if i else None)
+            session.add(_message_row(run.id, sequence, message, envelope, usage))
 
 
 def _ending(result: PlanResult) -> tuple[str, str | None, dict[str, Any] | None]:
@@ -253,7 +272,11 @@ def _ending(result: PlanResult) -> tuple[str, str | None, dict[str, Any] | None]
 
 
 def _message_row(
-    run_id: uuid.UUID, sequence: int, message: AgentMessage, usage: dict[int, AttemptUsage]
+    run_id: uuid.UUID,
+    sequence: int,
+    message: AgentMessage,
+    envelope: dict[str, Any],
+    usage: dict[int, AttemptUsage],
 ) -> AgentMessageRow:
     attempt = usage.get(message.attempt) if message.status in _CLOSES_ATTEMPT else None
     return AgentMessageRow(
@@ -266,27 +289,9 @@ def _message_row(
         task=message.task,
         status=message.status,
         attempt=message.attempt,
-        envelope=message.model_dump(mode="json"),
+        envelope=envelope,
         tokens_in=attempt.tokens_in if attempt else 0,
         tokens_out=attempt.tokens_out if attempt else 0,
         duration_ms=attempt.duration_ms if attempt else None,
         created_at=message.updated_at,
-    )
-
-
-def _entry(row: AgentMessageRow) -> TimelineEntry:
-    error = row.envelope.get("error")
-    return TimelineEntry(
-        sequence=row.sequence,
-        task_id=row.task_id,
-        sender=row.sender,
-        recipient=row.recipient,
-        task=row.task,
-        status=row.status,
-        attempt=row.attempt,
-        tokens_in=row.tokens_in,
-        tokens_out=row.tokens_out,
-        duration_ms=row.duration_ms,
-        error_code=error["code"] if isinstance(error, dict) else None,
-        at=row.created_at,
     )
