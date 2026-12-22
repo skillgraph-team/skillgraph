@@ -23,7 +23,8 @@ from app.db.models import Experience, Source, User
 from app.ingestion.language import detect_language
 from app.services import profiles
 from app.services.evidence_records import replace_source_evidence
-from app.services.skill_profile import SkillListNotLoadedError, build_profile, recompute_skills
+from app.services.skill_profile import build_profile, recompute_skills
+from app.services.source_findings import SkillListNotLoadedError
 
 
 def add_experience(session: Session, user: User, fields: dict[str, Any]) -> Experience:

@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Skill, Source, User, UserSkill
 from app.services.skill_profile import (
-    SkillListNotLoadedError,
     UserSkillNotFoundError,
     add_rules_only_source,
     build_profile,
     list_skills,
     update_skill,
 )
+from app.services.source_findings import SkillListNotLoadedError
 from app.skills.taxonomy import load_taxonomy
 from tests.db.factories import make_profile, make_run, make_source, make_user
 

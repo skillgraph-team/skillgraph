@@ -5,8 +5,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Evidence
-from app.services.cv_evidence import NotACvError, save_cv_evidence
+from app.db.models import Evidence, Source
+from app.services.cv_evidence import NotACvError, cv_findings
+from app.services.evidence_records import FoundEvidence, replace_source_evidence
 from app.skills.index import SkillIndex
 from tests.db.factories import make_evidence, make_source, make_user
 
@@ -21,11 +22,15 @@ def index() -> SkillIndex:
     return SkillIndex.from_csv()
 
 
+def save(session: Session, source: Source, index: SkillIndex) -> list[FoundEvidence]:
+    return replace_source_evidence(session, source, cv_findings(source, index))
+
+
 def test_each_finding_becomes_an_evidence_record(db_session: Session, index: SkillIndex) -> None:
     user = make_user(db_session)
     cv = make_source(db_session, user, text=CV_TEXT, language="en")
 
-    saved = save_cv_evidence(db_session, cv, index)
+    saved = save(db_session, cv, index)
 
     assert [(s.evidence.type, s.skill_ids) for s in saved] == [
         ("cv_skills_list", ["python", "fastapi", "postgresql", "docker"]),
@@ -41,9 +46,9 @@ def test_each_finding_becomes_an_evidence_record(db_session: Session, index: Ski
 def test_running_again_replaces_the_old_records(db_session: Session, index: SkillIndex) -> None:
     user = make_user(db_session)
     cv = make_source(db_session, user, text=CV_TEXT, language="en")
-    first = {s.evidence.id for s in save_cv_evidence(db_session, cv, index)}
+    first = {s.evidence.id for s in save(db_session, cv, index)}
 
-    second = {s.evidence.id for s in save_cv_evidence(db_session, cv, index)}
+    second = {s.evidence.id for s in save(db_session, cv, index)}
 
     stored = set(db_session.scalars(select(Evidence.id).where(Evidence.source_id == cv.id)))
     assert stored == second
@@ -57,17 +62,17 @@ def test_other_sources_evidence_is_untouched(db_session: Session, index: SkillIn
     other_cv = make_source(db_session, user, text="Skills: Java", language="en")
     kept = make_evidence(db_session, user, other_cv)
 
-    save_cv_evidence(db_session, cv, index)
+    save(db_session, cv, index)
 
     assert db_session.get(Evidence, kept.id) is not None
 
 
 def test_a_cv_without_text_gives_no_evidence(db_session: Session, index: SkillIndex) -> None:
     cv = make_source(db_session, make_user(db_session), text=None)
-    assert save_cv_evidence(db_session, cv, index) == []
+    assert save(db_session, cv, index) == []
 
 
 def test_a_repo_source_is_refused(db_session: Session, index: SkillIndex) -> None:
     repo = make_source(db_session, make_user(db_session), kind="github_repo", title="me/app")
     with pytest.raises(NotACvError):
-        save_cv_evidence(db_session, repo, index)
+        save(db_session, repo, index)

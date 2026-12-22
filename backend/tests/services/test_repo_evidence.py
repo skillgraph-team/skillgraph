@@ -7,8 +7,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Evidence
-from app.services.repo_evidence import NotARepoError, save_repo_evidence
+from app.db.models import Evidence, Source
+from app.services.evidence_records import FoundEvidence, replace_source_evidence
+from app.services.repo_evidence import NotARepoError, repo_findings
 from app.skills.index import SkillIndex
 from tests.db.factories import make_source, make_user
 
@@ -50,10 +51,15 @@ def repo_source(session: Session):  # type: ignore[no-untyped-def]
     )
 
 
+def save(session: Session, source: Source, index: SkillIndex) -> list[FoundEvidence]:
+    findings = repo_findings(source, index, github_username="sam", today=TODAY)
+    return replace_source_evidence(session, source, findings)
+
+
 def test_each_finding_becomes_an_evidence_record(db_session: Session, index: SkillIndex) -> None:
     repo = repo_source(db_session)
 
-    saved = save_repo_evidence(db_session, repo, index, github_username="sam", today=TODAY)
+    saved = save(db_session, repo, index)
 
     assert [(s.evidence.type, s.evidence.quote, s.skill_ids) for s in saved] == [
         ("repo_language", "Python 90%", ["python"]),
@@ -67,9 +73,9 @@ def test_each_finding_becomes_an_evidence_record(db_session: Session, index: Ski
 
 def test_running_again_replaces_the_old_records(db_session: Session, index: SkillIndex) -> None:
     repo = repo_source(db_session)
-    save_repo_evidence(db_session, repo, index, github_username="sam", today=TODAY)
+    save(db_session, repo, index)
 
-    second = save_repo_evidence(db_session, repo, index, github_username="sam", today=TODAY)
+    second = save(db_session, repo, index)
 
     stored = set(db_session.scalars(select(Evidence.id).where(Evidence.source_id == repo.id)))
     assert stored == {s.evidence.id for s in second}
@@ -79,4 +85,4 @@ def test_running_again_replaces_the_old_records(db_session: Session, index: Skil
 def test_a_cv_source_is_refused(db_session: Session, index: SkillIndex) -> None:
     cv = make_source(db_session, make_user(db_session))
     with pytest.raises(NotARepoError):
-        save_repo_evidence(db_session, cv, index, github_username="sam", today=TODAY)
+        save(db_session, cv, index)

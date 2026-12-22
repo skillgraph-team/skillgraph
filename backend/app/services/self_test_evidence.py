@@ -24,7 +24,6 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Assessment, AssessmentAttempt, Source, User
 from app.services import usage
-from app.services.evidence_records import FoundEvidence, replace_source_evidence
 from app.skills.findings import Finding
 
 FORMAT_LABELS = {"quiz": "Quiz", "practical_task": "Practical task"}
@@ -64,10 +63,6 @@ def self_test_findings(session: Session, source: Source) -> list[Finding]:
         )
         for attempt in attempts
     ]
-
-
-def save_self_test_evidence(session: Session, source: Source) -> list[FoundEvidence]:
-    return replace_source_evidence(session, source, self_test_findings(session, source))
 
 
 def record_self_test(session: Session, user_id: uuid.UUID, assessment: Assessment) -> None:

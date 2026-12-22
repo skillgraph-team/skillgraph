@@ -1,17 +1,22 @@
-"""Saves a profile the agents built (System C, M6.4), and says what changed since the
-last build. Called by the "build profile" workflow (app/services/build_profile_workflow.py)
-once every agent step is done, so a failed run never touches the saved profile.
+"""Saves a built profile, whoever judged it: the rules (app/services/skill_profile.py) or
+the agents (System C, M6.4, app/services/build_profile_workflow.py), and says what changed
+since the last build.
 
-`save_agent_profile(session, user, drafts, judged, ...)`, in order:
+A build has two parts, both plain values, so nothing is written until it's complete:
+- `drafts`: every piece of evidence found, numbered "e1", "e2", ... (`drafts_of`).
+- `judged`: for each skill, its judged pieces. `rules_judgements` gives the rules' (all of
+  a rules build, and what the agents left out of theirs).
+
+`save_profile(session, user, drafts, judged, run_id=...)`, in order:
 1. Note each skill's status and confidence before (for the changes).
-2. For each source the run read, replace its evidence records with the drafts found in
+2. For each source the build read, replace its evidence records with the drafts found in
    it (app/services/evidence_records.py). The old links go with the old records.
 3. Delete the skills no evidence names any more ("no skill without a source").
-4. For each judged skill: save the links with the agent's judgement, reason code and
+4. For each judged skill: save the links with their judgement, reason code and the agents'
    explanation, and the status and confidence the rules compute from them
-   (app/skills/status_rules.py), with `produced_by = "multi_agent"` and the run's id.
-   Skill rows are updated in place, so the user's corrections (hidden, disputed, note)
-   stay, as with System A.
+   (app/skills/status_rules.py). `produced_by` is "multi_agent" with a run id, else "rules".
+   Skill rows are updated in place, so their ids and the user's corrections (hidden,
+   disputed, note) stay.
 5. Return the changes: skills added, removed, and those whose status or confidence moved,
    plus `judged_by_rules`: the saved skills whose links the rules judged because the
    Evidence Agent failed (the workflow passes them; their links have no explanation).
@@ -30,18 +35,20 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agents.evidence import EvidenceItem
 from app.db.models import Evidence, Source, User, UserSkill, UserSkillEvidence
 from app.db.values import ProfileChangeCause
 from app.services import profile_history
 from app.services.evidence_records import replace_source_evidence
 from app.skills.findings import Finding
+from app.skills.judge import judge
 from app.skills.status_rules import Link, compute
 
 
 @dataclass(frozen=True)
 class EvidenceDraft:
-    """A piece of evidence found during the run, not saved yet. `draft_id` (e.g. "e7")
-    is the id the agents cited; it becomes a real evidence id when saved."""
+    """A piece of evidence found by a build, not saved yet. `draft_id` (e.g. "e7") is the
+    id the agents cite; it becomes a real evidence id when saved."""
 
     draft_id: str
     source_id: uuid.UUID
@@ -76,17 +83,64 @@ class ProfileChanges(BaseModel):
     """Saved skills the rules judged because the Evidence Agent failed (issue #138)."""
 
 
-def save_agent_profile(
+# --- before saving ---------------------------------------------------------------------------
+
+
+def drafts_of(findings: Mapping[uuid.UUID, list[Finding]]) -> list[EvidenceDraft]:
+    """Every finding, numbered. `findings`: source id -> what was found in it."""
+    found = [(source_id, f) for source_id, in_source in findings.items() for f in in_source]
+    return [
+        EvidenceDraft(draft_id=f"e{n}", source_id=source_id, finding=finding)
+        for n, (source_id, finding) in enumerate(found, start=1)
+    ]
+
+
+def evidence_by_skill(drafts: Iterable[EvidenceDraft]) -> dict[str, list[EvidenceItem]]:
+    by_skill: dict[str, list[EvidenceItem]] = defaultdict(list)
+    for d in drafts:
+        item = EvidenceItem(
+            evidence_id=d.draft_id,
+            source_id=str(d.source_id),
+            type=d.finding.type,
+            quote=d.finding.quote,
+            language=d.finding.language,
+            location=d.finding.location,
+        )
+        for skill_id in d.finding.skill_ids:
+            by_skill[skill_id].append(item)
+    return by_skill
+
+
+def rules_judgements(items: Iterable[EvidenceItem]) -> list[JudgedLink]:
+    """The rules' judgement of each piece (app/skills/judge.py), with no explanation."""
+    out = []
+    for item in items:
+        judged = judge(item.type, item.quote, item.location)
+        out.append(
+            JudgedLink(
+                evidence_id=item.evidence_id,
+                judgement=judged.judgement,
+                reason_code=judged.reason_code,
+            )
+        )
+    return out
+
+
+# --- saving ----------------------------------------------------------------------------------
+
+
+def save_profile(
     session: Session,
     user: User,
     *,
     source_ids: Iterable[uuid.UUID],
     drafts: list[EvidenceDraft],
     judged: Mapping[str, list[JudgedLink]],
-    run_id: uuid.UUID,
+    run_id: uuid.UUID | None = None,
     judged_by_rules: Iterable[str] = (),
     cause: ProfileChangeCause = "rebuild",
 ) -> ProfileChanges:
+    """`run_id`: the agents' run that built it; None for a build by the rules."""
     history_before = profile_history.snapshot(session, user)
     before = {
         row.skill_id: SkillState(status=row.status, confidence=row.confidence)
@@ -123,7 +177,7 @@ def save_agent_profile(
         result = compute([_link(evidence, link) for evidence, link in pairs])
         row = existing.get(skill_id) or UserSkill(user_id=user.id, skill_id=skill_id)
         row.status, row.confidence = result.status, result.confidence
-        row.produced_by, row.agent_run_id = "multi_agent", run_id
+        row.produced_by, row.agent_run_id = "multi_agent" if run_id else "rules", run_id
         session.add(row)
         session.flush()
         session.add_all(

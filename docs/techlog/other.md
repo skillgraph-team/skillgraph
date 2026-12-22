@@ -99,3 +99,7 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-451 · Postings and their requirements are loaded in two queries, and matches saved in one
 - **What/why:** matching with the rules ran 148 statements for 35 postings and "Find internships" 77 (one or more per posting); now 13 and 2. `eager_defaults` is off for `matches`: its timestamps are set by the database, and reading them back made SQLAlchemy insert the rows one by one. The daily alerts now skip a new posting without requirements instead of stopping at it.
 - **Where:** `postings_for_matching` in `matches.py`, `requirements_by_posting` in `opportunities.py`, `Match` in `backend/app/db/models/opportunities.py`.
+
+#### T-452 · One path builds a profile, whoever judges it (changes M4.5's and M6.4's separate code)
+- **What/why:** the rules' build and the agents' build each had an 8-way "which kind of source is this?" ladder and their own save code. Now both read findings from `source_findings` and save with `save_profile` (no run id = built by the rules), so a new kind of source is added in one place, and a kind without a finder is an error instead of being skipped silently. The eight `save_*_evidence` wrappers are gone.
+- **Where:** `backend/app/services/source_findings.py`, `profile_save.py` (was `agent_profile.py`), `skill_profile.py`, `build_profile_workflow.py`.

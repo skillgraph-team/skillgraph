@@ -2,12 +2,10 @@
 reads them back with their evidence.
 
 `build_profile(session, user)` does, in order:
-1. For each of the user's CVs, GitHub repos, manual projects and self-tests, run its
-   finder and replace that source's evidence records (app/services/cv_evidence.py,
-   repo_evidence.py, project_evidence.py, self_test_evidence.py, confirmations.py).
+1. Run the finder for each of the user's sources (app/services/source_findings.py).
 2. Judge every link (evidence × skill) with `judge` (app/skills/judge.py).
-3. For each skill, compute status and confidence from its links (app/skills/status_rules.py)
-   and save the `user_skills` row and its `user_skill_evidence` links.
+3. Save the evidence, the links, and each skill's status and confidence
+   (`save_profile`, app/services/profile_save.py), as an agent build does.
 
 Running it again gives the same result. Skill rows are updated in place, so their ids
 and the user's corrections (hidden, disputed, note) stay. A skill none of the evidence
@@ -31,13 +29,12 @@ from datetime import date
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
     AgentRun,
     Evidence,
-    Profile,
     Skill,
     Source,
     User,
@@ -45,7 +42,6 @@ from app.db.models import (
     UserSkillEvidence,
 )
 from app.db.values import (
-    CV_KINDS,
     Confidence,
     EvidenceType,
     Judgement,
@@ -55,26 +51,18 @@ from app.db.values import (
     Status,
 )
 from app.services import profile_history
-from app.services.certificate_evidence import save_certificate_evidence
-from app.services.confirmation_evidence import save_confirmation_evidence
-from app.services.cv_evidence import save_cv_evidence
-from app.services.evidence_records import FoundEvidence
-from app.services.experience_evidence import save_experience_evidence
-from app.services.portfolio_evidence import save_portfolio_evidence
-from app.services.project_evidence import save_project_evidence
-from app.services.repo_evidence import save_repo_evidence
-from app.services.self_test_evidence import save_self_test_evidence
-from app.skills.index import load_index
+from app.services.evidence_records import replace_source_evidence
+from app.services.profile_save import (
+    drafts_of,
+    evidence_by_skill,
+    rules_judgements,
+    save_profile,
+)
+from app.services.source_findings import source_findings, sources_of
 from app.skills.judge import judge
 from app.skills.status_rules import CONFIDENCE_ORDER, STATUS_ORDER, Link, compute
 
 CORRECTIONS = frozenset({"hidden", "disputed", "note"})
-
-
-class SkillListNotLoadedError(Exception):
-    """The `skills` table is empty: run `uv run python -m app.skills.taxonomy` first."""
-
-    code = "skill_list_not_loaded"
 
 
 class UserSkillNotFoundError(Exception):
@@ -130,85 +118,18 @@ def build_profile(
     today: date | None = None,
     cause: ProfileChangeCause = "rebuild",
 ) -> list[SkillView]:
-    if not session.scalar(select(func.count()).select_from(Skill)):
-        raise SkillListNotLoadedError
-    before = profile_history.snapshot(session, user)
-    found = _find_evidence(session, user, today=today)
-
-    links_by_skill: dict[str, list[tuple[Evidence, Link]]] = defaultdict(list)
-    for item in found:
-        evidence = item.evidence
-        judged = judge(evidence.type, evidence.quote, evidence.location)  # type: ignore[arg-type]
-        link = Link(
-            evidence_id=str(evidence.id),
-            source_id=str(evidence.source_id) if evidence.source_id else None,
-            type=evidence.type,
-            judgement=judged.judgement,
-            reason_code=judged.reason_code,
-            location=evidence.location,
-        )
-        for skill_id in item.skill_ids:
-            links_by_skill[skill_id].append((evidence, link))
-
-    existing = {
-        row.skill_id: row
-        for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
-    }
-    for skill_id, row in existing.items():
-        if skill_id not in links_by_skill:
-            session.delete(row)
-    session.flush()
-
-    for skill_id, pairs in links_by_skill.items():
-        result = compute([link for _, link in pairs])
-        row = existing.get(skill_id) or UserSkill(user_id=user.id, skill_id=skill_id)
-        row.status, row.confidence, row.produced_by = result.status, result.confidence, "rules"
-        row.agent_run_id = None  # no agent run built it any more
-        session.add(row)
-        session.flush()
-        # The old links went with the old evidence records (ON DELETE CASCADE).
-        session.add_all(
-            UserSkillEvidence(
-                user_skill_id=row.id,
-                evidence_id=evidence.id,
-                user_id=user.id,
-                judgement=link.judgement,
-                reason_code=link.reason_code,
-            )
-            for evidence, link in pairs
-        )
-    session.flush()
-    profile_history.record_changes(session, user, before, cause=cause)
-    return list_skills(session, user)
-
-
-def _find_evidence(session: Session, user: User, *, today: date | None) -> list[FoundEvidence]:
-    index = load_index(session)
-    username = session.scalar(select(Profile.github_username).where(Profile.user_id == user.id))
-    sources = session.scalars(
-        select(Source).where(Source.user_id == user.id).order_by(Source.created_at, Source.id)
+    sources = sources_of(session, user.id)
+    drafts = drafts_of(source_findings(session, sources, today=today))
+    judged = {skill: rules_judgements(items) for skill, items in evidence_by_skill(drafts).items()}
+    save_profile(
+        session,
+        user,
+        source_ids=[s.id for s in sources],
+        drafts=drafts,
+        judged=judged,
+        cause=cause,
     )
-    found: list[FoundEvidence] = []
-    for source in sources:
-        if source.kind in CV_KINDS:
-            found += save_cv_evidence(session, source, index)
-        elif source.kind == "manual_project":
-            found += save_project_evidence(session, source, index)
-        elif source.kind == "manual_experience":
-            found += save_experience_evidence(session, source, index)
-        elif source.kind == "portfolio":
-            found += save_portfolio_evidence(session, source, index)
-        elif source.kind == "certificate":
-            found += save_certificate_evidence(session, source, index)
-        elif source.kind == "github_repo":
-            found += save_repo_evidence(
-                session, source, index, github_username=username, today=today
-            )
-        elif source.kind == "self_test":
-            found += save_self_test_evidence(session, source)
-        elif source.kind == "confirmation":
-            found += save_confirmation_evidence(session, source)
-    return found
+    return list_skills(session, user)
 
 
 RULES_ONLY_SOURCES = ("self_test", "confirmation")
@@ -244,10 +165,8 @@ def add_rules_only_source(
 
     before = profile_history.snapshot(session, user)
     # Replaces the source's old evidence; its old links go with it (ON DELETE CASCADE).
-    if source.kind == "self_test":
-        found = save_self_test_evidence(session, source)
-    else:
-        found = save_confirmation_evidence(session, source)
+    findings = source_findings(session, [source], today=today)[source.id]
+    found = replace_source_evidence(session, source, findings)
     rows = {
         row.skill_id: row
         for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id))
@@ -275,12 +194,12 @@ def add_rules_only_source(
                 )  # fmt: skip
             )
     session.flush()
-    evidence_by_skill = _evidence_by_skill(session, user)
+    evidence_by_row = _evidence_by_skill(session, user)
     for skill_id in affected:
         row = rows.get(skill_id)
         if row is None:
             continue
-        links = evidence_by_skill.get(row.id)
+        links = evidence_by_row.get(row.id)
         if not links:
             session.delete(row)  # no skill without a source
             continue
@@ -295,9 +214,9 @@ def recompute_skills(
 ) -> None:
     """After evidence was deleted: drop skills with no link left, recompute the rest."""
     before = profile_history.snapshot(session, user)
-    evidence_by_skill = _evidence_by_skill(session, user)
+    evidence_by_row = _evidence_by_skill(session, user)
     for row in session.scalars(select(UserSkill).where(UserSkill.user_id == user.id)):
-        evidence = evidence_by_skill.get(row.id)
+        evidence = evidence_by_row.get(row.id)
         if not evidence:
             session.delete(row)
             continue
@@ -317,10 +236,8 @@ def list_skills(session: Session, user: User) -> list[SkillView]:
         .outerjoin(AgentRun, AgentRun.id == UserSkill.agent_run_id)
         .where(UserSkill.user_id == user.id)
     ).all()
-    evidence_by_skill = _evidence_by_skill(session, user)
-    views = [
-        _view(row, skill, evidence_by_skill[row.id], language) for row, skill, language in rows
-    ]
+    evidence_by_row = _evidence_by_skill(session, user)
+    views = [_view(row, skill, evidence_by_row[row.id], language) for row, skill, language in rows]
     return sorted(
         views,
         key=lambda v: (

@@ -5,10 +5,7 @@ an agent. Kept apart from app/services/confirmations.py so the profile builds ca
 it without importing the organization side.
 """
 
-from sqlalchemy.orm import Session
-
 from app.db.models import Source
-from app.services.evidence_records import FoundEvidence, replace_source_evidence
 from app.skills.findings import Finding
 
 
@@ -31,7 +28,3 @@ def confirmation_findings(source: Source) -> list[Finding]:
             skill_ids=[str(details["skill_id"])],
         )
     ]
-
-
-def save_confirmation_evidence(session: Session, source: Source) -> list[FoundEvidence]:
-    return replace_source_evidence(session, source, confirmation_findings(source))

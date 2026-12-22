@@ -9,8 +9,8 @@
 one `profile_changes` row per skill that was added, removed, or whose status or
 confidence moved, with the cause and a copy of the evidence behind its new state
 (type, source, judgement, reason code). A rebuild that changes nothing records nothing.
-Every place that rewrites skills calls it: `build_profile` and `recompute_skills`
-(app/services/skill_profile.py) and `save_agent_profile` (app/services/agent_profile.py).
+Every place that rewrites skills calls it: `save_profile` (app/services/profile_save.py),
+`recompute_skills` and `add_rules_only_source` (app/services/skill_profile.py).
 Flushes but never commits.
 """
 

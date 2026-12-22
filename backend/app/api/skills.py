@@ -39,6 +39,7 @@ from app.services import matches, skill_graph, skill_profile, usage
 from app.services.matches import SkillName
 from app.services.skill_graph import SkillRelations
 from app.services.skill_profile import SkillView
+from app.services.source_findings import SkillListNotLoadedError
 
 router = APIRouter(prefix="/skills", tags=["skills"])
 
@@ -58,7 +59,7 @@ class SkillCorrectionIn(BaseModel):
 def build_skills(user: CurrentUser, session: DbSession) -> list[SkillView]:
     try:
         skills = skill_profile.build_profile(session, user)
-    except skill_profile.SkillListNotLoadedError:
+    except SkillListNotLoadedError:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, detail={"code": "skill_list_not_loaded"}
         ) from None

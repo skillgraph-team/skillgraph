@@ -26,7 +26,7 @@ How it works, step by step:
    fails, the agent judged nothing, and the run fails: the previous profile stays, which
    may be a better one the agents built.
 5. Only if both plans ended well (succeeded or partial): save everything in one go
-   (app/services/agent_profile.py) and keep the changes since the last build as the
+   (app/services/profile_save.py) and keep the changes since the last build as the
    run's result (`GET /runs/{id}` → `result`). A failed or stopped run saves nothing,
    so the previous profile stays as it was.
 
@@ -35,13 +35,10 @@ the run log as it ends (M5.7).
 """
 
 import uuid
-from collections import defaultdict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
 from pydantic import BaseModel, JsonValue
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.agents.evidence import EvidenceItem, evidence_context, evidence_runner, rules_only
@@ -65,27 +62,24 @@ from app.agents.runtime.orchestrator import (
     run_plan,
 )
 from app.config import get_settings
-from app.db.models import Profile, Skill, Source, User
+from app.db.models import User
 from app.db.values import CV_KINDS, Language
 from app.llm.client import LLMClient
 from app.llm.factory import build_provider
 from app.llm.types import Provider
 from app.services import run_log, usage
-from app.services.agent_profile import EvidenceDraft, JudgedLink, save_agent_profile
 from app.services.background_runs import Workflow, WorkflowContext
-from app.services.certificate_evidence import certificate_findings
-from app.services.confirmation_evidence import confirmation_findings
-from app.services.cv_evidence import cv_findings
-from app.services.experience_evidence import experience_findings
-from app.services.portfolio_evidence import portfolio_findings
-from app.services.project_evidence import project_findings
-from app.services.repo_evidence import repo_findings
-from app.services.self_test_evidence import self_test_findings
-from app.services.skill_profile import SkillListNotLoadedError
+from app.services.profile_save import (
+    EvidenceDraft,
+    JudgedLink,
+    drafts_of,
+    evidence_by_skill,
+    rules_judgements,
+    save_profile,
+)
+from app.services.source_findings import source_findings, sources_of
 from app.services.source_fingerprint import sources_fingerprint
 from app.skills.findings import Finding
-from app.skills.index import load_index
-from app.skills.judge import judge
 from app.skills.matching import quote_language
 
 BATCH_SIZE = 8
@@ -142,7 +136,7 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
             user = session.get(User, ctx.user_id)
             if user is None:  # the account was deleted during the run: nothing to save
                 return run.outcome
-            changes = save_agent_profile(
+            changes = save_profile(
                 session,
                 user,
                 source_ids=[s.id for s in inputs.sources],
@@ -233,11 +227,16 @@ def run_profile_agents(
         if step_result is not None:
             agent_findings[source.id] = _FindResult.model_validate(step_result).findings
 
-    drafts = _drafts(sources, rule_findings, agent_findings)
-    all_evidence = _evidence_by_skill(drafts)
+    drafts = drafts_of(
+        {
+            s.id: _merge(s, rule_findings.get(s.id, []), agent_findings.get(s.id, []))
+            for s in sources
+        }
+    )
+    all_evidence = evidence_by_skill(drafts)
     # Self-test and assessment evidence, and checked certificate links, are judged from the
     # facts alone, never by an agent (D-040, D-043): the rest goes to the Evidence Agent.
-    evidence_by_skill = {
+    for_agent = {
         skill_id: agent_items
         for skill_id, items in sorted(all_evidence.items())
         if (agent_items := [i for i in items if not rules_only(i)])
@@ -245,9 +244,9 @@ def run_profile_agents(
 
     # Plan 2: the Evidence Agent on every skill, in batches.
     judged: PlanResult | None = None
-    if evidence_by_skill:
+    if for_agent:
         # Over MAX_PLAN_STEPS batches, the rest are judged by the rules (below).
-        batches = batches_of(evidence_by_skill)[:MAX_PLAN_STEPS]
+        batches = batches_of(for_agent)[:MAX_PLAN_STEPS]
         judged = run_plan(
             Plan(
                 steps=tuple(
@@ -256,7 +255,7 @@ def run_profile_agents(
                         agent="evidence",
                         task="judge_skills",
                         expected_schema="evidence_batch_v1",
-                        context=evidence_context({s: evidence_by_skill[s] for s in batch}),
+                        context=evidence_context({s: for_agent[s] for s in batch}),
                         optional=True,  # a failed batch falls back to the rules
                     )
                     for k, batch in enumerate(batches, start=1)
@@ -279,15 +278,15 @@ def run_profile_agents(
     judged_by_rules: list[str] = []
     if judged is not None and judged.status in GOOD_ENDINGS:
         if links:
-            for skill_id in evidence_by_skill.keys() - links.keys():
-                links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
+            for skill_id in for_agent.keys() - links.keys():
+                links[skill_id] = rules_judgements(for_agent[skill_id])
                 judged_by_rules.append(skill_id)
         else:
             judged = _as_failed(judged)  # the agent judged nothing: nothing to add
     for skill_id, items in all_evidence.items():
         fixed = [i for i in items if rules_only(i)]
         if fixed:
-            links[skill_id] = links.get(skill_id, []) + _rules_judgements(fixed)
+            links[skill_id] = links.get(skill_id, []) + rules_judgements(fixed)
     return AgentProfileRun(
         outcome=combine_plans(run_id, found, judged),
         drafts=drafts,
@@ -309,21 +308,6 @@ def batches_of(evidence_by_skill: Mapping[str, list[EvidenceItem]]) -> list[list
         batches[-1].append(skill_id)
         pieces += len(items)
     return batches
-
-
-def _rules_judgements(items: list[EvidenceItem]) -> list[JudgedLink]:
-    """System A's judgement of each piece (app/skills/judge.py), with no explanation."""
-    out = []
-    for item in items:
-        judged = judge(item.type, item.quote, item.location)
-        out.append(
-            JudgedLink(
-                evidence_id=item.evidence_id,
-                judgement=judged.judgement,
-                reason_code=judged.reason_code,
-            )
-        )
-    return out
 
 
 def _as_failed(result: PlanResult) -> PlanResult:
@@ -349,24 +333,20 @@ class _BatchResult(BaseModel):
     skills: dict[str, _SkillJudgements]
 
 
+@dataclass(frozen=True)
 class _Inputs:
     """What the run reads before any agent works: plain values, no database objects."""
 
-    def __init__(self, session: Session, user_id: uuid.UUID) -> None:
-        if not session.scalar(select(func.count()).select_from(Skill)):
-            raise SkillListNotLoadedError
-        self.catalogue = load_catalogue(session)
-        index = load_index(session)
-        username = session.scalar(select(Profile.github_username).where(Profile.user_id == user_id))
-        rows = list(
-            session.scalars(
-                select(Source)
-                .where(Source.user_id == user_id)
-                .order_by(Source.created_at, Source.id)
-            )
-        )
-        self.fingerprint = sources_fingerprint(rows)
-        self.sources = [
+    sources: list[AgentSource]
+    rule_findings: dict[uuid.UUID, list[Finding]]
+    catalogue: SkillCatalogue
+    fingerprint: str
+
+
+def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:
+    rows = sources_of(session, user_id)
+    return _Inputs(
+        sources=[
             AgentSource(
                 id=row.id,
                 kind=row.kind,
@@ -375,55 +355,11 @@ class _Inputs:
                 project_id=row.manual_project_id,
             )
             for row in rows
-        ]
-        self.rule_findings: dict[uuid.UUID, list[Finding]] = {}
-        today = datetime.now(UTC).date()
-        for row in rows:
-            if row.kind in CV_KINDS:
-                self.rule_findings[row.id] = cv_findings(row, index)
-            elif row.kind == "manual_project":
-                self.rule_findings[row.id] = project_findings(session, row, index)
-            elif row.kind == "manual_experience":
-                # Typed experience (M4.11): the rules find its skills and the Evidence
-                # Agents judge them, like a repo's; it isn't sent to the Profile Agent.
-                self.rule_findings[row.id] = experience_findings(session, row, index)
-            elif row.kind == "portfolio":
-                # A portfolio (M12.4): the rules find its skills, the Evidence Agents judge
-                # them; the Profile Agent reading it is M12.9.
-                self.rule_findings[row.id] = portfolio_findings(row, index)
-            elif row.kind == "certificate":
-                # An uploaded certificate (M12.2): the rules find its skills, the Evidence
-                # Agents judge them (a claim type either way).
-                self.rule_findings[row.id] = certificate_findings(row, index)
-            elif row.kind == "github_repo":
-                self.rule_findings[row.id] = repo_findings(
-                    row, index, github_username=username, today=today
-                )
-            elif row.kind == "self_test":
-                # Self-test results (M11.8, D-040): kept, judged by the rules only.
-                self.rule_findings[row.id] = self_test_findings(session, row)
-            elif row.kind == "confirmation":
-                # A person's confirmation (M11.12, D-040): judged by the rules only.
-                self.rule_findings[row.id] = confirmation_findings(row)
-
-
-def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:
-    return _Inputs(session, user_id)
-
-
-def _drafts(
-    sources: list[AgentSource],
-    rule_findings: Mapping[uuid.UUID, list[Finding]],
-    agent_findings: Mapping[uuid.UUID, list[ProfileFinding]],
-) -> list[EvidenceDraft]:
-    drafts: list[EvidenceDraft] = []
-    for source in sources:
-        merged = _merge(source, rule_findings.get(source.id, []), agent_findings.get(source.id, []))
-        for finding in merged:
-            drafts.append(
-                EvidenceDraft(draft_id=f"e{len(drafts) + 1}", source_id=source.id, finding=finding)
-            )
-    return drafts
+        ],
+        rule_findings=source_findings(session, rows),
+        catalogue=load_catalogue(session),
+        fingerprint=sources_fingerprint(rows),
+    )
 
 
 def _merge(source: AgentSource, rules: list[Finding], agent: list[ProfileFinding]) -> list[Finding]:
@@ -460,19 +396,3 @@ def _location(source: AgentSource, finding: ProfileFinding) -> dict[str, JsonVal
     if source.kind == "portfolio":
         return {"heading": finding.section, "line": line}
     return {"section": finding.section, "line": line}
-
-
-def _evidence_by_skill(drafts: list[EvidenceDraft]) -> dict[str, list[EvidenceItem]]:
-    by_skill: dict[str, list[EvidenceItem]] = defaultdict(list)
-    for d in drafts:
-        item = EvidenceItem(
-            evidence_id=d.draft_id,
-            source_id=str(d.source_id),
-            type=d.finding.type,
-            quote=d.finding.quote,
-            language=d.finding.language,
-            location=d.finding.location,
-        )
-        for skill_id in d.finding.skill_ids:
-            by_skill[skill_id].append(item)
-    return by_skill
