@@ -16,8 +16,9 @@ from app.ingestion.safe_fetch import SafeFetcher
 from app.jobs.resync import ResyncDeps, run
 from app.services.github_imports import give_consent, import_github
 from app.services.skill_profile import build_profile
+from app.services.source_fingerprint import sources_fingerprint
 from app.skills.taxonomy import load_taxonomy
-from tests.db.factories import make_profile, make_user
+from tests.db.factories import make_profile, make_run, make_user
 from tests.fixtures.github.fake_github import FakeGitHub
 
 LANGUAGES = "/repos/test-student/shop-api/languages"
@@ -154,3 +155,39 @@ def test_an_agent_run_that_fails_to_start_stops_nobody_else(
     report = run(db_session, dataclasses.replace(deps, start_agent_run=start))
     assert len(started) == 2
     assert list(report.failed.values()) == ["agent_run_failed"]
+
+
+def built_by_the_agents(session: Session, user: User) -> None:
+    """The profile as a finished agent build of the user's sources leaves it."""
+    session.execute(
+        update(UserSkill).where(UserSkill.user_id == user.id).values(produced_by="multi_agent")
+    )
+    read = sources_fingerprint(session.scalars(select(Source).where(Source.user_id == user.id)))
+    make_run(session, user, workflow="build_profile", status="succeeded",
+             result={"sources_fingerprint": read})  # fmt: skip
+
+
+def test_an_agent_built_profile_with_nothing_new_gets_no_agent_run(
+    db_session: Session, fake: FakeGitHub, deps: ResyncDeps, started: list[uuid.UUID]
+) -> None:
+    user = student(db_session, fake, deps)
+    built_by_the_agents(db_session, user)
+
+    report = run(db_session, deps)
+    assert started == []
+    assert (report.resynced, report.unchanged) == ([user.id], [user.id])
+
+
+def test_a_changed_repo_starts_the_agent_run_even_a_week_after_the_import(
+    db_session: Session, fake: FakeGitHub, deps: ResyncDeps, started: list[uuid.UUID]
+) -> None:
+    """Over the cap in the week of the change, the user must still get the run next week,
+    when the import itself finds nothing new."""
+    user = student(db_session, fake, deps)
+    built_by_the_agents(db_session, user)
+    fake.responses[LANGUAGES] = {"status": 200, "headers": {}, "body": {"Python": 9000, "Go": 6000}}
+
+    assert run(db_session, deps, max_agent_runs=0).waiting == [user.id]
+    assert started == []
+    assert run(db_session, deps).unchanged == []
+    assert started == [user.id]

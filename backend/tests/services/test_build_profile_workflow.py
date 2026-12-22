@@ -5,13 +5,14 @@ the save service. Needs the test database; no network.
 The LLM is a fake provider that gives recorded answers by task:
 - `find_skills` (Profile Agent): one skill the rules miss, described in the CV's
   experience ("set up the pipeline that builds and deploys the app" = CI/CD);
-- `judge_skill` (Evidence Agent): each piece judged the way System A's `judge` does,
-  with an explanation naming the piece.
+- `judge_skills` (Evidence Agent): each piece judged the way System A's `judge` does,
+  with an explanation naming the piece; one call per batch of skills.
 So the test checks the plumbing (what gets found, judged, saved and reported), not the
 model's judgement (that's the evaluation's job).
 
-`RecordedLLM(failing_skills={...})` makes the Evidence Agent's calls for those skills
-fail, to test the fallback to the rules' judgement (issue #138).
+`RecordedLLM(failing_skills={...})` makes the Evidence Agent's calls with those skills
+fail, and `left_out={...}` leaves those skills out of its answer, to test the fallback to
+the rules' judgement (issue #138).
 """
 
 import json
@@ -21,11 +22,13 @@ import uuid
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from typing import Any
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agents.evidence import EvidenceItem
 from app.db.models import AgentRun, Evidence, Source, User, UserSkill, UserSkillEvidence
 from app.llm.errors import ProviderUnavailableError
 from app.llm.types import ChatMessage, Reply
@@ -58,8 +61,14 @@ class RecordedLLM:
     model = "fixture"
 
     def __init__(
-        self, *, judging_fails: bool = False, failing_skills: frozenset[str] = frozenset()
+        self,
+        *,
+        judging_fails: bool = False,
+        failing_skills: frozenset[str] = frozenset(),
+        left_out: frozenset[str] = frozenset(),
     ) -> None:
+        self.left_out = left_out
+        self.batches: list[list[str]] = []
         self.judging_fails = judging_fails
         self.failing_skills = failing_skills
         self.tasks: list[str] = []
@@ -89,22 +98,17 @@ class RecordedLLM:
                 )
             answer = {"findings": findings}
         else:
-            if self.judging_fails or context["skill_id"] in self.failing_skills:
+            given = [s["skill_id"] for s in context["skills"]]
+            if self.judging_fails or self.failing_skills & set(given):
                 raise ProviderUnavailableError("recorded", "rate_limited")
-            judgements = []
-            for e in context["evidence"]:
-                self.judged_types.add(e["type"])
-                self.judged_quotes.add(e["quote"])
-                judged = judge(e["type"], e["quote"], e["location"])
-                judgements.append(
-                    {
-                        "evidence_id": e["evidence_id"],
-                        "judgement": judged.judgement,
-                        "reason_code": judged.reason_code,
-                        "explanation": f"Recorded explanation for {e['evidence_id']}.",
-                    }
-                )
-            answer = {"skill_id": context["skill_id"], "judgements": judgements}
+            self.batches.append(given)
+            answer = {
+                "skills": [
+                    {"skill_id": s["skill_id"], "judgements": self._judge(s["evidence"])}
+                    for s in context["skills"]
+                    if s["skill_id"] not in self.left_out
+                ]
+            }
         text = json.dumps({"action": "final_answer", "answer": answer})
         return Reply(
             provider=self.name,
@@ -114,6 +118,22 @@ class RecordedLLM:
             completion_tokens=20,
             source="cassette",
         )
+
+    def _judge(self, evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        judgements = []
+        for e in evidence:
+            self.judged_types.add(e["type"])
+            self.judged_quotes.add(e["quote"])
+            judged = judge(e["type"], e["quote"], e["location"])
+            judgements.append(
+                {
+                    "evidence_id": e["evidence_id"],
+                    "judgement": judged.judgement,
+                    "reason_code": judged.reason_code,
+                    "explanation": f"Recorded explanation for {e['evidence_id']}.",
+                }
+            )
+        return judgements
 
 
 @pytest.fixture
@@ -200,9 +220,12 @@ def test_a_test_user_gets_a_saved_profile_built_by_the_agents(
     assert view.result["added"] == sorted(saved)
     assert (view.result["removed"], view.result["changed"]) == ([], [])
 
-    # The plan: one Profile Agent call for the CV, then one Evidence Agent call per skill.
+    # The plan: one Profile Agent call for the CV, then one Evidence Agent call per
+    # batch of skills, every skill in exactly one batch.
     assert llm.tasks[0] == "find_skills"
-    assert llm.tasks[1:] == ["judge_skill"] * len(saved)
+    assert llm.tasks[1:] == ["judge_skills"] * len(llm.batches)
+    assert len(llm.batches) < len(saved)
+    assert sorted(s for batch in llm.batches for s in batch) == sorted(saved)
     agents = {e.recipient for e in view.timeline}
     assert agents == {"profile", "evidence"}
 
@@ -251,6 +274,7 @@ def test_building_again_keeps_the_corrections_and_reports_no_changes(
     assert again["python"].hidden is True
     assert again["python"].id == first["python"].id  # updated in place
     result = run_log.get_run(db_session, student, run_id).result
+    assert result is not None and result.pop("sources_fingerprint")  # for the re-sync
     assert result == {
         "added": [],
         "removed": [],
@@ -338,6 +362,39 @@ def test_a_failed_batch_falls_back_to_the_rules_and_the_profile_is_saved(
     assert all(link.explanation is not None for link in links("ci-cd"))  # still the agent's
 
 
+def test_a_skill_the_agent_left_out_gets_the_rules_judgement(
+    db_session: Session, student: User, runs: BackgroundRuns
+) -> None:
+    run_id = build(runs, student, RecordedLLM(left_out=frozenset({"python"})))
+
+    view = run_log.get_run(db_session, student, run_id)
+    assert view.status == "succeeded" and view.error is None
+    assert view.result is not None and view.result["judged_by_rules"] == ["python"]
+    python = next(v for v in list_skills(db_session, student) if v.skill_id == "python")
+    assert python.evidence and all(e.explanation is None for e in python.evidence)
+
+
+def test_batches_are_limited_in_skills_and_in_pieces_of_evidence() -> None:
+    """The answer has one sentence per piece, and the model's answer length is limited."""
+
+    def pieces(count: int) -> list[EvidenceItem]:
+        return [
+            EvidenceItem(evidence_id="e", source_id=None, type="repo_readme", quote="q",
+                         language="en")
+        ] * count  # fmt: skip
+
+    many = workflow.BATCH_PIECES
+    assert workflow.batches_of({f"s{i}": pieces(1) for i in range(9)}) == [
+        [f"s{i}" for i in range(8)],
+        ["s8"],
+    ]
+    assert workflow.batches_of({"a": pieces(1), "b": pieces(many), "c": pieces(many + 5)}) == [
+        ["a"],
+        ["b"],
+        ["c"],  # a skill is never split, even over the limit
+    ]
+
+
 def test_a_profile_too_big_for_one_plan_is_built_not_refused(
     db_session: Session, student: User, runs: BackgroundRuns, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -350,7 +407,7 @@ def test_a_profile_too_big_for_one_plan_is_built_not_refused(
 
     run = db_session.get(AgentRun, run_id)
     assert run is not None and run.status == "succeeded"
-    assert llm.tasks.count("judge_skill") == 2  # one LLM call per skill in a batch
+    assert llm.tasks.count("judge_skills") == 2  # one LLM call per batch
     saved = skills(db_session, student)
     assert {"python", "docker", "fastapi", "postgresql", "ci-cd"} <= saved.keys()
     result = run_log.get_run(db_session, student, run_id).result

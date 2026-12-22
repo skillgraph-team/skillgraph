@@ -8,9 +8,10 @@ GitHub's and the model's free limits aren't hit:
 1. Note who last built the profile (rules or agents), then re-import their GitHub and
    portfolio, inside a savepoint: a failure rolls back that user only and is reported.
 2. Rules-built profile: rebuild with the rules at once, and commit.
-   Agent-built profile: commit the imports, then start a `build_profile` agent run, at
-   most `--max-agent-runs` per week. Over the cap the user waits for next week; the
-   profile is never rebuilt by the rules instead (D-044).
+   Agent-built profile: commit the imports, then start a `build_profile` agent run, but
+   only if a source changed since the agents' last build (T-448), and at most
+   `--max-agent-runs` per week. Over the cap the user waits for next week; the profile is
+   never rebuilt by the rules instead (D-044).
 Prints a summary. Exit code 0 even when some users failed (they're listed).
 """
 
@@ -32,6 +33,7 @@ from app.services.resync import (
     ResyncFailedError,
     Sources,
     built_by_agents,
+    changed_since_agent_build,
     eligible_users,
     resync_user,
 )
@@ -59,6 +61,8 @@ class Report:
     failed: dict[uuid.UUID, str] = field(default_factory=dict)
     waiting: list[uuid.UUID] = field(default_factory=list)
     """Agent-built profiles over this week's cap: re-imported, rebuilt next week."""
+    unchanged: list[uuid.UUID] = field(default_factory=list)
+    """Agent-built profiles with nothing new to judge: re-imported, no agent run."""
 
 
 def run(
@@ -90,14 +94,18 @@ def run(
             continue
         session.commit()
         report.resynced.append(user_id)
-        if agents and agent_runs < max_agent_runs:
+        if not agents:
+            continue
+        if not changed_since_agent_build(session, user_id):
+            report.unchanged.append(user_id)
+        elif agent_runs < max_agent_runs:
             agent_runs += 1
             try:  # one failed start (e.g. the account was just deleted) stops nobody else
                 deps.start_agent_run(user)
             except Exception:
                 logger.exception("agent rebuild of user %s didn't start", user_id)
                 report.failed[user_id] = "agent_run_failed"
-        elif agents:
+        else:
             report.waiting.append(user_id)
     return report
 
@@ -145,6 +153,7 @@ def main() -> None:
         report = run(session, deps, pace=args.pace, max_agent_runs=args.max_agent_runs)
     print(
         f"re-synced: {len(report.resynced)}, failed: {len(report.failed)}, "
+        f"nothing new for the agents: {len(report.unchanged)}, "
         f"waiting for next week's agent runs: {len(report.waiting)}"
     )
     for user_id, code in report.failed.items():

@@ -18,11 +18,12 @@ from dataclasses import dataclass
 from sqlalchemy import and_, exists, or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Profile, Source, User, UserSkill
+from app.db.models import AgentRun, Profile, Source, User, UserSkill
 from app.ingestion.github_client import GitHubClient, GitHubError
 from app.ingestion.safe_fetch import FetchError, SafeFetcher
 from app.services.github_imports import import_github
 from app.services.portfolio_imports import import_portfolio
+from app.services.source_fingerprint import sources_fingerprint
 
 
 class ResyncFailedError(Exception):
@@ -61,6 +62,25 @@ def built_by_agents(session: Session, user_id: uuid.UUID) -> bool:
         UserSkill.user_id == user_id, UserSkill.produced_by == "multi_agent"
     )
     return session.scalar(query.limit(1)) is not None
+
+
+def changed_since_agent_build(session: Session, user_id: uuid.UUID) -> bool:
+    """Whether the agents' last finished build read other sources than there are now
+    (T-448). Compared with the last build, not the last import: a user who waited because
+    of the weekly cap still has changes to build."""
+    last_build = session.scalars(
+        select(AgentRun)
+        .where(
+            AgentRun.user_id == user_id,
+            AgentRun.workflow == "build_profile",
+            AgentRun.status == "succeeded",
+        )
+        .order_by(AgentRun.started_at.desc())
+        .limit(1)
+    ).first()
+    read = (last_build.result or {}).get("sources_fingerprint") if last_build else None
+    sources = session.scalars(select(Source).where(Source.user_id == user_id))
+    return read != sources_fingerprint(sources)
 
 
 def resync_user(session: Session, user: User, sources: Sources) -> None:

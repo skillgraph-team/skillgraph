@@ -18,12 +18,13 @@ How it works, step by step:
    agent: step 4 skips them and adds the rules' judgement (`rules_only`). So does a
    certificate whose credential link was checked or didn't match (D-043, M12.9): the check
    is a fact, not a reading.
-4. Plan 2, one optional step per batch of `BATCH_SIZE` skills: the Evidence Agent (M6.3)
-   judges each skill's evidence, one call per skill. A batch that still fails after its
-   retries falls back to the rules' judgement (`judge`, as System A) for its skills, so
-   the run ends `partial` instead of losing the whole profile (issue #138). Those skills
-   are listed in the run's result as `judged_by_rules`. If every batch fails, the agent
-   judged nothing, and the run fails as before.
+4. Plan 2, one optional step per batch of skills (`batches_of`): the Evidence Agent (M6.3)
+   judges the whole batch in one call. A skill it didn't judge falls back to the rules'
+   judgement (`judge`, as System A): its batch still failed after its retries (issue
+   #138), the agent left it out of its answer, or there were too many batches for one
+   plan. Those skills are listed in the run's result as `judged_by_rules`. If every batch
+   fails, the agent judged nothing, and the run fails: the previous profile stays, which
+   may be a better one the agents built.
 5. Only if both plans ended well (succeeded or partial): save everything in one go
    (app/services/agent_profile.py) and keep the changes since the last build as the
    run's result (`GET /runs/{id}` → `result`). A failed or stopped run saves nothing,
@@ -52,14 +53,12 @@ from app.agents.profile import (
     profile_runner,
 )
 from app.agents.runtime.limits import RunBudget, RunLimits
-from app.agents.runtime.messages import AgentMessage
 from app.agents.runtime.orchestrator import (
     MAX_PLAN_STEPS,
     Plan,
     PlanResult,
     PlanStep,
     RetryPolicy,
-    Runner,
     RunStatus,
     StepCallback,
     combine_plans,
@@ -83,18 +82,21 @@ from app.services.project_evidence import project_findings
 from app.services.repo_evidence import repo_findings
 from app.services.self_test_evidence import self_test_findings
 from app.services.skill_profile import SkillListNotLoadedError
+from app.services.source_fingerprint import sources_fingerprint
 from app.skills.findings import Finding
 from app.skills.index import load_index
 from app.skills.judge import judge
 from app.skills.matching import quote_language
 
 BATCH_SIZE = 8
-"""Skills judged per plan step: keeps the plan under its step limit (20) for up to 160
-skills, and a retry repeats at most 8 calls."""
+"""Skills judged per Evidence Agent call (T-447): keeps the plan under its step limit (20)
+for up to 160 skills."""
+BATCH_PIECES = 24
+"""Pieces of evidence per call, about: the answer has a sentence for each, and must fit in
+`llm_max_output_tokens`. A skill with more pieces than this gets a call of its own."""
 LIMITS = RunLimits(max_llm_calls=150, max_tokens=600_000, max_seconds=900)
-"""One call per text source plus one per skill, with room for repairs and retries. 900 s
-fits ~40 skills on the local model (~5 s a call); Gemini's ~95 s a call won't fit a big
-profile, and the run stops with `max_time` (the free tier is the fallback's job)."""
+"""One call per text source plus one per batch of skills, with room for repairs and
+retries. A typical profile takes about 4 calls."""
 TEXT_KINDS = (*CV_KINDS, "manual_project", "portfolio")
 GOOD_ENDINGS: tuple[RunStatus, ...] = ("succeeded", "partial")
 
@@ -149,7 +151,9 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 run_id=ctx.run_id,
                 judged_by_rules=run.judged_by_rules,
             )
-            run_log.set_result(session, ctx.run_id, changes.model_dump(mode="json"))
+            result = changes.model_dump(mode="json")
+            result["sources_fingerprint"] = inputs.fingerprint  # for the weekly re-sync
+            run_log.set_result(session, ctx.run_id, result)
             usage.count(session, "profile_built")  # M16.8: a day's count, no person
             session.commit()
     return run.outcome
@@ -175,7 +179,7 @@ class AgentProfileRun:
     drafts: list[EvidenceDraft]
     links: dict[str, list[JudgedLink]]
     judged_by_rules: tuple[str, ...] = ()
-    """Skills whose Evidence Agent batch failed, judged by the rules instead."""
+    """Skills the Evidence Agent didn't judge (step 4), judged by the rules instead."""
 
 
 def run_profile_agents(
@@ -235,18 +239,15 @@ def run_profile_agents(
     # facts alone, never by an agent (D-040, D-043): the rest goes to the Evidence Agent.
     evidence_by_skill = {
         skill_id: agent_items
-        for skill_id, items in all_evidence.items()
+        for skill_id, items in sorted(all_evidence.items())
         if (agent_items := [i for i in items if not rules_only(i)])
     }
 
     # Plan 2: the Evidence Agent on every skill, in batches.
     judged: PlanResult | None = None
-    skill_ids = sorted(evidence_by_skill)
-    overflow: list[list[str]] = []
-    if skill_ids:
-        batches = [skill_ids[i : i + BATCH_SIZE] for i in range(0, len(skill_ids), BATCH_SIZE)]
+    if evidence_by_skill:
         # Over MAX_PLAN_STEPS batches, the rest are judged by the rules (below).
-        batches, overflow = batches[:MAX_PLAN_STEPS], batches[MAX_PLAN_STEPS:]
+        batches = batches_of(evidence_by_skill)[:MAX_PLAN_STEPS]
         judged = run_plan(
             Plan(
                 steps=tuple(
@@ -255,9 +256,7 @@ def run_profile_agents(
                         agent="evidence",
                         task="judge_skills",
                         expected_schema="evidence_batch_v1",
-                        context={
-                            "skills": [evidence_context(s, evidence_by_skill[s]) for s in batch]
-                        },
+                        context=evidence_context({s: evidence_by_skill[s] for s in batch}),
                         optional=True,  # a failed batch falls back to the rules
                     )
                     for k, batch in enumerate(batches, start=1)
@@ -265,7 +264,7 @@ def run_profile_agents(
             ),
             context={},
             language=language,
-            runners={"evidence": _batch_runner(llm)},
+            runners={"evidence": evidence_runner(llm)},
             budget=budget,
             run_id=run_id,
             on_step=on_step,
@@ -278,19 +277,13 @@ def run_profile_agents(
             links[skill_id] = skill.judgements
 
     judged_by_rules: list[str] = []
-    for skill_id in (s for batch in overflow for s in batch):
-        links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
-        judged_by_rules.append(skill_id)
-    if judged is not None and judged.status == "partial":
-        failed = set(judged.failed_optional)
-        if len(failed) == len(batches):
-            judged = _as_failed(judged)  # the agent judged nothing: nothing to add
+    if judged is not None and judged.status in GOOD_ENDINGS:
+        if links:
+            for skill_id in evidence_by_skill.keys() - links.keys():
+                links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
+                judged_by_rules.append(skill_id)
         else:
-            for k, batch_ids in enumerate(batches, start=1):
-                if f"judge_{k}" in failed:
-                    for skill_id in batch_ids:
-                        links[skill_id] = _rules_judgements(evidence_by_skill[skill_id])
-                        judged_by_rules.append(skill_id)
+            judged = _as_failed(judged)  # the agent judged nothing: nothing to add
     for skill_id, items in all_evidence.items():
         fixed = [i for i in items if rules_only(i)]
         if fixed:
@@ -299,8 +292,23 @@ def run_profile_agents(
         outcome=combine_plans(run_id, found, judged),
         drafts=drafts,
         links=links,
-        judged_by_rules=tuple(judged_by_rules),
+        judged_by_rules=tuple(sorted(judged_by_rules)),
     )
+
+
+def batches_of(evidence_by_skill: Mapping[str, list[EvidenceItem]]) -> list[list[str]]:
+    """The skill ids, in order, in groups of at most `BATCH_SIZE` skills and about
+    `BATCH_PIECES` pieces of evidence."""
+    batches: list[list[str]] = []
+    pieces = 0
+    for skill_id, items in evidence_by_skill.items():
+        full = pieces + len(items) > BATCH_PIECES
+        if not batches or full or len(batches[-1]) == BATCH_SIZE:
+            batches.append([])
+            pieces = 0
+        batches[-1].append(skill_id)
+        pieces += len(items)
+    return batches
 
 
 def _rules_judgements(items: list[EvidenceItem]) -> list[JudgedLink]:
@@ -336,7 +344,7 @@ class _SkillJudgements(BaseModel):
 
 
 class _BatchResult(BaseModel):
-    """An Evidence Agent batch step's result (`_batch_runner`)."""
+    """An Evidence Agent step's result (app/agents/evidence.py), the part used here."""
 
     skills: dict[str, _SkillJudgements]
 
@@ -357,6 +365,7 @@ class _Inputs:
                 .order_by(Source.created_at, Source.id)
             )
         )
+        self.fingerprint = sources_fingerprint(rows)
         self.sources = [
             AgentSource(
                 id=row.id,
@@ -467,28 +476,3 @@ def _evidence_by_skill(drafts: list[EvidenceDraft]) -> dict[str, list[EvidenceIt
         for skill_id in d.finding.skill_ids:
             by_skill[skill_id].append(item)
     return by_skill
-
-
-def _batch_runner(llm: LLMClient) -> Runner:
-    """One plan step = a batch of skills; the Evidence Agent runs once per skill."""
-    judge = evidence_runner(llm)
-
-    def run(message: AgentMessage) -> dict[str, JsonValue]:
-        skills = message.context["skills"]
-        assert isinstance(skills, list)
-        out: dict[str, JsonValue] = {}
-        for skill_context in skills:
-            assert isinstance(skill_context, dict)
-            one = AgentMessage(
-                parent_task_id=message.task_id,
-                sender="orchestrator",
-                recipient="evidence",
-                task="judge_skill",
-                expected_schema="evidence_judgements_v1",
-                context=skill_context,
-                language=message.language,
-            ).start()
-            out[str(skill_context["skill_id"])] = judge(one)
-        return {"skills": out}
-
-    return run

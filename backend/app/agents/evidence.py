@@ -1,17 +1,24 @@
-"""The Evidence Evaluation Agent (M6.3): for one skill, judges each piece of its evidence
-(`supports` / `weak`, a reason code, one sentence in the user's language). SkillGraph's
-rules then compute the status and confidence from those judgements (T-211).
+"""The Evidence Evaluation Agent (M6.3): for a batch of skills in one LLM call, judges each
+piece of each skill's evidence (`supports` / `weak`, a reason code, one sentence in the
+user's language). SkillGraph's rules then compute each skill's status and confidence from
+those judgements (T-211).
 
-    context = evidence_context("react", [EvidenceItem(...), ...])   # task "judge_skill"
+    context = evidence_context({"react": [EvidenceItem(...), ...], ...})  # task "judge_skills"
     evidence_runner(llm)(message)
-    # {"skill_id", "judgements": [...], "status", "confidence", "reason", "corrections": [...]}
+    # {"skills": {"react": {"judgements": [...], "status", "confidence", "reason",
+    #                       "corrections": [...]}, ...}}
+
+Several skills go in one call because the instructions are far longer than one skill's
+evidence, and the free model limits how many calls a day we can make (T-447). A skill the
+model leaves out of its answer is left out of the result: the caller decides (the "build
+profile" workflow gives it the rules' judgement).
 
 How it works, step by step:
 1. The instructions are the approved prompt, `docs/design/prompts/evidence_agent.prompt.txt`,
-   loaded as is. The context is the skill id and its evidence (id, source, type, quote,
+   loaded as is. The context is each skill's id and its evidence (id, source, type, quote,
    language, location). Assessment evidence is refused (D-014: nothing is assessed in the
    MVP), so `assessed` can never come out.
-2. The agent loop (M5.1) runs it; the skill id and the evidence ids are the only ids it
+2. The agent loop (M5.1) runs it; the batch's skill and evidence ids are the only ids it
    may cite, so an answer citing any other is sent back (M5.2).
 3. `check_judgements` makes the judgements safe before anything is computed. It never
    raises a judgement, only lowers or fills in (the agent must never overstate):
@@ -31,6 +38,7 @@ No tools and no database: the evidence comes in the context, and a service saves
 result (M6.4).
 """
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal
 
@@ -127,9 +135,13 @@ class LinkJudgement(BaseModel):
     explanation: str | None = Field(default=None, max_length=600)
 
 
-class EvidenceAnswer(BaseModel):
+class SkillJudgements(BaseModel):
     skill_id: SkillRef
     judgements: list[LinkJudgement]
+
+
+class EvidenceAnswer(BaseModel):
+    skills: list[SkillJudgements] = Field(min_length=1)
 
 
 class Correction(BaseModel):
@@ -147,41 +159,66 @@ EVIDENCE_AGENT = AgentDefinition(
 )
 
 
-def evidence_context(skill_id: str, evidence: list[EvidenceItem]) -> dict[str, JsonValue]:
-    if any(e.type == "assessment" for e in evidence):
-        raise AssessmentNotAllowedError(f"assessment evidence for {skill_id} (D-014)")
-    items: list[JsonValue] = [e.model_dump(mode="json") for e in evidence]
-    return {"skill_id": skill_id, "evidence": items}
+def evidence_context(batch: Mapping[str, list[EvidenceItem]]) -> dict[str, JsonValue]:
+    """`batch`: skill id -> its evidence. Evidence ids are unique over the whole batch,
+    except that one piece may be evidence for several skills."""
+    skills: list[JsonValue] = []
+    for skill_id, evidence in batch.items():
+        if any(e.type == "assessment" for e in evidence):
+            raise AssessmentNotAllowedError(f"assessment evidence for {skill_id} (D-014)")
+        items: list[JsonValue] = [e.model_dump(mode="json") for e in evidence]
+        skills.append({"skill_id": skill_id, "evidence": items})
+    return {"skills": skills}
+
+
+class _SkillContext(BaseModel):
+    skill_id: str
+    evidence: list[EvidenceItem]
+
+
+class _BatchContext(BaseModel):
+    skills: list[_SkillContext]
 
 
 def evidence_runner(llm: LLMClient) -> Runner:
-    """Runs the agent on the message's skill and evidence; returns the checked judgements
+    """Runs the agent once on the message's batch; returns each skill's checked judgements
     and what the rules compute from them."""
 
     def run(message: AgentMessage) -> dict[str, JsonValue]:
-        skill_id = str(message.context["skill_id"])
-        raw = message.context["evidence"]
-        assert isinstance(raw, list), "context must come from evidence_context()"
-        evidence = [EvidenceItem.model_validate(e) for e in raw]
+        batch = _BatchContext.model_validate(message.context).skills
         result = run_agent(
             EVIDENCE_AGENT,
             task=message.task,
             context=message.context,
             language=message.language,
             llm=llm,
-            known_refs={"skill": [skill_id], "evidence": [e.evidence_id for e in evidence]},
+            known_refs={
+                "skill": [s.skill_id for s in batch],
+                "evidence": [e.evidence_id for s in batch for e in s.evidence],
+            },
         )
-        judgements, corrections, computed = judge_skill(result.answer.judgements, evidence)
-        return {
-            "skill_id": skill_id,
-            "judgements": [j.model_dump(mode="json") for j in judgements],
-            "status": computed.status,
-            "confidence": computed.confidence,
-            "reason": computed.reason.model_dump(mode="json"),
-            "corrections": [c.model_dump(mode="json") for c in corrections],
+        given: dict[str, list[LinkJudgement]] = {}
+        for answer in result.answer.skills:
+            given.setdefault(answer.skill_id, []).extend(answer.judgements)
+        skills: dict[str, JsonValue] = {
+            s.skill_id: _checked(given[s.skill_id], s.evidence)
+            for s in batch
+            if s.skill_id in given
         }
+        return {"skills": skills}
 
     return run
+
+
+def _checked(given: list[LinkJudgement], evidence: list[EvidenceItem]) -> dict[str, JsonValue]:
+    judgements, corrections, computed = judge_skill(given, evidence)
+    return {
+        "judgements": [j.model_dump(mode="json") for j in judgements],
+        "status": computed.status,
+        "confidence": computed.confidence,
+        "reason": computed.reason.model_dump(mode="json"),
+        "corrections": [c.model_dump(mode="json") for c in corrections],
+    }
 
 
 def judge_skill(
@@ -202,7 +239,7 @@ def check_judgements(
     """One safe judgement per piece, in the evidence's order (see step 3 above)."""
     first: dict[str, LinkJudgement] = {}
     for j in judgements:
-        first.setdefault(j.evidence_id, j)  # extras for unknown ids can't be here (refs)
+        first.setdefault(j.evidence_id, j)  # one cited for another skill is never looked up
     out: list[LinkJudgement] = []
     corrections: list[Correction] = []
     for item in evidence:

@@ -47,7 +47,7 @@ def test_multi_agent_ranks_with_its_agents_and_keeps_their_cost() -> None:
 
 def test_a_failing_model_falls_back_to_the_rules_and_counts_the_failures() -> None:
     rules = RulesRanking()(PROFILE)
-    tasks = ["extract_requirements", "judge_skill", "explain_match", "suggest_next_steps"]
+    tasks = ["extract_requirements", "explain_match", "suggest_next_steps"]
     for system in (MultiRanking(RecordedAgents("en", fail_tasks=tasks), retry=NO_RETRY),):
         ranking = system(PROFILE)
         assert ranking.job.status == "partial"

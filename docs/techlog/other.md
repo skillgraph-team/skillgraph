@@ -79,3 +79,15 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-446 · Matching no longer has the Evidence Agent judge weak skills again (replaces T-269's step 2)
 - **What/why:** the re-check sent the same evidence to the same prompt that built the profile; in the saved matching eval it ran 7 times and changed nothing. Removing it saves up to 5 calls per matched posting on Gemini's free tier. `rechecked` is gone from the API; older saved reports still load.
 - **Where:** `backend/app/services/matching_workflow.py`, `find_internships_workflow.py`, `matches.py`, `report.py`.
+
+#### T-447 · The Evidence Agent judges a batch of skills in one call (replaces T-221's one call per skill)
+- **What/why:** the instructions are ~5,900 characters and were re-sent for every skill. Batches of at most 8 skills / about 24 pieces (the answer must fit `llm_max_output_tokens`) cut the test profiles from 244 calls to about 38 on Gemini's free tier. A skill the agent doesn't judge gets the rules' judgement; if every batch fails the run still fails, so a better earlier profile is never replaced.
+- **Where:** `backend/app/agents/evidence.py`, `batches_of` in `build_profile_workflow.py`, `docs/design/prompts/evidence_agent.prompt.txt`.
+
+#### T-448 · The weekly re-sync starts no agent run when the sources are the same as at the agents' last build
+- **What/why:** each build saves a hash of the sources it read (`sources_fingerprint` in the run's result); the job compares it with the sources now. Compared with the last build, not the last import, so a user over the weekly cap isn't forgotten. No schema change; a build from before this has no hash and is rebuilt once.
+- **Where:** `backend/app/services/source_fingerprint.py`, `resync.py`, `backend/app/jobs/resync.py`.
+
+#### T-449 · Matching with the rules keeps an agent's match that still holds (changes M7.6's "latest result wins")
+- **What/why:** the Match button erased the agents' explanations and next steps. They're kept while the posting asks for the same skills and the profile has the same status and confidence for each; the evidence links are refreshed, since a rebuild gives evidence new ids. Otherwise the rules' match replaces it as before.
+- **Where:** `_keep_agent_match` in `backend/app/services/matches.py`.

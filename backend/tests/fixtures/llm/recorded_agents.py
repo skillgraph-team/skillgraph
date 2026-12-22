@@ -6,7 +6,7 @@ reply built from the message's context, the way a well-behaved model would answe
   source, word for word, as a skills-list finding quoting that name.
 - `extract_requirements` (Opportunity Agent): every listed skill whose English name is
   written in the posting, word for word, as a required skill quoting that name.
-- `judge_skill` (Evidence Agent): each piece judged like the rules (`judge`, System A).
+- `judge_skills` (Evidence Agent): each piece judged like the rules (`judge`, System A).
 - `explain_match` (Matching Agent): the rules' groups kept, category `partial`, three
   short sentences.
 - `suggest_next_steps` (Development Agent): one recommendation per gap, with the first
@@ -94,18 +94,21 @@ class RecordedAgents:
         ]
         return {"skills": skills, "experience": [], "qualifications": []}
 
-    def judge_skill(self, context: dict[str, Any]) -> dict[str, Any]:
-        judgements = []
-        for e in context["evidence"]:
-            judged = judge(e["type"], e["quote"], e["location"])
-            judgements.append(
-                {
-                    "evidence_id": e["evidence_id"],
-                    "judgement": judged.judgement,
-                    "reason_code": judged.reason_code,
-                }
-            )
-        return {"skill_id": context["skill_id"], "judgements": judgements}
+    def judge_skills(self, context: dict[str, Any]) -> dict[str, Any]:
+        def judged(e: dict[str, Any]) -> dict[str, Any]:
+            result = judge(e["type"], e["quote"], e["location"])
+            return {
+                "evidence_id": e["evidence_id"],
+                "judgement": result.judgement,
+                "reason_code": result.reason_code,
+            }
+
+        return {
+            "skills": [
+                {"skill_id": s["skill_id"], "judgements": [judged(e) for e in s["evidence"]]}
+                for s in context["skills"]
+            ]
+        }
 
     def explain_match(self, context: dict[str, Any]) -> dict[str, Any]:
         return {

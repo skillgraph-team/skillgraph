@@ -38,7 +38,10 @@ BY_ID = {e["id"]: e for e in EXAMPLES}
 
 def answer(skill_id: str, judgements: list[dict[str, Any]]) -> str:
     return json.dumps(
-        {"action": "final_answer", "answer": {"skill_id": skill_id, "judgements": judgements}},
+        {
+            "action": "final_answer",
+            "answer": {"skills": [{"skill_id": skill_id, "judgements": judgements}]},
+        },
         ensure_ascii=False,
     )
 
@@ -58,16 +61,90 @@ def run(
     script: list[str], skill_id: str, evidence: list[dict[str, Any]], language: str = "en"
 ) -> tuple[dict[str, JsonValue], ScriptedProvider]:
     provider = ScriptedProvider(script)
-    items = [EvidenceItem.model_validate(e) for e in evidence]
+    result = run_batch(provider, {skill_id: evidence}, language)
+    return result[skill_id], provider
+
+
+def run_batch(
+    provider: ScriptedProvider, batch: dict[str, list[dict[str, Any]]], language: str = "en"
+) -> dict[str, Any]:
+    """The agent's result for each skill of the batch, by skill id."""
     message = AgentMessage(
         sender="orchestrator",
         recipient="evidence",
-        task="judge_skill",
-        expected_schema="evidence_judgements_v1",
-        context=evidence_context(skill_id, items),
+        task="judge_skills",
+        expected_schema="evidence_batch_v1",
+        context=evidence_context(
+            {s: [EvidenceItem.model_validate(e) for e in items] for s, items in batch.items()}
+        ),
         language=language,  # type: ignore[arg-type]
     ).start()
-    return evidence_runner(LLMClient(provider))(message), provider
+    skills = evidence_runner(LLMClient(provider))(message)["skills"]
+    assert isinstance(skills, dict)
+    return skills
+
+
+# --- several skills in one call --------------------------------------------------------
+
+
+def batch_of(*example_ids: str) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
+    """The examples as one batch, with evidence ids unique over the batch (as in the app),
+    and the answer's `skills`."""
+    batch, answers = {}, []
+    for n, example in enumerate(BY_ID[i] for i in example_ids):
+        batch[example["skill_id"]] = [
+            e | {"evidence_id": f"{e['evidence_id']}{n}"} for e in example["evidence"]
+        ]
+        answers.append(
+            {
+                "skill_id": example["skill_id"],
+                "judgements": [
+                    j | {"evidence_id": f"{j['evidence_id']}{n}"}
+                    for j in example["expected"]["judgements"]
+                ],
+            }
+        )
+    return batch, answers
+
+
+def batch_answer(skills: list[dict[str, Any]]) -> str:
+    return json.dumps({"action": "final_answer", "answer": {"skills": skills}})
+
+
+def test_several_skills_are_judged_in_one_call_each_from_its_own_evidence() -> None:
+    ids = ("e1_en_demonstrated_high", "e4_en_tiny_repo", "e6_en_vague_project")
+    batch, answers = batch_of(*ids)
+    provider = ScriptedProvider([batch_answer(answers)])
+    result = run_batch(provider, batch)
+
+    assert len(provider.requests) == 1
+    for example in (BY_ID[i] for i in ids):
+        got, expected = result[example["skill_id"]], example["expected"]
+        assert (got["status"], got["confidence"]) == (expected["status"], expected["confidence"])
+
+
+def test_a_skill_the_model_left_out_is_left_out_of_the_result() -> None:
+    """The workflow then gives it the rules' judgement; it isn't counted as weak."""
+    batch, answers = batch_of("e1_en_demonstrated_high", "e4_en_tiny_repo")
+    result = run_batch(ScriptedProvider([batch_answer(answers[:1])]), batch)
+    assert list(result) == ["python"]
+
+
+def test_a_judgement_under_another_skill_doesnt_count_for_it() -> None:
+    """Evidence given for one skill, cited under another, supports neither by mistake."""
+    batch, answers = batch_of("e1_en_demonstrated_high", "e4_en_tiny_repo")
+    answers[1]["judgements"] = answers[0]["judgements"]  # Python's evidence cited for pandas
+    result = run_batch(ScriptedProvider([batch_answer(answers)]), batch)
+    assert (result["pandas"]["status"], result["pandas"]["confidence"]) == ("unverified", "low")
+    assert {j["reason_code"] for j in result["pandas"]["judgements"]} == {"not_judged"}
+
+
+def test_a_skill_it_wasnt_given_is_sent_back() -> None:
+    batch, answers = batch_of("e1_en_demonstrated_high")
+    invented = {"skill_id": "kubernetes", "judgements": answers[0]["judgements"]}
+    provider = ScriptedProvider([batch_answer([*answers, invented]), batch_answer(answers)])
+    assert list(run_batch(provider, batch)) == ["python"]
+    assert "skill:kubernetes" in provider.requests[1][-1].content
 
 
 # --- the golden examples ---------------------------------------------------------------
@@ -89,7 +166,7 @@ def test_each_golden_example_gives_its_status_and_confidence(example: dict[str, 
     assert result["corrections"] == []
     system, user = provider.requests[0][0].content, provider.requests[0][1].content
     assert system.startswith(EVIDENCE_PROMPT)
-    assert "Task: judge_skill" in user and '"evidence_id": "e1"' in user
+    assert "Task: judge_skills" in user and '"evidence_id": "e1"' in user
 
 
 def test_the_prompt_is_the_approved_file() -> None:
@@ -116,7 +193,7 @@ def test_assessment_evidence_is_refused_so_assessed_can_never_come_out() -> None
         "location": {},
     }
     with pytest.raises(AssessmentNotAllowedError):
-        evidence_context("sql", [EvidenceItem.model_validate(assessment)])
+        evidence_context({"sql": [EvidenceItem.model_validate(assessment)]})
 
 
 def test_the_answer_has_no_status_for_the_model_to_set() -> None:
@@ -125,10 +202,14 @@ def test_the_answer_has_no_status_for_the_model_to_set() -> None:
         {
             "action": "final_answer",
             "answer": {
-                "skill_id": "python",
-                "judgements": e7["expected"]["judgements"],
-                "status": "assessed",
-                "confidence": "high",
+                "skills": [
+                    {
+                        "skill_id": "python",
+                        "judgements": e7["expected"]["judgements"],
+                        "status": "assessed",
+                        "confidence": "high",
+                    }
+                ]
             },
         }
     )

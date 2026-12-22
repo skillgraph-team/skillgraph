@@ -31,7 +31,6 @@ from app.opportunities.seed import SEED_FILE, load_seed, read_seed
 from app.services.background_runs import BackgroundRuns
 from app.services.matching_workflow import match_opportunity_workflow
 from app.skills.index import load_index
-from app.skills.judge import judge
 from app.skills.taxonomy import load_taxonomy
 from tests.api.test_profile import error_code, log_in, sign_up
 
@@ -214,40 +213,25 @@ def test_matches_need_a_login(client: TestClient) -> None:
 
 
 class RecordedLLM:
-    """Answers by task: the Evidence Agent judges like the rules; the Matching Agent keeps
-    the rules' groups and writes three short English sentences."""
+    """The Matching Agent: keeps the rules' groups, writes three short English sentences."""
 
     name = "recorded"
     model = "fixture"
 
     def complete(self, messages: Sequence[ChatMessage]) -> Reply:
         user = messages[1].content
-        task = re.search(r"Task: (\w+)", user).group(1)  # type: ignore[union-attr]
         context = json.loads(DATA.search(user).group(1))  # type: ignore[union-attr]
-        if task == "judge_skill":
-            judgements = []
-            for e in context["evidence"]:
-                judged = judge(e["type"], e["quote"], e["location"])
-                judgements.append(
-                    {
-                        "evidence_id": e["evidence_id"],
-                        "judgement": judged.judgement,
-                        "reason_code": judged.reason_code,
-                    }
-                )
-            answer: dict[str, Any] = {"skill_id": context["skill_id"], "judgements": judgements}
-        else:
-            answer = {
-                "skills": [
-                    {"skill_id": r["skill_id"], "group": r["rules_group"]}
-                    for r in context["requirements"]
-                ],
-                "category": "partial",
-                "level_fits": "unknown",
-                "headline": "Your CV lists Python, which this posting asks for.",
-                "explanation": "Matched: Python, listed in your skills.",
-                "next_step": "Show Python in a project of your own.",
-            }
+        answer = {
+            "skills": [
+                {"skill_id": r["skill_id"], "group": r["rules_group"]}
+                for r in context["requirements"]
+            ],
+            "category": "partial",
+            "level_fits": "unknown",
+            "headline": "Your CV lists Python, which this posting asks for.",
+            "explanation": "Matched: Python, listed in your skills.",
+            "next_step": "Show Python in a project of your own.",
+        }
         return Reply(
             provider=self.name,
             model=self.model,
@@ -304,6 +288,49 @@ def test_the_agents_match_one_posting_in_the_background(
     # the other postings keep their rules' match
     others = [m for m in student.get("/matches").json() if m["opportunity"]["id"] != opportunity_id]
     assert {m["produced_by"] for m in others} == {"rules"}
+
+
+def agent_match(client: TestClient, background: BackgroundRuns) -> str:
+    """Has the agents match a posting asking for Python; returns the posting's id."""
+    client.post("/matches")
+    opportunity_id: str = python_match(client)["opportunity"]["id"]
+    run_id = client.post(f"/matches/{opportunity_id}/agent-run").json()["id"]
+    background.futures[uuid.UUID(run_id)].result(timeout=WAIT)
+    return opportunity_id
+
+
+def test_matching_with_the_rules_keeps_an_agents_match_that_still_holds(
+    student: TestClient, background: BackgroundRuns
+) -> None:
+    opportunity_id = agent_match(student, background)
+    before = student.get(f"/matches/{opportunity_id}").json()
+
+    student.post("/matches")
+    assert student.get(f"/matches/{opportunity_id}").json() == before
+
+    # A rebuild that finds the same gives the evidence new ids: the match still cites it.
+    assert student.post("/skills/build").status_code == 200
+    student.post("/matches")
+    after = student.get(f"/matches/{opportunity_id}").json()
+    assert after["headline"] == before["headline"]
+
+    def cited(match: dict[str, Any]) -> dict[str, Any]:
+        return {s["skill_id"]: s["evidence"] and s["evidence"]["quote"] for s in match["skills"]}
+
+    assert cited(after) == cited(before) and any(cited(after).values())
+
+
+def test_matching_with_the_rules_replaces_an_agents_match_the_profile_outgrew(
+    student: TestClient, background: BackgroundRuns
+) -> None:
+    opportunity_id = agent_match(student, background)
+    detail = student.get(f"/matches/{opportunity_id}").json()
+    used = next(s["via"] or s["skill_id"] for s in detail["skills"] if s["group"] == "matched")
+    skill = next(s for s in student.get("/skills").json() if s["skill_id"] == used)
+    student.patch(f"/skills/{skill['id']}", json={"hidden": True})
+
+    student.post("/matches")
+    assert student.get(f"/matches/{opportunity_id}").json()["produced_by"] == "rules"
 
 
 def test_agent_run_for_an_unknown_posting_is_not_found(

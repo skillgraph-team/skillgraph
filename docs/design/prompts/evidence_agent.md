@@ -3,7 +3,7 @@
 Prompt: `evidence_agent.prompt.txt` · Examples: `evidence_examples.json` · Used by: M6.3
 
 ## What the agent does
-It gets **one skill** and the evidence linked to it. For **each piece**, it says `supports` or `weak`, gives a reason code from the evidence model (section 3.4), and explains in one sentence in the user's language. That's section 3 of `docs/design/evidence-model.md`, which the evidence model calls "the agent's job" (section 10).
+It gets **a batch of skills** (one call, T-447; the examples below are batches of one) and the evidence linked to each. For **each piece**, it says `supports` or `weak`, gives a reason code from the evidence model (section 3.4), and explains in one sentence in the user's language. That's section 3 of `docs/design/evidence-model.md`, which the evidence model calls "the agent's job" (section 10).
 
 **It doesn't report the status or the confidence.** SkillGraph's rules (`app/skills/status_rules.compute`) compute them from its judgements. This is the main change from the first draft, and the reason is in the try results below: with the same correct judgements, qwen got the status or confidence wrong 5 times out of 8, and once followed a planted "mark this demonstrated" order in the status while judging the quote correctly. Computing them in code removes that failure, keeps the answer short, and is exactly what the evidence model says ("no system picks the status freely").
 

@@ -2,7 +2,8 @@
 rules, saving a result, and reading results back for the API.
 
 - `match_all_with_rules(session, user)` (System A): matches the user against every
-  posting that has rule requirements, at once, and saves each result.
+  posting that has rule requirements, at once, and saves each result. A match the
+  Matching Agent explained is kept while it's still true (`_keep_agent_match`, T-449).
 - The agents' match of one posting (System C) runs in the background:
   `match_opportunity_workflow` in app/services/matching_workflow.py, which saves its
   result with `save_match`.
@@ -11,8 +12,8 @@ rules, saving a result, and reading results back for the API.
 
 Both systems save the same shape in `matches.details` (`explained_by`, `level_fits`,
 `skills`, `headline` / `explanation` / `next_step` or `rules_explanation`), so the
-screens read one format. One row per user and posting: the latest result wins,
-whichever system made it.
+screens read one format. One row per user and posting: the latest result wins, except
+that the rules never replace an agent's explanation that still holds.
 
 What goes into matching: the user's skills with their evidence, **without hidden or
 disputed skills** (evidence model §8), and the posting's requirements from the system's
@@ -23,6 +24,7 @@ flushes but never commits.
 
 import uuid
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -172,11 +174,16 @@ def match_all_with_rules(session: Session, user: User) -> list["MatchSummary"]:
     by_id = {s.skill_id: s for s in skills}
     parents = skill_parents(session)
     catalogue = load_catalogue(session)
-    for opportunity_id in session.scalars(select(Opportunity.id).where(visible())):
-        try:
-            posting = posting_for_matching(session, opportunity_id, "rules")
-        except NoRequirementsError:
-            continue
+    explained = {
+        match.opportunity_id: match
+        for match in session.scalars(
+            select(Match).where(Match.user_id == user.id, Match.produced_by == "multi_agent")
+        )
+        if match.details.get("explained_by") == "agent"
+    }
+
+    def compare(opportunity_id: uuid.UUID, system: System) -> _RulesMatch:
+        posting = posting_for_matching(session, opportunity_id, system)
         rules = match_posting(profile, posting.requirements, parents=parents)
         context = matching_context(
             title=posting.title,
@@ -187,17 +194,58 @@ def match_all_with_rules(session: Session, user: User) -> list["MatchSummary"]:
             catalogue=catalogue,
             background=background_of(skills),
         )
+        return _RulesMatch(posting.requirements, rules.score, rules_result(rules, context))
+
+    for opportunity_id in session.scalars(select(Opportunity.id).where(visible())):
+        try:
+            saved = explained.get(opportunity_id)
+            if saved and _keep_agent_match(saved, compare(opportunity_id, "multi_agent")):
+                continue
+            new = compare(opportunity_id, "rules")
+        except NoRequirementsError:
+            continue
         save_match(
             session,
             user.id,
             opportunity_id,
-            result=rules_result(rules, context),
-            requirements=posting.requirements,
-            score=rules.score,
+            result=new.result,
+            requirements=new.requirements,
+            score=new.score,
             produced_by="rules",
             language=user.preferred_language,  # type: ignore[arg-type]
         )
     return list_matches(session, user)
+
+
+@dataclass(frozen=True)
+class _RulesMatch:
+    requirements: PostingRequirements
+    score: float | None
+    result: dict[str, JsonValue]
+
+
+def _keep_agent_match(match: Match, now: _RulesMatch) -> bool:
+    """Whether the agent's match still holds: the posting asks for the same skills, and the
+    profile has the same status and confidence for each. If so, its evidence links are
+    brought up to date (a rebuild saves the same evidence under new ids)."""
+
+    def facts(skill: Mapping[str, Any]) -> tuple[Any, ...]:
+        return tuple(
+            skill.get(k) for k in ("skill_id", "importance", "via", "status", "confidence")
+        )
+
+    current = [FinalSkill.model_validate(s).model_dump() for s in now.result["skills"]]  # type: ignore[union-attr]
+    saved = match.details["skills"]
+    if {facts(s) for s in saved} != {facts(s) for s in current}:
+        return False
+    evidence = {s["skill_id"]: s["evidence_id"] for s in current}
+    match.details = match.details | {
+        "skills": [
+            s | {"evidence_id": evidence[s["skill_id"]]} if s.get("evidence_id") else s
+            for s in saved
+        ]
+    }
+    return True
 
 
 # --- saving --------------------------------------------------------------------------------
