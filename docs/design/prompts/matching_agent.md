@@ -5,7 +5,7 @@ Prompt: `matching_agent.prompt.txt` · Examples: the 5 worked examples of `docs/
 ## What the agent does
 It gets **one posting** and what one profile shows for each skill the posting asks for, and returns a category (`strong` / `partial` / `weak`), each requirement as matched / to strengthen / missing / covered by an alternative, whether the level fits, and a short explanation in the user's language that cites the evidence. The target is `docs/design/match-explanations.md`.
 
-The rules compare first (`backend/app/skills/posting_match.py`, M7.3), and the Evidence Agent re-checks weak required skills before this agent runs (`backend/app/services/matching_workflow.py`). The agent starts from the rules' groups and adds what the rules can't see: "X or Y" requirements, the level, which requirements actually matter, and the sentences.
+The rules compare first (`backend/app/skills/posting_match.py`, M7.3) (workflow: `backend/app/services/matching_workflow.py`). The agent starts from the rules' groups and adds what the rules can't see: "X or Y" requirements, the level, which requirements actually matter, and the sentences.
 
 ## Input (the task's context)
 - `posting`: `{"title", "text"}`.

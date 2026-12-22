@@ -101,7 +101,6 @@ const DONE: ReportView = {
         requirements_by: "multi_agent",
         explained_by: "agent",
         headline: "Votre CV montre Python, demandé par cette offre.",
-        rechecked: [],
         gaps: [
           {
             skill_id: "docker",

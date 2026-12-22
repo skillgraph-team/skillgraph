@@ -15,9 +15,8 @@ How it works, step by step (every agent gets the user's language):
 2. Plan 1, Opportunity Agent: one optional step per kept posting the agent hasn't read
    yet. A reading that fails keeps the rules' requirements for that posting.
 3. Rank those postings again with what the agent read, and keep the best `MAX_MATCHES`.
-4. Match each one with the agents (`match_with_agents`, M7.5): the Evidence Agent
-   re-checks weak required skills, then the Matching Agent explains. Step ids get a
-   prefix per posting (`m1_explain`, `m2_recheck_1`, ...).
+4. Match each one with the agents (`match_with_agents`, M7.5): the Matching Agent
+   explains. Step ids get a prefix per posting (`m1_explain`, `m2_explain`, ...).
 5. Gap analysis (M8.1) of each match, then Plan 2, Development Agent: one optional step
    per match with gaps (M8.2). A step that fails gives the rules' recommendations (the
    gaps' resources, no sentences).
@@ -79,7 +78,7 @@ from app.services.matches import (
     save_match,
     skill_parents,
 )
-from app.services.matching_workflow import AgentMatchRun, PostingInput, Recheck, match_with_agents
+from app.services.matching_workflow import AgentMatchRun, PostingInput, match_with_agents
 from app.services.opportunities import requirements_of
 from app.services.opportunity_requirements import save_requirements
 from app.skills.gaps import Gap, analyse_gaps
@@ -91,7 +90,7 @@ MAX_READS = 5
 MAX_MATCHES = 3
 """Postings matched by the agents and advised on: the report's matches."""
 LIMITS = RunLimits(max_llm_calls=80, max_tokens=600_000, max_seconds=900)
-"""5 readings + 3 × (5 re-checks + 1 explanation) + 3 advice = 26 calls at most without
+"""5 readings + 3 explanations + 3 advice = 11 calls at most without
 repairs or retries. A reading sends the whole skill list, so tokens are the larger cost."""
 
 
@@ -117,7 +116,6 @@ class ReportMatch(BaseModel):
     explained_by: str
     """`agent`: `headline` is the Matching Agent's; `rules`: no sentence."""
     headline: str | None
-    rechecked: list[Recheck]
     gaps: list[Gap]
     """Missing and weak skills, most important first (M8.1)."""
     recommendations: list[FinalRecommendation]
@@ -221,7 +219,7 @@ def find_internships(
         for p in candidates
     ]
 
-    # 3-4. The best ones, matched by the agents (Evidence re-check, then Matching Agent).
+    # 3-4. The best ones, matched by the agents (the Matching Agent explains).
     matched: list[tuple[PostingCandidate, AgentMatchRun]] = []
     for k, p in enumerate(rank_postings(candidates, profile, parents)[:MAX_MATCHES], start=1):
         match = match_with_agents(
@@ -313,7 +311,6 @@ def find_internships(
                 requirements_by="multi_agent" if p.read_by_agent else "rules",
                 explained_by=str(result["explained_by"]),
                 headline=result.get("headline"),
-                rechecked=match.rechecked,
                 gaps=found,
                 recommendations=[FinalRecommendation.model_validate(r) for r in recommendations],
                 advised_by=advised_by,
@@ -409,7 +406,6 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 produced_by="multi_agent",
                 language=ctx.language,
                 agent_run_id=ctx.run_id,
-                rechecked=[r.model_dump() for r in m.match.rechecked],
                 recommendations=m.recommendations,
             )
         run_log.set_result(session, ctx.run_id, run.report.model_dump(mode="json"))

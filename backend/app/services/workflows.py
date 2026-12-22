@@ -3,7 +3,7 @@
 
 - `build_profile` (M6.4): Profile Agent → Evidence Evaluation Agent → the saved profile
   (app/services/build_profile_workflow.py).
-- `find_internships` (M8.3): Opportunity Agent → Evidence re-check and Matching Agent →
+- `find_internships` (M8.3): Opportunity Agent → Matching Agent →
   Development Agent → one combined report (app/services/find_internships_workflow.py).
 """
 

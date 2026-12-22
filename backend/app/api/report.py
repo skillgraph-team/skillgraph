@@ -9,7 +9,7 @@ GET /report  → 200 the latest "Find internships" run of the caller (M8.3) and 
                  Opportunity Agent read) and `matches`, strongest first. Each match has
                  the posting (`opportunity`), `category`, `headline` (in the run's
                  language), `gaps` and `recommendations` (each with the skill's `names`
-                 in en / fr / ar), `rechecked`, and who did what (`requirements_by`,
+                 in en / fr / ar), and who did what (`requirements_by`,
                  `explained_by`, `advised_by`).
                404 `not_found`: the caller has never started "Find internships".
 Start one with `POST /runs {"workflow": "find_internships"}`. Logic: app/services/report.py.

@@ -123,7 +123,6 @@ def test_the_detail_gives_each_skill_its_group_words_and_evidence(student: TestC
         "rules_explanation",
         "skills",
         "gaps",
-        "rechecked",
         "recommendations",
     }
     python = next(s for s in detail["skills"] if s["skill_id"] == "python")

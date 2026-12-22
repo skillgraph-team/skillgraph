@@ -45,8 +45,8 @@ Each agent module holds its `AgentDefinition`: instructions (from `docs/design/p
 | Workflow | Started by | Steps |
 |---|---|---|
 | **Build profile** (`services/build_profile_workflow.py`) | "Rebuild with the AI agents" | Rules find skills in every source → Profile Agent per CV or project (optional; a failure keeps the rules' findings) → Evidence Agent per batch of 8 skills (optional; a failed batch is judged by the rules; if *every* batch fails, the run fails) → save everything at once. |
-| **Find internships** (`services/find_internships_workflow.py`) | "Find internships" | Rules rank all postings → Opportunity Agent reads the 5 best (optional) → rank again, keep 3 → for each: Evidence Agent re-checks weak required skills, Matching Agent explains → Development Agent suggests next steps → one combined report. |
-| **Match one posting** (`services/matching_workflow.py`) | "Ask the AI agents" on a match | Rules compare → Evidence Agent re-checks weak required skills (optional) → Matching Agent explains (optional; a failure keeps the rules' explanation). |
+| **Find internships** (`services/find_internships_workflow.py`) | "Find internships" | Rules rank all postings → Opportunity Agent reads the 5 best (optional) → rank again, keep 3 → for each: Matching Agent explains → Development Agent suggests next steps → one combined report. |
+| **Match one posting** (`services/matching_workflow.py`) | "Ask the AI agents" on a match | Rules compare → Matching Agent explains (optional; a failure keeps the rules' explanation). |
 
 All run in the background (`services/background_runs.py`), one run per user at a time, and write in the user's interface language; quotes from CVs and repositories stay in their original language.
 

@@ -17,8 +17,8 @@ whichever system made it.
 What goes into matching: the user's skills with their evidence, **without hidden or
 disputed skills** (evidence model §8), and the posting's requirements from the system's
 own extractor (`multi_agent` falls back to the rules' set when the Opportunity Agent
-hasn't read the posting). Nothing here changes the profile: a re-check during matching
-only counts for that match. Like the other services this flushes but never commits.
+hasn't read the posting). Nothing here changes the profile. Like the other services this
+flushes but never commits.
 """
 
 import uuid
@@ -214,7 +214,6 @@ def save_match(
     produced_by: System,
     language: Language,
     agent_run_id: uuid.UUID | None = None,
-    rechecked: Sequence[Mapping[str, Any]] = (),
     recommendations: Sequence[Mapping[str, Any]] = (),
 ) -> Match:
     """Replaces the user's match for this posting. `result`: the Matching Agent's checked
@@ -241,7 +240,6 @@ def save_match(
         )
     }
     details["skills"] = skills
-    details["rechecked"] = list(rechecked)
     row = session.scalars(
         select(Match).where(Match.user_id == user_id, Match.opportunity_id == opportunity_id)
     ).one_or_none()
@@ -335,8 +333,6 @@ class MatchDetail(MatchSummary):
     skills: list[MatchedSkillView]
     gaps: list[GapView]
     """Missing and weak skills, most important first (M8.1)."""
-    rechecked: list[dict[str, Any]]
-    """Skills the Evidence Agent looked at again for this match, before and after."""
     recommendations: list[dict[str, Any]]
     """Next steps for the gaps (M8.2, `FinalRecommendation`), in the gaps' order; empty
     until "Find internships" (M8.3) matched this posting. Each has `self_test_id`: the
@@ -418,7 +414,6 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
             )
             for g in match.gaps
         ],
-        rechecked=details.get("rechecked", []),
         recommendations=[
             {**r, "self_test_id": _str_or_none(self_tests.get(r.get("skill_id", "")))}
             for r in match.recommendations

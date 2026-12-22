@@ -7,8 +7,7 @@ Both systems get the **same inputs**, so the numbers compare the matching step a
 the rules build the profile (eval/baseline.py, with each skill's evidence) and the rules
 read the posting (app/skills/posting_finder.py).
 - `baseline` (System A): the rule-based matcher (app/skills/posting_match.py).
-- `agents` (System C's matching, M7.5): the Evidence Agent re-checks weak required
-  skills, then the Matching Agent gives the category and the explanation
+- `agents` (System C's matching, M7.5): the Matching Agent gives the category and the explanation
   (app/services/matching_workflow.py). Needs a live model (`LLM_MODE=live` or `record`).
   The run's language is the profile's (en / fr).
 
@@ -179,7 +178,6 @@ class _Agents:
             "reason": label.reason,
             "run_status": run.outcome.status,
             "explained_by": result.get("explained_by"),
-            "rechecked": [r.model_dump() for r in run.rechecked],
             "corrections": result.get("corrections", []),
             "headline": result.get("headline"),
             "explanation": result.get("explanation"),
@@ -202,7 +200,6 @@ class _Agents:
             "seconds_per_pair": round(seconds / max(len(pairs), 1), 1),
             "explained_by_rules": [_id(p) for p in pairs if p["explained_by"] == "rules"],
             "no_result": [_id(p) for p in pairs if p["category"] is None],
-            "rechecks": sum(len(p["rechecked"]) for p in pairs),
             "corrections": sum(len(p["corrections"]) for p in pairs),
         }
 
@@ -272,8 +269,8 @@ def markdown(report: dict[str, Any]) -> str:
             "",
             f"**Cost:** {c['models']}, ${c['usd']:.2f}, {c['llm_calls']} LLM calls, "
             f"{c['tokens_in']} tokens in / {c['tokens_out']} out, {c['seconds_total']} s "
-            f"({c['seconds_per_pair']} s a pair). {c['rechecks']} skills re-checked by the "
-            f"Evidence Agent, {c['corrections']} corrections of the agent's answers. "
+            f"({c['seconds_per_pair']} s a pair). "
+            f"{c['corrections']} corrections of the agent's answers. "
             f"Explained by the rules after a failure: {', '.join(c['explained_by_rules']) or '–'}. "
             f"No result (run stopped): {', '.join(c['no_result']) or '–'}.",
         ]

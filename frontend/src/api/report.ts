@@ -56,7 +56,6 @@ export interface ReportMatch {
   explained_by: "agent" | "rules";
   /** In the run's language. */
   headline: string | null;
-  rechecked: (SkillName & { before_status: string; after_status: string })[];
   gaps: ReportGap[];
   recommendations: ReportRecommendation[];
   advised_by: "agent" | "rules" | null;

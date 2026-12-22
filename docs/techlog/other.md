@@ -73,3 +73,9 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 #### T-445 · Self-tests and confirmations update only their skill in an agent-built profile
 - **What/why:** they used to rebuild the whole profile with the rules, wiping the agents' judgements and explanations. Their evidence is rules-only anyway (D-040), so `add_rules_only_source` saves it, links it to its skill with the rules' judgement and recomputes only that skill; a rules-built profile is still rebuilt. Rasen chose this on 2026-12-21.
 - **Where:** `backend/app/services/skill_profile.py`, called from `self_test_evidence.record_self_test` and `confirmations.confirm`.
+
+### Fewer Gemini calls (2026-12-22)
+
+#### T-446 · Matching no longer has the Evidence Agent judge weak skills again (replaces T-269's step 2)
+- **What/why:** the re-check sent the same evidence to the same prompt that built the profile; in the saved matching eval it ran 7 times and changed nothing. Removing it saves up to 5 calls per matched posting on Gemini's free tier. `rechecked` is gone from the API; older saved reports still load.
+- **Where:** `backend/app/services/matching_workflow.py`, `find_internships_workflow.py`, `matches.py`, `report.py`.

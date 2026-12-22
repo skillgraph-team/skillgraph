@@ -12,8 +12,7 @@ evidence (docs/design/match-explanations.md).
 How it works, step by step:
 1. The rules compare first (`app/skills/posting_match.py`): for each skill the posting
    asks for, the profile's best skill (itself or a narrower one) and its group. The
-   workflow (`app/services/matching_workflow.py`) has the Evidence Agent re-check the
-   weak required skills before this agent runs.
+   workflow is `app/services/matching_workflow.py`.
 2. `matching_context` gives the agent the posting, each requirement with the rules'
    group, status and its 3 strongest pieces of evidence (`EVIDENCE_PER_SKILL`, ordered by
    `TYPE_STRENGTH`), and the CV's education and experience lines (`background`) for the
@@ -207,7 +206,7 @@ class FinalSkill(BaseModel):
     alternative_id: str | None = None
     via: str | None = None
     status: Status | None = None
-    """The profile's status for it (after any re-check); None when it's missing. Used by
+    """The profile's status for it; None when it's missing. Used by
     the gap analysis (app/skills/gaps.py, M8.1)."""
     confidence: Confidence | None = None
 
@@ -240,7 +239,7 @@ def matching_context(
     catalogue: SkillCatalogue,
     background: Sequence[EvidenceItem] = (),
 ) -> dict[str, JsonValue]:
-    """The agent's context. `skills`: the profile's skills by id (after any re-check)."""
+    """The agent's context. `skills`: the profile's skills by id."""
     raw_text = {r.skill_id: r.raw_text for r in requirements.skills}
     groups: list[tuple[RulesGroup, list[RequirementMatch]]] = [
         ("matched", rules.details.matched),

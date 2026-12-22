@@ -15,8 +15,8 @@ What the evaluation scores with precision@k (eval/scoring.py).
 
 **The systems** (each the app's own function):
 - `RulesRanking` (System A): `rank_postings`, the rules' order (category, then score).
-- `MultiRanking` (System C): `find_internships` (Opportunity Agent reads, Evidence
-  re-check, Matching Agent, Development Agent, M8.3).
+- `MultiRanking` (System C): `find_internships` (Opportunity Agent reads,
+  Matching Agent, Development Agent, M8.3).
 B and C rank by their report's order: the agents' category, then the rules' score. Each
 run has its own budget (`LIMITS`) and the profile's language (en / fr). A run that
 stops on a limit gives no ranking: its profile scores as all missed.

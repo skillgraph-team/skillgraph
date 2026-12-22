@@ -94,13 +94,6 @@ export interface InternshipReportMatch {
   requirements_by: "multi_agent" | "rules";
   explained_by: "agent" | "rules";
   headline: string | null;
-  rechecked: {
-    skill_id: string;
-    before_status: string;
-    before_confidence: string;
-    after_status: string;
-    after_confidence: string;
-  }[];
   gaps: {
     skill_id: string;
     priority: number;

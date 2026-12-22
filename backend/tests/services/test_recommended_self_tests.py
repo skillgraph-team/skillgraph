@@ -57,7 +57,6 @@ def report_run(session: Session, user: User, skill_ids: list[str]) -> None:
                     "requirements_by": "rules",
                     "explained_by": "rules",
                     "headline": None,
-                    "rechecked": [],
                     "gaps": [gap(s) for s in skill_ids],
                     "recommendations": [recommendation(s) for s in skill_ids],
                     "advised_by": "rules",

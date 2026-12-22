@@ -10,7 +10,7 @@ How it works:
 2. `agents_reached`: the agents the run has sent a task to so far, in order (from the
    run log), so the page can show which part of the workflow it's in.
 3. The report is the run's result (`InternshipReport`) with, added for the screen:
-   each skill's names in en / fr / ar (gaps, next steps, re-checks), and each posting's
+   each skill's names in en / fr / ar (gaps, next steps), and each posting's
    details (organization, location, link), and each next step's self-test, when the
    skill has one the user can take and hasn't passed (M11.10). A posting deleted since
    the run is left out.
@@ -82,18 +82,12 @@ class ReportRecommendation(SkillName):
     D-040). Added when the report is read, never written by an agent."""
 
 
-class ReportRecheck(SkillName):
-    before_status: str
-    after_status: str
-
-
 class ReportMatch(BaseModel):
     opportunity: OpportunitySummary
     category: str
     requirements_by: str
     explained_by: str
     headline: str | None
-    rechecked: list[ReportRecheck]
     gaps: list[ReportGap]
     recommendations: list[ReportRecommendation]
     advised_by: str | None
@@ -182,14 +176,6 @@ def _body(
                 requirements_by=m.requirements_by,
                 explained_by=m.explained_by,
                 headline=m.headline,
-                rechecked=[
-                    ReportRecheck(
-                        **named(r.skill_id),
-                        before_status=r.before_status,
-                        after_status=r.after_status,
-                    )
-                    for r in m.rechecked
-                ],
                 gaps=[
                     ReportGap(
                         **named(g.skill_id),

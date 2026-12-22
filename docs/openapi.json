@@ -7959,14 +7959,6 @@
             "type": "array",
             "title": "Gaps"
           },
-          "rechecked": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Rechecked"
-          },
           "recommendations": {
             "items": {
               "additionalProperties": true,
@@ -7998,7 +7990,6 @@
           "rules_explanation",
           "skills",
           "gaps",
-          "rechecked",
           "recommendations"
         ],
         "title": "MatchDetail"
@@ -9622,13 +9613,6 @@
             ],
             "title": "Headline"
           },
-          "rechecked": {
-            "items": {
-              "$ref": "#/components/schemas/ReportRecheck"
-            },
-            "type": "array",
-            "title": "Rechecked"
-          },
           "gaps": {
             "items": {
               "$ref": "#/components/schemas/ReportGap"
@@ -9662,43 +9646,11 @@
           "requirements_by",
           "explained_by",
           "headline",
-          "rechecked",
           "gaps",
           "recommendations",
           "advised_by"
         ],
         "title": "ReportMatch"
-      },
-      "ReportRecheck": {
-        "properties": {
-          "skill_id": {
-            "type": "string",
-            "title": "Skill Id"
-          },
-          "names": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Names"
-          },
-          "before_status": {
-            "type": "string",
-            "title": "Before Status"
-          },
-          "after_status": {
-            "type": "string",
-            "title": "After Status"
-          }
-        },
-        "type": "object",
-        "required": [
-          "skill_id",
-          "names",
-          "before_status",
-          "after_status"
-        ],
-        "title": "ReportRecheck"
       },
       "ReportRecommendation": {
         "properties": {

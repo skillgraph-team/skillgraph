@@ -94,13 +94,13 @@ def test_the_full_workflow_produces_a_report_in_the_users_language() -> None:
 
     assert result.outcome.status == "succeeded"
     agents = [s.agent for s in result.outcome.steps]
-    # PROJECT_REPORT.md §5.2: read the postings, match (with the evidence re-check),
+    # PROJECT_REPORT.md §5.2: read the postings, match,
     # then the next steps
     first = {a: agents.index(a) for a in ("opportunity", "matching", "development")}
     assert first["opportunity"] < first["matching"] < first["development"]
     assert agents.count("opportunity") == 4  # every posting is unread, 4 <= MAX_READS
     assert agents.count("matching") == MAX_MATCHES == 3
-    assert "evidence" in agents  # git is a weak required skill somewhere
+    assert "evidence" not in agents  # judged when the profile was built, not again
     languages = {m.language for s in result.outcome.steps for m in s.messages}
     assert languages == {"fr"}
     run_ids = {m.parent_task_id for s in result.outcome.steps for m in s.messages}

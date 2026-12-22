@@ -102,7 +102,6 @@ const REPORT: ReportView = {
         requirements_by: "multi_agent",
         explained_by: "agent",
         headline: null,
-        rechecked: [],
         gaps: [
           {
             ...DOCKER,
