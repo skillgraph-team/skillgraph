@@ -409,6 +409,7 @@ Two kinds of entry:
   1. **A scheduled GitHub Actions workflow** (`.github/workflows/resync.yml`, weekly plus a manual button) runs `python -m app.jobs.resync` against the database directly, with `DATABASE_URL` and the API keys as repository secrets. Chosen over a scheduler inside the backend, which never runs while the free service sleeps.
   2. **The profile is rebuilt by the system that last built it:** rules-built profiles by the rules; agent-built ones by a paced agent run, at most `--max-agent-runs` a week. Over the cap they wait for next week and are never downgraded to the rules. Chosen over "rules only", which would replace the agents' judgements every week.
 - **Consequences:** a per-user switch (`profiles.resync_enabled`, on by default); nothing runs for users without GitHub or portfolio consent. The notifications jobs (M13.10) can reuse the same workflow pattern.
+- **Update (2026-12-22, T-448):** an agent-built profile gets its weekly agent run only if a source changed since the agents' last build.
 
 ### D-043 · Certificates, portfolio websites and LinkedIn exports as evidence (contract)
 - **Status:** Decided (Rasen, 2026-12-13). Extends the evidence model (D-006, D-033). **Contract owner: Rasen.** Raised by M12.1.

@@ -81,7 +81,7 @@ Format and how to add an entry: [README.md](README.md). Find an entry: `grep -rn
 - **Where:** `backend/app/services/matching_workflow.py`, `find_internships_workflow.py`, `matches.py`, `report.py`.
 
 #### T-447 · The Evidence Agent judges a batch of skills in one call (replaces T-221's one call per skill)
-- **What/why:** the instructions are ~5,900 characters and were re-sent for every skill. Batches of at most 8 skills / about 24 pieces (the answer must fit `llm_max_output_tokens`) cut the test profiles from 244 calls to about 38 on Gemini's free tier. A skill the agent doesn't judge gets the rules' judgement; if every batch fails the run still fails, so a better earlier profile is never replaced.
+- **What/why:** the instructions are ~5,900 characters and were re-sent for every skill. Batches of at most 8 skills / about 24 pieces (the answer must fit `llm_max_output_tokens`) cut the test profiles from 244 calls to about 38 on Gemini's free tier. A skill the agent doesn't judge gets the rules' judgement; if every batch fails the run still fails, so a better earlier profile is never replaced. Measured live (17 profiles, 2026-12-22, all answers from Gemini): 72 LLM calls against 306–340 in the three saved runs, status accuracy 90 % (87–89 %), confidence 90 % (87–88 %), precision 90 % (91 %), recall 99 % (96–98 %). The saved runs were partly answered by the local model, so the quality figures aren't a pure before/after.
 - **Where:** `backend/app/agents/evidence.py`, `batches_of` in `build_profile_workflow.py`, `docs/design/prompts/evidence_agent.prompt.txt`.
 
 #### T-448 · The weekly re-sync starts no agent run when the sources are the same as at the agents' last build
