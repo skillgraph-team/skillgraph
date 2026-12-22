@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-14: the new look (D-047), with the menu in a sidebar; certificate skills come from the title only._
+_Last updated: 2026-12-22: the new look (D-047), with the menu in a sidebar; certificate skills come from the title only._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -202,7 +202,7 @@ Open **Opportunities** in the menu.
   - **Why**: for the fixed rules, how many required and nice-to-have skills you have, which are missing, and the studies or experience the posting asks for;
   - **See the posting** opens the original posting, when SkillGraph has its address.
 - **Ask the AI agents** has SkillGraph's AI agents look at this internship again. They take a second look at your weakest required skills, read the posting's "or" requirements and level, and write a short explanation and one next step in your language. It runs in the background and opens the run's page; when it succeeds, **See the match** brings you back to the match, now marked **Matched by the AI agents**, with their explanation and whether your level fits. It can take a minute, and you can run one analysis at a time.
-- Matching again with **Match me with the postings** replaces every match, including those the AI agents made.
+- Matching again with **Match me with the postings** updates every match. One the AI agents explained is kept while it's still true; it's replaced when your skills for that posting, or what the posting asks for, have changed.
 - When a posting closes (its last day passed, or the employer withdrew it), your match with it stays in the list, marked **Closed: this posting no longer takes applications**, without the link to apply.
 
 ### Searching all postings
