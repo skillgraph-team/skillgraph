@@ -215,8 +215,8 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   const s = content("Where the agents pay off: judging evidence");
   const labels = ["Skills found (F1)", "Right status", "Right status,\nFrench CVs", "Top internship\nrelevant"];
   s.addChart(pres.charts.BAR, [
-    { name: "Rules", labels, values: [96, 76, 62, 94] },
-    { name: "Agents", labels, values: [94, 89, 92, 96] },
+    { name: "Rules", labels, values: [95, 75, 60, 94] },
+    { name: "Agents", labels, values: [94, 88, 90, 96] },
   ], {
     x: 0.5, y: 1.2, w: 6.2, h: 3.9, barDir: "col", barGrouping: "clustered",
     chartColors: ["9AA4B0", HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
@@ -232,11 +232,11 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
     { text: "+30 pts", options: { fontSize: 40, bold: true, color: HEX.accent1, breakLine: true } },
     { text: "right evidence status on French CVs", options: { fontSize: 14, color: HEX.dk1, breakLine: true } },
     { text: " ", options: { fontSize: 10, breakLine: true } },
-    { text: "17 made-up profiles, 243 labelled skills, 3 runs. No code in them: this is mostly about reading CVs.", options: { fontSize: 12, italic: true, color: "525A65", breakLine: true } },
+    { text: "17 made-up profiles, 244 labelled skills, 3 runs. No code in them: this is mostly about reading CVs.", options: { fontSize: 12, italic: true, color: "525A65", breakLine: true } },
     { text: " ", options: { fontSize: 8, breakLine: true } },
     { text: "Price: about 4 min a profile in these runs (the rules: instant). Many calls were answered by a smaller local model.", options: { fontSize: 12, italic: true, color: "525A65" } },
   ], { x: 7.0, y: 1.6, w: 2.5, h: 3.0, valign: "top", isTextBox: true, margin: 0, objectName: "results callout" });
-  s.addNotes(notesFor("___", "The rules already find skills and rank postings well (57 labelled profile and posting pairs, all made up). The 4 minutes cover both analyses and were measured before the Evidence Agent judged skills in batches (T-447), which cut the calls; the time hasn't been measured again in a saved run. The agents' value is in judging evidence, especially in French, and in explaining matches. Full numbers and limits: docs/evaluation.md."));
+  s.addNotes(notesFor("___", "The rules already find skills and rank postings well (57 labelled profile and posting pairs, all made up). The 4 minutes cover both analyses and were measured before the Evidence Agent judged skills in batches (T-447), which cut the calls; the time hasn't been measured again in a saved run. The agents' value is in judging evidence, especially in French, and in explaining matches. \"Right\" means they read the CV's words correctly, not that the words are true: with 18 simulated students, 69 of 72 false claims were still called demonstrated, and it is the comparison with the code that left 64 of the 72 unconfirmed. Full numbers and limits: docs/evaluation.md."));
 }
 
 // 9. Reading code: the independent check, with its limits

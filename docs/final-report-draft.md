@@ -45,13 +45,13 @@ Details: [agents.md](agents.md).
 
 ## 4. Evaluation
 
-We built a test set of 17 made-up profiles (11 English, 6 French CVs), 243 labelled skills and 57 labelled profile × posting pairs, and ran the agents 3 times on all of it, with the rules as the baseline. Full results: [evaluation.md](evaluation.md).
+We built a test set of 17 made-up profiles (11 English, 6 French CVs), 244 labelled skills and 57 labelled profile × posting pairs, and ran the agents 3 times on all of it, with the rules as the baseline. Full results: [evaluation.md](evaluation.md).
 
 | | Rules | Agents |
 |---|---|---|
-| Skills found (F1) | 96 % | 94 % |
-| Right evidence status | 76 % | **89 %** |
-| Right status, French CVs | 62 % | **92 %** |
+| Skills found (F1) | 95 % | 94 % |
+| Right evidence status | 75 % | **88 %** |
+| Right status, French CVs | 60 % | **90 %** |
 | Top-ranked internship relevant (precision@1) | 94 % | 96 % |
 | Postings called `strong` per run (precision) | 12 (100 %) | 21–23 (94 %) |
 | Time per profile, both analyses | instant | about 4 minutes (before the calls were batched, T-447; not measured again in a saved run) |
@@ -78,7 +78,7 @@ These numbers show that SkillGraph follows its own evidence rules on small examp
 - **Code isn't understanding.** Code shows that a project uses a skill, not that the student understands it. Much code is now written with AI, and SkillGraph only sees that when a commit message says so.
 - **Who wrote the code is GitHub's answer.** A file counts as the student's when they have a commit in it. Git can't say who wrote which line, and a teammate's work committed under the student's name looks like the student's. Giving a username doesn't prove the account is yours (D-009).
 - **Only public repositories, and at most 12 files of each.** "No code shows it" means "not in what we read".
-- **A CV sentence still counts.** A sentence describing concrete work gives *demonstrated* without any code: 94 of the 115 *demonstrated* test labels rest on CV sentences only (D-048). SkillGraph shows this ("Based on your CV only") rather than lowering the status.
+- **A CV sentence still counts.** A sentence describing concrete work gives *demonstrated* without any code: 97 of the 118 *demonstrated* test labels rest on CV sentences only (D-048). A test with 18 simulated students shows the price: 69 of their 72 false claims got *demonstrated* from the agents, because the CV sentence was convincing, while the comparison with the code left 64 of the 72 unconfirmed. So the student's screens say "Described on your CV" when nothing but the CV supports a skill.
 - **Small, made-up test data**, and one author, an AI (Claude Code), wrote the rules, the prompts, the labels, the test repositories and their expected answers; there was no second labeller.
 - **Mixed models:** free-tier limits meant many agent calls were answered by a smaller local model, which lowered the agents' scores.
 - **Failure-recovery runs:** one run per failure rate, on 6 profiles.

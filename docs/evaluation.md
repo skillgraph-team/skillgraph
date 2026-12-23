@@ -6,7 +6,7 @@ _M9.4. Written 2026-12-13 from the runs in `backend/eval/results/runs/` (M9.2) a
 
 SkillGraph does its analysis with a **multi-agent system**: an orchestrator hands the work to five specialised agents (Profile, Evidence, Opportunity, Matching, Development), with retries and checks between them. **Fixed rules** (no AI) give the quick first pass and take over any step an agent can't finish. This page measures the agents against the correct answers, with the rules as the baseline, because the rules are what a student gets without the agents.
 
-1. **The agents judge evidence much better than the rules.** They give a skill the right status (claimed / demonstrated / unverified) 89 % of the time, against 76 % for the rules; on French CVs 92 % against 62 %. They find about the same skills (F1 94 % against 96 %).
+1. **The agents judge evidence much better than the rules.** They give a skill the right status (claimed / demonstrated / unverified) 88 % of the time, against 75 % for the rules; on French CVs 90 % against 60 %. They find about the same skills (F1 94 % against 95 %). "Right" means that the CV's words are read correctly, not that they are true (section 6c).
 2. **Matching is good with or without the agents.** The agents rank a relevant internship first 96 % of the time, the rules 94 %. The agents call more postings a `strong` match, at slightly lower precision.
 3. **Failures don't lose work, up to a point.** With 10 % of AI calls failing on purpose, every job still finished. With 30 %, 11 of 12 jobs finished; the one that didn't (a profile job) saved nothing, so the student kept the rules' profile.
 4. **The cost is time.** About 4 minutes a profile for both jobs, and 38 seconds per internship matched. Money: $0 (free models).
@@ -20,7 +20,7 @@ Section 6 says where the agents paid off and where they didn't; section 7 lists 
 ### The test data
 
 - **17 made-up student profiles** (`backend/eval/data/profiles/`): 11 with English CVs and 6 with French CVs. They differ in level (second-year student to recent graduate), field (backend, data science, mobile, DevOps, security, embedded, games…) and evidence: 4 have only a CV, 10 also have some GitHub, 3 have a rich GitHub.
-- **243 labelled skills**: for each profile, each skill it really has, with the correct status and confidence, and a one-line reason. These are the "correct answers" for skill finding.
+- **244 labelled skills**: for each profile, each skill it really has, with the correct status and confidence, and a one-line reason. These are the "correct answers" for skill finding.
 - **33 made-up internship postings** (`backend/eval/data/opportunities/postings.json`), and **57 labelled profile × posting pairs** (relevant or not, with a reason): 3 or 4 per profile.
 - **CVs are English or French only.** Arabic is an interface language (D-030), so every "by language" table has English and French rows.
 
@@ -51,8 +51,10 @@ To reproduce: `cd backend && uv run python -m eval.run --system <baseline|multi>
 
 | | Precision | Recall | F1 | Status accuracy | Confidence accuracy |
 |---|---|---|---|---|---|
-| Rules (baseline) | 95 % | 96 % | **96 %** | 76 % | 79 % |
-| Agents | 91 % ± 0 | 97 % ± 1 | 94 % ± 0 | **89 % ± 1** (87–89) | **88 % ± 0** (87–88) |
+| Rules (baseline) | 95 % | 95 % | **95 %** | 75 % | 78 % |
+| Agents | 91 % ± 0 | 97 % ± 1 | 94 % ± 0 | **88 % ± 1** (86–89) | **87 % ± 0** (87) |
+
+Three labels were corrected on 2026-12-23 (section 7) and every table here was recalculated from the same saved runs. In two of the agents' runs the status they gave to one of the three skills wasn't saved, so it counts as wrong.
 
 By CV language:
 
@@ -60,22 +62,22 @@ By CV language:
 |---|---|---|---|---|
 | Rules | English | 95 % | 83 % | 85 % |
 | Agents | English | 94 % ± 0 | 87 % ± 2 | 86 % ± 1 |
-| Rules | French | 96 % | 62 % | 65 % |
-| Agents | French | 94 % ± 1 | **92 % ± 0** | **90 % ± 2** |
+| Rules | French | 96 % | 60 % | 64 % |
+| Agents | French | 94 % ± 1 | **90 % ± 1** | **88 % ± 1** |
 
 ```mermaid
 xychart-beta
     title "Skills with the right status (%)"
     x-axis ["Rules: English", "Agents: English", "Rules: French", "Agents: French"]
     y-axis "Right status (%)" 0 --> 100
-    bar [83, 87, 62, 92]
+    bar [83, 87, 60, 90]
 ```
 
 **What it means:**
 
-- **Finding skills is not the hard part.** The rules already find 96 % of the labelled skills, because the skill list has the names and aliases people write. The agents find slightly more (recall 97 %) but also list a few skills the labels don't have (precision 91 %), so their F1 is 2 points lower.
+- **Finding skills is not the hard part.** The rules already find 95 % of the labelled skills, because the skill list has the names and aliases people write. The agents find slightly more (recall 97 %) but also list a few skills the labels don't have (precision 91 %), so their F1 is 1 point lower.
 - **Judging the evidence is the hard part, and the agents do it much better.** Telling "Python, listed in the skills section" (claimed) from "built an API in Python, in their own repository" (demonstrated) needs reading, not keyword matching. The Evidence Agent gets 13 points more statuses right overall.
-- **The gain is largest in French.** The rules' patterns for "what counts as concrete work" were written mostly from English examples and get only 62 % of French statuses right. The agents read both languages about equally well (92 % French, 87 % English).
+- **The gain is largest in French.** The rules' patterns for "what counts as concrete work" were written mostly from English examples and get only 60 % of French statuses right. The agents read both languages about equally well (90 % French, 87 % English).
 - **The runs agree with each other.** The agents' spread is 0–2 points from run to run, so these differences aren't luck.
 
 ## 3. Matching (the "Find internships" job)
@@ -161,7 +163,7 @@ xychart-beta
 
 **Didn't pay off:**
 
-- **Skill finding.** The rules already find 96 % of skills; the agents find a few extra that the labels don't have, for an F1 2 points lower.
+- **Skill finding.** The rules already find 95 % of skills; the agents find a few extra that the labels don't have, for an F1 1 point lower.
 - **Matching accuracy.** On ranking, the agents were about as good as the rules (precision@1 96 % against 94 %, precision@2 84 % against 88 %).
 - **Speed.** About 4 minutes a profile. The app softens this: the rules' profile takes seconds, and the agents run in the background.
 - **Sensitivity to the model.** Many calls means hitting free-tier limits sooner and depending more on the fallback model, which is where most of the agents' matching misses came from.
@@ -236,11 +238,11 @@ Since D-049 the Evidence Agent is asked only about sentences and doubtful code; 
 | **CVs and projects, 17 profiles (one run before, two after):** calls | 65 | 58 and 64 |
 | Tokens read by the model | 218,574 | 180,545 and 192,913 |
 | Time without the pacing | 196 s | 199 s and 184 s |
-| Status right, of the skills found | 89.6 % | 92.1 % and 92.1 % |
-| French only | 91.3 % | 92.4 % and 92.5 % |
+| Status right, of the skills found | 88.8 % | 91.7 % and 91.7 % |
+| French only | 88.9 % | 91.2 % and 91.4 % |
 
 - **It saves work on code, and little on CVs.** The 17 profiles contain no code, and their sentences still go to the agent.
-- **It didn't lose accuracy. Don't say that it gained any:** 2.5 points are about 6 skills of 240, and there is only one run from before. Two identical runs also differ by a few skills.
+- **It didn't lose accuracy. Don't say that it gained any:** 3 points are about 7 skills of 242, and there is only one run from before. Two identical runs also differ by a few skills.
 - The scores on code are the same 100 % as before the split, on sets the finder has been corrected on: they show that nothing was lost, not how good it is. The numbers to quote stay those of the independent run.
 - One of the runs met Gemini's request limit after 12 profiles and was finished a few minutes later.
 
@@ -273,19 +275,20 @@ Eighteen simulated students whose real skills were fixed **before** their CV was
 - **Nobody could tell an invented project from a private one** with only a CV and repositories. 33 of the 38 real but private skills are *demonstrated* too, on the same kind of evidence.
 - **Missed:** of the 35 real skills not recognised in code, 13 (rules) are broad skills that aren't checked against code; the others weren't found or weren't recognised in the file.
 - **Fixed because of this test:** a language that only teammates wrote no longer counts for the student, and a short configuration file now goes to the agent instead of counting as clear use. With the rules, 6 of 72 false claims are now confirmed by code instead of 8, and still 93 of 128 real skills. The agents haven't been run again on all 18 students since (the free quota ran out), and the exaggerated configuration files may still get through.
+- **What the student now reads (D-050):** "Described on your CV" instead of "Demonstrated" when nothing but the CV supports a skill. The status, and so the numbers above, don't change.
 - **Limits:** one run; AI authors of the same family as the one that wrote SkillGraph; the files are given, so choosing files on GitHub isn't tested. Any score after a fix made because of this test is no longer independent: **64 of 72 is the number to quote.**
 
 ## 7. Limitations: read before quoting a number
 
-1. **One author wrote the rules, the prompts and the labels.** Claude Code wrote the rules, the agents' prompts and the correct answers (D-036), from the same evidence model. The labels therefore share that author's reading, which favours the rules; their high skill-finding score (96 %) partly reflects this. Other AI models have since labelled the same profiles without seeing the answers (below); no person has.
-2. **Small, made-up data.** Students and postings are made up. 17 profiles, 243 skills, 57 labelled pairs, 3–4 postings per profile. One profile is 6 points of precision@1. Real CVs are messier.
+1. **One author wrote the rules, the prompts and the labels.** Claude Code wrote the rules, the agents' prompts and the correct answers (D-036), from the same evidence model. The labels therefore share that author's reading, which favours the rules; their high skill-finding score (95 %) partly reflects this. Other AI models have since labelled the same profiles without seeing the answers (below); no person has.
+2. **Small, made-up data.** Students and postings are made up. 17 profiles, 244 skills, 57 labelled pairs, 3–4 postings per profile. One profile is 6 points of precision@1. Real CVs are messier.
 3. **Mixed models.** The agents' runs fell back from Gemini to a smaller local model when the free quota ran out (46–76 % of calls in the normal runs, almost none in the fault runs). D-034 meant eval runs to use one model; the quota made that impractical, so the results mix the design with the model.
 4. **One run per failure rate** in section 5, on 6 profiles.
 5. **Matching starts from the rules' profile** (D-038). The numbers don't show how mistakes in the agents' own profile would carry into their matches in the app.
 6. **Coarse ranking numbers.** Ranking 3–4 postings per profile only tells you so much; precision@3 is the same for any run that finishes, so it isn't reported.
 7. **Not measured here:** the quality of the written explanations and next steps (judged by hand in M7.4 and M8, not scored), Arabic CVs (none, D-030), and paid models (the code is model-agnostic; only free ones were run).
 
-8. **"Demonstrated" mostly means a CV sentence here.** 94 of the 115 *demonstrated* labels rest on CV sentences only (D-048): the status scores measure how well a sentence is read, not whether it is true.
+8. **"Demonstrated" mostly means a CV sentence here.** 97 of the 118 *demonstrated* labels rest on CV sentences only (D-048): the status scores measure how well a sentence is read, not whether it is true.
 9. **Reading code has its own limits:** section 6b.
 
 ### Is the test set big enough? (2026-12-23)
@@ -295,21 +298,21 @@ Skills from one CV rise and fall together, so the ranges below resample **studen
 | | Score | Range |
 |---|---|---|
 | Status right, agents (17 profiles) | 92 % | 88 to 96 % |
-| Status right, rules (17 profiles) | 76 % | 68 to 83 % |
+| Status right, rules (17 profiles) | 75 % | 68 to 82 % |
 | Agents minus rules, all | +17 points | +10 to +24 |
-| Agents minus rules, French (6 profiles) | +31 points | +20 to +39 |
-| Agents minus rules, English (11 profiles) | +9 points | +4 to +15 |
+| Agents minus rules, French (6 profiles) | +32 points | +23 to +39 |
+| Agents minus rules, English (11 profiles) | +10 points | +4 to +15 |
 | Expected skills found in code, independent set (12 students) | 90 % | 82 to 96 % |
 | Demonstrated skills recognised in code, independent set | 59 of 68 | 79 to 94 % |
 
 - **Big enough for the main claim:** on these made-up CVs, the agents judge evidence better than the rules.
-- **Not big enough for a score per field or per skill.** Almost every field has one student. The labels cover 140 of the 245 skills in the list, and 90 of those appear once.
+- **Not big enough for a score per field or per skill.** Almost every field has one student. The labels cover 140 of the 245 skills in the list, and 89 of those appear once.
 - **More data of the same kind would help little.** 50 profiles instead of 17 would narrow the agents' range from about ±4 to ±2 points. The larger doubt isn't in these ranges: one AI author wrote the profiles, the labels, the rules and the prompts.
 - **What would help, in this order:** people labelling the same evidence without seeing the current labels (three people and about 100 labels is what tests for replacing human labellers ask for), then at least 10 real students with `eval.people`.
 
 ### Does the answer key hold under other labellers? (M18.9)
 
-Other models labelled the 17 profiles again from the same guide, without seeing the key: 243 skills from the key and 34 that some run had found but the key doesn't have.
+Other models labelled the 17 profiles again from the same guide, without seeing the key: its 243 skills and 34 that some run had found but the key didn't have. Agreement with the key as it was then:
 
 | Labeller | Labels | Agrees with the key | Cohen's kappa |
 |---|---|---|---|
@@ -322,20 +325,23 @@ The scores of section 2 (one saved run each, only skills both systems found) wit
 
 | Key | Rules | Agents | Lead (95 % range) |
 |---|---|---|---|
-| Current key | 76 % | 92 % | +17 (+10 to +24) |
+| The key, before the corrections | 76 % | 92 % | +17 (+10 to +24) |
+| The key, corrected | 75 % | 92 % | +17 (+10 to +24) |
 | Claude Opus | 75 % | 92 % | +16 (+10 to +23) |
 | Claude Sonnet | 70 % | 90 % | +20 (+14 to +26) |
 | Claude Haiku | 67 % | 88 % | +20 (+14 to +27) |
 
 - **The agents' lead doesn't depend on who wrote the key.** The three Claude labellers all reject the same answer of the key in 7 of 277 cases, and most of those come from names the labelling sheets left out.
 - **Sonnet and Haiku are more generous** than the key: they agree with each other (94 %) more than with it, mostly on calling a broad skill *demonstrated* that the key calls *unverified*.
-- **Limits:** three of the four labellers come from the same company as the key's author, and Opus is the same model family, so its high agreement is weak proof. The key itself was not changed.
+- **Limits:** three of the four labellers come from the same company as the key's author, and Opus is the same model family, so its high agreement is weak proof.
+
+**Three labels were corrected (M18.10)**, all to *demonstrated*, where all three Claude labellers agreed against the key and the CV describes the work: software engineering for p05 (a developer job), game development for p16 (a 2D game made at a game jam) and debugging for p17 (fixing bugs during an internship). The project's owner approved each one. The other four of the seven were left, because the labelling sheets lacked the names the key relies on ("Splunk" for SIEM, "Socket.IO" for WebSockets). No label was changed to agree with SkillGraph: the corrections lower both systems' scores by about a point.
 
 ## 8. Where the raw results are
 
 | File | What |
 |---|---|
-| `backend/eval/results/runs/multi-<N>.md` / `.json` | Each agent run: every table, plus per-profile results |
+| `backend/eval/results/runs/multi-<N>.md` / `.json` | Each agent run: every table, plus per-profile results, scored with the key **before** the three corrections of section 7 (so are `final.md` and `recovery.md`) |
 | `backend/eval/results/runs/multi-1-faults<rate>-subset.*` | The failure-recovery runs (section 5) |
 | `backend/eval/results/final.md` | The summary over all runs (sections 2–4); it also has rows for a single-agent version that was removed (D-041), not discussed here |
 | `backend/eval/results/recovery.md` | The failure-recovery table (section 5) |

@@ -326,6 +326,21 @@
         }
       ],
       "reason": "Only weak evidence: site-association repo language \"JavaScript 3.2%\" [language_share_low]."
+    },
+    {
+      "skill_id": "debugging",
+      "status": "demonstrated",
+      "confidence": "medium",
+      "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Correction d'anomalies et écriture de tests unitaires"
+        }
+      ],
+      "reason": "Concrete work: CV experience \"Correction d'anomalies et écriture de tests unitaires\". Corrected after a blind second labelling (M18.10)."
     }
   ]
 }

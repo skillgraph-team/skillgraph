@@ -301,9 +301,16 @@
     },
     {
       "skill_id": "software-engineering",
-      "status": "claimed",
-      "confidence": "medium",
+      "status": "demonstrated",
+      "confidence": "high",
       "links": [
+        {
+          "source": "cv",
+          "type": "cv_experience",
+          "judgement": "supports",
+          "reason_code": "concrete_work",
+          "where": "Junior software developer, logistics software company (Sept 2025 - present)"
+        },
         {
           "source": "cv",
           "type": "cv_summary",
@@ -319,7 +326,7 @@
           "where": "BSc Software Engineering"
         }
       ],
-      "reason": "Named as a skill the person has (CV summary \"Software engineer (BSc 2025)\"), no concrete work."
+      "reason": "Concrete work: CV experience \"Junior software developer, logistics software company (Sept 2025 - present)\". Corrected after a blind second labelling (M18.10)."
     },
     {
       "skill_id": "backend-development",
