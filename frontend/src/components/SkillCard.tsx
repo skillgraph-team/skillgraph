@@ -24,6 +24,7 @@ import { type ErrorKey, errorKey } from "../api/errors";
 import { correctSkill, type Evidence, type Skill, type SkillCorrection } from "../api/skills";
 import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
+import { useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
 import { CodeEvidence } from "./CodeEvidence";
 
@@ -56,7 +57,7 @@ export function SkillCard({ skill, onChanged }: Props) {
   const language =
     LANGUAGE_CODES.find((code) => code === i18n.resolvedLanguage) ??
     DEFAULT_LANGUAGE;
-  const name = skill.names[language] || skill.names.en;
+  const name = useSkillNames().name(skill);
 
   async function change(correction: SkillCorrection) {
     setFailure(null);

@@ -1,7 +1,7 @@
 """Whether a user's consent lets us read GitHub (M3.9, M18.4). The only place that decides.
 
 A consent covers the text the user saw. When the text changes in what it allows, set
-`GITHUB_CONSENT_TEXT_DATE` to the day the new one goes live: a consent given before it
+`GITHUB_CONSENT_TEXT_DATE` to the time the new one goes live: a consent given before it
 (`profiles.github_consent_at`) counts as none, and the user is asked again. What they
 imported stays until they decide, and they can always withdraw.
 
@@ -15,9 +15,9 @@ from sqlalchemy import ColumnElement
 
 from app.db.models import Profile, User
 
-GITHUB_CONSENT_TEXT_DATE = datetime(2026, 12, 23, tzinfo=UTC)
-"""M18.4: code files, commit messages, team repos, excerpts sent to the AI model. The start
-of the day, so that anyone who agrees on the day itself is covered."""
+GITHUB_CONSENT_TEXT_DATE = datetime(2026, 12, 23, 20, 32, tzinfo=UTC)
+"""M18.4: code files, commit messages, team repos, excerpts sent to the AI model. When it
+was pushed: whoever agreed earlier that day saw the old text."""
 
 
 class GitHubConsentRequiredError(Exception):

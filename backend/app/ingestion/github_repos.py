@@ -9,7 +9,8 @@ For each repo owned by the username (most recently pushed first, at most `max_re
   would cost requests for nothing):
   - commit counts from `/contributors`: the user's commits and everyone's. This is
     the "how much of the code did they write" signal. It counts commits on the
-    default branch, first 100 contributors only.
+    default branch, first 100 contributors only, those without a GitHub account included
+    (GitHub calls them anonymous: the commit's email belongs to no account).
   - the file list (`/git/trees`), used to find the README, the dependency files
     (requirements.txt, pyproject.toml, package.json, pom.xml; up to MAX_DEPENDENCY_FILES,
     not in folders of installed or generated code) and a few code files (code_files.py);
@@ -23,7 +24,8 @@ PostgreSQL can't store), so line numbers stay right for evidence locations.
 **Requests.** The files come from GitHub's file host, which doesn't count in the API's
 limit (60 an hour without a token). The API is asked once for the repo list, once per fork
 and at most 4 times per other repo, plus the authorship checks: at most
-MAX_CHECKS_PER_REPO in a repo with several contributors and MAX_CHECKS_PER_IMPORT in all.
+MAX_CHECKS_PER_REPO in a repo with several contributors and MAX_CHECKS_PER_IMPORT in all,
+of which every later repo keeps one, so that no repo loses all its code to the first ones.
 So 10 repos cost at most 1 + 40 + 18 = 59. With a token every chosen file is checked.
 One repo by name costs at most REPO_REQUESTS.
 
@@ -165,6 +167,8 @@ class _Import:
     """In lower case."""
     checks_left: int
     checks_per_repo: int
+    repos_left: int
+    """After the one being read."""
     failed_downloads: int = 0
 
 
@@ -175,14 +179,21 @@ def fetch_repos(client: GitHubClient, username: str, *, max_repos: int) -> list[
     if listing is None:
         raise GitHubUserNotFoundError
     run = _new_import(client, username, max_repos)
-    return [_fetch_repo(run, repo) for repo in listing[:max_repos]]
+    listing = listing[:max_repos]
+    repos = []
+    for number, repo in enumerate(listing, start=1):
+        run.repos_left = sum(not later["fork"] for later in listing[number:])
+        repos.append(_fetch_repo(run, repo))
+    return repos
 
 
 def fetch_repo(client: GitHubClient, username: str, full_name: str) -> RepoInfo:
     """One repo by its name, usually someone else's, that the user has commits in. A renamed
-    repo comes back under its new name. Raises the errors above."""
+    repo comes back under its new name. Raises the errors above. "Not found" and "no commits"
+    aren't kept in the cache: the user can put it right and try again at once."""
     repo = client.get(f"/repos/{full_name}")
     if repo is None or repo.get("private"):  # our token may see private repos: never read them
+        client.forget_repos([full_name])
         raise RepoNotFoundError
     if repo["fork"]:
         raise RepoIsForkError
@@ -193,6 +204,7 @@ def fetch_repo(client: GitHubClient, username: str, full_name: str) -> RepoInfo:
     if commits is None:
         raise GitHubUnavailableError
     if not commits:
+        client.forget_repos([full_name, repo["full_name"]])
         raise NoCommitsInRepoError
     info = _fetch_repo(run, repo, commits)
     info.added_by_user = True
@@ -205,6 +217,7 @@ def _new_import(client: GitHubClient, username: str, repos: int) -> _Import:
         username.lower(),
         checks_left=repos * MAX_CODE_FILES if client.has_token else MAX_CHECKS_PER_IMPORT,
         checks_per_repo=MAX_CODE_FILES if client.has_token else MAX_CHECKS_PER_REPO,
+        repos_left=0,
     )
 
 
@@ -231,7 +244,7 @@ def _fetch_repo(
         return info
 
     contributors = run.client.get(
-        f"/repos/{full_name}/contributors", {"per_page": MAX_CONTRIBUTORS}
+        f"/repos/{full_name}/contributors", {"per_page": MAX_CONTRIBUTORS, "anon": 1}
     )
     info.commits = _count(contributors, run.username, len(commits or []))
     has_commits = bool(commits) or _may_have_commits(contributors, run.username)
@@ -324,7 +337,13 @@ def _people(contributors: list[dict[str, Any]]) -> set[str]:
 
 
 def _is_bot(person: dict[str, Any]) -> bool:
-    return person.get("type") == "Bot" or (person.get("login") or "").lower().endswith("[bot]")
+    name = person.get("login") or person.get("name") or ""  # anonymous ones have a name only
+    return person.get("type") == "Bot" or name.lower().endswith("[bot]")
+
+
+def _has_anonymous(contributors: list[dict[str, Any]]) -> bool:
+    """Someone's commits are linked to no account: a teammate's, or the user's own."""
+    return any(not p.get("login") and not _is_bot(p) for p in contributors)
 
 
 def _count(contributors: list[dict[str, Any]] | None, username: str, commits_seen: int) -> Commits:
@@ -357,17 +376,19 @@ def _authorship(
 ) -> list[tuple[ChosenFile, bool | None]]:
     """Each file with `authored` (evidence model 3.2b). In a repo with several contributors
     GitHub is asked file by file; the files we may not ask about are **left out**: kept as
-    None they would count as the owner's own work."""
+    None they would count as the owner's own work. Anonymous contributors count as others:
+    a file the user only changed in unlinked commits is then `False`."""
     if contributors is not None:
         people = _people(contributors)
         if not people and not has_commits:
             return [(file, None) for file in files]  # no commit is linked to an account
-        if people == {run.username}:
+        if people == {run.username} and not _has_anonymous(contributors):
             return [(file, True) for file in files]
         if not has_commits:
             return [(file, False) for file in files]
     checked: list[tuple[ChosenFile, bool | None]] = []
-    for file in files[: min(run.checks_per_repo, run.checks_left)]:
+    may_ask = min(run.checks_per_repo, max(run.checks_left - run.repos_left, 1), run.checks_left)
+    for file in files[:may_ask]:
         run.checks_left -= 1
         commits = _user_commits(run, full_name, {"path": file.path, "per_page": 1})
         if commits is None:

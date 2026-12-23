@@ -128,20 +128,20 @@ If the CV can't be used, the message says why: the file is too large, it isn't a
 
 *What is read in each repository:*
 - its languages, topics, README and dependency files (such as `requirements.txt`);
-- **up to 12 code files**, chosen by SkillGraph: source code, notebooks, and configuration files such as a Dockerfile. Installed, generated and very large files are left out. In a repository with several contributors it can be fewer;
+- **up to 12 code files**, chosen by SkillGraph: source code, notebooks, and configuration files such as a Dockerfile. Installed, generated and very large files are left out. In a repository with several contributors, or with commits linked to no GitHub account, it can be fewer;
 - **who wrote them:** how many commits are yours, and whether you have commits in each of those files;
 - the messages of your last 100 commits, only to see whether they credit an **AI tool** (for example "Co-Authored-By: Claude"). Your sources keep only the counts and the tools' names. SkillGraph also keeps a copy of GitHub's answers, messages included, so that it asks GitHub less often; withdrawing consent or deleting your account deletes it.
 
 A **fork** never counts, and its files aren't read.
 
 *Team repositories.* If your team's repository is on someone else's account, add it by its name (`owner/repo`) or its github.com address, after importing your own username. You can add up to 5.
-- It must be public, not a fork, and have commits linked to your GitHub account. Otherwise the message says which of these is missing.
+- It must be public, not a fork, and have commits linked to your GitHub account. Otherwise the message says which of these is missing; put it right and you can try again at once.
 - **Only the files you have commits in count for you.** A teammate's file never shows a skill of yours, and the repository's languages don't either: they're the whole team's.
 - Importing again and the weekly update refresh it. To remove it, delete it from the list; it doesn't come back by itself.
 
 *For each repository* the list shows whether it's yours or a team repository you added, how many of the commits are yours, how many code files were read and how many of them count as yours, and which AI tools your commit messages credit, if any. A fork is marked as one. "Import again to read its code" means the repository was imported before SkillGraph read code. The AI credit is **information only**: it never changes a skill.
 
-*What SkillGraph can't see:* private repositories; code beyond the files it read; and teammates whose commits aren't linked to a GitHub account. If GitHub knows only you in a repository, SkillGraph treats all of it as yours.
+*What SkillGraph can't see:* private repositories, and code beyond the files it read. If all the commits of a repository are linked to your GitHub account, SkillGraph treats all of it as yours. If some are linked to **no** account, it can't tell whether they're a teammate's or your own (for example from a computer set up with another email address): only the files where you have a linked commit count as yours. To fix that for your own commits, add that email address to your GitHub account, then import again after a few hours.
 
 *What is stored and sent to the AI.* SkillGraph stores a copy of the files it read (long ones are cut). The fixed rules read them without any AI. When you use **Rebuild with the AI agents**, SkillGraph sends the AI model short excerpts of the code: the line that shows a skill and a few lines around it, with the file's name, never the whole repository. Lines that look like a password or a key are left out of quotes and excerpts. It sends short excerpts of the README and dependency files too, and quotes of the evidence when the agents compare you with internships. SkillGraph doesn't show employers your code or your repositories' names, unless you choose to share your GitHub profile (when you accept a contact request) or your practical tasks (**Self-test answers** on **Profile**).
 

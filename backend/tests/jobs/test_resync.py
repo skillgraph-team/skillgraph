@@ -9,14 +9,14 @@ from pathlib import Path
 
 import httpx
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Profile, ProfileChange, Source, User, UserSkill
 from app.ingestion.safe_fetch import SafeFetcher
 from app.jobs.resync import ResyncDeps, run
 from app.services.github_consent import GITHUB_CONSENT_TEXT_DATE
-from app.services.github_imports import give_consent, import_github
+from app.services.github_imports import give_consent, import_github, withdraw_consent
 from app.services.repo_reading import repos_state
 from app.services.skill_profile import build_profile
 from app.services.source_fingerprint import sources_fingerprint
@@ -215,3 +215,34 @@ def test_an_old_github_consent_is_skipped_quietly_and_the_portfolio_still_checke
     assert len(fake.requests) == asked
     assert skills_of(db_session, user) == had
     assert summary.failed == {}
+
+
+@pytest.mark.parametrize("change", ["withdraws", "deletes the account"])
+def test_a_user_who_leaves_while_the_job_runs_stops_nobody(
+    db_session: Session, fake: FakeGitHub, deps: ResyncDeps, tmp_path: Path, change: str
+) -> None:
+    """The first user goes while GitHub answers about them; the last before their turn."""
+    users = [student(db_session, fake, deps) for _ in range(3)]
+    first, second, last = sorted(user.id for user in users)  # the job's order
+    db_session.commit()
+    real = deps.github.get
+    done = []
+
+    def get(path: str, params: dict[str, str | int] | None = None) -> object:
+        if not done:
+            done.append(path)
+            for user_id in (first, last):
+                user = db_session.get(User, user_id)
+                assert user is not None
+                if change == "withdraws":
+                    withdraw_consent(db_session, user, cache_dir=tmp_path)
+                else:
+                    db_session.execute(delete(User).where(User.id == user_id))
+        return real(path, params)
+
+    deps.github.get = get  # type: ignore[method-assign]
+    report = run(db_session, deps)
+
+    assert report.failed == {} and second in report.resynced
+    left = db_session.scalars(select(Source.user_id).where(Source.kind == "github_repo"))
+    assert set(left) == {second}

@@ -43,7 +43,7 @@ from app.services.github_consent import (
 )
 from app.services.profiles import get_or_create_profile
 from app.services.repo_sources import (
-    check_still_allowed,
+    asking_github,
     imported_repos,
     is_added,
     repo_sources,
@@ -51,6 +51,7 @@ from app.services.repo_sources import (
 )
 from app.services.run_privacy import forget_runs
 from app.services.skill_profile import recompute_skills
+from app.services.user_lock import lock_user
 
 
 def import_github(
@@ -68,21 +69,30 @@ def import_github(
     earlier = profile.github_username
     same_user = earlier is not None and earlier.lower() == username.lower()
 
+    known = repo_sources(session, user) if same_user else {}
+    to_refresh = [name for name, source in known.items() if is_added(source)]
+
     # Everything is asked first: an error here leaves the saved repos as they are.
     before = client.api_requests
-    repos = fetch_repos(client, username, max_repos=max_repos)
-    listed = {repo.full_name.lower() for repo in repos}
-    known = repo_sources(session, user) if same_user else {}
-    added = refresh_added(
-        client,
-        username,
-        [name for name, source in known.items() if is_added(source) and name not in listed],
-        requests_before=before,
-    )
+    with asking_github(
+        session,
+        user,
+        earlier,
+        forget=lambda: client.forget_user(username, known),
+        known=same_user,
+    ):
+        repos = fetch_repos(client, username, max_repos=max_repos)
+        listed = {repo.full_name.lower() for repo in repos}
+        added = refresh_added(
+            client,
+            username,
+            [name for name in to_refresh if name not in listed],
+            requests_before=before,
+        )
 
-    existing = repo_sources(session, user, lock=True)
-    check_still_allowed(session, profile, earlier)
-    names = [source.title for source in existing.values()]
+    existing = repo_sources(session, user, fresh=True)
+    # `known` too: a repo removed while we asked GitHub has answers in the cache again.
+    names = {*known, *existing, *(repo.full_name.lower() for repo in added.repos.values())}
     profile.github_username = username
     saved = []
     for repo in repos:
@@ -109,7 +119,7 @@ def import_github(
         client.forget_user(earlier, names)
     else:
         kept = {source.title.lower() for source in saved}
-        client.forget_repos([name for name in names if name.lower() not in kept])
+        client.forget_repos(names - kept)
     return saved
 
 
@@ -125,6 +135,8 @@ def give_consent(session: Session, user: User) -> Profile:
 
 def withdraw_consent(session: Session, user: User, *, cache_dir: Path) -> None:
     profile = get_or_create_profile(session, user)
+    lock_user(session, user)  # an import that is saving finishes first, and is deleted below
+    session.refresh(profile)
     username, repos = profile.github_username, imported_repos(session, user)
     since = github_data_since(profile, user)
     session.execute(delete(Source).where(Source.user_id == user.id, Source.kind == "github_repo"))

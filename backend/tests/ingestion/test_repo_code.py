@@ -30,6 +30,8 @@ BOTS = [
     {"login": "dependabot[bot]", "type": "Bot", "contributions": 9},
     {"login": "renovate[bot]", "type": "User", "contributions": 9},
 ]
+NOBODY = {"type": "Anonymous", "name": "Sam", "email": "sam@pc.local", "contributions": 5}
+"""Commits linked to no account: a teammate's, or the student's own from another computer."""
 CODE = "def total(prices):\n    return sum(prices)\n" * 5
 
 
@@ -50,7 +52,7 @@ class Account(FakeGitHub):
         for n in range(count):
             repo = f"/repos/test-student/r{n}"
             self.answer(f"{repo}/languages", {"Python": 100})
-            self.answer(f"{repo}/contributors?per_page=100", contributors)
+            self.answer(f"{repo}/contributors?anon=1&per_page=100", contributors)
             entries = [{"path": p, "type": "blob", "size": 500} for p in ["README.md", *paths]]
             self.answer(f"{repo}/git/trees/main?recursive=1", {"tree": entries})
             self.answer(
@@ -78,7 +80,8 @@ def authored(repo: RepoInfo) -> dict[str, bool | None]:
 
 @pytest.mark.parametrize(
     ("contributors", "expected"),
-    [([ME], True), ([ME, *BOTS], True), ([], None), (BOTS, None), ([MATE], False)],
+    [([ME], True), ([ME, *BOTS], True), ([], None), (BOTS, None), ([MATE], False)]
+    + [([NOBODY], None), ([ME, {**NOBODY, "name": "dependabot[bot]"}], True)],
 )
 def test_authorship_known_without_asking(
     tmp_path: Path, contributors: Any, expected: bool | None
@@ -96,11 +99,20 @@ def test_shared_repo_asks_file_by_file(tmp_path: Path) -> None:
     assert authored(repo) == {"web.py": False, "part0/mod.py": True, "part1/mod.py": True}
 
 
+def test_commits_linked_to_no_account_make_a_repo_shared(tmp_path: Path) -> None:
+    """The files with a linked commit still count, so a student's own unlinked commits
+    don't cost them the repo."""
+    [repo] = Account([ME, NOBODY]).fetch(tmp_path)
+
+    assert authored(repo) == {"web.py": False, "part0/mod.py": True, "part1/mod.py": True}
+    assert repo.commits == Commits(by_user=5, total=10)
+
+
 def test_unknown_or_cut_contributor_list_asks_too(tmp_path: Path) -> None:
     for number, people in enumerate((None, [MATE] * 100)):
         fake = Account(people)
         if people is None:
-            fake.override("/repos/test-student/r0/contributors?per_page=100", 204)
+            fake.override("/repos/test-student/r0/contributors?anon=1&per_page=100", 204)
         [repo] = fake.fetch(tmp_path / str(number))
         assert authored(repo)["web.py"] is False and len(fake.checks) == 3
 
@@ -111,7 +123,7 @@ def test_ten_shared_repos_stay_within_sixty_requests(tmp_path: Path) -> None:
 
     assert len(fake.api_requests) == 59
     # What we couldn't check is dropped: None would count as the owner's own work.
-    assert [len(repo.code_files) for repo in repos] == [6, 6, 6, 0, 0, 0, 0, 0, 0, 0]
+    assert [len(repo.code_files) for repo in repos] == [6, 4, 1, 1, 1, 1, 1, 1, 1, 1]
     assert all(value is not None for repo in repos for value in authored(repo).values())
 
 
@@ -274,12 +286,34 @@ def test_unknown_repo(tmp_path: Path) -> None:
         team(tmp_path, fake)
 
 
+@pytest.mark.parametrize("name", ["team/shop", "team/old-shop"])
+def test_a_refused_repo_can_be_tried_again_at_once(tmp_path: Path, name: str) -> None:
+    """The student makes it public, or links their commit email, and retries: the cache
+    must not repeat the old answer for an hour."""
+    fake = FakeGitHub()
+    fake.add_team_repo()
+    location = {"Location": "https://api.github.com/repos/team/shop"}
+    fake.override("/repos/team/old-shop", 301, location)
+    search = "/repos/team/shop/commits?author=test-student&per_page=100"
+    found, linked = dict(fake.responses["/repos/team/shop"]), dict(fake.responses[search])
+
+    fake.override("/repos/team/shop", 404)
+    with pytest.raises(RepoNotFoundError):
+        team(tmp_path, fake, name)
+    fake.responses["/repos/team/shop"] = found
+    fake.answer(search, [])
+    with pytest.raises(NoCommitsInRepoError):
+        team(tmp_path, fake, name)
+    fake.responses[search] = linked
+    assert team(tmp_path, fake, name).full_name == "team/shop"
+
+
 @pytest.mark.parametrize("people", [[MATE] * 100, [MATE], []])
 def test_user_missing_from_the_contributor_list(tmp_path: Path, people: Any) -> None:
     """Over 100 people, or a list some hours old: the commit search is what counts."""
     fake = FakeGitHub()
     fake.add_team_repo()
-    fake.answer("/repos/team/shop/contributors?per_page=100", people)
+    fake.answer("/repos/team/shop/contributors?anon=1&per_page=100", people)
     repo = team(tmp_path, fake)
 
     assert authored(repo) == {"api/routes.py": True, "web/App.tsx": False}

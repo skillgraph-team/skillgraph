@@ -52,7 +52,7 @@ OLD_DAYS = 3 * 365
 
 _PACKAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _ARTIFACT = re.compile(r"<artifactId>\s*([^<\s]+)\s*</artifactId>")
-_LINK = re.compile(r"\]\([^)]*\)|https?://\S+")
+_LINK = re.compile(r"\]\([^()\n]{0,500}\)|https?://\S+")
 _SECRET_NAME = (
     r"(?:pass(?:word|wd|phrase|code)|mots?[ -]de[ -]passe|\bpwd|\bmdp|secret(?:[ _-]key)?"
     r"|token|credential"
@@ -60,11 +60,20 @@ _SECRET_NAME = (
 )
 _PRIVATE = re.compile(
     # An address with a login or a key in it.
-    r"[\w+]{1,30}://(?:[^\s/@]{1,200}@|[^\s]{0,300}?(?:token|key|secret|password)=)"
+    r"://(?:[^\s/@]{1,200}@|[^\s]{0,300}?(?:token|key|secret|password)=)"
     # `password: x`, `the password for MySQL is x`, `| token | x`, password `x`, token a1b2
-    rf"|\w{{0,30}}{_SECRET_NAME}\w{{0,20}}[`\"'*]{{0,3}}"
-    r"(?:\s{0,3}[:=|]|(?:\s{1,3}\w{1,20}){0,3}\s{1,3}(?:is|est)\b|\s{1,3}[`\"'*(]"
-    r"|\s{1,3}(?=\S{0,60}[\d!@#$%^&*])\S)",
+    rf"|{_SECRET_NAME}\w{{0,20}}[`\"'*]{{0,3}}"
+    r"(?:(?:\s{1,3}[\w-]{1,20}){0,3}(?:\s{0,3}[:=|]|\s{1,3}(?:is|est)\b)|\s{1,3}[`\"'*(]"
+    r"|\s{1,3}(?=\S{0,60}[\d!@#$%^&*])\S)"
+    # `Login: admin / x`, `| username | demo |`, `admin/x`, `log in with demo and x`
+    r"|\b(?:log[ -]?in|sign[ -]?in|user(?:[ _-]?name)?|identifiants?|utilisateur|connexion)\b"
+    r"[`\"'*]{0,3}\s{0,3}[:=|]"
+    # `user root, pass x`, `PIN 1234`, `auth a1b2`
+    r"|\buser(?:[ _-]?name)?\s{1,3}[`\"'*]{0,3}(?:admin|root|demo|test|sa|postgres)\b"
+    r"|[,;/&(]\s{0,3}pass\s{1,3}\S"
+    r"|\b(?:pin|auth)(?: code)?\s{1,3}(?=\S{0,60}\d)\S"
+    r"|\b(?:admin|root)[`\"'*]{0,3}\s{0,3}[:/|]"
+    r"|\blog(?:ged)?[ -]?in (?:with|as|using) [`\"'*]{0,3}(?:admin|root|demo|test|user)\b",
     re.IGNORECASE,
 )
 """Where a line of a README or a dependency file may hold a password or key (M18.3)."""
@@ -99,7 +108,12 @@ def repo_weight(repo: RepoInfo, *, today: date) -> float:
 def _before_private(text: str) -> str:
     """The text as far as the first thing that may be private: what comes after may be too."""
     private = _PRIVATE.search(text)
-    return text if private is None else text[: private.start()].rstrip()
+    if private is None:
+        return text
+    start = private.start()
+    while start and (text[start - 1].isalnum() or text[start - 1] in "_+"):
+        start -= 1  # the start of the word: DB_PASSWORD, postgres://
+    return text[:start].rstrip()
 
 
 # --- the finder --------------------------------------------------------------------------

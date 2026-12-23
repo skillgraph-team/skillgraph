@@ -10,6 +10,9 @@ Each row:
   commit counts, dependency files, code files, AI credit...).
 """
 
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,29 +20,59 @@ from app.db.models import Profile, Source, User
 from app.ingestion.github_repos import RepoInfo
 from app.ingestion.language import detect_language
 from app.services.github_consent import GitHubConsentRequiredError, has_github_consent
+from app.services.user_lock import lock_user
 
 
-def repo_sources(session: Session, user: User, *, lock: bool = False) -> dict[str, Source]:
-    """By full name in lower case, in the order they were added. `lock`: about to change
-    them, so another import of this user waits until we're done (no repo is saved twice).
-    A run saving rows about the user doesn't wait (`key_share`)."""
-    if lock:
-        session.execute(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
+def repo_sources(session: Session, user: User, *, fresh: bool = False) -> dict[str, Source]:
+    """By full name in lower case, in the order they were added. `fresh`: also read again
+    the rows this session already loaded (after `asking_github`)."""
     query = (
         select(Source)
         .where(Source.user_id == user.id, Source.kind == "github_repo")
         .order_by(Source.created_at, Source.title)
-        .execution_options(populate_existing=lock)  # what we read before the lock may be old
+        .execution_options(populate_existing=fresh)
     )
     return {source.title.lower(): source for source in session.scalars(query)}
 
 
-def check_still_allowed(session: Session, profile: Profile, username: str | None) -> None:
-    """Call it before saving: asking GitHub takes seconds, and meanwhile the user may have
-    withdrawn their consent or imported another username."""
-    session.refresh(profile, ["github_consent_at", "github_username"])
-    if not has_github_consent(profile) or profile.github_username != username:
+@contextmanager
+def asking_github(
+    session: Session,
+    user: User,
+    username: str | None,
+    *,
+    forget: Callable[[], None],
+    known: bool = False,
+) -> Iterator[None]:
+    """Around the requests to GitHub, which take seconds. After them the user is locked
+    (user_lock.py) and we may save, or `GitHubConsentRequiredError` is raised: meanwhile
+    the user withdrew their consent, deleted their account, or imported another username
+    than `username`, the one saved before.
+
+    Then nobody else will delete the answers we have just cached, so `forget` must. When the
+    requests fail, the same goes for a username or repo we hadn't saved: a later withdrawal
+    couldn't know about it. What's `known` keeps its answers for the next try."""
+    try:
+        yield
+    except Exception:
+        if not _still_allowed(session, user, username) or not known:
+            forget()
+        raise
+    if not _still_allowed(session, user, username):
+        forget()
         raise GitHubConsentRequiredError
+
+
+def _still_allowed(session: Session, user: User, username: str | None) -> bool:
+    lock_user(session, user)
+    profile = session.scalar(
+        select(Profile)
+        .where(Profile.user_id == user.id)
+        .execution_options(populate_existing=True)  # what we read before the lock may be old
+    )
+    return (
+        profile is not None and has_github_consent(profile) and profile.github_username == username
+    )
 
 
 def imported_repos(session: Session, user: User) -> list[str]:

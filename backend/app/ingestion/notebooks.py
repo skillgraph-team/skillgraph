@@ -28,7 +28,7 @@ _NAMES = {name.lower(): name for name in LANGUAGES.values()} | {
     "pwsh": "PowerShell",
 }
 _PYTHON_KERNEL = re.compile(r"i?python\d?$")
-_COMMAND = re.compile(r"\s*(?:!(?!=)|%{1,2}[A-Za-z]|[\w, ]+=\s*(?:!(?!=)|%[A-Za-z]))")
+_COMMAND = re.compile(r"\s*(?:!(?!=)|%{1,2}[A-Za-z]|\w[\w, ]*=\s*(?:!(?!=)|%[A-Za-z]))")
 """`!ls`, `%time f()`, `files = !ls`. Not the operator: `% name`, `!=`."""
 _PYTHON_CELL = re.compile(r"%%(?:time|timeit|capture|prun)\b")
 

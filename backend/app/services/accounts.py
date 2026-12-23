@@ -25,6 +25,7 @@ from app.db.models import Profile, User
 from app.db.values import Language
 from app.ingestion.github_client import forget_cached_user
 from app.services.repo_sources import imported_repos
+from app.services.user_lock import lock_user
 
 
 class EmailTakenError(Exception):
@@ -81,6 +82,7 @@ def delete_account(
         raise WrongPasswordError
 
     user_folder = upload_dir / str(user.id)  # the id is a UUID: it can't point elsewhere
+    lock_user(session, user, deleting=True)  # an import that is saving finishes first
     username = session.scalar(select(Profile.github_username).where(Profile.user_id == user.id))
     repos = imported_repos(session, user)
     session.delete(user)

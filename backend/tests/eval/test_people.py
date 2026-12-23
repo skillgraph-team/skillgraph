@@ -3,6 +3,7 @@ GitHub account: the sheet, reading it back as people really save it, and the tot
 must hold nothing about any person.
 """
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,16 @@ def test_the_sheet_lists_each_skill_with_its_status_and_basis(sheet: Path) -> No
 def test_a_skill_supported_by_code_is_marked(sheet: Path) -> None:
     rows = read_sheet(sheet)
     assert {r.in_code for r in rows if r.skillgraph_says != MISSING} == {"yes", "no"}
+
+
+def test_a_team_repo_can_be_added(tmp_path: Path) -> None:
+    fake = FakeGitHub()
+    fake.add_team_repo()
+    path = people.make_sheet(
+        code="p1", cv=CV, username="test-student", client=fake.client(tmp_path / "cache"),
+        max_repos=20, folder=tmp_path, team_repos=["team/shop", "team/shop"],
+    )  # fmt: skip
+    assert any("shop" in r.basis for r in read_sheet(path))
 
 
 def test_a_filled_in_sheet_is_never_overwritten(sheet: Path, tmp_path: Path) -> None:
@@ -106,9 +117,14 @@ def test_the_results_file_holds_only_totals(sheet: Path, tmp_path: Path) -> None
     rows = read_sheet(sheet)
     write_sheet(sheet, [r.model_copy(update={"right": "yes", "explain": "no"}) for r in rows])
     out = tmp_path / "out"
-    assert people.main(["score", "--folder", str(tmp_path), "--out", str(out)]) == 0
+    score = ["score", "--folder", str(tmp_path), "--out", str(out)]
+    assert people.main(score) == 1  # one person's totals are that person's answers
+    assert not out.exists()
+    for code in ("p2", "p3"):
+        shutil.copy(sheet, tmp_path / f"{code}.csv")
+    assert people.main(score) == 0
     text = (out / "people.md").read_text(encoding="utf-8")
-    assert "1 person" in text
+    assert "3 people" in text
     for private in ("test-student", "p1", "Python", *(r.skill for r in rows if r.skill)):
         assert private not in text
 

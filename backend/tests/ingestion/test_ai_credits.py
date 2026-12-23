@@ -48,3 +48,9 @@ def test_several_tools() -> None:
     message = "x\n\nCo-authored-by: Cursor <a@cursor.com>\nCo-authored-by: Copilot <c@x.com>"
 
     assert credited_tools(message) == {"Cursor", "GitHub Copilot"}
+
+
+def test_only_the_end_of_a_very_long_message_is_read() -> None:
+    footer = "\n\nCo-Authored-By: Claude <noreply@anthropic.com>"
+    assert credited_tools("a line\n" * 20_000 + footer) == {"Claude"}
+    assert credited_tools(footer + "\na line" * 20_000) == set()

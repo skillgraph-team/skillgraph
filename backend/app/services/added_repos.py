@@ -34,7 +34,7 @@ from app.ingestion.github_repos import (
 from app.services.github_consent import GitHubConsentRequiredError, has_github_consent
 from app.services.profiles import get_or_create_profile
 from app.services.repo_sources import (
-    check_still_allowed,
+    asking_github,
     is_added,
     repo_sources,
     save_repo,
@@ -66,12 +66,14 @@ def add_repo(session: Session, user: User, full_name: str, *, client: GitHubClie
     if not username:
         raise GitHubUsernameRequiredError
     _check_limit(repo_sources(session, user), full_name)
-    repo = fetch_repo(client, username, full_name)
+    asked = [full_name]
+    with asking_github(session, user, username, forget=lambda: client.forget_user(username, asked)):
+        repo = fetch_repo(client, username, full_name)
+        asked.append(repo.full_name)
     if repo.full_name.lower() != full_name.lower():
         client.forget_repos([full_name])  # renamed: we only know the new name from now on
 
-    existing = repo_sources(session, user, lock=True)
-    check_still_allowed(session, profile, username)
+    existing = repo_sources(session, user, fresh=True)
     _check_limit(existing, repo.full_name)
     source = save_repo(session, user, existing.get(repo.full_name.lower()), repo)
     session.flush()

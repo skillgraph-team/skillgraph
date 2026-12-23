@@ -43,6 +43,7 @@ from app.services import profile_history
 from app.services.evidence_records import replace_source_evidence
 from app.services.repo_reading import mark_read
 from app.services.source_fingerprint import sources_fingerprint
+from app.services.user_lock import lock_user
 from app.skills.findings import Finding
 from app.skills.judge import judge
 from app.skills.status_rules import Link, compute
@@ -147,6 +148,7 @@ def save_profile(
     """`run_id`: the agents' run that built it; None for a build by the rules. `read_as`:
     each source's fingerprint when a background run read it, to notice a repo imported
     again meanwhile; None when the sources were read just now."""
+    lock_user(session, user)  # a source being deleted is gone when we look for it below
     history_before = profile_history.snapshot(session, user)
     before = {
         row.skill_id: SkillState(status=row.status, confidence=row.confidence)

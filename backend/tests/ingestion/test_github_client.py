@@ -41,7 +41,7 @@ def test_returns_the_json_body(tmp_path: Path) -> None:
     [
         "/repos/test-student/empty-repo/readme",  # 404
         "/repos/test-student/empty-repo/git/trees/main?recursive=1",  # 409 empty repo
-        "/repos/test-student/empty-repo/contributors?per_page=100",  # 204
+        "/repos/test-student/empty-repo/contributors?anon=1&per_page=100",  # 204
     ],
 )
 def test_nothing_there_is_none(tmp_path: Path, path: str) -> None:

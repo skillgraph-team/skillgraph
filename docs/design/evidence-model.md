@@ -102,8 +102,8 @@ Each `repo_code` record's location has `owned`, `is_fork` and `authored`:
 
 | `authored` | Meaning |
 |---|---|
-| `true` | The person is the repo's only contributor, or has at least one commit in this file |
-| `false` | Others contribute to the repo and the person has no commit in this file |
+| `true` | The person is the repo's only contributor (every commit is linked to their account), or has at least one commit in this file |
+| `false` | Others contribute to the repo and the person has no linked commit in this file. Commits linked to no account count as someone else's: they may be a teammate's |
 | `null` | GitHub can't say (no commits linked to any account) |
 
 A `repo_code` link can support only if `is_fork` is false **and** (`authored` is true, **or** `authored` is null and `owned` is true). Otherwise it's weak: `forked_repo`, then `not_author` (`authored` is false), then `not_owned_repo`. These are facts, so the validator enforces them on the agents too. Then comes the reading: real use (`code_uses_skill`) or not (`template_or_trivial_code`).

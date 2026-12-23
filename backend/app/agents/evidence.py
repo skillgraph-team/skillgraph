@@ -60,6 +60,7 @@ from app.skills.status_rules import (
     code_link_problem,
     compute,
     language_link_ok,
+    trivial_code,
     untouched_template,
     validate,
 )
@@ -109,6 +110,7 @@ Why = Literal[
     "language_conditions_fail",
     "code_conditions_fail",
     "untouched_template",
+    "trivial_code",
     "reason_doesnt_fit_type",
 ]
 
@@ -310,6 +312,8 @@ def _fix(j: LinkJudgement, item: EvidenceItem) -> tuple[LinkJudgement, Why | Non
             return _as(j, "weak", problem), "code_conditions_fail"
         if untouched_template(item.location):
             return _as(j, "weak", "template_or_trivial_code"), "untouched_template"
+        if trivial_code(item.location):
+            return _as(j, "weak", "template_or_trivial_code"), "trivial_code"
     fitting = allowed.get(j.judgement, ())
     if j.reason_code in fitting or (j.judgement == "weak" and j.reason_code == INFERRED):
         return j, None

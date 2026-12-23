@@ -19,15 +19,32 @@ export function useInterfaceLanguage() {
   );
 }
 
-/** `name(skill)`: one name; `list(skills)`: several, joined. */
+/** Unicode's invisible left-to-right mark. */
+const LRM = "\u200e";
+
+/**
+ * A Latin name that starts or ends with a sign (C#, C++, .NET) as Arabic text shows it
+ * right: without the marks the sign jumps to the other side ("#C").
+ */
+function inArabicText(name: string) {
+  if (/\p{Script=Arabic}/u.test(name)) return name;
+  return /^[^\p{L}\p{N}]|[^\p{L}\p{N}]$/u.test(name) ? `${LRM}${name}${LRM}` : name;
+}
+
+/**
+ * `name(skill)`: one name; `list(skills)`: several, joined; `plain(skill)`: the name
+ * without direction marks, to compare with what the user types.
+ */
 export function useSkillNames() {
   const language = useInterfaceLanguage();
-  const name = (skill: Named) => skill.names[language] || skill.names.en;
+  const plain = (skill: Named) => skill.names[language] || skill.names.en;
+  const name = (skill: Named) =>
+    language === "ar" ? inArabicText(plain(skill)) : plain(skill);
   const list = (skills: Named[]) =>
     new Intl.ListFormat(language, { type: "conjunction" }).format(
       skills.map(name),
     );
-  return { name, list };
+  return { name, list, plain };
 }
 
 export function useSkillList() {

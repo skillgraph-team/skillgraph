@@ -73,7 +73,7 @@ class FakeGitHub:
         self.answer(repo, team_repo(name))
         self.answer(f"{repo}/languages", {"Python": 7_000, "TypeScript": 3_000})
         self.answer(
-            f"{repo}/contributors?per_page=100",
+            f"{repo}/contributors?anon=1&per_page=100",
             [
                 {"login": "a-classmate", "type": "User", "contributions": 30},
                 {"login": "test-student", "type": "User", "contributions": 10},

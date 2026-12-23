@@ -61,6 +61,7 @@ from app.services.profile_save import (
 from app.services.repo_reading import ReposState, repos_state
 from app.services.source_findings import source_findings, sources_of
 from app.services.source_fingerprint import RULES_ONLY_SOURCES
+from app.services.user_lock import lock_user
 from app.skills.code_check import CodeCheck, code_check
 from app.skills.judge import judge
 from app.skills.status_rules import CONFIDENCE_ORDER, STATUS_ORDER, Link, compute
@@ -127,6 +128,7 @@ def build_profile(
     today: date | None = None,
     cause: ProfileChangeCause = "rebuild",
 ) -> list[SkillView]:
+    lock_user(session, user)  # no source may go between reading it and saving its evidence
     sources = sources_of(session, user.id)
     drafts = drafts_of(source_findings(session, sources, today=today))
     judged = {skill: rules_judgements(items) for skill, items in evidence_by_skill(drafts).items()}

@@ -227,7 +227,7 @@ The mistakes above were then used to improve the finder, so it needed new reposi
 
 ```
 cd backend
-uv run python -m eval.people make --id a1 --cv <file> --github <username>
+uv run python -m eval.people make --id a1 --cv <file> --github <username> [--repo owner/name]
 uv run python -m eval.people score
 ```
 

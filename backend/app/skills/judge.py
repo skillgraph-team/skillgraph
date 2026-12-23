@@ -37,7 +37,7 @@ from pydantic import BaseModel
 
 from app.db.values import EvidenceType, Judgement
 from app.skills.normalize import normalize
-from app.skills.status_rules import code_link_problem, language_link_ok, untouched_template
+from app.skills.status_rules import code_link_problem, language_link_ok, trivial_code
 
 
 def _phrases(text: str) -> tuple[str, ...]:
@@ -175,10 +175,6 @@ ACTION_VERBS = _phrases(
 )
 
 
-MIN_CODE_LINES = 5
-"""A source file with fewer lines of code (imports aside) is a "hello world"."""
-
-
 class Judged(BaseModel):
     judgement: Judgement
     reason_code: str
@@ -191,11 +187,6 @@ def _has(quote_key: str, phrases: tuple[str, ...]) -> bool:
 
 def _judged(judgement: Judgement, reason_code: str) -> Judged:
     return Judged(judgement=judgement, reason_code=reason_code)
-
-
-def _almost_empty(location: dict[str, Any]) -> bool:
-    code_lines = location.get("code_lines")
-    return isinstance(code_lines, int) and code_lines < MIN_CODE_LINES
 
 
 def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
@@ -222,8 +213,7 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
             problem = code_link_problem(location)
             if problem is not None:
                 return _judged("weak", problem)
-            unused = location.get("uses") == 0
-            if unused or _almost_empty(location) or untouched_template(location):
+            if trivial_code(location):
                 return _judged("weak", "template_or_trivial_code")
             return _judged("supports", "code_uses_skill")
         case "repo_language":

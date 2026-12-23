@@ -29,6 +29,7 @@ from app.services.github_consent import github_data_since
 from app.services.profiles import get_or_create_profile
 from app.services.run_privacy import forget_runs
 from app.services.skill_profile import recompute_skills
+from app.services.user_lock import lock_user
 
 LISTED_KINDS = (*CV_KINDS, "github_repo", "portfolio", "certificate", "confirmation")
 
@@ -57,6 +58,7 @@ def delete_source(
 ) -> Callable[[], None]:
     """Deletes the row and returns the step that deletes its files: run it after the
     commit (a failed commit then loses nothing)."""
+    lock_user(session, user)
     source = session.scalar(
         select(Source).where(
             Source.id == source_id, Source.user_id == user.id, Source.kind.in_(LISTED_KINDS)

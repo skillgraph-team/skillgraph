@@ -21,7 +21,11 @@ from sqlalchemy.orm import Session
 from app.db.models import AgentRun, Profile, Source, User, UserSkill
 from app.ingestion.github_client import GitHubClient, GitHubError
 from app.ingestion.safe_fetch import FetchError, SafeFetcher
-from app.services.github_consent import github_consent_given, has_github_consent
+from app.services.github_consent import (
+    GitHubConsentRequiredError,
+    github_consent_given,
+    has_github_consent,
+)
 from app.services.github_imports import import_github
 from app.services.portfolio_imports import import_portfolio
 from app.services.source_fingerprint import sources_fingerprint
@@ -96,6 +100,8 @@ def resync_user(session: Session, user: User, sources: Sources) -> None:
                 max_repos=sources.max_repos,
                 cause="resync",
             )
+        except GitHubConsentRequiredError:
+            pass  # withdrawn just now: nothing was saved
         except GitHubError as error:
             raise ResyncFailedError(error.code) from None
     portfolio = session.scalars(

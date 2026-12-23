@@ -2,6 +2,7 @@
 is right, and whether they could explain it.
 
     cd backend && uv run python -m eval.people make --id a1 --cv <file> --github <username>
+        [--repo owner/name]    (a team repo on someone else's account; repeat for more)
     (the person fills in the last two columns, and the rows marked "missing")
     cd backend && uv run python -m eval.people score
 
@@ -11,7 +12,8 @@ ignores (D-013). The CV isn't copied, and the saved GitHub answers are deleted a
 `--id` is a code that must not say who the person is.
 
 `score` reads every filled-in sheet and writes only totals to eval/results/people.md: no
-name, code, username, quote or skill.
+name, code, username, quote or skill. With fewer than 3 people a total could tell who
+answered what, so it's only shown on the screen.
 
 **Could you explain it?** measures the limit SkillGraph states openly (D-048): code shows
 that a project uses a skill, not that the person understands it.
@@ -23,6 +25,7 @@ import sys
 import tempfile
 import uuid
 from collections import Counter
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -32,7 +35,7 @@ from pydantic import BaseModel
 from app.config import get_settings
 from app.ingestion.cv_text import CvFileError, read_cv
 from app.ingestion.github_client import GitHubClient, GitHubError
-from app.ingestion.github_repos import fetch_repos
+from app.ingestion.github_repos import fetch_repo, fetch_repos
 from app.ingestion.language import detect_language
 from app.skills.code_finder import limit_code_findings
 from app.skills.cv_finder import find_in_cv
@@ -48,6 +51,7 @@ from eval.profiles import DATA_DIR
 PEOPLE_DIR = DATA_DIR / "private" / "people"
 RESULTS_DIR = Path(__file__).parent / "results"
 BLANK_ROWS = 8
+MIN_PEOPLE = 3
 BASIS_PIECES = 4
 STATUSES = ("demonstrated", "claimed", "unverified")
 _CODE = re.compile(r"[a-z0-9]{1,12}")
@@ -63,6 +67,7 @@ def make_sheet(
     username: str,
     client: GitHubClient,
     max_repos: int,
+    team_repos: Sequence[str] = (),
     folder: Path = PEOPLE_DIR,
     today: date | None = None,
 ) -> Path:
@@ -73,6 +78,9 @@ def make_sheet(
         raise SheetError(f"{path} already exists and may be filled in: use another --id")
     text = read_cv(cv.read_bytes()).text
     repos = fetch_repos(client, username, max_repos=max_repos)
+    own = {repo.full_name.lower() for repo in repos}
+    names = dict.fromkeys(name for name in team_repos if name.lower() not in own)
+    repos += [fetch_repo(client, username, name) for name in names]
 
     index = SkillIndex.from_csv()
     today = today or datetime.now(UTC).date()
@@ -216,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     make.add_argument("--id", required=True, help="a code that doesn't say who it is")
     make.add_argument("--cv", type=Path, required=True)
     make.add_argument("--github", required=True, metavar="USERNAME")
+    make.add_argument("--repo", action="append", default=[], metavar="OWNER/NAME")
     scored = commands.add_parser("score", help="add up the filled-in sheets")
     scored.add_argument("--folder", type=Path, default=PEOPLE_DIR)
     scored.add_argument("--out", type=Path, default=RESULTS_DIR)
@@ -245,6 +254,7 @@ def _make(args: argparse.Namespace) -> int:
             username=args.github,
             client=client,
             max_repos=settings.github_max_repos,
+            team_repos=args.repo,
         )
     print(f"Written: {path}")
     return 0
@@ -257,6 +267,9 @@ def _score(folder: Path, out: Path) -> int:
         print(f"No filled-in sheet in {folder}", file=sys.stderr)
         return 1
     text = markdown(totals(filled))
+    if len(filled) < MIN_PEOPLE:
+        print(f"{text}\nNot saved: {MIN_PEOPLE} people are needed", file=sys.stderr)
+        return 1
     out.mkdir(parents=True, exist_ok=True)
     (out / "people.md").write_text(text, encoding="utf-8")
     print(text)

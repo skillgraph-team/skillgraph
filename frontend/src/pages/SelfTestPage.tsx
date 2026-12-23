@@ -94,6 +94,7 @@ export function SelfTestPage() {
             setAttempt(await getAttempt(id));
           } else {
             setFailure(errorKey(error));
+            setBusy(false); // with the message: the button works as soon as it shows
           }
         })
         .catch((error: unknown) => setFailure(errorKey(error)))

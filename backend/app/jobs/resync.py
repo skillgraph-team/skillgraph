@@ -76,10 +76,12 @@ def run(
     report = Report()
     sources = Sources(github=deps.github, fetcher=deps.fetcher, max_repos=deps.max_repos)
     agent_runs = 0
-    for n, user in enumerate(eligible_users(session)):
+    for n, user_id in enumerate([user.id for user in eligible_users(session)]):
         if n:
             deps.sleep(pace)
-        user_id = user.id  # the commit below expires `user`
+        user = session.get(User, user_id)
+        if user is None:
+            continue  # the account was deleted since the job started
         agents = built_by_agents(session, user_id)
         try:
             with session.begin_nested():
@@ -94,6 +96,8 @@ def run(
             report.failed[user_id] = "resync_crashed"
             continue
         session.commit()
+        if session.get(User, user_id) is None:
+            continue  # deleted while GitHub answered
         report.resynced.append(user_id)
         if not agents:
             continue

@@ -11,12 +11,16 @@ tool's email address or its full name.
 
 import re
 
+MAX_MESSAGE_CHARS = 10_000
+"""Only the end of a longer message is read: the tools add their lines there."""
+
+# Each pattern stays on one line: with `\s` or `\W` a message of blank lines took minutes.
 _TRAILER = re.compile(
-    r"^\s*(?:co-authored-by|assisted-by|generated-by|made-with)\s*:\s*(.+)$",
+    r"^[ \t]*(?:co-authored-by|assisted-by|generated-by|made-with)[ \t]*:[ \t]*(.+)$",
     re.IGNORECASE | re.MULTILINE,
 )
 _FOOTER = re.compile(
-    r"^\W*(?:generated|made|created|written|built) (?:with|by|using)\s+(.+)$",
+    r"^[^\w\n]*(?:generated|made|created|written|built) (?:with|by|using)[ \t]+(.+)$",
     re.IGNORECASE | re.MULTILINE,
 )
 _END = r"(?=\s*(?:$|[\[\](){}<.,;:!]))"
@@ -46,6 +50,7 @@ _IN_FOOTER = {
 
 
 def credited_tools(message: str) -> set[str]:
+    message = message[-MAX_MESSAGE_CHARS:]
     trailers = _TRAILER.findall(message)
     footers = [line.lstrip("[*_` ") for line in _FOOTER.findall(message)]
     return _named(trailers, _IN_TRAILER) | _named(footers, _IN_FOOTER)

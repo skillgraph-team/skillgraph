@@ -87,7 +87,9 @@ def _yaml(
         return ConfigKind("ci")
     if name.startswith("chart."):
         return ConfigKind("helm", dull=True)  # a name and a version: its templates say more
-    if any(parent.name == "templates" and parent.parent in charts for parent in path.parents):
+    if "templates" in folders and any(
+        parent.name == "templates" and parent.parent in charts for parent in path.parents
+    ):
         return ConfigKind("helm")
     if name.startswith("dbt_project."):
         return ConfigKind("dbt")

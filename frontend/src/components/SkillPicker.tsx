@@ -18,7 +18,7 @@ interface Props {
 
 export function SkillPicker({ catalog, chosen, max, onChange }: Props) {
   const { t } = useTranslation();
-  const { name } = useSkillNames();
+  const { plain: name } = useSkillNames();
   const id = useId();
   const [text, setText] = useState("");
   const [unknown, setUnknown] = useState(false);

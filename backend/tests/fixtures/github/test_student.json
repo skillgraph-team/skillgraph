@@ -107,7 +107,7 @@
         "Dockerfile": 400
       }
     },
-    "/repos/test-student/shop-api/contributors?per_page=100": {
+    "/repos/test-student/shop-api/contributors?anon=1&per_page=100": {
       "status": 200,
       "headers": {
         "ETag": "W/\"709857934556\""
@@ -199,7 +199,7 @@
         "HTML": 1000
       }
     },
-    "/repos/test-student/projet-bibliotheque/contributors?per_page=100": {
+    "/repos/test-student/projet-bibliotheque/contributors?anon=1&per_page=100": {
       "status": 200,
       "headers": {
         "ETag": "W/\"380922758697\""
@@ -259,7 +259,7 @@
       },
       "body": {}
     },
-    "/repos/test-student/empty-repo/contributors?per_page=100": {
+    "/repos/test-student/empty-repo/contributors?anon=1&per_page=100": {
       "status": 204,
       "headers": {},
       "body": null

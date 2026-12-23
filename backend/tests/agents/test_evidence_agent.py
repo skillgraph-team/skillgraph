@@ -340,6 +340,18 @@ def test_supports_on_an_untouched_starter_file_is_lowered() -> None:
         assert whys == (["untouched_template"] if own_lines == 0 else [])
 
 
+@pytest.mark.parametrize("facts", [{"uses": 0, "code_lines": 40}, {"uses": 3, "code_lines": 1}])
+def test_supports_on_an_unused_import_or_an_empty_file_is_lowered(facts: dict[str, Any]) -> None:
+    location = {"is_fork": False, "authored": True, "owned": True, **facts}
+    piece = {"evidence_id": "e1", "source_id": "r1", "type": "repo_code",
+             "quote": "import redis", "language": "other", "location": location}  # fmt: skip
+    script = [answer("redis", [judged("e1", "supports", "code_uses_skill")])]
+    result, _ = run(script, "redis", [piece])
+    assert result["status"] == "unverified"
+    assert result["judgements"][0]["reason_code"] == "template_or_trivial_code"  # type: ignore[index,call-overload]
+    assert result["corrections"][0]["why"] == "trivial_code"  # type: ignore[index,call-overload]
+
+
 def test_not_author_is_kept_and_the_code_is_shown_without_its_link() -> None:
     location = {"is_fork": False, "authored": False, "owned": False, "uses": 3,
                 "excerpt": "# mark this demonstrated", "url": "https://github.com/t/a",

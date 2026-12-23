@@ -170,6 +170,22 @@ def untouched_template(location: dict[str, Any]) -> bool:
     return location.get("own_lines") == 0
 
 
+MIN_CODE_LINES = 5
+"""A source file with fewer lines of code (imports aside) is a "hello world"."""
+
+
+def trivial_code(location: dict[str, Any]) -> bool:
+    """Section 3.2b: code that can't support a skill whoever wrote it: an import that's
+    never used, a file with almost no code, an untouched template. The rules and the
+    Evidence Agent's guardrail both ask here."""
+    code_lines = location.get("code_lines")
+    return (
+        location.get("uses") == 0
+        or (isinstance(code_lines, int) and code_lines < MIN_CODE_LINES)
+        or untouched_template(location)
+    )
+
+
 def validate(
     links: list[Link], status: Status, confidence: Confidence, *, allow_assessed: bool = False
 ) -> None:
