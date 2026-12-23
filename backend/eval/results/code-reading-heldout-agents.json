@@ -1,0 +1,1851 @@
+{
+  "system": "agents",
+  "held_out": true,
+  "before": {
+    "expected": 98,
+    "recall": 0.531,
+    "should_support": 68,
+    "supported": 18,
+    "judgement_accuracy": 0.717,
+    "supported_wrongly": 0,
+    "wrong": 1,
+    "forbidden_found": 0
+  },
+  "after": {
+    "expected": 98,
+    "recall": 0.898,
+    "should_support": 68,
+    "supported": 59,
+    "judgement_accuracy": 0.966,
+    "supported_wrongly": 6,
+    "wrong": 3,
+    "forbidden_found": 0
+  },
+  "seconds": 135.8,
+  "cases": [
+    {
+      "id": "ch01",
+      "language": "fr",
+      "found": [
+        "matplotlib",
+        "pandas",
+        "plotly",
+        "python",
+        "scipy",
+        "sql",
+        "sqlite",
+        "web-scraping"
+      ],
+      "missed": [],
+      "judged": 8,
+      "misjudged": {},
+      "should_support": [
+        "matplotlib",
+        "pandas",
+        "python",
+        "sql",
+        "sqlite",
+        "web-scraping"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "matplotlib": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "pandas": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "plotly": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok",
+            "repo_readme readme_only"
+          ]
+        },
+        "scipy": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "sql": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "sqlite": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "web-scraping": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch02",
+      "language": "en",
+      "found": [
+        "css",
+        "html",
+        "playwright",
+        "prisma",
+        "supabase",
+        "svelte",
+        "tailwind-css",
+        "typescript"
+      ],
+      "missed": [],
+      "judged": 8,
+      "misjudged": {},
+      "should_support": [
+        "playwright",
+        "supabase",
+        "svelte",
+        "tailwind-css",
+        "typescript"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "css": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "html": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "playwright": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "prisma": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "supabase": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "svelte": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_code template_or_trivial_code",
+            "repo_dependency dependency_only",
+            "repo_language language_share_ok"
+          ]
+        },
+        "tailwind-css": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "typescript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only",
+            "repo_language language_share_ok"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch03",
+      "language": "en",
+      "found": [
+        "android",
+        "dart",
+        "firebase",
+        "flutter",
+        "html",
+        "jetpack-compose",
+        "junit",
+        "kotlin",
+        "ruby",
+        "sql",
+        "sqlite"
+      ],
+      "missed": [],
+      "judged": 11,
+      "misjudged": {
+        "junit": {
+          "expected": "weak",
+          "got": "supports"
+        }
+      },
+      "should_support": [
+        "android",
+        "dart",
+        "flutter",
+        "jetpack-compose",
+        "kotlin",
+        "sql",
+        "sqlite"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {
+        "unit-testing": "weak"
+      },
+      "skills": {
+        "android": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "dart": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "firebase": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code"
+          ]
+        },
+        "flutter": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "html": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "jetpack-compose": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "junit": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "kotlin": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "ruby": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "sql": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "sqlite": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "unit-testing": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch04",
+      "language": "en",
+      "found": [
+        "docker",
+        "go",
+        "kafka",
+        "mongodb",
+        "postgresql",
+        "redis",
+        "rest-api"
+      ],
+      "missed": [
+        "prometheus"
+      ],
+      "judged": 7,
+      "misjudged": {},
+      "should_support": [
+        "docker",
+        "go",
+        "mongodb",
+        "prometheus",
+        "redis",
+        "rest-api"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "docker": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_low",
+            "repo_readme readme_only"
+          ]
+        },
+        "go": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok",
+            "repo_readme readme_only"
+          ]
+        },
+        "kafka": {
+          "judgement": "weak",
+          "basis": [
+            "repo_readme readme_only"
+          ]
+        },
+        "mongodb": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "postgresql": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code"
+          ]
+        },
+        "redis": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "rest-api": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch05",
+      "language": "fr",
+      "found": [
+        "javascript",
+        "jquery",
+        "php",
+        "sql",
+        "symfony"
+      ],
+      "missed": [
+        "bootstrap",
+        "mysql"
+      ],
+      "judged": 5,
+      "misjudged": {
+        "symfony": {
+          "expected": "weak",
+          "got": "supports"
+        }
+      },
+      "should_support": [
+        "bootstrap",
+        "javascript",
+        "jquery",
+        "mysql",
+        "php",
+        "sql"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "javascript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "jquery": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "php": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "sql": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "symfony": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch06",
+      "language": "en",
+      "found": [
+        "c#",
+        "hibernate",
+        "java",
+        "junit",
+        "spring",
+        "unity"
+      ],
+      "missed": [
+        "oracle-database"
+      ],
+      "judged": 6,
+      "misjudged": {},
+      "should_support": [
+        "c#",
+        "hibernate",
+        "java",
+        "oracle-database",
+        "unity"
+      ],
+      "wrong": {
+        "sql": "supports"
+      },
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "c#": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "hibernate": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "java": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "junit": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "spring": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "sql": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "unity": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch07",
+      "language": "en",
+      "found": [
+        "c",
+        "c++",
+        "python",
+        "raspberry-pi"
+      ],
+      "missed": [
+        "arduino"
+      ],
+      "judged": 4,
+      "misjudged": {},
+      "should_support": [
+        "arduino",
+        "c",
+        "c++",
+        "python",
+        "raspberry-pi"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "c": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "c++": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "raspberry-pi": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch08",
+      "language": "en",
+      "found": [
+        "hugging-face",
+        "langchain",
+        "numpy",
+        "pandas",
+        "python",
+        "pytorch",
+        "scikit-learn",
+        "seaborn",
+        "tensorflow",
+        "xgboost"
+      ],
+      "missed": [],
+      "judged": 10,
+      "misjudged": {},
+      "should_support": [
+        "hugging-face",
+        "numpy",
+        "pandas",
+        "python",
+        "pytorch",
+        "scikit-learn",
+        "seaborn",
+        "xgboost"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "hugging-face": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "langchain": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "numpy": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "pandas": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "pytorch": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "scikit-learn": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "seaborn": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "tensorflow": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code",
+            "repo_dependency dependency_only"
+          ]
+        },
+        "xgboost": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch09",
+      "language": "fr",
+      "found": [
+        "bash",
+        "css",
+        "docker",
+        "github-actions",
+        "jest",
+        "mongodb",
+        "nestjs",
+        "rest-api",
+        "rust",
+        "vue"
+      ],
+      "missed": [],
+      "judged": 10,
+      "misjudged": {},
+      "should_support": [
+        "mongodb",
+        "nestjs",
+        "rest-api"
+      ],
+      "wrong": {
+        "typescript": "supports"
+      },
+      "forbidden_found": {},
+      "not_scored": {
+        "ci-cd": "weak",
+        "unit-testing": "weak"
+      },
+      "skills": {
+        "bash": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language forked_repo"
+          ]
+        },
+        "ci-cd": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code not_author"
+          ]
+        },
+        "css": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "docker": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code not_author"
+          ]
+        },
+        "github-actions": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code not_author"
+          ]
+        },
+        "jest": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code not_author"
+          ]
+        },
+        "mongodb": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_code not_author"
+          ]
+        },
+        "nestjs": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "rest-api": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "rust": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language forked_repo"
+          ]
+        },
+        "typescript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language not_owned_repo"
+          ]
+        },
+        "unit-testing": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code not_author"
+          ]
+        },
+        "vue": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code not_author",
+            "repo_language not_owned_repo"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch10",
+      "language": "en",
+      "found": [
+        "ansible",
+        "bash",
+        "gitlab-ci",
+        "kubernetes"
+      ],
+      "missed": [
+        "apache-http-server",
+        "helm",
+        "prometheus"
+      ],
+      "judged": 5,
+      "misjudged": {
+        "kubernetes": {
+          "expected": "weak",
+          "got": "supports"
+        }
+      },
+      "should_support": [
+        "ansible",
+        "apache-http-server",
+        "bash",
+        "gitlab-ci",
+        "prometheus"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {
+        "ci-cd": "supports"
+      },
+      "skills": {
+        "ansible": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "bash": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "ci-cd": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "gitlab-ci": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "kubernetes": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "terraform": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code",
+            "repo_language language_share_low"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch11",
+      "language": "en",
+      "found": [
+        "airflow",
+        "apache-spark",
+        "bigquery",
+        "kafka",
+        "looker",
+        "pytest",
+        "python",
+        "sql"
+      ],
+      "missed": [
+        "dbt"
+      ],
+      "judged": 8,
+      "misjudged": {},
+      "should_support": [
+        "airflow",
+        "apache-spark",
+        "bigquery",
+        "dbt",
+        "pytest",
+        "python",
+        "sql"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {
+        "unit-testing": "supports"
+      },
+      "skills": {
+        "airflow": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "apache-spark": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "bigquery": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "kafka": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code"
+          ]
+        },
+        "looker": {
+          "judgement": "weak",
+          "basis": [
+            "repo_readme readme_only"
+          ]
+        },
+        "pytest": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "sql": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "unit-testing": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    },
+    {
+      "id": "ch12",
+      "language": "en",
+      "found": [
+        "cypress",
+        "express",
+        "graphql",
+        "html",
+        "javascript",
+        "mysql",
+        "sass"
+      ],
+      "missed": [
+        "neo4j"
+      ],
+      "judged": 7,
+      "misjudged": {},
+      "should_support": [
+        "express",
+        "graphql",
+        "javascript",
+        "neo4j",
+        "sass"
+      ],
+      "wrong": {
+        "node.js": "supports"
+      },
+      "forbidden_found": {},
+      "not_scored": {
+        "rest-api": "weak",
+        "unit-testing": "supports"
+      },
+      "skills": {
+        "cypress": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "express": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "graphql": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "html": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "javascript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_language language_share_ok"
+          ]
+        },
+        "mysql": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code"
+          ]
+        },
+        "node.js": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        },
+        "rest-api": {
+          "judgement": "weak",
+          "basis": [
+            "repo_code template_or_trivial_code"
+          ]
+        },
+        "sass": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill",
+            "repo_dependency dependency_only",
+            "repo_language language_share_ok"
+          ]
+        },
+        "unit-testing": {
+          "judgement": "supports",
+          "basis": [
+            "repo_code code_uses_skill"
+          ]
+        }
+      },
+      "ending": "succeeded"
+    }
+  ],
+  "cases_without_code": [
+    {
+      "id": "ch01",
+      "language": "fr",
+      "found": [
+        "matplotlib",
+        "pandas",
+        "plotly",
+        "python",
+        "scipy",
+        "web-scraping"
+      ],
+      "missed": [
+        "sql",
+        "sqlite"
+      ],
+      "judged": 6,
+      "misjudged": {
+        "matplotlib": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "pandas": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "web-scraping": {
+          "expected": "supports",
+          "got": "weak"
+        }
+      },
+      "should_support": [
+        "matplotlib",
+        "pandas",
+        "python",
+        "sql",
+        "sqlite",
+        "web-scraping"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "matplotlib": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "pandas": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "plotly": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok",
+            "repo_readme readme_only"
+          ]
+        },
+        "scipy": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "web-scraping": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch02",
+      "language": "en",
+      "found": [
+        "css",
+        "html",
+        "playwright",
+        "prisma",
+        "supabase",
+        "svelte",
+        "tailwind-css",
+        "typescript"
+      ],
+      "missed": [],
+      "judged": 8,
+      "misjudged": {
+        "playwright": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "supabase": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "tailwind-css": {
+          "expected": "supports",
+          "got": "weak"
+        }
+      },
+      "should_support": [
+        "playwright",
+        "supabase",
+        "svelte",
+        "tailwind-css",
+        "typescript"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "css": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "html": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "playwright": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "prisma": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "supabase": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "svelte": {
+          "judgement": "supports",
+          "basis": [
+            "repo_dependency dependency_only",
+            "repo_language language_share_ok"
+          ]
+        },
+        "tailwind-css": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "typescript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_dependency dependency_only",
+            "repo_language language_share_ok"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch03",
+      "language": "en",
+      "found": [
+        "dart",
+        "html",
+        "kotlin",
+        "ruby"
+      ],
+      "missed": [
+        "android",
+        "firebase",
+        "flutter",
+        "jetpack-compose",
+        "junit",
+        "sql",
+        "sqlite"
+      ],
+      "judged": 4,
+      "misjudged": {},
+      "should_support": [
+        "android",
+        "dart",
+        "flutter",
+        "jetpack-compose",
+        "kotlin",
+        "sql",
+        "sqlite"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "dart": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "html": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "kotlin": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "ruby": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch04",
+      "language": "en",
+      "found": [
+        "docker",
+        "go",
+        "kafka"
+      ],
+      "missed": [
+        "mongodb",
+        "postgresql",
+        "prometheus",
+        "redis",
+        "rest-api"
+      ],
+      "judged": 3,
+      "misjudged": {
+        "docker": {
+          "expected": "supports",
+          "got": "weak"
+        }
+      },
+      "should_support": [
+        "docker",
+        "go",
+        "mongodb",
+        "prometheus",
+        "redis",
+        "rest-api"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "docker": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low",
+            "repo_readme readme_only"
+          ]
+        },
+        "go": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok",
+            "repo_readme readme_only"
+          ]
+        },
+        "kafka": {
+          "judgement": "weak",
+          "basis": [
+            "repo_readme readme_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch05",
+      "language": "fr",
+      "found": [
+        "javascript",
+        "php"
+      ],
+      "missed": [
+        "bootstrap",
+        "jquery",
+        "mysql",
+        "sql",
+        "symfony"
+      ],
+      "judged": 2,
+      "misjudged": {},
+      "should_support": [
+        "bootstrap",
+        "javascript",
+        "jquery",
+        "mysql",
+        "php",
+        "sql"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "javascript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "php": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch06",
+      "language": "en",
+      "found": [
+        "c#",
+        "hibernate",
+        "java",
+        "junit",
+        "spring"
+      ],
+      "missed": [
+        "oracle-database",
+        "unity"
+      ],
+      "judged": 5,
+      "misjudged": {
+        "hibernate": {
+          "expected": "supports",
+          "got": "weak"
+        }
+      },
+      "should_support": [
+        "c#",
+        "hibernate",
+        "java",
+        "oracle-database",
+        "unity"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "c#": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "hibernate": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "java": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "junit": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "spring": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch07",
+      "language": "en",
+      "found": [
+        "c",
+        "c++",
+        "python"
+      ],
+      "missed": [
+        "arduino",
+        "raspberry-pi"
+      ],
+      "judged": 3,
+      "misjudged": {},
+      "should_support": [
+        "arduino",
+        "c",
+        "c++",
+        "python",
+        "raspberry-pi"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "c": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "c++": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch08",
+      "language": "en",
+      "found": [
+        "hugging-face",
+        "langchain",
+        "numpy",
+        "pandas",
+        "python",
+        "pytorch",
+        "scikit-learn",
+        "seaborn",
+        "tensorflow",
+        "xgboost"
+      ],
+      "missed": [],
+      "judged": 10,
+      "misjudged": {
+        "hugging-face": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "numpy": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "pandas": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "pytorch": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "scikit-learn": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "seaborn": {
+          "expected": "supports",
+          "got": "weak"
+        },
+        "xgboost": {
+          "expected": "supports",
+          "got": "weak"
+        }
+      },
+      "should_support": [
+        "hugging-face",
+        "numpy",
+        "pandas",
+        "python",
+        "pytorch",
+        "scikit-learn",
+        "seaborn",
+        "xgboost"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "hugging-face": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "langchain": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "numpy": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "pandas": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "pytorch": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "scikit-learn": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "seaborn": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "tensorflow": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "xgboost": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch09",
+      "language": "fr",
+      "found": [
+        "bash",
+        "css",
+        "rust",
+        "vue"
+      ],
+      "missed": [
+        "docker",
+        "github-actions",
+        "jest",
+        "mongodb",
+        "nestjs",
+        "rest-api"
+      ],
+      "judged": 4,
+      "misjudged": {},
+      "should_support": [
+        "mongodb",
+        "nestjs",
+        "rest-api"
+      ],
+      "wrong": {
+        "typescript": "weak"
+      },
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "bash": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language forked_repo"
+          ]
+        },
+        "css": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language not_owned_repo"
+          ]
+        },
+        "rust": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language forked_repo"
+          ]
+        },
+        "typescript": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language not_owned_repo"
+          ]
+        },
+        "vue": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language not_owned_repo"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch10",
+      "language": "en",
+      "found": [
+        "bash"
+      ],
+      "missed": [
+        "ansible",
+        "apache-http-server",
+        "gitlab-ci",
+        "helm",
+        "kubernetes",
+        "prometheus"
+      ],
+      "judged": 2,
+      "misjudged": {},
+      "should_support": [
+        "ansible",
+        "apache-http-server",
+        "bash",
+        "gitlab-ci",
+        "prometheus"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "bash": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "terraform": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch11",
+      "language": "en",
+      "found": [
+        "looker",
+        "python"
+      ],
+      "missed": [
+        "airflow",
+        "apache-spark",
+        "bigquery",
+        "dbt",
+        "kafka",
+        "pytest",
+        "sql"
+      ],
+      "judged": 2,
+      "misjudged": {},
+      "should_support": [
+        "airflow",
+        "apache-spark",
+        "bigquery",
+        "dbt",
+        "pytest",
+        "python",
+        "sql"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "looker": {
+          "judgement": "weak",
+          "basis": [
+            "repo_readme readme_only"
+          ]
+        },
+        "python": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch12",
+      "language": "en",
+      "found": [
+        "cypress",
+        "html",
+        "javascript",
+        "sass"
+      ],
+      "missed": [
+        "express",
+        "graphql",
+        "mysql",
+        "neo4j"
+      ],
+      "judged": 4,
+      "misjudged": {},
+      "should_support": [
+        "express",
+        "graphql",
+        "javascript",
+        "neo4j",
+        "sass"
+      ],
+      "wrong": {},
+      "forbidden_found": {},
+      "not_scored": {},
+      "skills": {
+        "cypress": {
+          "judgement": "weak",
+          "basis": [
+            "repo_dependency dependency_only"
+          ]
+        },
+        "html": {
+          "judgement": "weak",
+          "basis": [
+            "repo_language language_share_low"
+          ]
+        },
+        "javascript": {
+          "judgement": "supports",
+          "basis": [
+            "repo_language language_share_ok"
+          ]
+        },
+        "sass": {
+          "judgement": "supports",
+          "basis": [
+            "repo_dependency dependency_only",
+            "repo_language language_share_ok"
+          ]
+        }
+      }
+    }
+  ],
+  "llm_calls": 23,
+  "tokens_in": 84768,
+  "tokens_out": 12463,
+  "answered_by": {
+    "gemini:gemini-3.5-flash-lite": 17
+  }
+}

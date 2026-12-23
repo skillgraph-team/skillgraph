@@ -48,6 +48,10 @@ The evidence model doesn't settle these. They are left out and shouldn't be scor
 
 None so far.
 
+## Results
+
+**First run, 2026-12-23**, the only independent one: `eval/results/code-reading-heldout-rules.*` and `-agents.*`. The finder had been fixed on `../code_repos/` before, never on these. Its mistakes here were then used to improve it, so **any later run on these repos is no longer independent** and must be reported as such; a new fair check needs new repos.
+
 ## Limits
 
 - **The author is an AI model of the same family as the one that wrote the system.** It didn't see the system, but it may share its habits and blind spots: what it finds natural to write may be what the finder expects. This is weaker than labels made by people.
