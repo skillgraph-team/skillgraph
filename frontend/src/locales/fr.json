@@ -398,13 +398,15 @@
       "claimed": "Déclarées",
       "unverified": "Non vérifiées",
       "assessed": "Évaluées",
-      "hidden": "Compétences masquées"
+      "hidden": "Compétences masquées",
+      "described_on_cv": "Décrites sur votre CV"
     },
     "status": {
       "demonstrated": "démontrée",
       "claimed": "déclarée",
       "unverified": "non vérifiée",
-      "assessed": "évaluée"
+      "assessed": "évaluée",
+      "described_on_cv": "décrite sur votre CV"
     },
     "confidence": {
       "low": "faible",
@@ -449,7 +451,8 @@
         "advice": "Ajoutez-les à votre CV."
       },
       "not_read": "Vos dépôts GitHub n'ont pas été lus depuis leur importation. Reconstruisez votre profil pour les comparer à votre CV."
-    }
+    },
+    "described_on_cv_why": "Votre CV décrit un travail concret avec ces compétences, mais rien d'autre de ce que SkillGraph a lu ne le montre. C'est normal pour un travail que vous ne pouvez pas partager. Un dépôt dont le code les utilise peut les appuyer."
   },
   "evidence": {
     "judgement": {
@@ -631,7 +634,8 @@
         "assessed": "Évaluées ({{count}}) :",
         "demonstrated": "Démontrées ({{count}}) :",
         "claimed": "Déclarées ({{count}}) :",
-        "unverified": "Non vérifiées ({{count}}) :"
+        "unverified": "Non vérifiées ({{count}}) :",
+        "described_on_cv": "Décrites sur votre CV ({{count}}) :"
       }
     },
     "matches": {
@@ -797,7 +801,7 @@
     "view_graph": "Graphe",
     "view_list": "Liste",
     "graph_label": "Graphe de vos compétences",
-    "legend": "La couleur indique le statut ; la taille indique le niveau de confiance.",
+    "legend": "La couleur indique le statut, et un bord en pointillés une compétence que seul votre CV décrit ; la taille indique le niveau de confiance.",
     "empty": "Aucune compétence à afficher pour l'instant. Construisez d'abord votre profil sur la page des compétences.",
     "group": "Groupe",
     "part_of": "Fait partie de : {{groups}}",
@@ -957,11 +961,12 @@
     "problem": "Une liste de compétences sur un CV dit peu de choses : tout le monde peut écrire « Python ». Les étudiants ne peuvent pas montrer ce qu'ils ont vraiment fait, et les recruteurs ne distinguent pas une affirmation d'un travail réel.",
     "evidence_title": "Comment fonctionnent les preuves",
     "claimed": "vous dites l'avoir (la liste de compétences de votre CV, un auto-test).",
-    "demonstrated": "prouvée par un travail réalisé (un projet, le code d'un dépôt).",
+    "demonstrated": "prouvée par un travail réalisé (le code d'un dépôt, un projet que vous ajoutez).",
     "assessed": "une personne d'une organisation vérifiée l'a contrôlée.",
     "evidence_note": "Chaque compétence montre les mots exacts sur lesquels elle repose : vous pouvez la vérifier, la corriger ou la masquer.",
     "privacy_title": "Vos données restent les vôtres",
-    "privacy": "Rien n'est partagé avec des employeurs ou des établissements sans votre accord, et vous pouvez l'arrêter à tout moment. Supprimez votre compte et tout disparaît."
+    "privacy": "Rien n'est partagé avec des employeurs ou des établissements sans votre accord, et vous pouvez l'arrêter à tout moment. Supprimez votre compte et tout disparaît.",
+    "described_on_cv": "votre CV décrit un travail concret avec elle, mais rien d'autre ne le montre encore."
   },
   "welcome": {
     "title": "Construisons votre profil",
@@ -1213,6 +1218,7 @@
     "pages": "Pages",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page {{page}} sur {{pages}}"
+    "page": "Page {{page}} sur {{pages}}",
+    "status_note": "Les mises à jour ne notent pas d'où venaient les preuves : « démontrée » peut donc aussi désigner ici une compétence que seul votre CV décrit."
   }
 }

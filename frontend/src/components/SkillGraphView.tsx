@@ -27,6 +27,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type GraphItem, layoutGraph, type SkillGraph } from "../graph/skillGraph";
+import { shownStatus } from "../skills/shownStatus";
 
 interface ItemData extends Record<string, unknown> {
   item: GraphItem;
@@ -43,7 +44,7 @@ function ItemNodeView({ data }: NodeProps<ItemNode>) {
   const { item, direction } = data;
   const classes = ["graph-node", `graph-node-${item.kind}`];
   if (item.kind === "skill") {
-    classes.push(`graph-node-${item.skill.status}`, `graph-node-${item.skill.confidence}`);
+    classes.push(`graph-node-${shownStatus(item.skill)}`, `graph-node-${item.skill.confidence}`);
   }
   const start = direction === "rtl" ? Position.Right : Position.Left;
   const end = direction === "rtl" ? Position.Left : Position.Right;

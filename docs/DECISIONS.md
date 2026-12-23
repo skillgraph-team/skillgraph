@@ -54,6 +54,7 @@ Two kinds of entry:
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-048 | Check the CV against the code: read code files, who wrote them, team repos (extends D-006, D-009) | Decided (contract; Claude Code, Rasen asked for the rework) | M18.1 |
 | D-049 | The rules decide facts, the Evidence Agent reads language and doubtful code (changes D-048 point 1) | Decided (Claude Code, at Rasen's request; Rasen may overturn) | M18.8 |
+| D-050 | A skill only the CV supports is shown to the student as "Described on your CV", not "Demonstrated" (display only) | Decided (Rasen) | — |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
 ---
@@ -431,6 +432,14 @@ Two kinds of entry:
   1. *(A) Monthly snapshots of already-protected figures* (every count ≥ 10, the same suppression as now), kept 24 months. *For:* real trends; the stored numbers are about groups, never a person. *Against:* a student who unlinks stays inside past months' numbers; D-026 needs a sentence saying so, and the consent text must say it.
   2. *(B) No stored history: compare "now" with "when each student linked"* using the dates already in the database. *For:* nothing new stored, unlinking stays instant everywhere. *Against:* not a real trend (profiles are rebuilt, statuses change without dates), weaker for the presentation.
 - **Recommendation:** A, with the consent text updated in all three languages.
+
+### D-050 · A skill only the CV supports reads "Described on your CV"
+- **Status:** Decided (Rasen, 2026-12-23). Adds to D-048; the statuses (D-006) don't change.
+- **Why it came up:** with the simulated students, 69 of 72 false claims written as real work on a CV got `demonstrated` ([evaluation.md](evaluation.md) section 6c). The rules read the sentence correctly; nothing checks that it is true.
+- **Decision:** when nothing but the CV supports a `demonstrated` skill, the student's screens say "Described on your CV". Reason: the label then says what was really checked. Statuses, confidence, stored data, matching, scores and what the agents are told stay as they are.
+- **Rejected:** *a CV sentence gives at most `claimed`*: students whose real work is private would lose the status, and every hand label and measured score would have to be redone.
+- **Not covered:** recruiter and university screens still show the status, and their API doesn't return the new field. What employers may see is a separate consent decision (D-025). Evidence the student types in the app (a project, an experience) or a passed self-test still restores "Demonstrated", though nobody checked it either.
+- **Where:** [evidence-model.md](design/evidence-model.md) section 11, `supported_by_cv_only` in `backend/app/skills/code_check.py`, `frontend/src/skills/shownStatus.ts`.
 
 ### D-049 · The rules decide facts, the Evidence Agent reads language
 - **Status:** Decided by Claude Code on 2026-12-23 at Rasen's request; Rasen may overturn it. Changes point 1 of D-048. The architecture, the five agents, the evidence types and the statuses don't change.

@@ -62,7 +62,7 @@ from app.services.repo_reading import ReposState, repos_state
 from app.services.source_findings import source_findings, sources_of
 from app.services.source_fingerprint import RULES_ONLY_SOURCES
 from app.services.user_lock import lock_user
-from app.skills.code_check import CodeCheck, code_check
+from app.skills.code_check import CodeCheck, code_check, supported_by_cv_only
 from app.skills.judge import judge
 from app.skills.status_rules import CONFIDENCE_ORDER, STATUS_ORDER, Link, compute
 
@@ -112,6 +112,10 @@ class SkillView(BaseModel):
     code_check: CodeCheck | None
     """How the CV and the code compare for it (evidence model §11, D-048), worked out when
     read; None unless `repos` is `read`. For the user only: employers never see it."""
+    supported_by_cv_only: bool
+    """Nothing but the CV supports it (evidence model §11, D-050), worked out when read: the
+    student's screens then say "Described on your CV" for `demonstrated`. The status itself
+    doesn't change. For the user only: employers never see it."""
     repos: ReposState
     """The same for every skill: `none` imported, `not_read` by a build since they were
     imported, or `read`. For the user only."""
@@ -335,6 +339,7 @@ def _view(
         agent_run_id=row.agent_run_id,
         agent_language=_language(language),
         code_check=code_check(links, skill.category, repos_read=repos == "read"),
+        supported_by_cv_only=supported_by_cv_only(links),
         repos=repos,
         evidence=evidence,
     )

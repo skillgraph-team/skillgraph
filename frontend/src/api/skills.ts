@@ -70,6 +70,8 @@ export interface Skill {
   agent_language: Language | null;
   /** null unless `repos` is "read", or when there's nothing to compare. */
   code_check: CodeCheck | null;
+  /** Nothing but the CV supports it (D-050); see `shownStatus` in skills/shownStatus.ts. */
+  supported_by_cv_only: boolean;
   /** The same on every skill: GitHub repositories imported or not, and read or not by a
    * profile build since they were imported. */
   repos: "none" | "not_read" | "read";

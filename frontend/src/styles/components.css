@@ -378,6 +378,15 @@ label.required::after {
   background: var(--status-demonstrated-soft);
 }
 
+/* A demonstrated skill only the CV describes (D-050): same colour, but no fill and a
+   dotted edge, so it reads as weaker without relying on colour. */
+.badge-described_on_cv {
+  color: var(--status-demonstrated);
+  background: var(--color-surface);
+  outline: 1px dotted var(--status-demonstrated);
+  outline-offset: -1px;
+}
+
 .badge-claimed {
   color: var(--status-claimed);
   background: var(--status-claimed-soft);
@@ -588,6 +597,11 @@ label.required::after {
 .graph-node-demonstrated {
   background: var(--status-demonstrated-soft);
   border-color: var(--status-demonstrated);
+}
+
+.graph-node-described_on_cv {
+  background: var(--color-surface);
+  border: 2px dotted var(--status-demonstrated);
 }
 
 .graph-node-claimed {

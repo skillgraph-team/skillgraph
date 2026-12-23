@@ -123,6 +123,7 @@ function skill(id: string, names: Skill["names"]): Skill {
     agent_run_id: null,
     agent_language: null,
     code_check: null,
+    supported_by_cv_only: false,
     repos: "none",
     evidence: [],
   };

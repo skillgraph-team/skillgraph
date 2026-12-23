@@ -88,6 +88,7 @@ Statuses and confidence are written as adjectives that agree with "compétence" 
 | status | status | statut | الحالة | |
 | `claimed` | claimed | déclarée | مُصرَّح بها | The person says they have it |
 | `demonstrated` | demonstrated | démontrée | مُثبَتة | Shown by work they did |
+| `described_on_cv` (label, not a status) | described on your CV | décrite sur votre CV | موصوفة في السيرة الذاتية | A `demonstrated` skill that only the CV supports (D-050) |
 | `assessed` | assessed | évaluée | مُقيَّمة | Proven by a SkillGraph assessment (M11) |
 | `unverified` | unverified | non vérifiée | غير مُتحقَّق منها | Only a hint; not enough evidence |
 | confidence | confidence | confiance | درجة الثقة | |

@@ -398,13 +398,15 @@
       "claimed": "Claimed",
       "unverified": "Unverified",
       "assessed": "Assessed",
-      "hidden": "Hidden skills"
+      "hidden": "Hidden skills",
+      "described_on_cv": "Described on your CV"
     },
     "status": {
       "demonstrated": "demonstrated",
       "claimed": "claimed",
       "unverified": "unverified",
-      "assessed": "assessed"
+      "assessed": "assessed",
+      "described_on_cv": "described on your CV"
     },
     "confidence": {
       "low": "low",
@@ -449,7 +451,8 @@
         "advice": "Add them to your CV."
       },
       "not_read": "Your GitHub repositories haven't been read since they were imported. Build your profile again to compare them with your CV."
-    }
+    },
+    "described_on_cv_why": "Your CV describes concrete work with these skills, but nothing else SkillGraph has read shows it. That's normal for work you can't share. A repository whose code uses them can support them."
   },
   "evidence": {
     "judgement": {
@@ -631,7 +634,8 @@
         "assessed": "Assessed ({{count}}):",
         "demonstrated": "Demonstrated ({{count}}):",
         "claimed": "Claimed ({{count}}):",
-        "unverified": "Unverified ({{count}}):"
+        "unverified": "Unverified ({{count}}):",
+        "described_on_cv": "Described on your CV ({{count}}):"
       }
     },
     "matches": {
@@ -797,7 +801,7 @@
     "view_graph": "Graph",
     "view_list": "List",
     "graph_label": "Graph of your skills",
-    "legend": "Colour shows the status; size shows the confidence.",
+    "legend": "Colour shows the status, and a dotted edge a skill only your CV describes; size shows the confidence.",
     "empty": "No skills to show yet. Build your profile on the skills page first.",
     "group": "Group",
     "part_of": "Part of: {{groups}}",
@@ -957,11 +961,12 @@
     "problem": "A list of skills on a CV says little: anyone can write \"Python\". Students can't show what they really did, and recruiters can't tell claims from work.",
     "evidence_title": "How evidence works",
     "claimed": "you say you have it (your CV's skills list, a self-test).",
-    "demonstrated": "shown by work you did (a project, a repository's code).",
+    "demonstrated": "shown by work you did (a repository's code, a project you add).",
     "assessed": "a person from a verified organization checked it.",
     "evidence_note": "Every skill shows the exact words it rests on, so you can check, correct or hide it.",
     "privacy_title": "Your data stays yours",
-    "privacy": "Nothing is shared with employers or institutions unless you turn it on, and you can turn it off at any time. Delete your account and everything goes."
+    "privacy": "Nothing is shared with employers or institutions unless you turn it on, and you can turn it off at any time. Delete your account and everything goes.",
+    "described_on_cv": "your CV describes concrete work with it, but nothing else shows it yet."
   },
   "welcome": {
     "title": "Let's build your profile",
@@ -1213,6 +1218,7 @@
     "pages": "Pages",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {{page}} of {{pages}}"
+    "page": "Page {{page}} of {{pages}}",
+    "status_note": "Updates don't record where the evidence came from, so \"demonstrated\" here can also mean a skill that only your CV describes."
   }
 }

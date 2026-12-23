@@ -48,6 +48,9 @@ describe("the landing page", () => {
     expect(await screen.findByRole("heading", { name: text.landing.title })).toBeTruthy();
     expect(screen.getByRole("heading", { name: text.landing.privacy_title })).toBeTruthy();
     expect(screen.getByRole("heading", { name: text.landing.problem_title })).toBeTruthy();
+    // What only the CV describes isn't "Demonstrated" (D-050).
+    const described = screen.getByText(text.skills.group.described_on_cv).closest("li");
+    expect(described?.textContent).toContain(text.landing.described_on_cv);
   });
 });
 

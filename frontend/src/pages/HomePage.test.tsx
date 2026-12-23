@@ -36,6 +36,7 @@ function SKILL(id: string, name: string, fields: Partial<Skill> = {}): Skill {
     agent_run_id: null,
     agent_language: null,
     code_check: null,
+    supported_by_cv_only: false,
     repos: "none",
     evidence: [],
     ...fields,
@@ -207,6 +208,7 @@ describe("the dashboard", () => {
     backend.setSkills(EMAIL, [
       SKILL("python", "Python"),
       SKILL("git", "Git", { hidden: true }),
+      SKILL("rust", "Rust", { supported_by_cv_only: true }),
     ]);
     backend.setMatches(EMAIL, [MATCH]);
     backend.setReport(EMAIL, REPORT);
@@ -219,8 +221,10 @@ describe("the dashboard", () => {
     const skills = within(
       await screen.findByRole("region", { name: en.dashboard.skills.title }),
     );
-    expect(await skills.findByText("Skills: 1")).toBeTruthy(); // the hidden one isn't counted
-    expect(skills.getByText("Python")).toBeTruthy();
+    expect(await skills.findByText("Skills: 2")).toBeTruthy(); // the hidden one isn't counted
+    expect(skills.getByText("Python and Rust")).toBeTruthy();
+    // Rust is only described on the CV (D-050).
+    expect(skills.getByText(/^1 backed by your own work/)).toBeTruthy();
     const matches = within(
       screen.getByRole("region", { name: en.dashboard.opportunities.title }),
     );

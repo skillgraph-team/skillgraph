@@ -54,6 +54,7 @@ function skill(id: string, fields: Partial<Skill>): Skill {
     agent_run_id: null,
     agent_language: null,
     code_check: null,
+    supported_by_cv_only: false,
     repos: "none",
     evidence: [evidence("e1", {})],
     ...fields,
@@ -64,6 +65,7 @@ const SKILLS: Skill[] = [
   skill("fastapi", {
     names: { en: "FastAPI", fr: "FastAPI", ar: "FastAPI" },
     status: "demonstrated",
+    supported_by_cv_only: true, // its one piece of evidence is a CV project
     reason: { code: "concrete_work", evidence_id: "e2" },
     evidence: [
       evidence("e2", {
@@ -133,13 +135,13 @@ describe("the skills screen", () => {
       .map((h) => h.textContent);
     expect(headings).toEqual([
       T.code_check.title, // M18.5
-      `${T.group.demonstrated} (1)`,
+      `${T.group.described_on_cv} (1)`, // D-050
       `${T.group.claimed} (1)`,
       `${T.group.unverified} (1)`,
       `${T.group.hidden} (1)`,
     ]);
     expect(
-      group(`${T.group.demonstrated} (1)`).getByText("FastAPI"),
+      group(`${T.group.described_on_cv} (1)`).getByText("FastAPI"),
     ).toBeTruthy();
     expect(group(`${T.group.claimed} (1)`).getByText("Docker")).toBeTruthy();
     expect(group(`${T.group.hidden} (1)`).getByText("Git")).toBeTruthy();
@@ -240,7 +242,7 @@ describe("the skills screen", () => {
     fireEvent.click(screen.getByRole("button", { name: T.build }));
     expect(
       await screen.findByRole("heading", {
-        name: `${T.group.demonstrated} (1)`,
+        name: `${T.group.described_on_cv} (1)`,
       }),
     ).toBeTruthy();
   });
@@ -266,6 +268,40 @@ describe("the skills screen", () => {
     expect(
       docker.getByText("Python, notions de Docker").getAttribute("lang"),
     ).toBe("fr");
+  });
+});
+
+describe("skills only the CV describes (D-050)", () => {
+  const only = { supported_by_cv_only: true };
+  const MIXED: Skill[] = [
+    skill("go", { status: "assessed" }),
+    skill("rust", { status: "demonstrated" }),
+    skill("kotlin", { status: "demonstrated", ...only }),
+    skill("ruby", { status: "claimed", ...only }),
+  ];
+
+  it.each([
+    ["en", en],
+    ["fr", fr],
+    ["ar", ar],
+  ] as const)("are a group of their own, explained, after Demonstrated (%s)", async (language, text) => {
+    await i18n.changeLanguage(language);
+    open(MIXED, language);
+    const G = text.skills.group;
+    await screen.findByRole("heading", { name: `${G.described_on_cv} (1)` });
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      text.skills.code_check.title,
+      `${G.assessed} (1)`,
+      `${G.demonstrated} (1)`,
+      `${G.described_on_cv} (1)`,
+      `${G.claimed} (1)`, // the CV alone supports it too, but it was never Demonstrated
+    ]);
+    const described = group(`${G.described_on_cv} (1)`);
+    expect(described.getByText("kotlin")).toBeTruthy();
+    // The page's text is compared with plain spaces: French has narrow ones before ";".
+    const why = text.skills.described_on_cv_why.replace(/\s+/g, " ");
+    expect(described.getByText(why)).toBeTruthy();
+    expect(screen.getAllByText(why)).toHaveLength(1);
   });
 });
 
@@ -295,6 +331,7 @@ describe("the agents on the skills screen (M6.5)", () => {
   const AGENT_SKILL = skill("ci-cd", {
     names: { en: "CI/CD", fr: "CI/CD", ar: "CI/CD" },
     status: "demonstrated",
+    supported_by_cv_only: true,
     produced_by: "multi_agent",
     agent_run_id: "run-7",
     agent_language: "en",

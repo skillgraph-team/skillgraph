@@ -12,6 +12,7 @@ import {
   sourcesOf,
 } from "../graph/skillGraph";
 import { useSkillNames } from "../i18n/skillNames";
+import { shownStatus } from "../skills/shownStatus";
 
 export function SkillGraphList({ graph }: { graph: SkillGraph }) {
   const { t } = useTranslation();
@@ -31,8 +32,8 @@ export function SkillGraphList({ graph }: { graph: SkillGraph }) {
           <li key={skill.id} className="card">
             <h3>
               {name(skill)}{" "}
-              <span className={`badge badge-${skill.status}`}>
-                {t(`skills.status.${skill.status}`)}
+              <span className={`badge badge-${shownStatus(skill)}`}>
+                {t(`skills.status.${shownStatus(skill)}`)}
               </span>
             </h3>
             <p>

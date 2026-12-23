@@ -10815,6 +10815,10 @@
             ],
             "title": "Code Check"
           },
+          "supported_by_cv_only": {
+            "type": "boolean",
+            "title": "Supported By Cv Only"
+          },
           "repos": {
             "type": "string",
             "enum": [
@@ -10848,6 +10852,7 @@
           "agent_run_id",
           "agent_language",
           "code_check",
+          "supported_by_cv_only",
           "repos",
           "evidence"
         ],

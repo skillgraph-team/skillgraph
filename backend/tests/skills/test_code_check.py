@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from app.db.values import EvidenceType, Judgement
-from app.skills.code_check import code_check, is_cv_only
+from app.skills.code_check import code_check, is_cv_only, supported_by_cv_only
 from app.skills.status_rules import Link
 
 
@@ -104,6 +104,36 @@ def test_an_inferred_repo_link_is_not_a_mention() -> None:
     inferred = link("repo_code", "weak", "inferred_from_related")
     assert code_check([CV, inferred], "framework", repos_read=True) == "cv_only"
     assert code_check([CV, inferred], "area", repos_read=True) == "not_checkable"
+
+
+# --- a skill nothing but the CV supports (D-050) ---------------------------------------------
+
+DESCRIBED = link("cv_project", reason="concrete_work")
+TYPED_PROJECT = link("manual_project", reason="concrete_work")
+SELF_TEST = link("self_test", reason="self_test_passed")
+
+
+@pytest.mark.parametrize(
+    ("links", "expected"),
+    [
+        ([DESCRIBED], True),
+        ([DESCRIBED, CV], True),
+        ([CV], True),  # the status decides the label, not this
+        ([DESCRIBED, README, DEPENDENCY, FORK], True),  # weak links support nothing
+        ([DESCRIBED, link("cv_education", "weak", "education_only")], True),
+        ([DESCRIBED, CODE], False),
+        ([DESCRIBED, SHARE], False),
+        ([DESCRIBED, TYPED_PROJECT], False),
+        ([DESCRIBED, SELF_TEST], False),
+        ([DESCRIBED, link("cv_experience", reason="concrete_work", typed=True)], False),
+        ([DESCRIBED, link("assessment", reason="assessment_confirmed")], False),
+        ([CODE], False),
+        ([link("cv_project", "weak", "vague_mention")], False),  # nothing supports it
+        ([], False),
+    ],
+)
+def test_supported_by_the_cv_only(links: list[Link], expected: bool) -> None:
+    assert supported_by_cv_only(links) is expected
 
 
 # --- a match that rests on the CV only ------------------------------------------------------

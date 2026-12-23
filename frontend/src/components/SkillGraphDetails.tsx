@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import type { Skill } from "../api/skills";
 import { type GraphItem, groupsAbove, type SkillGraph, skillsBelow } from "../graph/skillGraph";
 import { useSkillNames } from "../i18n/skillNames";
+import { shownStatus } from "../skills/shownStatus";
 import { SkillCard } from "./SkillCard";
 
 interface Props {
@@ -28,7 +29,7 @@ export function SkillGraphDetails({ graph, item, onChanged }: Props) {
       <ul>
         {skills.map((s) => (
           <li key={s.id}>
-            {name(s)} <span className={`badge badge-${s.status}`}>{t(`skills.status.${s.status}`)}</span>
+            {name(s)} <span className={`badge badge-${shownStatus(s)}`}>{t(`skills.status.${shownStatus(s)}`)}</span>
           </li>
         ))}
       </ul>

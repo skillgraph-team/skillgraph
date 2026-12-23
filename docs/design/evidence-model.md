@@ -1,6 +1,6 @@
 # Evidence model
 
-**Contract** (D-006; extended by D-033, D-040, D-043, D-048, D-049). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
+**Contract** (D-006; extended by D-033, D-040, D-043, D-048, D-049, D-050). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
 Used by: database schema (M2.4), hand labels (M1.6), skill finders (M4.2, M4.3), status rules (M4.4), Evidence Evaluation Agent (M6.3), matching, and the UI.
 
 This page defines what counts as evidence, how a skill's **status** and **confidence** follow from its evidence, and gives worked examples. If code, labels or prompts disagree with this page, this page wins and the other thing is a bug.
@@ -359,3 +359,9 @@ Shown next to each skill; computed from its links, stored nowhere, and never a s
 | null | No repo is imported, or none of the above |
 
 "On the CV" = any link of a `cv_*` type, except `cv_education`, a `wants_to_learn` or an inferred one, and except typed experience (`location.typed`). A `certificate` link counts too when it is only a line on the CV or LinkedIn export (`location.section`), not an uploaded certificate or one whose link was checked.
+
+**What the student reads (D-050).** A `demonstrated` skill is shown as **"Described on your CV"** when at least one link supports it and every supporting link is on the CV, as defined above (`supported_by_cv_only`, computed when read). Unlike `code_check`, this needs no imported repo and is the same for every category; weak links don't count. It is a display rule only:
+
+- The status stays `demonstrated`. Section 4, confidence, stored data, matching, scores and what the agents are told don't change. Other statuses keep their label.
+- Only the student's screens use it. Employers and universities still see the status.
+- The profile history keeps the status of the moment, so it says "demonstrated", with a sentence that explains it.

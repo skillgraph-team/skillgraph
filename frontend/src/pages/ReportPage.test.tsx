@@ -42,6 +42,7 @@ function skill(id: string, name: string, fields: Partial<Skill>): Skill {
     agent_run_id: null,
     agent_language: null,
     code_check: null,
+    supported_by_cv_only: false,
     repos: "none",
     evidence: [],
     ...fields,
@@ -170,10 +171,10 @@ const DONE: ReportView = {
   },
 };
 
-function openReport(report: ReportView | null, language: "en" | "ar" = "en") {
+function openReport(report: ReportView | null, language: "en" | "ar" = "en", skills = SKILLS) {
   const backend = fakeBackend();
   backend.addUser(EMAIL, "a long enough password", language);
-  backend.setSkills(EMAIL, SKILLS);
+  backend.setSkills(EMAIL, skills);
   backend.setReport(EMAIL, report);
   backend.logIn(EMAIL);
   render(
@@ -329,6 +330,17 @@ describe("the report page", () => {
       "/matches/o-1",
     ]);
     expect(match.getByRole("link", { name: T.next_steps.self_test })).toBeTruthy();
+  });
+
+  it("lists apart the skills only the CV describes (D-050)", async () => {
+    openReport(DONE, "en", [
+      ...SKILLS,
+      skill("rust", "Rust", { status: "demonstrated", supported_by_cv_only: true }),
+    ]);
+    const skills = within(await screen.findByRole("region", { name: T.skills.title }));
+    expect(await skills.findByText("Demonstrated (2):", { exact: false })).toBeTruthy();
+    const line = skills.getByText("Described on your CV (1):", { exact: false }).closest("p");
+    expect(line?.textContent).toContain("Rust");
   });
 
   it("prints with the browser", async () => {

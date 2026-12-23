@@ -18,7 +18,7 @@ Plain-language meanings of the terms used in this repo. Add a term whenever some
 ## SkillGraph ideas
 - **Evidence**: something that supports a skill: a CV mention, a project description, a repo's languages or code, a certificate, an assessment. Every skill must point to its evidence.
 - **Source**: where evidence came from (an uploaded CV, a GitHub account).
-- **Status**: how well a skill is supported. *Claimed*: the person says so. *Demonstrated*: supported by work, shown in code or described in the CV. *Assessed*: confirmed by a person from a verified organization (D-040). *Unverified*: not enough evidence. Exact rules: `docs/design/evidence-model.md`.
+- **Status**: how well a skill is supported. *Claimed*: the person says so. *Demonstrated*: supported by work, shown in code or described in the CV (when only the CV supports it, the student reads *Described on your CV*, D-050). *Assessed*: confirmed by a person from a verified organization (D-040). *Unverified*: not enough evidence. Exact rules: `docs/design/evidence-model.md`.
 - **Confidence**: how sure we are about a skill's status, on the scale defined in the evidence model.
 - **Code evidence** (`repo_code`): the lines of a repository's code where a skill is used, with a link to them. It shows that the project uses the skill, not that the person understands it (D-048).
 - **Authored**: whether the person has commits in a code file. `true`: they have, or they're the repo's only contributor. `false`: only others have. Unknown: GitHub links no commit to any account.

@@ -196,6 +196,7 @@ describe("profile updates", () => {
       ),
     ).toBeTruthy();
     expect(section.getByText(/Weekly update/)).toBeTruthy();
+    expect(section.getByText(H.status_note)).toBeTruthy(); // D-050
     expect(
       section.getByRole("link", { name: H.all }).getAttribute("href"),
     ).toBe("/history");

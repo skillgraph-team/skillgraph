@@ -88,6 +88,24 @@ def test_without_an_imported_repo_there_is_nothing_to_compare(
     assert checks(db_session, user) == {"react": "cv_only"}
 
 
+def test_a_skill_says_when_only_the_cv_supports_it(db_session: Session, user: User) -> None:
+    """D-050: whatever was imported and whatever the category; the status doesn't move."""
+    give(db_session, user, "react", ["cv_project"])
+    give(db_session, user, "teamwork", ["cv_experience"], category="soft")
+    before = {s.skill_id: (s.status, s.confidence) for s in list_skills(db_session, user)}
+    only = {s.skill_id: s.supported_by_cv_only for s in list_skills(db_session, user)}
+    assert only == {"react": True, "teamwork": True}
+
+    give(db_session, user, "fastapi", ["cv_project", "repo_code"])
+    give(db_session, user, "docker", ["manual_project"])
+    skills = {s.skill_id: s for s in list_skills(db_session, user)}
+    only = {id_: s.supported_by_cv_only for id_, s in skills.items()}
+    assert only == {"react": True, "teamwork": True, "fastapi": False, "docker": False}
+    assert before == {id_: (skills[id_].status, skills[id_].confidence) for id_ in before}
+    react = update_skill(db_session, user, skills["react"].id, note="mine")
+    assert react.supported_by_cv_only is True
+
+
 REPO = {
     "owner": "sam",
     "html_url": "https://github.com/sam/shop",

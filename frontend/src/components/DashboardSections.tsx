@@ -18,6 +18,7 @@ import { listMatches, type MatchSummary } from "../api/matches";
 import { getReport, type ReportView } from "../api/report";
 import { listSkills, type Skill } from "../api/skills";
 import { useSkillNames } from "../i18n/skillNames";
+import { shownStatus } from "../skills/shownStatus";
 
 const TOP = 3;
 const TOP_SKILLS = 5;
@@ -75,7 +76,10 @@ export function SkillsCard() {
   const { data, failure } = useLoad<Skill[]>(listSkills);
   const skills =
     data && data !== "none" ? data.filter((s) => !s.hidden && !s.disputed) : [];
-  const backed = skills.filter((s) => s.status === "demonstrated" || s.status === "assessed").length;
+  // Not the skills only the CV describes (D-050).
+  const backed = skills.filter((s) =>
+    ["demonstrated", "assessed"].includes(shownStatus(s)),
+  ).length;
   return (
     <Card id="skills" title={t("dashboard.skills.title")} failure={failure}>
       {data === null && <p className="loading" role="status">{t("dashboard.loading")}</p>}

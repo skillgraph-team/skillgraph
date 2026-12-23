@@ -7,6 +7,8 @@
  */
 import { useTranslation } from "react-i18next";
 
+import { SHOWN_STATUSES } from "../skills/shownStatus";
+
 const COLOURS = [
   "color-primary",
   "color-text",
@@ -20,7 +22,6 @@ const COLOURS = [
   "color-nav-bg",
 ] as const;
 
-const STATUSES = ["assessed", "demonstrated", "claimed", "unverified"] as const;
 const CATEGORIES = ["strong", "partial", "weak"] as const;
 
 export function StyleGuidePage() {
@@ -99,7 +100,7 @@ export function StyleGuidePage() {
       <section>
         <h2>{t("style_guide.badges")}</h2>
         <p className="buttons">
-          {STATUSES.map((status) => (
+          {SHOWN_STATUSES.map((status) => (
             <span key={status} className={`badge badge-${status}`}>
               {t(`skills.status.${status}`)}
             </span>

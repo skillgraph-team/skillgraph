@@ -3,6 +3,8 @@ section 11. Computed when read and stored nowhere; never a status, a score or a 
 
 - `code_check(links, category, repos_read)`: one skill's value, from its judged links:
   `backed_by_code`, `trace_only`, `cv_only`, `code_only`, `not_checkable` or None.
+- `supported_by_cv_only(links)`: whether nothing but the CV supports a skill (D-050); the
+  student then reads "Described on your CV" instead of "Demonstrated".
 - `is_cv_only(skills, on_cv, backed, not_checkable)`: whether a saved match rests on the CV
   only: it matches at least one required skill that code could show, and nothing but the CV
   supports the required skills it matches.
@@ -61,6 +63,13 @@ def is_on_cv(link: Link) -> bool:
         and link.reason_code not in ("wants_to_learn", INFERRED)
         and link.location.get("typed") is not True
     )
+
+
+def supported_by_cv_only(links: Sequence[Link]) -> bool:
+    """At least one link supports the skill, and every one that does is on the CV. Unlike
+    `code_check`, it needs no imported repo and is the same for every category."""
+    supporting = [link for link in links if link.judgement == "supports"]
+    return bool(supporting) and all(is_on_cv(link) for link in supporting)
 
 
 def is_cv_only(

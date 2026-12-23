@@ -1,13 +1,13 @@
 /**
  * The public landing page (/, for visitors who aren't logged in; M16.7): what SkillGraph
- * does in one sentence, the problem, how evidence works (claimed / demonstrated /
- * assessed, with the badge colours), the privacy promise, and sign-up / log-in. Logged-in
+ * does in one sentence, the problem, how evidence works (claimed / described on
+ * your CV / demonstrated / assessed, with the badge colours), the privacy promise, and sign-up / log-in. Logged-in
  * users get their dashboard on the same path (`LoggedInOr` in auth/guards.tsx).
  */
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-const LEVELS = ["claimed", "demonstrated", "assessed"] as const;
+const LEVELS = ["claimed", "described_on_cv", "demonstrated", "assessed"] as const;
 
 export function LandingPage() {
   const { t } = useTranslation();

@@ -1,6 +1,6 @@
 /**
- * Skills screen (/skills, logged-in users only): the user's skills grouped by status,
- * strongest first, then the hidden ones. Each skill opens its reason and evidence
+ * Skills screen (/skills, logged-in users only): the user's skills grouped by status
+ * (as shown to the student: skills/shownStatus.ts), strongest first, then the hidden ones. Each skill opens its reason and evidence
  * (components/SkillCard.tsx). "Build my profile" builds the skills from all the user's
  * sources with the rules (POST /skills/build); "Rebuild with the AI agents" starts the
  * agents' build in the background (POST /runs, M6.4) and opens its timeline (M6.5). The
@@ -18,12 +18,10 @@ import {
   buildSkills,
   listSkills,
   type Skill,
-  type Status,
 } from "../api/skills";
 import { CodeCheckSection } from "../components/CodeCheckSection";
 import { SkillCard } from "../components/SkillCard";
-
-const GROUPS: Status[] = ["assessed", "demonstrated", "claimed", "unverified"];
+import { SHOWN_STATUSES, shownStatus } from "../skills/shownStatus";
 
 export function SkillsPage() {
   const { t } = useTranslation();
@@ -71,10 +69,10 @@ export function SkillsPage() {
   const shown = skills?.filter((s) => !s.hidden) ?? [];
   const hidden = skills?.filter((s) => s.hidden) ?? [];
   const groups = [
-    ...GROUPS.map((status) => ({
+    ...SHOWN_STATUSES.map((status) => ({
       key: status,
       title: t(`skills.group.${status}`),
-      items: shown.filter((s) => s.status === status),
+      items: shown.filter((s) => shownStatus(s) === status),
     })),
     { key: "hidden", title: t("skills.group.hidden"), items: hidden },
   ].filter((g) => g.items.length > 0);
@@ -139,6 +137,9 @@ export function SkillsPage() {
           aria-labelledby={`group-${g.key}`}
         >
           <h2 id={`group-${g.key}`}>{`${g.title} (${g.items.length})`}</h2>
+          {g.key === "described_on_cv" && (
+            <p className="hint">{t("skills.described_on_cv_why")}</p>
+          )}
           <ul className="entries">
             {g.items.map((s) => (
               <SkillCard key={s.id} skill={s} onChanged={replace} />

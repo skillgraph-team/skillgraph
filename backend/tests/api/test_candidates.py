@@ -109,7 +109,7 @@ def test_cards_respect_the_level_and_never_identify_the_student(
         assert secret not in text
     python = next(s for s in ana["skills"] if s["skill_id"] == "python")
     assert {e["kind"] for e in python["evidence"]} == {"github_repo", "cv"}
-    # Not `code_check` (M18.5), which is for the student only.
+    # Not `code_check` (M18.5) or `supported_by_cv_only` (D-050): for the student only.
     assert set(python) == {"skill_id", "names", "status", "confidence", "evidence"}
     assert set(python["evidence"][0]) == {"kind", "month", "reason_code"}
     assert all(s["evidence"] == [] for s in bob["skills"])

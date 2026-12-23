@@ -20,6 +20,7 @@ import { SkillGraphList } from "../components/SkillGraphList";
 import { SkillGraphView } from "../components/SkillGraphView";
 import { buildSkillGraph, type GraphItem } from "../graph/skillGraph";
 import { useSkillNames } from "../i18n/skillNames";
+import { shownStatus } from "../skills/shownStatus";
 
 interface Loaded {
   skills: Skill[];
@@ -65,7 +66,7 @@ export function SkillGraphPage() {
   function detailOf(item: GraphItem) {
     if (item.kind === "skill") {
       const level = t(`skills.confidence.${item.skill.confidence}`);
-      return `${t(`skills.status.${item.skill.status}`)} · ${t("skills.confidence_label", { level })}`;
+      return `${t(`skills.status.${shownStatus(item.skill)}`)} · ${t("skills.confidence_label", { level })}`;
     }
     return item.kind === "group"
       ? t("skill_graph.group")

@@ -2,8 +2,8 @@
  * The printable part of the report (M8.4): the student's skills, then each of the best
  * matches with its gaps and next steps. Used by pages/ReportPage.tsx.
  *
- * - Skills come from GET /skills (hidden and disputed ones left out), grouped by status,
- *   strongest first, with names in the interface language.
+ * - Skills come from GET /skills (hidden and disputed ones left out), grouped by status
+ *   (as shown to the student: skills/shownStatus.ts), strongest first, with names in the interface language.
  * - Sentences written by the agents (headline, project idea, how to show it) are in the
  *   run's language: `lang` is set and `dir="auto"`, so they read right in any interface.
  * - Resource links come from SkillGraph's checked list. On paper, each link's address is
@@ -17,16 +17,10 @@ import { Link } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import type { Report, ReportMatch } from "../api/report";
-import { listSkills, type Skill, type Status } from "../api/skills";
+import { listSkills, type Skill } from "../api/skills";
 import { useSkillNames } from "../i18n/skillNames";
 import { safeHttpUrl } from "../links/safeUrl";
-
-const STATUS_ORDER: Status[] = [
-  "assessed",
-  "demonstrated",
-  "claimed",
-  "unverified",
-];
+import { SHOWN_STATUSES, shownStatus } from "../skills/shownStatus";
 
 function SkillsSection() {
   const { t } = useTranslation();
@@ -55,8 +49,8 @@ function SkillsSection() {
       )}
       {!skills && !failure && <p className="loading" role="status">{t("report.skills.loading")}</p>}
       {skills && shown.length === 0 && <p className="empty-state">{t("report.skills.empty")}</p>}
-      {STATUS_ORDER.map((status) => {
-        const group = shown.filter((s) => s.status === status);
+      {SHOWN_STATUSES.map((status) => {
+        const group = shown.filter((s) => shownStatus(s) === status);
         if (group.length === 0) return null;
         return (
           <p key={status}>
