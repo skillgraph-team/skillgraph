@@ -34,13 +34,15 @@ CLEAR_CODE_LINES = 2 * MIN_CODE_LINES
 
 def clear_code(location: dict[str, Any]) -> bool:
     """The code clearly uses the skill: more than once, in a file with enough code that
-    isn't a project tool's starter file. Configuration files have no `code_lines`: a few
-    lines are normal there. Without a count of the uses, nothing is clear."""
+    isn't a project tool's starter file. A short configuration file isn't trivial, a few
+    lines are normal there, but it isn't clear either: the agent reads it. Without a count of
+    the uses, nothing is clear; evidence from before M18.9 has no `config_lines`."""
+    lines = location.get("code_lines", location.get("config_lines", CLEAR_CODE_LINES))
     return (
         code_link_problem(location) is None
         and not trivial_code(location)
         and (location.get("uses") or 0) >= CLEAR_USES
-        and location.get("code_lines", CLEAR_CODE_LINES) >= CLEAR_CODE_LINES
+        and lines >= CLEAR_CODE_LINES
         and location.get("own_lines") is None
     )
 

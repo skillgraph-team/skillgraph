@@ -503,7 +503,7 @@
       "assessment_confirmed": "A person from a verified organization checked this skill.",
       "certificate_link_checked": "A certificate about this skill, confirmed on the issuer's website.",
       "certificate_link_mismatch": "The certificate's link shows a different name or title.",
-      "not_author": "Other people wrote this file: none of your commits are in it."
+      "not_author": "Other people wrote this code: none of your commits are in it."
     },
     "confirmed": "Assessed · confirmed by {{organization}} · {{date}}",
     "code_line": "line {{line}}",
@@ -1160,7 +1160,7 @@
       "not_owned_repo": "The repository isn't on the candidate's GitHub account.",
       "code_uses_skill": "Code in the candidate's repository really uses it.",
       "added_by_user": "Added by the candidate.",
-      "not_author": "Other people wrote this file: none of the candidate's commits are in it."
+      "not_author": "Other people wrote this code: none of the candidate's commits are in it."
     }
   },
   "plan": {

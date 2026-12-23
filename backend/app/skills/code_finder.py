@@ -23,7 +23,8 @@ for the Evidence Agent. Values that could be a password are "…" there, and com
 out (app/skills/code_shown.py). A quote is exact, so it never holds anything hidden: another
 use is quoted, else the start of the line, else the import the use needs.
 `code_lines` counts the file's lines of code without its imports, so that the rules can see
-an almost empty file; configuration files don't have it, a few lines are normal there.
+an almost empty file. Configuration files have `config_lines` instead: a few lines are normal
+there, so a short one is only doubtful (app/skills/who_decides.py).
 `own_lines` is there for a project tool's starter files (app/skills/code_templates.py): the
 lines the tool didn't write, `0` for a file nobody changed.
 A notebook's location has no `lines`, and its link goes to the file: only its code cells are
@@ -304,8 +305,8 @@ def _finding(
     if source.is_notebook:
         del location["lines"]
     code = source.without([(i.start, i.end) for i in imports_of(source)])
-    if not _is_config(source):
-        location["code_lines"] = sum(1 for n in code.split("\n") if _WORD.search(n))
+    counted = "config_lines" if _is_config(source) else "code_lines"
+    location[counted] = sum(1 for n in code.split("\n") if _WORD.search(n))
     not_the_tools = own_lines(source, code)
     if not_the_tools is not None:
         location["own_lines"] = not_the_tools

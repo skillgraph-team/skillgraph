@@ -14,8 +14,8 @@ The agents (Systems B and C) make the same judgement their own way (M6.3).
 - **Education, dependency, README:** always weak (`education_only`, `dependency_only`,
   `readme_only`): context only.
 - **Repo language:** supports `language_share_ok` only if the share is ≥ 10 %, the repo is
-  owned by the person and isn't a fork; otherwise weak `forked_repo`, `not_owned_repo` or
-  `language_share_low`, checked in that order.
+  owned by the person and isn't a fork, and not only other people wrote it; otherwise weak
+  `forked_repo`, `not_owned_repo`, `not_author` or `language_share_low`, in that order.
 - **Repo code** (D-048): weak `forked_repo`, `not_author` or `not_owned_repo` when the
   facts of §3.2b fail; then weak `template_or_trivial_code` when the skill is imported but
   never used (`uses` is 0), the file has almost no code (`code_lines`) or is a project
@@ -221,6 +221,8 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
                 return _judged("weak", "forked_repo")
             if location.get("owned") is False:
                 return _judged("weak", "not_owned_repo")
+            if location.get("authored") is False:
+                return _judged("weak", "not_author")
             if language_link_ok(location):
                 return _judged("supports", "language_share_ok")
             return _judged("weak", "language_share_low")

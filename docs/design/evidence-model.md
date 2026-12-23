@@ -86,7 +86,7 @@ This is the only judgement a rule or an agent makes. Judge **this one piece of e
 | `cv_skills_list`, `cv_summary` | The skill is named as something the person has, at any level ("Python", "notions de Docker"). | The person only says they want to learn it ("interested in Kubernetes"), or the skill is only guessed from another one. |
 | `cv_experience`, `cv_project` | The text names the skill **used in concrete work**: what was built or done with it. "Built a REST API with FastAPI", "Développement d'un tableau de bord en React". | Vague or passive: "familiar with Docker", "exposure to Agile", a bare "Technologies: …" line without saying what was done. **A weak link here still makes the skill claimed** (section 4), because the person says it. |
 | `certificate` | The certificate names the skill or is clearly about it (`certificate_link_checked` when its link is checked, section 2.1). | Only loosely related ("Digital skills fundamentals" for SQL), or its link is a `mismatch` (`certificate_link_mismatch`). |
-| `repo_language` | **All three hold:** the language is **≥ 10 %** of the repo's code (GitHub's byte share); the repo is **owned by the person's GitHub account**; the repo **is not a fork**. | Any of the three fails. |
+| `repo_language` | **All three hold:** the language is **≥ 10 %** of the repo's code (GitHub's byte share); the repo is **owned by the person's GitHub account**; the repo **is not a fork**. | Any of the three fails, or only other people wrote the language (`not_author`, section 3.2b). |
 | `repo_code` | The code really uses the skill (defines routes, runs queries, configures the tool, has tests for it), the repo **is not a fork**, and **the person wrote in that file** (section 3.2b). | Generated or template code only, a one-line import, a fork, or a file the person has no commits in. |
 | `manual_project`, `portfolio_project` | Same test as `cv_project`. | Same as `cv_project`. |
 | `user_added` | Always `supports` (it's the person's own claim). | — |
@@ -108,6 +108,7 @@ Each `repo_code` record's location has `owned`, `is_fork` and `authored`:
 
 A `repo_code` link can support only if `is_fork` is false **and** (`authored` is true, **or** `authored` is null and `owned` is true). Otherwise it's weak: `forked_repo`, then `not_author` (`authored` is false), then `not_owned_repo`. These are facts, so the validator enforces them on the agents too. Then comes the use: real (`code_uses_skill`) or not (`template_or_trivial_code`). The rules decide it when the facts are clear, and the agent reads the rest (section 3.5).
 
+- **A language only teammates wrote.** GitHub's share counts everyone's code. In the person's own repo, when code files of the language were read and `authored` is false for all of them, the `repo_language` link is weak (`not_author`) and its location has `authored: false`. When it isn't sure, nothing changes: commits linked to no account (they may be the person's own), no file of that language was read, one has `authored` true or null, or the repo has files of that language (or a notebook, which can hold any) that were not read or not checked. The import records those languages in `unread_languages`; an older import doesn't have it, so its languages stay as they were until it's imported again.
 - A **team repo** is one the person adds by name and has commits in, owned by someone else. Its `repo_language` links stay weak (`not_owned_repo`): the share is the whole team's.
 - **AI tools credited in commit messages** are stored on the repo source and shown to the person. They never change a judgement: code shows that a project uses a skill, not that the person understands it.
 
@@ -129,8 +130,10 @@ A build by the rules judges everything with the rules. In a build by the agents,
 | `certificate` | The rules if its link is `checked` or a `mismatch`, else the agent |
 | `cv_skills_list`, `cv_summary`, `cv_experience`, `cv_project`, `manual_project`, `portfolio_project` | The agent |
 | `repo_code` that fails a fact: section 3.2b, `uses` is 0, fewer than 5 lines of code, `own_lines` is 0 | The rules: weak |
-| `repo_code` that is **clear**: `uses` ≥ 2, `code_lines` ≥ 10 (or none: a configuration file), no `own_lines` | The rules: supports |
+| `repo_code` that is **clear**: `uses` ≥ 2, `code_lines` ≥ 10 (`config_lines` for a configuration file), no `own_lines` | The rules: supports |
 | Any other `repo_code`: **doubtful** | The agent |
+
+A configuration file's `config_lines` are its lines without comments, blank lines and lone brackets. A short one is never refused for its size, because a real Dockerfile can have five lines; it is doubtful, so the agent reads it. In a build by the rules, doubtful code still supports. Evidence stored without `config_lines` counts as long enough, as before.
 
 Pieces judged by the rules have a reason code and no explanation. Status and confidence are computed over all the links together.
 

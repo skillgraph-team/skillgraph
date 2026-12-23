@@ -139,11 +139,13 @@ def compute(links: list[Link]) -> SkillResult:
 
 
 def language_link_ok(location: dict[str, Any]) -> bool:
-    """Section 3.2: share ≥ 10 %, repo owned by the person, not a fork."""
+    """Section 3.2: share ≥ 10 %, repo owned by the person, not a fork, and not a language
+    that only other people wrote (`authored` is False; missing when that isn't known)."""
     return (
         float(location.get("share") or 0) >= LANGUAGE_SHARE_MIN
         and location.get("owned") is True
         and location.get("is_fork") is False
+        and location.get("authored") is not False
     )
 
 

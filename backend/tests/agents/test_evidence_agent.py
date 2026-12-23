@@ -305,6 +305,16 @@ def test_supports_on_a_forked_repo_language_is_lowered_with_the_right_reason() -
     assert (result["status"], result["confidence"]) == ("claimed", "medium")
 
 
+def test_supports_on_a_language_only_others_wrote_is_lowered() -> None:
+    location = {"share": 60.0, "owned": True, "is_fork": False, "authored": False}
+    piece = {"evidence_id": "e1", "source_id": "r1", "type": "repo_language",
+             "quote": "Ruby 60%", "language": "other", "location": location}  # fmt: skip
+    script = [answer("ruby", [judged("e1", "supports", "language_share_ok")])]
+    result, _ = run(script, "ruby", [piece])
+    assert result["status"] == "unverified"
+    assert result["judgements"][0]["reason_code"] == "not_author"  # type: ignore[index,call-overload]
+
+
 @pytest.mark.parametrize(
     ("facts", "reason"),
     [

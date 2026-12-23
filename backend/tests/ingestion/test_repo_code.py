@@ -335,3 +335,38 @@ def test_readme_path_prefers_what_github_shows() -> None:
     assert pick("README.md", ".github/README.md") == ".github/README.md"
     assert pick("docs/readme.rst") == "docs/readme.rst"
     assert pick("readme.py", "src/README.md") is None
+
+
+@pytest.mark.parametrize(
+    ("contributors", "files", "token", "unread"),
+    [
+        ([ME, MATE], 3, None, []),  # all three were checked
+        ([ME, MATE], 9, None, ["Python"]),  # more than the 6 checks
+        ([ME, MATE], 9, "ghp_secret_test_token", []),
+        ([ME, MATE], 20, "ghp_secret_test_token", ["Python"]),  # more than the 12 files
+        ([MATE], 20, None, []),  # no commit of the student: every file is someone else's
+        ([ME, MATE, NOBODY], 3, None, ["Python"]),  # the unlinked commits may be the student's
+        ([MATE, NOBODY], 3, None, ["Python"]),
+    ],
+)
+def test_languages_with_files_nobody_checked_are_recorded(
+    tmp_path: Path, contributors: Any, files: int, token: str | None, unread: list[str]
+) -> None:
+    [repo] = Account(contributors, files=files).fetch(tmp_path, token=token)
+    assert repo.unread_languages == unread
+
+
+def test_a_cut_file_list_leaves_every_language_unread(tmp_path: Path) -> None:
+    fake = Account([ME, MATE])
+    entries = [{"path": "web.py", "type": "blob", "size": 500}]
+    listing = {"tree": entries, "truncated": True}
+    fake.answer("/repos/test-student/r0/git/trees/main?recursive=1", listing)
+    [repo] = fake.fetch(tmp_path)
+    assert repo.unread_languages == ["Python"]
+
+
+def test_without_a_list_of_contributors_every_language_is_unread(tmp_path: Path) -> None:
+    fake = Account(None)
+    fake.override("/repos/test-student/r0/contributors?anon=1&per_page=100", 204)
+    [repo] = fake.fetch(tmp_path)
+    assert repo.unread_languages == ["Python"]

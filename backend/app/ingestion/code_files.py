@@ -2,6 +2,7 @@
 
     choose_code_files(tree, languages)   # [ChosenFile(path, language), ...], best first
     looks_generated(text)                # checked once the file is downloaded
+    unread_languages(tree, languages, read)   # languages with files we didn't choose or check
 
 `tree` is GitHub's file list (`/git/trees`), `languages` the bytes of code per language.
 At most MAX_CODE_FILES are chosen, always the same ones for the same repo:
@@ -20,6 +21,7 @@ At most MAX_CODE_FILES are chosen, always the same ones for the same repo:
 
 import re
 from collections import Counter
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any
@@ -125,6 +127,36 @@ def choose_code_files(tree: list[dict[str, Any]], languages: dict[str, int]) -> 
     for number, config_file in enumerate(settings):
         chosen.insert(3 + 4 * number, ChosenFile(config_file.path, None))
     return chosen
+
+
+_CONFIG_LANGUAGES = {"docker": "Dockerfile", "terraform": "HCL"}
+
+
+def config_language(path: str) -> str | None:
+    """GitHub's language name for a configuration file, for the kinds it counts as code."""
+    kind = config_kind(PurePosixPath(path), frozenset())
+    return _CONFIG_LANGUAGES.get(kind.name) if kind else None
+
+
+def unread_languages(
+    tree: list[dict[str, Any]], languages: dict[str, int], read: Collection[str]
+) -> list[str]:
+    """The languages with a hand-written file that isn't in `read` (paths), or with more code,
+    by GitHub's count, than the files we recognise: who wrote those is unknown (M18.9)."""
+    unread = set()
+    known: Counter[str] = Counter()
+    for entry in tree:
+        path = PurePosixPath(entry["path"])
+        language = config_language(entry["path"]) or _language(path, languages)
+        if language is None or entry.get("type") != "blob":
+            continue
+        size = entry.get("size", 0)
+        known[language] += size
+        # Too large to read is still written by someone.
+        if entry["path"] not in read and _readable(entry, path, min(size, MAX_BYTES)):
+            unread.add(language)
+    unread |= {name for name, size in languages.items() if size > known[name]}
+    return sorted(unread)
 
 
 def _weights(languages: dict[str, int]) -> dict[str, int]:

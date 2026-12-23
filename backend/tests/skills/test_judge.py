@@ -212,3 +212,11 @@ def test_a_self_test_is_judged_from_its_result_alone() -> None:
         "weak",
         "self_test_incomplete",
     )
+
+
+def test_a_language_only_others_wrote_is_weak() -> None:
+    """M18.9: a fork and someone else's repo keep their own reasons."""
+    theirs = {"share": 60.0, "owned": True, "is_fork": False, "authored": False}
+    assert verdict("repo_language", "Ruby 60%", **theirs) == ("weak", "not_author")
+    assert verdict("repo_language", "Ruby 60%", **{**theirs, "is_fork": True})[1] == "forked_repo"
+    assert verdict("repo_language", "Ruby 60%", **{**theirs, "owned": False})[1] == "not_owned_repo"

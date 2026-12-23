@@ -53,6 +53,7 @@ from app.ingestion.code_files import (
     ChosenFile,
     choose_code_files,
     looks_generated,
+    unread_languages,
 )
 from app.ingestion.github_client import (
     GitHubClient,
@@ -151,6 +152,10 @@ class RepoInfo(BaseModel):
     readme: RepoFile | None = None
     dependency_files: list[RepoFile] = []
     code_files: list[CodeFile] = []
+    unread_languages: list[str] | None = None
+    """Languages the user may have written without us seeing it: files that aren't in
+    `code_files` (over a limit, not checked, not downloaded), or commits linked to no
+    account. None: an import before M18.9."""
     ai_credit: AiCredit | None = None
     added_by_user: bool = False
     """A repo the user added by name (a team repo, M18.4), not one from their own list."""
@@ -285,6 +290,15 @@ def _read_files(
         file = _code_file(code, raw, authored) if raw is not None else None
         if file is not None:
             info.code_files.append(file)
+
+    if contributors is None or _has_anonymous(contributors) or info.file_list_truncated:
+        # Commits linked to no account may be the user's own, in any file.
+        info.unread_languages = sorted(info.languages)
+    elif not has_commits:
+        info.unread_languages = []  # no file is the user's, read or not
+    else:
+        read = {file.path for file in info.code_files}
+        info.unread_languages = unread_languages(tree, info.languages, read)
 
 
 def _code_file(chosen: ChosenFile, raw: RawFile, authored: bool | None) -> CodeFile | None:

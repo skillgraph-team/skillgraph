@@ -103,3 +103,11 @@ def test_what_no_agent_may_ever_judge_is_always_decided_by_the_rules(
     )
     if rules_only(item):
         assert rules_decide(type_, location)
+
+
+@pytest.mark.parametrize(("lines", "by_rules"), [(1, False), (9, False), (10, True)])
+def test_a_short_configuration_file_is_read_by_the_agent(lines: int, by_rules: bool) -> None:
+    """M18.9: never refused by the rules for being short, only not clear."""
+    location = {**MINE, "uses": 3, "config_lines": lines}
+    assert rules_decide("repo_code", location) is by_rules
+    assert judge("repo_code", "RUN make", location).judgement == "supports"

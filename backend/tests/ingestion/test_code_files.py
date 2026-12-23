@@ -5,7 +5,12 @@ from typing import Any
 
 import pytest
 
-from app.ingestion.code_files import MAX_CODE_FILES, choose_code_files, looks_generated
+from app.ingestion.code_files import (
+    MAX_CODE_FILES,
+    choose_code_files,
+    looks_generated,
+    unread_languages,
+)
 
 
 def tree(*paths: str, size: int = 2_000, mode: str = "100644") -> list[dict[str, Any]]:
@@ -217,3 +222,23 @@ def test_a_charts_templates_and_a_playbook_come_before_their_lesser_files() -> N
 
     configs = {file.path for file in files if file.language is None}
     assert configs == {"deploy/shop/templates/web.yaml", "site.yml"}
+
+
+def test_unread_languages_are_those_with_files_nobody_checked() -> None:
+    entries = tree("a.rb", "b.rb", "c.go", "infra/main.tf", "Dockerfile", "vendor/x.php")
+    languages = {"Ruby": 4_000, "Go": 2_000, "HCL": 2_000, "Dockerfile": 2_000}
+
+    assert unread_languages(entries, languages, {"a.rb", "c.go", "Dockerfile"}) == ["HCL", "Ruby"]
+    everything = {"a.rb", "b.rb", "c.go", "infra/main.tf", "Dockerfile"}
+    assert unread_languages(entries, languages, everything) == []
+
+
+def test_a_file_too_large_to_read_is_unread_and_an_almost_empty_one_is_not() -> None:
+    entries = [*tree("big.rb", size=90_000), *tree("pkg/__init__.py", size=4)]
+    assert unread_languages(entries, {"Ruby": 90_000, "Python": 4}, set()) == ["Ruby"]
+
+
+def test_code_github_counts_in_files_we_do_not_recognise_is_unread() -> None:
+    """A script without an ending: only GitHub's count of bytes tells it's there."""
+    entries = tree("run.sh", "bin/deploy")
+    assert unread_languages(entries, {"Shell": 4_000}, {"run.sh"}) == ["Shell"]

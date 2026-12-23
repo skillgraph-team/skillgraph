@@ -6,6 +6,7 @@ the GitHub import (M3.6) and returns findings in this order:
 1. **Languages** → `repo_language`, one per language GitHub reports that is a skill.
    Quote `Python 90%`. The location keeps what M4.4's rule needs (evidence model §3.2):
    the share, whether the repo is `owned` by the user's GitHub name, and `is_fork`.
+   `authored: False` is added when only other people wrote the language (language_authors.py).
    Every share is kept here, even under 10 %; the rule decides.
 2. **Dependency files** → `repo_dependency`, one per skill per file: `requirements.txt`,
    `pyproject.toml`, `package.json`, `pom.xml`. Quote the line, location the file path
@@ -42,6 +43,7 @@ from app.ingestion.language import detect_language
 from app.skills.code_finder import find_in_code
 from app.skills.findings import Finding
 from app.skills.index import SkillIndex
+from app.skills.language_authors import only_others_wrote
 from app.skills.matching import cut_quote, quote_language, sentences, skills_in
 from app.skills.skill_mappings import language_skill, package_skill
 
@@ -139,19 +141,22 @@ def _languages(repo: RepoInfo, index: SkillIndex, *, owned: bool, weight: float)
         skill_id = language_skill(language, index)
         if skill_id is None:
             continue
+        location: dict[str, Any] = {
+            "repo": repo.full_name,
+            "language": language,
+            "share": share,
+            "bytes": repo.languages.get(language, 0),
+            "owned": owned,
+            "is_fork": repo.is_fork,
+            "weight": weight,
+        }
+        if only_others_wrote(repo, skill_id, index):
+            location["authored"] = False
         findings.append(
             Finding(
                 type="repo_language",
                 quote=f"{language} {share:g}%",
-                location={
-                    "repo": repo.full_name,
-                    "language": language,
-                    "share": share,
-                    "bytes": repo.languages.get(language, 0),
-                    "owned": owned,
-                    "is_fork": repo.is_fork,
-                    "weight": weight,
-                },
+                location=location,
                 language="other",
                 skill_ids=[skill_id],
             )

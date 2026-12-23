@@ -510,3 +510,10 @@ def test_code_pieces_are_limited_over_all_the_repos(index: SkillIndex) -> None:
     # One from each of the first repos, not three from two; none the person didn't write.
     assert [n for n, _ in kept] == list(range(1, 1 + CODE_PIECES_PER_SKILL))
     assert all(sum(f.type == "repo_language" for f in fs) == 1 for fs in limited.values())
+
+
+def test_a_configuration_file_counts_its_meaningful_lines(index: SkillIndex) -> None:
+    """Not comments, blank lines or lone brackets. `code_lines` is for source files only."""
+    dockerfile = "# the site\nFROM caddy:2\n\nCOPY site /srv\nRUN caddy version\n"
+    docker = by_skill(repo_of(code("Dockerfile", dockerfile, None)), index)["docker"]
+    assert docker.location["config_lines"] == 3 and "code_lines" not in docker.location

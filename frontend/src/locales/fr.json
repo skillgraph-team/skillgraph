@@ -503,7 +503,7 @@
       "assessment_confirmed": "Une personne d'une organisation vérifiée a contrôlé cette compétence.",
       "certificate_link_checked": "Un certificat sur cette compétence, confirmé sur le site de l'organisme qui l'a délivré.",
       "certificate_link_mismatch": "Le lien du certificat affiche un autre nom ou un autre intitulé.",
-      "not_author": "D'autres personnes ont écrit ce fichier : aucun de vos commits n'y figure."
+      "not_author": "D'autres personnes ont écrit ce code : aucun de vos commits n'y figure."
     },
     "confirmed": "Évaluée · confirmée par {{organization}} · {{date}}",
     "code_line": "ligne {{line}}",
@@ -1160,7 +1160,7 @@
       "not_owned_repo": "Le dépôt n'est pas sur le compte GitHub du candidat.",
       "code_uses_skill": "Du code dans un dépôt du candidat l'utilise vraiment.",
       "added_by_user": "Ajoutée par le candidat.",
-      "not_author": "D'autres personnes ont écrit ce fichier : aucun commit du candidat n'y figure."
+      "not_author": "D'autres personnes ont écrit ce code : aucun commit du candidat n'y figure."
     }
   },
   "plan": {

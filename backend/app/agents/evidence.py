@@ -95,7 +95,7 @@ ALLOWED_REASONS: dict[str, dict[str, tuple[str, ...]]] = {
     "certificate": {"supports": ("certificate_match",), "weak": ("certificate_loose",)},
     "repo_language": {
         "supports": ("language_share_ok",),
-        "weak": ("language_share_low", "not_owned_repo", "forked_repo"),
+        "weak": ("language_share_low", "not_owned_repo", "forked_repo", "not_author"),
     },
     "repo_code": {
         "supports": ("code_uses_skill",),
@@ -330,6 +330,8 @@ def _failing_condition(location: dict[str, Any]) -> str:
         return "forked_repo"
     if location.get("owned") is not True:
         return "not_owned_repo"
+    if location.get("authored") is False:
+        return "not_author"
     return "language_share_low"
 
 

@@ -3,7 +3,7 @@ sections 4, 5 and 7. Every worked example in section 9 is a test here. No databa
 
 import pytest
 
-from app.skills.status_rules import Link, RuleViolationError, compute, validate
+from app.skills.status_rules import Link, RuleViolationError, compute, language_link_ok, validate
 
 CV = "cv-1"
 REPO = "repo-shop-api"
@@ -317,3 +317,9 @@ def test_repeating_the_same_self_test_counts_once() -> None:
     first = link("self_test", "supports", "self_test_passed", SELF_TEST)
     again = link("self_test", "supports", "self_test_passed", SELF_TEST)
     assert result(first, again) == ("claimed", "medium")
+
+
+def test_a_language_only_others_wrote_cannot_support() -> None:
+    location = {"share": 60.0, "owned": True, "is_fork": False}
+    assert language_link_ok(location)  # evidence stored before M18.9 has no `authored`
+    assert not language_link_ok({**location, "authored": False})

@@ -90,11 +90,15 @@ def load_students(folder: Path = STUDENTS_DIR) -> list[Student]:
 def read_student(
     student: Student, index: SkillIndex
 ) -> tuple[list[AgentSource], dict[uuid.UUID, list[Finding]]]:
-    """The CV and each repo with what the finders give, limited as in the app."""
+    """The CV and each repo with what the finders give, limited as in the app. A simulated
+    repo has no other files than those given, so no language is left unread."""
     cv = AgentSource(id=uuid.uuid4(), kind="cv", text=student.cv_text, language=student.language)
     repos = {
         uuid.uuid4(): find_in_repo(
-            repo, index, github_username=student.github.username, today=EVAL_DATE
+            repo.model_copy(update={"unread_languages": []}),
+            index,
+            github_username=student.github.username,
+            today=EVAL_DATE,
         )
         for repo in student.github.repos
     }

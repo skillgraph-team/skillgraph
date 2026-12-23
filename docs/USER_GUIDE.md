@@ -130,6 +130,7 @@ If the CV can't be used, the message says why: the file is too large, it isn't a
 - its languages, topics, README and dependency files (such as `requirements.txt`);
 - **up to 12 code files**, chosen by SkillGraph: source code, notebooks, and configuration files such as a Dockerfile. Installed, generated and very large files are left out. In a repository with several contributors, or with commits linked to no GitHub account, it can be fewer;
 - **who wrote them:** how many commits are yours, and whether you have commits in each of those files;
+- **a language only your teammates wrote** doesn't count for you, even in a repository on your account. If some files of that language couldn't be read or checked, or the repository has commits linked to no GitHub account, SkillGraph can't be sure and the language still counts;
 - the messages of your last 100 commits, only to see whether they credit an **AI tool** (for example "Co-Authored-By: Claude"). Your sources keep only the counts and the tools' names. SkillGraph also keeps a copy of GitHub's answers, messages included, so that it asks GitHub less often; withdrawing consent or deleting your account deletes it.
 
 A **fork** never counts, and its files aren't read.
@@ -181,7 +182,7 @@ Open **Skills** in the menu.
 - **Build my profile** reads all your sources (CV, GitHub repositories, projects) and lists the skills it finds. Press it again after adding or changing a source.
 - Skills are grouped by status, strongest first: **Demonstrated** (shown by work you did), **Claimed** (you say you have it), **Unverified** (only a hint). Each shows its **confidence** (low, medium or high).
 - Click a skill to see **Why** it has its status, and every piece of **Evidence**: the exact words from your CV or repository, where they come from (for example "CV project"), and whether they support the skill or are weak, with the reason. Quotes are shown exactly as written, in their own language, whatever language you use SkillGraph in.
-- Evidence from **code** shows the file, the line and the code itself; the file's name opens those lines on GitHub (a notebook opens without a line). An import that is never used, an almost empty file, a starter file nobody changed and a teammate's file are only weak hints.
+- Evidence from **code** shows the file, the line and the code itself; the file's name opens those lines on GitHub (a notebook opens without a line). An import that is never used, an almost empty source file, a starter file nobody changed, a teammate's file and a language only your teammates wrote are only weak hints.
 - You can't change a status: it follows from the evidence. But you can:
   - **This is wrong**: mark the skill as disputed (the screen then says "You said this is wrong"). Press **It's right after all** to take it back.
   - **Hide**: the skill moves to **Hidden skills** and isn't used. **Show again** brings it back.
