@@ -17,7 +17,7 @@ import { useInterfaceLanguage, useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
 
 const GROUPS: Group[] = ["matched", "covered_by_alternative", "to_strengthen", "missing"];
-type Summary = "summary_strong" | "summary_partial" | "summary_weak";
+type Summary = "summary_strong" | "summary_partial" | "summary_weak" | "summary_no_required";
 
 export function ComparePage() {
   const { t } = useTranslation();

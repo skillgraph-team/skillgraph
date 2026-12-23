@@ -135,10 +135,13 @@ def answer(
 
 
 def run(
-    script: list[str], language: str = "en", requirements: list[str] | None = None
+    script: list[str],
+    language: str = "en",
+    requirements: list[str] | None = None,
+    posting: PostingRequirements = REQUIREMENTS,
 ) -> tuple[dict[str, Any], ScriptedProvider]:
     """Runs the agent; `requirements` keeps only those skills of the posting."""
-    reqs = REQUIREMENTS
+    reqs = posting
     if requirements is not None:
         kept = [r for r in REQUIREMENTS.skills if r.skill_id in requirements]
         reqs = PostingRequirements(skills=kept, experience=[], qualifications=[])
@@ -291,6 +294,18 @@ def test_a_requirement_left_out_gets_the_rules_group() -> None:
 
 def test_strong_needs_every_required_skill() -> None:
     result, _ = run([answer(category="strong")])  # swift is only to strengthen
+    assert result["category"] == "partial"
+    assert (None, "category_capped") in whys(result)
+
+
+def test_strong_needs_a_posting_that_requires_something() -> None:
+    only_nice = [s for s in GOOD_SKILLS if s["skill_id"] in ("python", "git")]
+    reqs = PostingRequirements(
+        skills=[req("python", "nice_to_have"), req("git", "nice_to_have")],
+        experience=[],
+        qualifications=[],
+    )
+    result, _ = run([answer(only_nice, category="strong")], posting=reqs)
     assert result["category"] == "partial"
     assert (None, "category_capped") in whys(result)
 

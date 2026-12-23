@@ -19,8 +19,10 @@ How it works, step by step:
    - `missing`: not in the profile.
 4. Score = the weighted average of the values, required skills weighing 1 and
    nice-to-have ones `NICE_WEIGHT`. A posting with no skill requirement scores 0.
-5. Category: `strong` if every required skill is matched and the score is at least
-   `STRONG_SCORE`; `partial` if the score is at least `PARTIAL_SCORE`; else `weak`.
+5. Category: `strong` if the posting requires at least one skill, every required skill
+   is matched and the score is at least `STRONG_SCORE`; `partial` if the score is at
+   least `PARTIAL_SCORE`; else `weak`. A posting that lists no required skill doesn't
+   say what the job needs, so it's never `strong`.
 6. The explanation is a list of `{"code", "data"}` items (`ExplanationItem`), never
    sentences; the frontend turns them into text in the user's language.
 
@@ -124,10 +126,12 @@ def match_posting(
         weight_sum += weight
 
     score = round(total / weight_sum, 3) if weight_sum else 0.0
-    required_ok = all(m.importance != "required" for m in [*to_strengthen, *missing])
+    required_ok = any(m.importance == "required" for m in matched) and all(
+        m.importance != "required" for m in [*to_strengthen, *missing]
+    )
     category: MatchCategory = (
         "strong"
-        if required_ok and score >= STRONG_SCORE and requirements.skills
+        if required_ok and score >= STRONG_SCORE
         else "partial"
         if score >= PARTIAL_SCORE
         else "weak"
@@ -193,7 +197,7 @@ def _explanation(
     nice_total = len(requirements.skills) - required_total
     out = [
         ExplanationItem(
-            code=f"summary_{category}",
+            code=f"summary_{category}" if required_total else "summary_no_required",
             data={
                 "required_matched": len(ids(matched, "required")),
                 "required_total": required_total,

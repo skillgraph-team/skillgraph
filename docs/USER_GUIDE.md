@@ -232,7 +232,7 @@ When SkillGraph's AI agents analyse something for you, each analysis is a **run*
 Open **Opportunities** in the menu.
 
 - **Match me with the postings** compares your profile with every internship in SkillGraph, using the fixed rules. (The 33 internships that come with SkillGraph are made up, written to look like typical ones.) It takes a moment. Press it again after your skills change.
-- Each internship shows its category: **Strong match**, **Partial match** or **Weak match** (never a percentage: the category helps you decide, it doesn't decide for you). Then **Required skills covered: 4 of 5**, the skills **You have**, and the ones **To work on**. The strongest matches come first.
+- Each internship shows its category: **Strong match**, **Partial match** or **Weak match** (never a percentage: the category helps you decide, it doesn't decide for you). Then **Required skills covered: 4 of 5** (or that the posting doesn't say which skills are required: then it's never a strong match), the skills **You have**, and the ones **To work on**. The strongest matches come first.
 - **Based on your CV only** next to a match means that nothing but your CV supports the required skills you have for it: no code, project typed in your profile, portfolio, certificate or self-test. It doesn't change the category. Opening the match says what you can do about it.
 - Hidden skills, and skills you said are wrong, aren't used. A skill can still be covered by a narrower one you have: a Django project covers a posting asking for Python.
 - Click an internship to open its match:

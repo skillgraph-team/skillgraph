@@ -558,6 +558,7 @@
     "via": "متوفرة من خلال {{skill}}",
     "alternative": "يقبل العرض {{skill}} بدلًا منها",
     "required_covered": "المهارات المطلوبة المتوفرة: {{matched}} من {{total}}",
+    "no_required": "لا يحدد هذا العرض مهارات مطلوبة",
     "top_matched": "متوفر: {{skills}}",
     "top_gaps": "للعمل عليه: {{skills}}",
     "category": {
@@ -580,6 +581,7 @@
       "no": "المستوى لا يتوافق مع ما يطلبه العرض."
     },
     "explanation": {
+      "summary_no_required": "لا يحدد هذا العرض مهارات مطلوبة. المهارات المرغوب فيها المتوفرة: {{nice_matched}} من {{nice_total}}.",
       "summary_strong": "المهارات المطلوبة المتوفرة: {{required_matched}} من {{required_total}}. المهارات المرغوب فيها المتوفرة: {{nice_matched}} من {{nice_total}}.",
       "summary_partial": "المهارات المطلوبة المتوفرة: {{required_matched}} من {{required_total}}. المهارات المرغوب فيها المتوفرة: {{nice_matched}} من {{nice_total}}.",
       "summary_weak": "المهارات المطلوبة المتوفرة: {{required_matched}} من {{required_total}}. المهارات المرغوب فيها المتوفرة: {{nice_matched}} من {{nice_total}}.",

@@ -163,6 +163,24 @@ function open(path: string, matches: MatchDetail[], language: "en" | "ar" = "en"
 const section = (name: string) => within(screen.getByRole("region", { name }));
 
 describe("the opportunities list", () => {
+  it("says when a posting lists no required skill, instead of 0 of 0", async () => {
+    const data = { required_matched: 0, required_total: 0, nice_matched: 1, nice_total: 2 };
+    const noneRequired: MatchDetail = {
+      ...BACKEND,
+      category: "partial",
+      required_matched: 0,
+      required_total: 0,
+      rules_explanation: [{ code: "summary_no_required", data }],
+    };
+    open("/matches", [noneRequired]);
+    expect(await screen.findByText(T.no_required)).toBeTruthy();
+    expect(screen.queryByText(/0 of 0/)).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Backend Developer Intern" }));
+    expect(await screen.findByText(T.explanation.summary_no_required
+      .replace("{{nice_matched}}", "1").replace("{{nice_total}}", "2"))).toBeTruthy();
+    expect(screen.queryByText(/0 of 0/)).toBeNull();
+  });
+
   it("shows each match's category, coverage, headline and top skills", async () => {
     open("/matches", [BACKEND, WEB]);
     const list = within(await screen.findByRole("list", { name: T.title }));

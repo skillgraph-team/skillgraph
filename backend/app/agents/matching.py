@@ -431,10 +431,9 @@ def check_answer(
     # 3. the category
     category = answer.category
     if category == "strong":
-        required_ok = all(
-            f.group in ("matched", "covered_by_alternative")
-            for f in final
-            if f.importance == "required"
+        required = [f for f in final if f.importance == "required"]
+        required_ok = bool(required) and all(  # with none, nothing says what the job needs
+            f.group in ("matched", "covered_by_alternative") for f in required
         )
         any_matched = any(f.group == "matched" for f in final)
         if not (required_ok and any_matched and answer.level_fits != "no"):

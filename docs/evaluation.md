@@ -270,6 +270,25 @@ No results yet.
 8. **"Demonstrated" mostly means a CV sentence here.** 94 of the 115 *demonstrated* labels rest on CV sentences only (D-048): the status scores measure how well a sentence is read, not whether it is true.
 9. **Reading code has its own limits:** section 6b.
 
+### Is the test set big enough? (2026-12-23)
+
+Skills from one CV rise and fall together, so the ranges below resample **students**, not skills (95 %, 10,000 resamples; one saved run of each system).
+
+| | Score | Range |
+|---|---|---|
+| Status right, agents (17 profiles) | 92 % | 88 to 96 % |
+| Status right, rules (17 profiles) | 76 % | 68 to 83 % |
+| Agents minus rules, all | +17 points | +10 to +24 |
+| Agents minus rules, French (6 profiles) | +31 points | +20 to +39 |
+| Agents minus rules, English (11 profiles) | +9 points | +4 to +15 |
+| Expected skills found in code, independent set (12 students) | 90 % | 82 to 96 % |
+| Demonstrated skills recognised in code, independent set | 59 of 68 | 79 to 94 % |
+
+- **Big enough for the main claim:** on these made-up CVs, the agents judge evidence better than the rules.
+- **Not big enough for a score per field or per skill.** Almost every field has one student. The labels cover 140 of the 245 skills in the list, and 90 of those appear once.
+- **More data of the same kind would help little.** 50 profiles instead of 17 would narrow the agents' range from about ±4 to ±2 points. The larger doubt isn't in these ranges: one AI author wrote the profiles, the labels, the rules and the prompts.
+- **What would help, in this order:** people labelling the same evidence without seeing the current labels (three people and about 100 labels is what tests for replacing human labellers ask for), then at least 10 real students with `eval.people`.
+
 ## 8. Where the raw results are
 
 | File | What |

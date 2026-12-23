@@ -5,7 +5,7 @@
 - A narrower skill covers a broader requirement (PostgreSQL → Databases), with `via`.
 - Score: weighted average of status × confidence, nice-to-have counting half.
 - Category: strong only when every required skill is matched and the score is high;
-  partial in the middle; weak at the bottom.
+  partial in the middle; weak at the bottom. Without any required skill, never strong.
 - The explanation is codes plus data only, never sentences.
 - On the labeled pairs, the evaluation writes precision for the baseline.
 """
@@ -65,6 +65,14 @@ def test_nice_to_have_skills_weigh_half() -> None:
     result = match_posting([skill("python")], posting(["python"], nice=["docker", "aws"]))
     assert result.score == 0.5  # (1 + 0.5×0 + 0.5×0) / 2
     assert result.category == "partial"  # every required is there, but the score is 0.5
+
+
+def test_a_posting_that_lists_no_required_skill_is_never_strong() -> None:
+    """ "0 of 0" isn't a strong match: nothing says what the job needs."""
+    result = match_posting([skill("python"), skill("docker")], posting([], ["python", "docker"]))
+    assert (result.category, result.score) == ("partial", 1.0)
+    assert result.details.explanation[0].code == "summary_no_required"
+    assert match_posting([skill("git")], posting([], ["python"])).category == "weak"
 
 
 def test_a_narrower_skill_covers_a_broader_requirement() -> None:

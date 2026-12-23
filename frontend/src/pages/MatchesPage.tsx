@@ -16,6 +16,7 @@ import { Link } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { listMatches, type MatchSummary, matchWithRules } from "../api/matches";
+import { RequiredSkills } from "../components/RequiredSkills";
 import { useSkillList } from "../i18n/skillNames";
 
 function MatchCard({ match }: { match: MatchSummary }) {
@@ -41,12 +42,7 @@ function MatchCard({ match }: { match: MatchSummary }) {
       </span>
       {match.cv_only && <span className="badge">{t("matches.cv_only")}</span>}
       {match.posting_closed && <span className="badge">{t("matches.closed")}</span>}
-      <span>
-        {t("matches.required_covered", {
-          matched: match.required_matched,
-          total: match.required_total,
-        })}
-      </span>
+      <RequiredSkills match={match} />
       {match.headline && (
         <span lang={match.language} dir="auto">
           {match.headline}

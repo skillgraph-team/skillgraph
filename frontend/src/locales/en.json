@@ -558,6 +558,7 @@
     "via": "Covered through {{skill}}",
     "alternative": "The posting accepts {{skill}} instead",
     "required_covered": "Required skills covered: {{matched}} of {{total}}",
+    "no_required": "This posting doesn't say which skills are required",
     "top_matched": "You have: {{skills}}",
     "top_gaps": "To work on: {{skills}}",
     "category": {
@@ -580,6 +581,7 @@
       "no": "Your level doesn't fit what the posting asks for."
     },
     "explanation": {
+      "summary_no_required": "This posting doesn't say which skills are required. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",
       "summary_strong": "Required skills matched: {{required_matched}} of {{required_total}}. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",
       "summary_partial": "Required skills matched: {{required_matched}} of {{required_total}}. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",
       "summary_weak": "Required skills matched: {{required_matched}} of {{required_total}}. Nice-to-have skills matched: {{nice_matched}} of {{nice_total}}.",

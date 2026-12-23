@@ -29,6 +29,7 @@ import {
   matchWithAgents,
   type RulesExplanationItem,
 } from "../api/matches";
+import { RequiredSkills } from "../components/RequiredSkills";
 import { useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
 import { safeHttpUrl } from "../links/safeUrl";
@@ -213,10 +214,7 @@ export function MatchPage() {
               {t(`matches.category.${match.category}`)}
             </span>
             {" · "}
-            {t("matches.required_covered", {
-              matched: match.required_matched,
-              total: match.required_total,
-            })}
+            <RequiredSkills match={match} />
           </p>
           {match.cv_only && (
             <p>

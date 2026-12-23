@@ -558,6 +558,7 @@
     "via": "Couverte par {{skill}}",
     "alternative": "L'offre accepte {{skill}} à la place",
     "required_covered": "Compétences requises couvertes : {{matched}} sur {{total}}",
+    "no_required": "Cette offre ne précise pas de compétences requises",
     "top_matched": "Vous avez : {{skills}}",
     "top_gaps": "À travailler : {{skills}}",
     "category": {
@@ -580,6 +581,7 @@
       "no": "Votre niveau ne correspond pas à ce que demande l'offre."
     },
     "explanation": {
+      "summary_no_required": "Cette offre ne précise pas de compétences requises. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
       "summary_strong": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
       "summary_partial": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
       "summary_weak": "Compétences requises présentes : {{required_matched}} sur {{required_total}}. Compétences souhaitées présentes : {{nice_matched}} sur {{nice_total}}.",
