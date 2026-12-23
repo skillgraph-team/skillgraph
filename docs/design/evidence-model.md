@@ -1,6 +1,6 @@
 # Evidence model
 
-**Contract** (D-006; extended by D-033, D-040, D-043). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
+**Contract** (D-006; extended by D-033, D-040, D-043, D-048). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
 Used by: database schema (M2.4), hand labels (M1.6), skill finders (M4.2, M4.3), status rules (M4.4), Evidence Evaluation Agent (M6.3), matching, and the UI.
 
 This page defines what counts as evidence, how a skill's **status** and **confidence** follow from its evidence, and gives worked examples. If code, labels or prompts disagree with this page, this page wins and the other thing is a bug.
@@ -87,7 +87,7 @@ This is the only judgement a rule or an agent makes. Judge **this one piece of e
 | `cv_experience`, `cv_project` | The text names the skill **used in concrete work**: what was built or done with it. "Built a REST API with FastAPI", "Développement d'un tableau de bord en React". | Vague or passive: "familiar with Docker", "exposure to Agile", a bare "Technologies: …" line without saying what was done. **A weak link here still makes the skill claimed** (section 4), because the person says it. |
 | `certificate` | The certificate names the skill or is clearly about it (`certificate_link_checked` when its link is checked, section 2.1). | Only loosely related ("Digital skills fundamentals" for SQL), or its link is a `mismatch` (`certificate_link_mismatch`). |
 | `repo_language` | **All three hold:** the language is **≥ 10 %** of the repo's code (GitHub's byte share); the repo is **owned by the person's GitHub account**; the repo **is not a fork**. | Any of the three fails. |
-| `repo_code` | The code in a repo owned by the person (not a fork) really uses the skill: defines routes, runs queries, configures the tool, has tests for it. | Generated or template code only, a one-line import, or the repo is a fork / not owned by the person. |
+| `repo_code` | The code really uses the skill (defines routes, runs queries, configures the tool, has tests for it), the repo **is not a fork**, and **the person wrote in that file** (section 3.2b). | Generated or template code only, a one-line import, a fork, or a file the person has no commits in. |
 | `manual_project`, `portfolio_project` | Same test as `cv_project`. | Same as `cv_project`. |
 | `user_added` | Always `supports` (it's the person's own claim). | — |
 | `cv_education`, `repo_dependency`, `repo_readme` | Never. | Always. |
@@ -96,13 +96,28 @@ This is the only judgement a rule or an agent makes. Judge **this one piece of e
 
 "Owned by the person's GitHub account" means the repo's owner is the GitHub username the person gave us. In the MVP this doesn't prove the account is theirs (see D-009).
 
+### 3.2b Who wrote the code (D-048)
+
+Each `repo_code` record's location has `owned`, `is_fork` and `authored`:
+
+| `authored` | Meaning |
+|---|---|
+| `true` | The person is the repo's only contributor, or has at least one commit in this file |
+| `false` | Others contribute to the repo and the person has no commit in this file |
+| `null` | GitHub can't say (no commits linked to any account) |
+
+A `repo_code` link can support only if `is_fork` is false **and** (`authored` is true, **or** `authored` is null and `owned` is true). Otherwise it's weak: `forked_repo`, then `not_author` (`authored` is false), then `not_owned_repo`. These are facts, so the validator enforces them on the agents too. Then comes the reading: real use (`code_uses_skill`) or not (`template_or_trivial_code`).
+
+- A **team repo** is one the person adds by name and has commits in, owned by someone else. Its `repo_language` links stay weak (`not_owned_repo`): the share is the whole team's.
+- **AI tools credited in commit messages** are stored on the repo source and shown to the person. They never change a judgement: code shows that a project uses a skill, not that the person understands it.
+
 ### 3.3 Inferred skills
 A skill that doesn't appear anywhere, but follows from others ("Python + REST API + PostgreSQL" → "backend development"), is linked to the **same evidence records** as the skills it comes from, every link `weak`, with reason code `inferred_from_related` and the ids of those skills. Result: always **unverified · low** unless direct evidence for it shows up. (An inferred link to a CV project never counts as a vague mention: the text doesn't name the skill.)
 
 ### 3.4 Reason codes
 Each link carries a short reason code so the UI can explain it in the user's language (the backend never returns sentences). The starting list; M4.4 and M6.3 may add codes but must not reuse one for a different meaning:
 
-`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `certificate_link_checked`, `certificate_link_mismatch` (D-043), `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `self_test_passed`, `self_test_not_passed`, `self_test_incomplete` (D-040), `assessment_confirmed` (M11.12). `assessment_passed` and `assessment_failed` were D-020's codes; nothing produces them since D-040.
+`concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `certificate_link_checked`, `certificate_link_mismatch` (D-043), `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `not_author` (D-048), `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `self_test_passed`, `self_test_not_passed`, `self_test_incomplete` (D-040), `assessment_confirmed` (M11.12). `assessment_passed` and `assessment_failed` were D-020's codes; nothing produces them since D-040.
 
 ---
 
@@ -169,7 +184,7 @@ Confidence is about how well-backed the skill is overall, so links below the sta
 1. No skill record without at least one link.
 2. A link can only cite evidence records that were given to the agent for this person.
 3. `supports` is rejected on a context type (`cv_education`, `repo_dependency`, `repo_readme`).
-4. `supports` is rejected on a `repo_language` link that fails the conditions in 3.2 (the data to check is in `location`).
+4. `supports` is rejected on a `repo_language` link that fails the conditions in 3.2, and on a `repo_code` link that fails those in 3.2b (the data to check is in `location`).
 5. `demonstrated` is rejected unless at least one work-type link is `supports`. `assessed` is rejected unless the skill has a supporting `assessment` link (D-020).
 6. The reported status and confidence must equal what sections 4 and 5 compute from the links.
 
@@ -291,6 +306,16 @@ If `scripts/build.sh` does real work, a `repo_code` link to it supports, giving 
 
 A posting requires "Kubernetes"; the person has nothing linked to it. The rules on an empty list give **unverified · low**, which matching reports as a gap.
 
+### 9.9 A team repo (D-048)
+
+`team/shop` belongs to an organization and has four contributors. The person has commits in `api/routes.py` (FastAPI routes) and none in `web/App.tsx` (React components). The repo is 70 % Python. The CV lists "FastAPI, React".
+
+| Skill | Links | Status · confidence |
+|---|---|---|
+| FastAPI | `repo_code` supports (`code_uses_skill`) · `cv_skills_list` supports | **demonstrated · high** |
+| React | `repo_code` weak (`not_author`) · `cv_skills_list` supports | **claimed · medium** |
+| Python | `repo_language` weak (`not_owned_repo`) | **unverified · low**, unless `api/routes.py` also gives a `repo_code` link for Python |
+
 ---
 
 ## 10. Using this page
@@ -299,3 +324,20 @@ A posting requires "Kubernetes"; the person has nothing linked to it. The rules 
 - **Rules (M4.4):** sections 3–5 are the specification. Every example in section 9 should become a test.
 - **Agents (M6.3):** the agent's job is section 3 (and the reason codes). Status and confidence are then computed or validated by section 7.
 - **Schema (M2.4):** the allowed values for type, judgement, status, confidence and language are exactly the codes on this page.
+
+---
+
+## 11. The CV compared with the code (`code_check`, D-048)
+
+Shown next to each skill; computed from its links, stored nowhere, and never a status.
+
+| `code_check` | When |
+|---|---|
+| `backed_by_code` | On the CV, and a `repo_code` or `repo_language` link supports it |
+| `trace_only` | On the CV; the repos only mention it (dependency, README, or weak code or language links) |
+| `cv_only` | On the CV; nothing in the repos |
+| `code_only` | Not on the CV, but a `repo_code` or `repo_language` link supports it |
+| `not_checkable` | On the CV, and code can't show it: categories `soft`, `spoken_language`, `practice`, `area` with no code link |
+| null | No repo is imported, or none of the above |
+
+"On the CV" = any link of a `cv_*` type, except `cv_education`, a `wants_to_learn` or an inferred one, and except typed experience (`location.typed`).

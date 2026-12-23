@@ -55,6 +55,23 @@ class Commits(BaseModel):
     total: int
 
 
+class CodeFile(RepoFile):
+    """A source or configuration file of the repo (M18.2, D-048)."""
+
+    language: str | None = None
+    """GitHub's name for its language ("Python"), or None for a configuration file."""
+    authored: bool | None = None
+    """Did the user write in this file? Evidence model §3.2b; None: GitHub can't say."""
+
+
+class AiCredit(BaseModel):
+    """AI tools credited in the user's commit messages. Information only (D-048)."""
+
+    commits_checked: int
+    commits_credited: int
+    tools: list[str]
+
+
 class RepoInfo(BaseModel):
     full_name: str
     owner: str
@@ -72,6 +89,10 @@ class RepoInfo(BaseModel):
     commits: Commits | None = None
     readme: RepoFile | None = None
     dependency_files: list[RepoFile] = []
+    code_files: list[CodeFile] = []
+    ai_credit: AiCredit | None = None
+    added_by_user: bool = False
+    """A repo the user added by name (a team repo, M18.4), not one from their own list."""
     file_list_truncated: bool = False
     """True when GitHub cut the file list short (very large repos)."""
 

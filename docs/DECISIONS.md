@@ -52,6 +52,7 @@ Two kinds of entry:
 | D-046 | Profile history: one row per changed skill per rebuild, not snapshots | Decided | M12.7 |
 | D-047 | The interface's look: the "Workspace" direction (sidebar, slate and indigo, Inter + IBM Plex Sans Arabic) | Decided (Rasen) | — |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
+| D-048 | Check the CV against the code: read code files, who wrote them, team repos (extends D-006, D-009) | Decided (contract; Claude Code, Rasen asked for the rework) | M18.1 |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
 ---
@@ -428,6 +429,18 @@ Two kinds of entry:
   1. *(A) Monthly snapshots of already-protected figures* (every count ≥ 10, the same suppression as now), kept 24 months. *For:* real trends; the stored numbers are about groups, never a person. *Against:* a student who unlinks stays inside past months' numbers; D-026 needs a sentence saying so, and the consent text must say it.
   2. *(B) No stored history: compare "now" with "when each student linked"* using the dates already in the database. *For:* nothing new stored, unlinking stays instant everywhere. *Against:* not a real trend (profiles are rebuilt, statuses change without dates), weaker for the presentation.
 - **Recommendation:** A, with the consent text updated in all three languages.
+
+### D-048 · Check the CV against the code (contract, extends D-006 and D-009)
+- **Status:** Decided by Claude Code on 2026-12-23, after Rasen asked for the rework ("rework the project how you see fit"). Rasen may overturn it. The main idea (a CV and GitHub repos in, skills out) and the architecture don't change.
+- **Why it came up:** `repo_code` was in the evidence model but nothing produced it (T-149), so a repo could only show a language, never a framework. 94 of the 115 "demonstrated" test labels rest only on CV sentences, and a made-up CV with one sentence naming a posting's skills was a `strong` match for all 33 postings. Team repos counted for nobody.
+- **Choice:**
+  1. The import reads up to 12 code files a repo and the rules find skills **used** in them (`repo_code`). The Evidence Agent judges each one, as for any evidence.
+  2. **Who wrote it counts.** In a repo with several contributors, code supports a skill only if the person has commits in that file. A **team repo** the person adds by name can therefore give `repo_code` evidence; its language shares still can't.
+  3. AI tools credited in commit messages are **shown as information**; they never change a status.
+  4. Each skill says how the CV and the code compare (`code_check`), and a match says when it rests on the CV only. Neither changes a status, a score or a label.
+- **Rejected:** *CV sentences no longer give `demonstrated`*: more honest, but it rewrites the hand labels and every measured number, and punishes students whose code is private; showing the basis tells the reader the same thing. *GitHub login (OAuth)*: proves the account, but needs a secret and private-data handling (D-009 stands).
+- **Limit to state openly:** code shows that a project uses a skill, not that the student understands it.
+- **No migration:** repo data lives in `sources.details`, and the types already exist.
 
 ### D-041 · No single-agent system: SkillGraph is a product, not a comparison
 - **Status:** Decided (Rasen, 2026-12-06). Withdraws D-037; changes D-038's scope.
