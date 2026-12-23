@@ -257,9 +257,26 @@ uv run python -m eval.people score
 
 No results yet.
 
+## 6c. Real work or false claims? (M18.9)
+
+Eighteen simulated students whose real skills were fixed **before** their CV was written, some of them exaggerating or lying (`backend/eval/data/students/README.md`). The AI authors had not seen how SkillGraph works, other agents checked the truth, and the students were committed before the first run. These are simulated students with known answers, **not user testing**.
+
+| First run, 280 skills | Rules | Agents (Gemini) |
+|---|---|---|
+| False claims **not** confirmed by code | 64 of 72 | 64 of 72 |
+| Skills really in their code, recognised there | 93 of 128 | 93 of 128 |
+| False claims whose status is *demonstrated* | 33 of 72 | **69 of 72** |
+| Wholly invented work whose status is *demonstrated* | 6 of 27 | **26 of 27** |
+
+- **Checking the CV against the code works.** No invented skill was confirmed by code. The 8 false claims that got through are 6 exaggerations (mostly tiny configuration files) and 2 languages that only a teammate had written.
+- **The status alone doesn't catch a false claim.** A CV sentence describing concrete work is enough for *demonstrated*, by the evidence rules. The agents read such sentences better than the rules, so they also believe well-written false ones more often. Their lead in section 2 is about reading what a CV says, not about whether it is true.
+- **Nobody could tell an invented project from a private one** with only a CV and repositories. 33 of the 38 real but private skills are *demonstrated* too, on the same kind of evidence.
+- **Missed:** of the 35 real skills not recognised in code, 13 (rules) are broad skills that aren't checked against code; the others weren't found or weren't recognised in the file.
+- **Limits:** one run; AI authors of the same family as the one that wrote SkillGraph; the files are given, so choosing files on GitHub isn't tested. Any score after a fix made because of this test is no longer independent: **64 of 72 is the number to quote.**
+
 ## 7. Limitations: read before quoting a number
 
-1. **One author wrote the rules, the prompts and the labels.** Claude Code wrote the rules, the agents' prompts and the correct answers (D-036), from the same evidence model. The labels therefore share that author's reading, which favours the rules; their high skill-finding score (96 %) partly reflects this. There was no second labeller and no agreement rate.
+1. **One author wrote the rules, the prompts and the labels.** Claude Code wrote the rules, the agents' prompts and the correct answers (D-036), from the same evidence model. The labels therefore share that author's reading, which favours the rules; their high skill-finding score (96 %) partly reflects this. Other AI models have since labelled the same profiles without seeing the answers (below); no person has.
 2. **Small, made-up data.** Students and postings are made up. 17 profiles, 243 skills, 57 labelled pairs, 3–4 postings per profile. One profile is 6 points of precision@1. Real CVs are messier.
 3. **Mixed models.** The agents' runs fell back from Gemini to a smaller local model when the free quota ran out (46–76 % of calls in the normal runs, almost none in the fault runs). D-034 meant eval runs to use one model; the quota made that impractical, so the results mix the design with the model.
 4. **One run per failure rate** in section 5, on 6 profiles.
@@ -289,6 +306,30 @@ Skills from one CV rise and fall together, so the ranges below resample **studen
 - **More data of the same kind would help little.** 50 profiles instead of 17 would narrow the agents' range from about ±4 to ±2 points. The larger doubt isn't in these ranges: one AI author wrote the profiles, the labels, the rules and the prompts.
 - **What would help, in this order:** people labelling the same evidence without seeing the current labels (three people and about 100 labels is what tests for replacing human labellers ask for), then at least 10 real students with `eval.people`.
 
+### Does the answer key hold under other labellers? (M18.9)
+
+Other models labelled the 17 profiles again from the same guide, without seeing the key: 243 skills from the key and 34 that some run had found but the key doesn't have.
+
+| Labeller | Labels | Agrees with the key | Cohen's kappa |
+|---|---|---|---|
+| Claude Opus | 277 | 96 % | 0.95 |
+| Claude Sonnet | 277 | 89 % | 0.84 |
+| Claude Haiku | 277 | 84 % | 0.77 |
+| Gemini 3.8 Flash (4 profiles only, the free quota ran out) | 81 | 95 % | 0.93 |
+
+The scores of section 2 (one saved run each, only skills both systems found) with each labeller's answers as the key:
+
+| Key | Rules | Agents | Lead (95 % range) |
+|---|---|---|---|
+| Current key | 76 % | 92 % | +17 (+10 to +24) |
+| Claude Opus | 75 % | 92 % | +16 (+10 to +23) |
+| Claude Sonnet | 70 % | 90 % | +20 (+14 to +26) |
+| Claude Haiku | 67 % | 88 % | +20 (+14 to +27) |
+
+- **The agents' lead doesn't depend on who wrote the key.** The three Claude labellers all reject the same answer of the key in 7 of 277 cases, and most of those come from names the labelling sheets left out.
+- **Sonnet and Haiku are more generous** than the key: they agree with each other (94 %) more than with it, mostly on calling a broad skill *demonstrated* that the key calls *unverified*.
+- **Limits:** three of the four labellers come from the same company as the key's author, and Opus is the same model family, so its high agreement is weak proof. The key itself was not changed.
+
 ## 8. Where the raw results are
 
 | File | What |
@@ -298,5 +339,7 @@ Skills from one CV rise and fall together, so the ranges below resample **studen
 | `backend/eval/results/final.md` | The summary over all runs (sections 2–4); it also has rows for a single-agent version that was removed (D-041), not discussed here |
 | `backend/eval/results/recovery.md` | The failure-recovery table (section 5) |
 | `backend/eval/results/code-reading-*.md` | Reading code (section 6b) |
+| `backend/eval/results/students-*.md` / `.json` | The simulated students, first run (section 6c) |
+| `backend/eval/results/relabelling.json` | Every second label beside the key (section 7) |
 | `backend/eval/results/matching-*.md` | Earlier matching check on all 57 labelled pairs (M7.3/M7.5, local model only) |
 | `backend/eval/scoring.py`, `jobs.py`, `ranking.py`, `recovery.py` | How every number is computed |
