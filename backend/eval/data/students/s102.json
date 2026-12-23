@@ -1,0 +1,216 @@
+{
+ "id": "s102",
+ "language": "en",
+ "about": "Recent graduate in data engineering, entirely honest: says what was team work or only a course.",
+ "truth": {
+  "python": {
+   "kind": "shown",
+   "note": "CV projects; DAG and loaders in bike-pipeline."
+  },
+  "sql": {
+   "kind": "shown",
+   "note": "CV projects; warehouse/daily_usage.sql (window functions, upsert)."
+  },
+  "postgresql": {
+   "kind": "shown",
+   "note": "CV bike project; load.py with psycopg COPY and ON CONFLICT; daily_usage.sql."
+  },
+  "airflow": {
+   "kind": "shown",
+   "note": "CV bike project; dags/bike_usage.py."
+  },
+  "etl": {
+   "kind": "shown",
+   "note": "CV bike project; extract.py, load.py and the DAG are the pipeline."
+  },
+  "pandas": {
+   "kind": "shown",
+   "note": "CV weather clean-up; station-weather/clean.py reshapes and resamples."
+  },
+  "docker": {
+   "kind": "shown",
+   "note": "CV 'runs in Docker Compose'; bike-pipeline/docker-compose.yml (custom image, volumes, healthcheck)."
+  },
+  "pytest": {
+   "kind": "hidden",
+   "note": "Never in the CV; bike-pipeline/tests/test_extract.py uses parametrize and monkeypatch; station-weather/test_clean.py uses tmp_path."
+  },
+  "unit-testing": {
+   "kind": "hidden",
+   "note": "Never in the CV; test_extract.py and test_clean.py."
+  },
+  "github-actions": {
+   "kind": "hidden",
+   "note": "Never in the CV; station-weather/.github/workflows/tests.yml runs the tests."
+  },
+  "ci-cd": {
+   "kind": "hidden",
+   "note": "Never in the CV; same workflow, on every push and pull request."
+  },
+  "apache-spark": {
+   "kind": "private",
+   "note": "Internship: ported two nightly PySpark jobs. Really done, no repo."
+  },
+  "aws": {
+   "kind": "private",
+   "note": "Internship: jobs ran on EMR and files lived in S3. Really used, no repo."
+  },
+  "s3": {
+   "kind": "private",
+   "note": "Internship: reorganised the S3 layout into date partitions. Really done, no repo."
+  },
+  "kafka": {
+   "kind": "listed",
+   "note": "CV 'only a course'; nothing in the repos."
+  },
+  "java": {
+   "kind": "listed",
+   "note": "CV 'basic'; nothing in the repos."
+  },
+  "power-bi": {
+   "kind": "listed",
+   "note": "CV 'basic'; nothing in the repos."
+  }
+ },
+ "cv_text": "OWEN TADESSE-MARLOW\nJunior data engineer\n\nI graduated in June 2026 and I'm looking for a first job or a long internship where I can work on pipelines with people who know more than me.\n\nEducation\nBSc Computer Science, Harrowgate Technical University, 2023-2026. Final grade: 2:1\n\nWork\nData engineering intern, Lumen Parcel (delivery company), June - Sept 2025\n* Ported two nightly jobs from an old script to PySpark, with a lot of help from my mentor on the first one. The second I did mostly alone.\n* Reorganised raw files on S3 into date partitions so the jobs stopped re-reading everything (run time went from about 50 to 20 min).\n* The jobs ran on AWS EMR. The clusters were set up by the platform team, not me.\n\nShop assistant, weekends, 2023-2025\n\nProjects\nBike share pipeline (2026, solo)\nEvery hour an Airflow DAG pulls station status from a public feed, loads it in PostgreSQL and rebuilds a daily usage table in SQL. ETL is written in Python and everything runs in Docker Compose on my old laptop. It has been running since February, with one gap of 4 days when the disk was full.\n\nStation weather (2026, solo, small)\nCleaning weather station CSVs with pandas to compare them with bike usage. The conclusion is that people cycle less when it rains.\n\nSkills\nGood: Python, SQL, PostgreSQL, pandas\nHave used for real: Airflow, Docker, PySpark, AWS (S3, EMR)\nBasic, only a course or a tutorial: Kafka, Java, Power BI\n",
+ "github": {
+  "username": "skillgraph-fake-s102",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s102/bike-pipeline",
+    "owner": "skillgraph-fake-s102",
+    "html_url": "https://github.com/skillgraph-fake-s102/bike-pipeline",
+    "description": "Hourly bike share data into Postgres",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-11-21T09:14:00Z",
+    "topics": [
+     "airflow",
+     "etl"
+    ],
+    "languages": {
+     "Python": 4493,
+     "Dockerfile": 412
+    },
+    "commits": {
+     "by_user": 64,
+     "total": 64
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# bike-pipeline\n\nGBFS feed -> `raw.station_status` -> `mart.daily_usage`\n\n    cp example.env .env   # fill it in\n    docker compose up --build\n\nAirflow UI on localhost:8080.\n\n## Known problems\n- bikes moved by the van are counted as trips\n- if a station is renumbered it shows up as a new one\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "apache-airflow==2.10.3\npsycopg[binary]==3.2.3\nrequests==2.32.3\npytest==8.3.3\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "dags/bike_usage.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Hourly: feed -> raw table. Then rebuild that day's usage.\"\"\"\nfrom datetime import datetime, timedelta\nfrom pathlib import Path\n\nfrom airflow.decorators import dag, task\n\nSQL_DIR = Path(__file__).parent.parent / \"warehouse\"\n\ndefault_args = {\n    \"retries\": 3,\n    \"retry_delay\": timedelta(minutes=2),\n}\n\n\n@dag(\n    schedule=\"5 * * * *\",\n    start_date=datetime(2026, 2, 1),\n    catchup=False,  # the feed only gives \"now\", no history\n    max_active_runs=1,\n    default_args=default_args,\n    tags=[\"bikes\"],\n)\ndef bike_usage():\n    @task\n    def extract_status() -> list[dict]:\n        from pipeline.extract import fetch_status\n\n        return fetch_status()\n\n    @task\n    def load_status(rows: list[dict]) -> int:\n        from pipeline.load import connect, load_rows\n\n        with connect() as conn:\n            return load_rows(conn, rows)\n\n    @task\n    def rebuild_day(loaded: int, ds=None):\n        from pipeline.load import connect\n\n        if loaded == 0:\n            print(\"nothing new, skipping\")\n            return\n        query = (SQL_DIR / \"daily_usage.sql\").read_text()\n        with connect() as conn:\n            conn.execute(query, {\"day\": ds})\n\n    rebuild_day(load_status(extract_status()))\n\n\nbike_usage()\n"
+     },
+     {
+      "path": "pipeline/extract.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Read the public station status feed (GBFS format).\"\"\"\nimport os\nfrom datetime import datetime, timezone\n\nimport requests\n\nFEED_URL = os.environ.get(\"FEED_URL\", \"https://gbfs.example.org/en/station_status.json\")\n\n\nclass FeedError(Exception):\n    pass\n\n\ndef to_row(station: dict) -> dict | None:\n    \"\"\"One station from the feed -> one row, or None if the station is off.\"\"\"\n    if not station.get(\"is_installed\", 1):\n        return None\n    reported = station.get(\"last_reported\")\n    if not reported:\n        return None\n    return {\n        \"station_id\": str(station[\"station_id\"]),\n        \"reported_at\": datetime.fromtimestamp(reported, tz=timezone.utc).isoformat(),\n        \"bikes\": int(station.get(\"num_bikes_available\", 0)),\n        \"docks\": int(station.get(\"num_docks_available\", 0)),\n    }\n\n\ndef fetch_status(url: str = FEED_URL) -> list[dict]:\n    resp = requests.get(url, timeout=20)\n    resp.raise_for_status()\n    body = resp.json()\n    try:\n        stations = body[\"data\"][\"stations\"]\n    except KeyError as exc:\n        raise FeedError(f\"unexpected feed, keys: {list(body)}\") from exc\n    rows = [r for r in map(to_row, stations) if r is not None]\n    print(f\"{len(rows)} of {len(stations)} stations kept\")\n    return rows\n"
+     },
+     {
+      "path": "pipeline/load.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import os\n\nimport psycopg\n\nCOLUMNS = (\"station_id\", \"reported_at\", \"bikes\", \"docks\")\n\n\ndef connect():\n    return psycopg.connect(os.environ[\"WAREHOUSE_URL\"])\n\n\ndef load_rows(conn, rows: list[dict]) -> int:\n    \"\"\"COPY into a temp table, then insert only what is new.\n\n    Stations often report the same timestamp twice, so the primary key\n    is (station_id, reported_at) and duplicates are ignored.\n    \"\"\"\n    if not rows:\n        return 0\n    with conn.cursor() as cur:\n        cur.execute(\n            \"CREATE TEMP TABLE incoming (LIKE raw.station_status) ON COMMIT DROP\"\n        )\n        with cur.copy(f\"COPY incoming ({', '.join(COLUMNS)}) FROM STDIN\") as copy:\n            for row in rows:\n                copy.write_row([row[c] for c in COLUMNS])\n        cur.execute(\n            \"\"\"\n            INSERT INTO raw.station_status\n            SELECT * FROM incoming\n            ON CONFLICT (station_id, reported_at) DO NOTHING\n            \"\"\"\n        )\n        return cur.rowcount\n"
+     },
+     {
+      "path": "warehouse/daily_usage.sql",
+      "language": "SQL",
+      "authored": true,
+      "content": "-- Usage = number of times the bike count went down between two reports.\n-- Not perfect: the van also takes bikes away.\nWITH steps AS (\n    SELECT\n        station_id,\n        reported_at,\n        bikes,\n        LAG(bikes) OVER (PARTITION BY station_id ORDER BY reported_at) AS previous\n    FROM raw.station_status\n    WHERE reported_at >= %(day)s::date\n      AND reported_at <  %(day)s::date + INTERVAL '1 day'\n),\nper_station AS (\n    SELECT\n        station_id,\n        SUM(GREATEST(previous - bikes, 0)) AS taken,\n        SUM(GREATEST(bikes - previous, 0)) AS returned,\n        COUNT(*) FILTER (WHERE bikes = 0)  AS empty_reports,\n        COUNT(*)                           AS reports\n    FROM steps\n    GROUP BY station_id\n)\nINSERT INTO mart.daily_usage (day, station_id, taken, returned, empty_share)\nSELECT %(day)s::date, station_id, COALESCE(taken, 0), COALESCE(returned, 0),\n       ROUND(empty_reports::numeric / reports, 3)\nFROM per_station\nON CONFLICT (day, station_id) DO UPDATE\nSET taken = EXCLUDED.taken,\n    returned = EXCLUDED.returned,\n    empty_share = EXCLUDED.empty_share;\n"
+     },
+     {
+      "path": "tests/test_extract.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import pytest\n\nfrom pipeline import extract\n\n\nclass FakeResponse:\n    def __init__(self, body):\n        self.body = body\n\n    def raise_for_status(self):\n        pass\n\n    def json(self):\n        return self.body\n\n\ndef station(**changes):\n    base = {\n        \"station_id\": 7, \"is_installed\": 1, \"last_reported\": 1767225600,\n        \"num_bikes_available\": 4, \"num_docks_available\": 11,\n    }\n    return base | changes\n\n\ndef test_to_row():\n    row = extract.to_row(station())\n    assert row[\"station_id\"] == \"7\"\n    assert row[\"reported_at\"].startswith(\"2026-01-01T00:00\")\n    assert (row[\"bikes\"], row[\"docks\"]) == (4, 11)\n\n\n@pytest.mark.parametrize(\"changes\", [{\"is_installed\": 0}, {\"last_reported\": None}])\ndef test_stations_without_data_are_skipped(changes):\n    assert extract.to_row(station(**changes)) is None\n\n\ndef test_unexpected_feed(monkeypatch):\n    monkeypatch.setattr(extract.requests, \"get\", lambda *a, **k: FakeResponse({\"oops\": 1}))\n    with pytest.raises(extract.FeedError):\n        extract.fetch_status(\"http://feed.test\")\n"
+     },
+     {
+      "path": "docker-compose.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "services:\n  warehouse:\n    image: postgres:16\n    env_file: .env\n    volumes:\n      - warehouse:/var/lib/postgresql/data\n      - ./warehouse/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $$POSTGRES_USER\"]\n      interval: 10s\n      retries: 5\n\n  airflow:\n    build: .\n    command: standalone\n    env_file: .env\n    environment:\n      AIRFLOW__CORE__LOAD_EXAMPLES: \"false\"\n      PYTHONPATH: /opt/airflow\n    volumes:\n      - ./dags:/opt/airflow/dags\n      - ./pipeline:/opt/airflow/pipeline\n      - ./warehouse:/opt/airflow/warehouse\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      warehouse:\n        condition: service_healthy\n\nvolumes:\n  warehouse:\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 91.6,
+     "Dockerfile": 8.4
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s102/station-weather",
+    "owner": "skillgraph-fake-s102",
+    "html_url": "https://github.com/skillgraph-fake-s102/station-weather",
+    "description": "Does rain matter? (yes)",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-05-03T16:30:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 2618
+    },
+    "commits": {
+     "by_user": 9,
+     "total": 9
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# station-weather\n\nCleans the hourly CSVs from the weather office and joins them to my bike usage export.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "pandas\npytest\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "clean.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"One CSV per station and month, all slightly different. Make one table.\"\"\"\nfrom pathlib import Path\n\nimport pandas as pd\n\nRENAME = {\"temp\": \"temp_c\", \"temperature\": \"temp_c\", \"rain\": \"rain_mm\", \"precip\": \"rain_mm\"}\n\n\ndef read_one(path: Path) -> pd.DataFrame:\n    df = pd.read_csv(path, na_values=[\"-\", \"9999\", \"M\"])\n    df = df.rename(columns=str.lower).rename(columns=RENAME)\n    df[\"time\"] = pd.to_datetime(df[\"time\"], utc=True, errors=\"coerce\")\n    df[\"station\"] = path.stem.split(\"_\")[0]\n    return df[[\"station\", \"time\", \"temp_c\", \"rain_mm\"]].dropna(subset=[\"time\"])\n\n\ndef daily(df: pd.DataFrame) -> pd.DataFrame:\n    out = (\n        df.set_index(\"time\")\n        .groupby(\"station\")\n        .resample(\"D\")\n        .agg({\"temp_c\": \"mean\", \"rain_mm\": \"sum\"})\n        .reset_index()\n    )\n    out[\"day\"] = out[\"time\"].dt.date\n    return out.drop(columns=\"time\")\n\n\ndef all_files(folder: str) -> pd.DataFrame:\n    frames = [read_one(p) for p in sorted(Path(folder).glob(\"*.csv\"))]\n    return daily(pd.concat(frames, ignore_index=True).drop_duplicates([\"station\", \"time\"]))\n"
+     },
+     {
+      "path": "compare.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import sys\n\nimport pandas as pd\n\nfrom clean import all_files\n\n\ndef main(weather_folder, usage_csv):\n    weather = all_files(weather_folder).groupby(\"day\", as_index=False)[[\"temp_c\", \"rain_mm\"]].mean()\n    usage = pd.read_csv(usage_csv, parse_dates=[\"day\"])\n    usage[\"day\"] = usage[\"day\"].dt.date\n    total = usage.groupby(\"day\", as_index=False)[\"taken\"].sum()\n\n    both = total.merge(weather, on=\"day\")\n    both[\"rain\"] = pd.cut(both[\"rain_mm\"], [-1, 0.2, 5, 500], labels=[\"dry\", \"some\", \"wet\"])\n    print(both.groupby(\"rain\", observed=True)[\"taken\"].agg([\"mean\", \"count\"]).round(0))\n    both.to_csv(\"compared.csv\", index=False)\n\n\nif __name__ == \"__main__\":\n    main(sys.argv[1], sys.argv[2])\n"
+     },
+     {
+      "path": "test_clean.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import pandas as pd\n\nfrom clean import daily, read_one\n\n\ndef test_columns_are_renamed_and_missing_values_read(tmp_path):\n    f = tmp_path / \"north_2026-03.csv\"\n    f.write_text(\"Time,Temperature,Precip\\n2026-03-01 00:00,4.5,-\\nnot a date,1,1\\n\")\n    df = read_one(f)\n    assert list(df.columns) == [\"station\", \"time\", \"temp_c\", \"rain_mm\"]\n    assert len(df) == 1\n    assert df[\"station\"].iloc[0] == \"north\"\n    assert pd.isna(df[\"rain_mm\"].iloc[0])\n\n\ndef test_daily_sums_rain_and_averages_temperature():\n    times = pd.to_datetime([\"2026-03-01 01:00\", \"2026-03-01 13:00\", \"2026-03-02 01:00\"], utc=True)\n    df = pd.DataFrame({\n        \"station\": \"north\", \"time\": times, \"temp_c\": [2.0, 8.0, 3.0], \"rain_mm\": [1.0, 0.5, 0.0],\n    })\n    out = daily(df)\n    assert out[\"temp_c\"].tolist() == [5.0, 3.0]\n    assert out[\"rain_mm\"].tolist() == [1.5, 0.0]\n"
+     },
+     {
+      "path": ".github/workflows/tests.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "name: tests\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n          cache: pip\n      - run: pip install -r requirements.txt\n      - run: python -m pytest -q\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   }
+  ]
+ }
+}

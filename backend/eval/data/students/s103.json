@@ -1,0 +1,267 @@
+{
+ "id": "s103",
+ "language": "fr",
+ "about": "Work-study backend developer, comfortable in Go; Kafka microservices are invented and the React front end is a teammate's.",
+ "truth": {
+  "go": {
+   "kind": "shown",
+   "note": "CV and projects; api-covoit and salle-attente are written in Go."
+  },
+  "rest-api": {
+   "kind": "shown",
+   "note": "CV covoiturage project; internal/web/trajets.go exposes the JSON endpoints."
+  },
+  "postgresql": {
+   "kind": "shown",
+   "note": "CV covoiturage project; internal/base/trajets.go uses pgx, a transaction and SELECT ... FOR UPDATE."
+  },
+  "sql": {
+   "kind": "shown",
+   "note": "CV skills; queries in internal/base/trajets.go and the migration 001_init.sql."
+  },
+  "docker": {
+   "kind": "shown",
+   "note": "CV 'image Docker'; api-covoit/Dockerfile is a multi-stage build written by the student."
+  },
+  "unit-testing": {
+   "kind": "hidden",
+   "note": "Never in the CV; internal/web/trajets_test.go, table-driven tests with a fake store."
+  },
+  "websockets": {
+   "kind": "hidden",
+   "note": "Never in the CV; salle-attente/hub.go and main.go push the queue to browsers over WebSocket."
+  },
+  "python": {
+   "kind": "private",
+   "note": "Work-study job: Django back office. Really done, no repo."
+  },
+  "django": {
+   "kind": "private",
+   "note": "Work-study job: Django back office, admin and management commands. Really done, no repo."
+  },
+  "java": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "mongodb": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "graphql": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "kubernetes": {
+   "kind": "inflated",
+   "note": "CV says the API was deployed on a Kubernetes cluster; the repo only has the nginx example manifest from the tutorial."
+  },
+  "kafka": {
+   "kind": "invented",
+   "note": "CV 'échanges asynchrones via Kafka' at a client; false, never done."
+  },
+  "microservices": {
+   "kind": "invented",
+   "note": "CV 'découpage d'un monolithe en 4 microservices'; false, never done."
+  },
+  "react": {
+   "kind": "teammates",
+   "note": "CV 'j'ai développé l'interface React'; in covoit-front every React file is the teammate's."
+  },
+  "typescript": {
+   "kind": "teammates",
+   "note": "Same claim; the TypeScript files are all the teammate's, the student only touched a shell script."
+  }
+ },
+ "cv_text": "Mattéo KERVALLEC                                         Développeur back-end (alternance)\n------------------------------------------------------------------------------------\nGo | Python | PostgreSQL\n\nPROFIL\nÉtudiant en dernière année d'école d'ingé, 2 ans d'alternance. J'aime les API simples, les logs lisibles et les bases bien indexées. Dispo sept. 2027 en CDI.\n\nEXPERIENCES\nAlternant développeur, Mutuelle Orvance        sept 2025 -> aujourd'hui (3 sem / 1 sem)\n  . Maintenance et évolution du back-office en Python / Django (gestion des dossiers adhérents) : nouveaux écrans d'admin, exports, commandes de reprise de données\n  . Correction de bugs de prod, astreinte légère un vendredi sur 4\n\nMission freelance, éditeur de billetterie        été 2025\n  . Découpage d'un monolithe en 4 microservices (commandes, paiement, billets, notifications), échanges asynchrones via Kafka avec rejeu des messages en erreur\n  . Division par trois du temps de réponse aux heures d'ouverture des ventes\n\nPROJETS\nCovoit'Campus (projet d'école, équipe de 2)\nAPI REST en Go pour le covoiturage entre étudiants : recherche de trajets, réservation sans surbooking (transactions PostgreSQL), image Docker légère. Déploiement sur un cluster Kubernetes avec mise à jour progressive et 3 réplicas.\nJ'ai aussi développé l'interface React / TypeScript : recherche, formulaire de réservation.\n\nSalle d'attente (perso)\nPetit serveur Go qui affiche en direct la file d'attente du cabinet de ma mère, kinésithérapeute.\n\nCOMPETENCES TECHNIQUES\nLangages       Go, Python, SQL, TypeScript, Java\nBases          PostgreSQL, MongoDB\nAutres         Docker, Kubernetes, Kafka, React, GraphQL\n\nFORMATION\n2022-2027  Diplôme d'ingénieur informatique, ESI des Marches\n2022  Bac général, spé maths et NSI\n\nDIVERS  Trail, bénévole dans un atelier vélo\n",
+ "github": {
+  "username": "skillgraph-fake-s103",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s103/api-covoit",
+    "owner": "skillgraph-fake-s103",
+    "html_url": "https://github.com/skillgraph-fake-s103/api-covoit",
+    "description": "API de Covoit'Campus",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-06-12T14:20:00Z",
+    "topics": [
+     "go",
+     "api"
+    ],
+    "languages": {
+     "Go": 7024,
+     "Dockerfile": 357
+    },
+    "commits": {
+     "by_user": 48,
+     "total": 51
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# api-covoit\n\n    export DATABASE_URL=...\n    psql $DATABASE_URL -f migrations/001_init.sql\n    go run ./cmd/api\n\n| Méthode | Chemin | |\n|---|---|---|\n| GET | /trajets?depart=&arrivee= | recherche |\n| POST | /trajets | proposer un trajet |\n| POST | /trajets/{id}/reservations | réserver une place |\n"
+    },
+    "dependency_files": [
+     {
+      "path": "go.mod",
+      "content": "module covoit\n\ngo 1.23\n\nrequire github.com/jackc/pgx/v5 v5.7.1\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "internal/web/trajets.go",
+      "language": "Go",
+      "authored": true,
+      "content": "// Package web : les routes HTTP de l'API.\npackage web\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"log/slog\"\n\t\"net/http\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"covoit/internal/base\"\n)\n\n// Depot est ce dont les routes ont besoin (pratique pour les tests).\ntype Depot interface {\n\tChercher(ctx context.Context, depart, arrivee string) ([]base.Trajet, error)\n\tAjouter(ctx context.Context, t base.Trajet) (int64, error)\n\tReserver(ctx context.Context, trajetID int64, passager string) error\n}\n\ntype Serveur struct {\n\tDepot Depot\n}\n\nfunc (s *Serveur) Routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /trajets\", s.chercher)\n\tmux.HandleFunc(\"POST /trajets\", s.ajouter)\n\tmux.HandleFunc(\"POST /trajets/{id}/reservations\", s.reserver)\n\treturn journal(mux)\n}\n\nfunc (s *Serveur) chercher(w http.ResponseWriter, r *http.Request) {\n\tq := r.URL.Query()\n\tif q.Get(\"depart\") == \"\" || q.Get(\"arrivee\") == \"\" {\n\t\terreur(w, http.StatusBadRequest, \"depart et arrivee obligatoires\")\n\t\treturn\n\t}\n\ttrajets, err := s.Depot.Chercher(r.Context(), q.Get(\"depart\"), q.Get(\"arrivee\"))\n\tif err != nil {\n\t\tslog.Error(\"recherche\", \"err\", err)\n\t\terreur(w, http.StatusInternalServerError, \"erreur interne\")\n\t\treturn\n\t}\n\trepondre(w, http.StatusOK, trajets)\n}\n\nfunc (s *Serveur) ajouter(w http.ResponseWriter, r *http.Request) {\n\tvar t base.Trajet\n\tif err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&t); err != nil {\n\t\terreur(w, http.StatusBadRequest, \"json invalide\")\n\t\treturn\n\t}\n\tif t.Places < 1 || t.Places > 8 || t.PartLe.Before(time.Now()) {\n\t\terreur(w, http.StatusUnprocessableEntity, \"places ou date invalides\")\n\t\treturn\n\t}\n\tid, err := s.Depot.Ajouter(r.Context(), t)\n\tif err != nil {\n\t\tslog.Error(\"ajout\", \"err\", err)\n\t\terreur(w, http.StatusInternalServerError, \"erreur interne\")\n\t\treturn\n\t}\n\trepondre(w, http.StatusCreated, map[string]int64{\"id\": id})\n}\n\nfunc (s *Serveur) reserver(w http.ResponseWriter, r *http.Request) {\n\tid, err := strconv.ParseInt(r.PathValue(\"id\"), 10, 64)\n\tif err != nil {\n\t\terreur(w, http.StatusBadRequest, \"id invalide\")\n\t\treturn\n\t}\n\t// TODO: vraie authentification, pour l'instant on fait confiance à l'en-tête\n\terr = s.Depot.Reserver(r.Context(), id, r.Header.Get(\"X-Etudiant\"))\n\tswitch {\n\tcase errors.Is(err, base.ErrComplet):\n\t\terreur(w, http.StatusConflict, \"plus de place\")\n\tcase errors.Is(err, base.ErrInconnu):\n\t\terreur(w, http.StatusNotFound, \"trajet inconnu\")\n\tcase err != nil:\n\t\tslog.Error(\"reservation\", \"err\", err)\n\t\terreur(w, http.StatusInternalServerError, \"erreur interne\")\n\tdefault:\n\t\tw.WriteHeader(http.StatusNoContent)\n\t}\n}\n\nfunc repondre(w http.ResponseWriter, code int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(code)\n\t_ = json.NewEncoder(w).Encode(v)\n}\n\nfunc erreur(w http.ResponseWriter, code int, msg string) {\n\trepondre(w, code, map[string]string{\"erreur\": msg})\n}\n\nfunc journal(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tdebut := time.Now()\n\t\tnext.ServeHTTP(w, r)\n\t\tslog.Info(\"requete\", \"methode\", r.Method, \"chemin\", r.URL.Path, \"duree\", time.Since(debut))\n\t})\n}\n"
+     },
+     {
+      "path": "internal/base/trajets.go",
+      "language": "Go",
+      "authored": true,
+      "content": "// Package base : tout le SQL est ici.\npackage base\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\nvar (\n\tErrComplet = errors.New(\"trajet complet\")\n\tErrInconnu = errors.New(\"trajet inconnu\")\n)\n\ntype Trajet struct {\n\tID      int64     `json:\"id\"`\n\tDepart  string    `json:\"depart\"`\n\tArrivee string    `json:\"arrivee\"`\n\tPartLe  time.Time `json:\"part_le\"`\n\tPlaces  int       `json:\"places\"`\n}\n\ntype Trajets struct {\n\tPool *pgxpool.Pool\n}\n\nfunc (d *Trajets) Chercher(ctx context.Context, depart, arrivee string) ([]Trajet, error) {\n\tlignes, err := d.Pool.Query(ctx, `\n\t\tSELECT t.id, t.depart, t.arrivee, t.part_le, t.places - COUNT(r.id) AS restantes\n\t\tFROM trajets t\n\t\tLEFT JOIN reservations r ON r.trajet_id = t.id\n\t\tWHERE t.depart = $1 AND t.arrivee = $2 AND t.part_le > now()\n\t\tGROUP BY t.id\n\t\tHAVING t.places > COUNT(r.id)\n\t\tORDER BY t.part_le\n\t\tLIMIT 50`, depart, arrivee)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn pgx.CollectRows(lignes, pgx.RowToStructByPos[Trajet])\n}\n\nfunc (d *Trajets) Ajouter(ctx context.Context, t Trajet) (id int64, err error) {\n\terr = d.Pool.QueryRow(ctx, `\n\t\tINSERT INTO trajets (depart, arrivee, part_le, places)\n\t\tVALUES ($1, $2, $3, $4) RETURNING id`,\n\t\tt.Depart, t.Arrivee, t.PartLe, t.Places).Scan(&id)\n\treturn id, err\n}\n\n// Reserver verrouille la ligne du trajet : sinon deux personnes peuvent\n// prendre la dernière place en même temps (c'est arrivé pendant la démo).\nfunc (d *Trajets) Reserver(ctx context.Context, trajetID int64, passager string) error {\n\treturn pgx.BeginFunc(ctx, d.Pool, func(tx pgx.Tx) error {\n\t\tvar places, prises int\n\t\terr := tx.QueryRow(ctx, `SELECT places FROM trajets WHERE id = $1 FOR UPDATE`, trajetID).Scan(&places)\n\t\tif errors.Is(err, pgx.ErrNoRows) {\n\t\t\treturn ErrInconnu\n\t\t}\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\terr = tx.QueryRow(ctx, `SELECT COUNT(*) FROM reservations WHERE trajet_id = $1`, trajetID).Scan(&prises)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif prises >= places {\n\t\t\treturn ErrComplet\n\t\t}\n\t\t_, err = tx.Exec(ctx, `\n\t\t\tINSERT INTO reservations (trajet_id, passager) VALUES ($1, $2)\n\t\t\tON CONFLICT (trajet_id, passager) DO NOTHING`, trajetID, passager)\n\t\treturn err\n\t})\n}\n"
+     },
+     {
+      "path": "internal/web/trajets_test.go",
+      "language": "Go",
+      "authored": true,
+      "content": "package web\n\nimport (\n\t\"context\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"covoit/internal/base\"\n)\n\ntype fauxDepot struct {\n\terreur error\n}\n\nfunc (f fauxDepot) Chercher(context.Context, string, string) ([]base.Trajet, error) {\n\treturn []base.Trajet{{ID: 1, Depart: \"Gare\", Arrivee: \"Campus\", Places: 2}}, f.erreur\n}\nfunc (f fauxDepot) Ajouter(context.Context, base.Trajet) (int64, error) { return 9, f.erreur }\nfunc (f fauxDepot) Reserver(context.Context, int64, string) error      { return f.erreur }\n\nfunc TestRoutes(t *testing.T) {\n\tcas := []struct {\n\t\tnom, methode, chemin, corps string\n\t\terreur                      error\n\t\tcode                        int\n\t}{\n\t\t{\"recherche\", \"GET\", \"/trajets?depart=Gare&arrivee=Campus\", \"\", nil, http.StatusOK},\n\t\t{\"recherche incomplete\", \"GET\", \"/trajets?depart=Gare\", \"\", nil, http.StatusBadRequest},\n\t\t{\"json casse\", \"POST\", \"/trajets\", \"{\", nil, http.StatusBadRequest},\n\t\t{\"date passee\", \"POST\", \"/trajets\", `{\"places\":2,\"part_le\":\"2020-01-01T08:00:00Z\"}`, nil, http.StatusUnprocessableEntity},\n\t\t{\"reservation\", \"POST\", \"/trajets/3/reservations\", \"\", nil, http.StatusNoContent},\n\t\t{\"complet\", \"POST\", \"/trajets/3/reservations\", \"\", base.ErrComplet, http.StatusConflict},\n\t\t{\"inconnu\", \"POST\", \"/trajets/3/reservations\", \"\", base.ErrInconnu, http.StatusNotFound},\n\t}\n\tfor _, c := range cas {\n\t\tt.Run(c.nom, func(t *testing.T) {\n\t\t\ts := &Serveur{Depot: fauxDepot{erreur: c.erreur}}\n\t\t\trep := httptest.NewRecorder()\n\t\t\ts.Routes().ServeHTTP(rep, httptest.NewRequest(c.methode, c.chemin, strings.NewReader(c.corps)))\n\t\t\tif rep.Code != c.code {\n\t\t\t\tt.Errorf(\"code %d, attendu %d (%s)\", rep.Code, c.code, rep.Body)\n\t\t\t}\n\t\t})\n\t}\n}\n"
+     },
+     {
+      "path": "migrations/001_init.sql",
+      "language": "SQL",
+      "authored": true,
+      "content": "CREATE TABLE trajets (\n    id       BIGSERIAL PRIMARY KEY,\n    depart   TEXT NOT NULL,\n    arrivee  TEXT NOT NULL,\n    part_le  TIMESTAMPTZ NOT NULL,\n    places   SMALLINT NOT NULL CHECK (places BETWEEN 1 AND 8),\n    cree_le  TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX trajets_recherche ON trajets (depart, arrivee, part_le);\n\nCREATE TABLE reservations (\n    id         BIGSERIAL PRIMARY KEY,\n    trajet_id  BIGINT NOT NULL REFERENCES trajets (id) ON DELETE CASCADE,\n    passager   TEXT NOT NULL,\n    UNIQUE (trajet_id, passager)\n);\n"
+     },
+     {
+      "path": "Dockerfile",
+      "language": "Dockerfile",
+      "authored": true,
+      "content": "# étape 1 : compiler\nFROM golang:1.23-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /api ./cmd/api\n\n# étape 2 : juste le binaire (12 Mo au lieu de 900)\nFROM gcr.io/distroless/static-debian12\nCOPY --from=build /api /api\nUSER nonroot\nEXPOSE 8000\nENTRYPOINT [\"/api\"]\n"
+     },
+     {
+      "path": "k8s/deployment.yaml",
+      "language": "YAML",
+      "authored": true,
+      "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: nginx-deployment\n  labels:\n    app: nginx\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: nginx\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.14.2\n        ports:\n        - containerPort: 80\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Go": 95.2,
+     "Dockerfile": 4.8
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s103-binome/covoit-front",
+    "owner": "skillgraph-fake-s103-binome",
+    "html_url": "https://github.com/skillgraph-fake-s103-binome/covoit-front",
+    "description": "Interface web de Covoit'Campus",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-06-11T20:02:00Z",
+    "topics": [
+     "react"
+    ],
+    "languages": {
+     "TypeScript": 2667,
+     "Shell": 170
+    },
+    "commits": {
+     "by_user": 2,
+     "total": 57
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# covoit-front\n\n`npm install` puis `npm run dev`. L'API doit tourner sur le port 8000 (voir `attendre-api.sh`).\n"
+    },
+    "dependency_files": [
+     {
+      "path": "package.json",
+      "content": "{\n  \"name\": \"covoit-front\",\n  \"private\": true,\n  \"scripts\": {\"dev\": \"vite\", \"build\": \"tsc && vite build\"},\n  \"dependencies\": {\"react\": \"^18.3.1\", \"react-dom\": \"^18.3.1\"},\n  \"devDependencies\": {\"typescript\": \"^5.6.3\", \"vite\": \"^5.4.10\"}\n}\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "src/Recherche.tsx",
+      "language": "TypeScript",
+      "authored": false,
+      "content": "import { FormEvent, useState } from \"react\";\nimport { chercher, Trajet } from \"./api\";\nimport { Reservation } from \"./Reservation\";\n\nexport function Recherche() {\n  const [depart, setDepart] = useState(\"\");\n  const [arrivee, setArrivee] = useState(\"Campus\");\n  const [trajets, setTrajets] = useState<Trajet[] | null>(null);\n  const [erreur, setErreur] = useState<string | null>(null);\n\n  async function envoyer(e: FormEvent) {\n    e.preventDefault();\n    setErreur(null);\n    try {\n      setTrajets(await chercher(depart, arrivee));\n    } catch (err) {\n      setErreur((err as Error).message);\n    }\n  }\n\n  return (\n    <section>\n      <form onSubmit={envoyer}>\n        <label>\n          Départ <input value={depart} onChange={(e) => setDepart(e.target.value)} required />\n        </label>\n        <label>\n          Arrivée <input value={arrivee} onChange={(e) => setArrivee(e.target.value)} required />\n        </label>\n        <button>Chercher</button>\n      </form>\n      {erreur && <p role=\"alert\">{erreur}</p>}\n      {trajets?.length === 0 && <p>Aucun trajet pour l'instant.</p>}\n      <ul>\n        {trajets?.map((t) => (\n          <li key={t.id}>\n            {new Date(t.part_le).toLocaleString(\"fr-FR\")} – {t.places} place(s)\n            <Reservation trajet={t} />\n          </li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n"
+     },
+     {
+      "path": "src/Reservation.tsx",
+      "language": "TypeScript",
+      "authored": false,
+      "content": "import { useState } from \"react\";\nimport { reserver, Trajet } from \"./api\";\n\ntype Etat = \"libre\" | \"envoi\" | \"ok\" | \"complet\";\n\nexport function Reservation({ trajet }: { trajet: Trajet }) {\n  const [etat, setEtat] = useState<Etat>(\"libre\");\n\n  const cliquer = async () => {\n    setEtat(\"envoi\");\n    setEtat((await reserver(trajet.id)) ? \"ok\" : \"complet\");\n  };\n\n  if (etat === \"ok\") return <strong>Réservé !</strong>;\n  if (etat === \"complet\") return <em>Trop tard, c'est complet</em>;\n  return (\n    <button onClick={cliquer} disabled={etat === \"envoi\"}>\n      Réserver\n    </button>\n  );\n}\n"
+     },
+     {
+      "path": "src/api.ts",
+      "language": "TypeScript",
+      "authored": false,
+      "content": "export interface Trajet {\n  id: number;\n  depart: string;\n  arrivee: string;\n  part_le: string;\n  places: number;\n}\n\nconst BASE = import.meta.env.VITE_API ?? \"http://localhost:8000\";\n\nexport async function chercher(depart: string, arrivee: string): Promise<Trajet[]> {\n  const params = new URLSearchParams({ depart, arrivee });\n  const rep = await fetch(`${BASE}/trajets?${params}`);\n  if (!rep.ok) throw new Error((await rep.json()).erreur);\n  return (await rep.json()) ?? [];\n}\n\nexport async function reserver(id: number): Promise<boolean> {\n  const rep = await fetch(`${BASE}/trajets/${id}/reservations`, {\n    method: \"POST\",\n    headers: { \"X-Etudiant\": localStorage.getItem(\"etudiant\") ?? \"anonyme\" },\n  });\n  return rep.ok;\n}\n"
+     },
+     {
+      "path": "attendre-api.sh",
+      "language": "Shell",
+      "authored": true,
+      "content": "#!/bin/sh\n# attend que l'api réponde avant de lancer le front\nuntil curl -s -o /dev/null localhost:8000/trajets; do\n  echo \"api pas prete...\"\n  sleep 1\ndone\nnpm run dev\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "TypeScript": 94.0,
+     "Shell": 6.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s103/salle-attente",
+    "owner": "skillgraph-fake-s103",
+    "html_url": "https://github.com/skillgraph-fake-s103/salle-attente",
+    "description": "File d'attente affichée en direct",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-09-02T18:47:00Z",
+    "topics": [],
+    "languages": {
+     "Go": 2145
+    },
+    "commits": {
+     "by_user": 15,
+     "total": 15
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Salle d'attente\n\nUn écran dans la salle, un téléphone pour la praticienne. Quand elle appuie sur « suivant », l'écran change.\n\n    go run . -addr :8090\n"
+    },
+    "dependency_files": [
+     {
+      "path": "go.mod",
+      "content": "module salleattente\n\ngo 1.23\n\nrequire github.com/gorilla/websocket v1.5.3\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "hub.go",
+      "language": "Go",
+      "authored": true,
+      "content": "package main\n\nimport (\n\t\"log\"\n\t\"sync\"\n\n\t\"github.com/gorilla/websocket\"\n)\n\n// Etat est envoyé tel quel aux écrans.\ntype Etat struct {\n\tEnCours int `json:\"en_cours\"`\n\tDernier int `json:\"dernier\"`\n}\n\n// Hub garde les écrans connectés et l'état de la file.\ntype Hub struct {\n\tmu     sync.Mutex\n\tetat   Etat\n\tecrans map[*websocket.Conn]bool\n}\n\nfunc NouveauHub() *Hub {\n\treturn &Hub{ecrans: make(map[*websocket.Conn]bool)}\n}\n\nfunc (h *Hub) Connecter(c *websocket.Conn) {\n\th.mu.Lock()\n\tdefer h.mu.Unlock()\n\th.ecrans[c] = true\n\t_ = c.WriteJSON(h.etat) // pour ne pas rester vide jusqu'au prochain clic\n}\n\nfunc (h *Hub) Deconnecter(c *websocket.Conn) {\n\th.mu.Lock()\n\tdefer h.mu.Unlock()\n\tdelete(h.ecrans, c)\n\tc.Close()\n}\n\n// Changer applique f puis prévient tout le monde.\nfunc (h *Hub) Changer(f func(*Etat)) Etat {\n\th.mu.Lock()\n\tdefer h.mu.Unlock()\n\tf(&h.etat)\n\tfor c := range h.ecrans {\n\t\tif err := c.WriteJSON(h.etat); err != nil {\n\t\t\tlog.Println(\"ecran perdu:\", err)\n\t\t\tc.Close()\n\t\t\tdelete(h.ecrans, c)\n\t\t}\n\t}\n\treturn h.etat\n}\n"
+     },
+     {
+      "path": "main.go",
+      "language": "Go",
+      "authored": true,
+      "content": "package main\n\nimport (\n\t\"flag\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/http\"\n\n\t\"github.com/gorilla/websocket\"\n)\n\nvar upgrader = websocket.Upgrader{ReadBufferSize: 256, WriteBufferSize: 256}\n\nfunc main() {\n\taddr := flag.String(\"addr\", \":8090\", \"adresse d'écoute\")\n\tflag.Parse()\n\thub := NouveauHub()\n\n\thttp.HandleFunc(\"GET /ws\", func(w http.ResponseWriter, r *http.Request) {\n\t\tc, err := upgrader.Upgrade(w, r, nil)\n\t\tif err != nil {\n\t\t\tlog.Println(err)\n\t\t\treturn\n\t\t}\n\t\thub.Connecter(c)\n\t\tdefer hub.Deconnecter(c)\n\t\t// on ne reçoit rien, mais il faut lire pour voir la déconnexion\n\t\tfor {\n\t\t\tif _, _, err := c.ReadMessage(); err != nil {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t})\n\thttp.HandleFunc(\"POST /ticket\", func(w http.ResponseWriter, r *http.Request) {\n\t\te := hub.Changer(func(e *Etat) { e.Dernier++ })\n\t\tfmt.Fprintln(w, e.Dernier)\n\t})\n\thttp.HandleFunc(\"POST /suivant\", func(w http.ResponseWriter, r *http.Request) {\n\t\thub.Changer(func(e *Etat) {\n\t\t\tif e.EnCours < e.Dernier {\n\t\t\t\te.EnCours++\n\t\t\t}\n\t\t})\n\t})\n\thttp.Handle(\"GET /\", http.FileServer(http.Dir(\"static\")))\n\tlog.Println(\"ecoute sur\", *addr)\n\tlog.Fatal(http.ListenAndServe(*addr, nil))\n}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Go": 100.0
+    }
+   }
+  ]
+ }
+}

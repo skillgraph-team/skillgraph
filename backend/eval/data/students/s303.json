@@ -1,0 +1,189 @@
+{
+ "id": "s303",
+ "language": "fr",
+ "about": "Étudiante ou étudiant de BUT, PHP/Laravel, CV honnête",
+ "truth": {
+  "php": {
+   "kind": "shown",
+   "note": "CV; bibliotheque et notes"
+  },
+  "laravel": {
+   "kind": "shown",
+   "note": "CV; contrôleur, modèle, routes"
+  },
+  "html": {
+   "kind": "shown",
+   "note": "CV; blade et moyennes.php"
+  },
+  "css": {
+   "kind": "shown",
+   "note": "CV; public/css/style.css"
+  },
+  "mysql": {
+   "kind": "shown",
+   "note": "CV; PDO mysql, schema.sql"
+  },
+  "sql": {
+   "kind": "shown",
+   "note": "CV; jointure dans moyennes.php, schema.sql"
+  },
+  "orm": {
+   "kind": "hidden",
+   "note": "Eloquent dans Livre.php/LivreController; absent du CV"
+  },
+  "javascript": {
+   "kind": "hidden",
+   "note": "public/js/confirm.js; absent du CV"
+  },
+  "wordpress": {
+   "kind": "private",
+   "note": "stage association; aucun repo"
+  },
+  "it-support": {
+   "kind": "private",
+   "note": "job d'été mairie; aucun repo"
+  },
+  "bootstrap": {
+   "kind": "listed",
+   "note": "un mot, aucune classe Bootstrap"
+  },
+  "java": {
+   "kind": "listed",
+   "note": "'bases, vu en cours'"
+  },
+  "english": {
+   "kind": "listed",
+   "note": "'anglais scolaire'"
+  }
+ },
+ "cv_text": "BUT Informatique - 2eme année\nJe cherche un stage de 10 semaines en développement web.\n\nFORMATION\nBUT Informatique, 2025 à aujourd'hui\nBac général (maths / NSI), 2025\n\nCOMPÉTENCES\nLangages : PHP, HTML, CSS, SQL          Java (bases, vu en cours)\nOutils : Laravel, MySQL, Bootstrap (un peu)\nLangues : français, anglais scolaire\n\nPROJETS\nBibliothèque (Laravel) - projet perso\nliste des livres, recherche par titre, ajout et emprunt. Le design est très simple, j'ai fait le CSS à la main.\n\nGestion de notes - projet de cours\npages PHP sans framework avec une base MySQL, calcul des moyennes en SQL (jointure + GROUP BY).\n\nEXPÉRIENCES\nStage découverte (4 semaines, juin 2026), association sportive\nMise à jour de leur site sous WordPress : nouvelles pages, installation d'un plugin d'inscription, formation rapide d'une bénévole.\n\nJob d'été 2025 - assistance informatique dans une mairie\nAide aux agents : mots de passe oubliés, imprimantes, installation de postes. Tickets notés dans un tableur.\n\nLoisirs : escalade, jeux de société",
+ "github": {
+  "username": "skillgraph-fake-s303",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s303/bibliotheque",
+    "owner": "skillgraph-fake-s303",
+    "html_url": "https://github.com/skillgraph-fake-s303/bibliotheque",
+    "description": "petite appli laravel pour les livres",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-11-08T18:22:00Z",
+    "topics": [],
+    "languages": {
+     "PHP": 1901,
+     "Blade": 1035,
+     "CSS": 336,
+     "JavaScript": 436
+    },
+    "commits": {
+     "by_user": 21,
+     "total": 21
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Bibliothèque\n\ncomposer install\nphp artisan migrate\nphp artisan serve\n"
+    },
+    "dependency_files": [
+     {
+      "path": "composer.json",
+      "content": "{\n  \"require\": {\n    \"php\": \"^8.2\",\n    \"laravel/framework\": \"^11.0\"\n  }\n}\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "app/Http/Controllers/LivreController.php",
+      "language": "PHP",
+      "authored": true,
+      "content": "<?php\n\nnamespace App\\Http\\Controllers;\n\nuse App\\Models\\Livre;\nuse App\\Models\\Emprunt;\nuse Illuminate\\Http\\Request;\n\nclass LivreController extends Controller\n{\n    public function index(Request $request)\n    {\n        $q = $request->input('q');\n        if ($q) {\n            $livres = Livre::where('titre', 'like', '%'.$q.'%')->get();\n        } else {\n            $livres = Livre::orderBy('titre')->get();\n        }\n        return view('livres.index', ['livres' => $livres, 'q' => $q]);\n    }\n\n    public function store(Request $request)\n    {\n        $data = $request->validate([\n            'titre' => 'required|max:200',\n            'auteur' => 'required',\n        ]);\n        Livre::create($data);\n        return redirect('/livres')->with('ok', 'Livre ajouté');\n    }\n\n    public function emprunter(Request $request, $id)\n    {\n        $livre = Livre::findOrFail($id);\n        if (!$livre->disponible) {\n            return back()->with('erreur', 'Déjà emprunté');\n        }\n        Emprunt::create([\n            'livre_id' => $livre->id,\n            'nom' => $request->nom,\n            'date_retour' => now()->addDays(14),\n        ]);\n        $livre->disponible = false;\n        $livre->save();\n        return redirect('/livres');\n    }\n}\n"
+     },
+     {
+      "path": "app/Models/Livre.php",
+      "language": "PHP",
+      "authored": true,
+      "content": "<?php\n\nnamespace App\\Models;\n\nuse Illuminate\\Database\\Eloquent\\Model;\n\nclass Livre extends Model\n{\n    protected $fillable = ['titre', 'auteur', 'disponible'];\n\n    protected $casts = ['disponible' => 'boolean'];\n\n    public function emprunts()\n    {\n        return $this->hasMany(Emprunt::class);\n    }\n}\n"
+     },
+     {
+      "path": "routes/web.php",
+      "language": "PHP",
+      "authored": true,
+      "content": "<?php\n\nuse App\\Http\\Controllers\\LivreController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', function () {\n    return redirect('/livres');\n});\nRoute::get('/livres', [LivreController::class, 'index']);\nRoute::post('/livres', [LivreController::class, 'store']);\nRoute::post('/livres/{id}/emprunter', [LivreController::class, 'emprunter']);\n"
+     },
+     {
+      "path": "resources/views/livres/index.blade.php",
+      "language": "Blade",
+      "authored": true,
+      "content": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Bibliothèque</title>\n  <link rel=\"stylesheet\" href=\"/css/style.css\">\n</head>\n<body>\n  <h1>Les livres</h1>\n  @if(session('erreur'))\n    <p class=\"erreur\">{{ session('erreur') }}</p>\n  @endif\n  <form method=\"get\">\n    <input type=\"text\" name=\"q\" value=\"{{ $q }}\" placeholder=\"chercher un titre\">\n    <button>OK</button>\n  </form>\n  <table>\n    <tr><th>Titre</th><th>Auteur</th><th></th></tr>\n    @foreach($livres as $livre)\n      <tr>\n        <td>{{ $livre->titre }}</td>\n        <td>{{ $livre->auteur }}</td>\n        <td>\n          @if($livre->disponible)\n            <form method=\"post\" action=\"/livres/{{ $livre->id }}/emprunter\" class=\"emprunt\">\n              @csrf\n              <input name=\"nom\" placeholder=\"votre nom\">\n              <button>Emprunter</button>\n            </form>\n          @else\n            <em>pas dispo</em>\n          @endif\n        </td>\n      </tr>\n    @endforeach\n  </table>\n  <script src=\"/js/confirm.js\"></script>\n</body>\n</html>\n"
+     },
+     {
+      "path": "public/css/style.css",
+      "language": "CSS",
+      "authored": true,
+      "content": "body {\n  font-family: Arial, sans-serif;\n  max-width: 800px;\n  margin: 20px auto;\n}\ntable {\n  width: 100%;\n  border-collapse: collapse;\n}\ntd, th {\n  border: 1px solid #ccc;\n  padding: 6px;\n}\ntr:nth-child(even) { background: #f4f4f4; }\n.erreur {\n  color: white;\n  background: #c0392b;\n  padding: 8px;\n}\nbutton:hover { cursor: pointer; }\n"
+     },
+     {
+      "path": "public/js/confirm.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "// demande confirmation avant d'emprunter\ndocument.querySelectorAll('form.emprunt').forEach(function (form) {\n  form.addEventListener('submit', function (e) {\n    const nom = form.querySelector('input[name=nom]').value.trim();\n    if (nom === '') {\n      e.preventDefault();\n      alert('Il faut mettre un nom');\n      return;\n    }\n    if (!confirm('Emprunter ce livre pour ' + nom + ' ?')) {\n      e.preventDefault();\n    }\n  });\n});\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "PHP": 51.3,
+     "Blade": 27.9,
+     "CSS": 9.1,
+     "JavaScript": 11.8
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s303/notes-iut",
+    "owner": "skillgraph-fake-s303",
+    "html_url": "https://github.com/skillgraph-fake-s303/notes-iut",
+    "description": "TP base de données",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-05-20T09:10:00Z",
+    "topics": [],
+    "languages": {
+     "PHP": 943,
+     "SQL": 296
+    },
+    "commits": {
+     "by_user": 6,
+     "total": 6
+    },
+    "readme": null,
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "connexion.php",
+      "language": "PHP",
+      "authored": true,
+      "content": "<?php\n// les identifiants sont dans les variables d'environnement\n$pdo = new PDO(\n    'mysql:host=localhost;dbname=notes;charset=utf8',\n    getenv('DB_USER'),\n    getenv('DB_PASS')\n);\n$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n"
+     },
+     {
+      "path": "moyennes.php",
+      "language": "PHP",
+      "authored": true,
+      "content": "<?php\nrequire 'connexion.php';\n\n$sql = \"SELECT e.nom, ROUND(AVG(n.valeur), 2) AS moyenne\n        FROM etudiant e\n        JOIN note n ON n.etudiant_id = e.id\n        GROUP BY e.id, e.nom\n        ORDER BY moyenne DESC\";\n$lignes = $pdo->query($sql)->fetchAll();\n\nif (isset($_POST['nom'])) {\n    $req = $pdo->prepare('INSERT INTO etudiant (nom) VALUES (?)');\n    $req->execute([$_POST['nom']]);\n    header('Location: moyennes.php');\n    exit;\n}\n?>\n<h1>Moyennes</h1>\n<ul>\n<?php foreach ($lignes as $l): ?>\n  <li><?= htmlspecialchars($l['nom']) ?> : <?= $l['moyenne'] ?></li>\n<?php endforeach; ?>\n</ul>\n<form method=\"post\">\n  <input name=\"nom\" required>\n  <button>Ajouter un étudiant</button>\n</form>\n"
+     },
+     {
+      "path": "schema.sql",
+      "language": "SQL",
+      "authored": true,
+      "content": "CREATE TABLE etudiant (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  nom VARCHAR(80) NOT NULL\n);\n\nCREATE TABLE note (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  etudiant_id INT NOT NULL,\n  matiere VARCHAR(50),\n  valeur DECIMAL(4,2),\n  FOREIGN KEY (etudiant_id) REFERENCES etudiant(id) ON DELETE CASCADE\n);\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "PHP": 76.1,
+     "SQL": 23.9
+    }
+   }
+  ]
+ }
+}

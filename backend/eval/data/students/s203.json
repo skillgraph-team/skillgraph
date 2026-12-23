@@ -1,0 +1,178 @@
+{
+ "id": "s203",
+ "language": "en",
+ "about": "MSc student in computer vision; mostly solid, TensorFlow gonfled and a teammate's Flask demo claimed.",
+ "truth": {
+  "python": {
+   "kind": "shown",
+   "note": "CV; all scripts."
+  },
+  "opencv": {
+   "kind": "shown",
+   "note": "CV; data.py, lanes.py, calibrate.py."
+  },
+  "computer-vision": {
+   "kind": "shown",
+   "note": "CV; both repos."
+  },
+  "pytorch": {
+   "kind": "shown",
+   "note": "CV; train.py, data.py."
+  },
+  "deep-learning": {
+   "kind": "shown",
+   "note": "CV; transfer learning on ResNet18."
+  },
+  "machine-learning": {
+   "kind": "shown",
+   "note": "CV; training and evaluation."
+  },
+  "numpy": {
+   "kind": "shown",
+   "note": "CV skills; confusion matrix, augmentation."
+  },
+  "matplotlib": {
+   "kind": "hidden",
+   "note": "evaluate.py confusion matrix plot; not on CV."
+  },
+  "c++": {
+   "kind": "private",
+   "note": "Internship preprocessing port; no repo."
+  },
+  "raspberry-pi": {
+   "kind": "private",
+   "note": "Internship deployment on Raspberry Pi; no repo."
+  },
+  "tensorflow": {
+   "kind": "inflated",
+   "note": "CV claims a TF baseline; evaluate.py only imports it, never uses it."
+  },
+  "flask": {
+   "kind": "teammates",
+   "note": "CV says they built the web demo; demo/app.py is authored:false."
+  },
+  "keras": {
+   "kind": "invented",
+   "note": "False: CV names a Keras/TensorFlow baseline; no Keras anywhere in code."
+  },
+  "matlab": {
+   "kind": "listed",
+   "note": "Skills only."
+  },
+  "linux": {
+   "kind": "listed",
+   "note": "Skills only."
+  },
+  "english": {
+   "kind": "listed",
+   "note": "The CV says 'Languages: English (C1), Hindi', the same kind of mention that is listed for s202, s204, s303 and s305."
+  }
+ },
+ "cv_text": "MSc Artificial Intelligence (2nd year) | Computer Vision\n\nInterests: image classification, classical vision, running models on small devices.\n\nEducation\nMSc Artificial Intelligence, 2025-2027\nBSc Mathematics and Computer Science, 2022-2025. Final project on camera calibration.\n\nProjects\nLeaf disease classifier (team of 2)\n- transfer learning with PyTorch (ResNet18), 3 classes, own augmentation pipeline in OpenCV\n- compared against a TensorFlow / Keras baseline (MobileNetV2), PyTorch model won by ~4 points\n- confusion matrix + per class recall analysis\n- built the Flask web demo where you upload a leaf photo and get probabilities\n\nLane detection\nCanny + Hough transform on dashcam video, with chessboard camera calibration.\n\nExperience\nResearch intern, agricultural robotics lab (Apr - Aug 2026)\nPorted the image preprocessing stage from Python to C++ to run on a Raspberry Pi 4 mounted on\na field robot; frame rate went from 4 to 11 fps. Collected and labelled ~2k field images.\n\nSkills\nPython, C++, PyTorch, TensorFlow, OpenCV, NumPy\nMATLAB, Linux\nMachine learning / deep learning\n\nLanguages: English (C1), Hindi\n",
+ "github": {
+  "username": "skillgraph-fake-s203",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s203/leaf-disease",
+    "owner": "skillgraph-fake-s203",
+    "html_url": "https://github.com/skillgraph-fake-s203/leaf-disease",
+    "description": "Leaf disease classification, course project",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-12T18:20:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 5116
+    },
+    "commits": {
+     "by_user": 27,
+     "total": 39
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# leaf-disease\n\nPut images in `data/{train,val,test}/<class>/`.\n\n```\npython train.py --epochs 15\npython evaluate.py\n```\n\nThe demo folder is my teammate's.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "torch\ntorchvision\nopencv-python\nnumpy\nmatplotlib\ntensorflow\nflask\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "data.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import random\nfrom pathlib import Path\n\nimport cv2\nimport numpy as np\nimport torch\nfrom torch.utils.data import Dataset\n\nCLASSES = [\"healthy\", \"rust\", \"scab\"]\n\n\nclass LeafDataset(Dataset):\n    def __init__(self, root, train=True, size=224):\n        self.items = []\n        for label, name in enumerate(CLASSES):\n            for p in sorted(Path(root, name).glob(\"*.jpg\")):\n                self.items.append((p, label))\n        self.train = train\n        self.size = size\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, i):\n        path, label = self.items[i]\n        img = cv2.imread(str(path))\n        img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)\n        img = cv2.resize(img, (self.size, self.size))\n        if self.train:\n            if random.random() < 0.5:\n                img = np.fliplr(img)\n            angle = random.uniform(-20, 20)\n            M = cv2.getRotationMatrix2D((self.size / 2, self.size / 2), angle, 1.0)\n            img = cv2.warpAffine(np.ascontiguousarray(img), M, (self.size, self.size),\n                                 borderMode=cv2.BORDER_REFLECT)\n        x = np.ascontiguousarray(img).astype(np.float32) / 255.0\n        x = (x - np.array([0.485, 0.456, 0.406], np.float32)) / np.array([0.229, 0.224, 0.225], np.float32)\n        return torch.from_numpy(x).permute(2, 0, 1), label\n"
+     },
+     {
+      "path": "train.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import argparse\n\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader\nfrom torchvision import models\n\nfrom data import LeafDataset, CLASSES\n\n\ndef run_epoch(model, loader, loss_fn, opt, device):\n    training = opt is not None\n    model.train(training)\n    total, correct, running = 0, 0, 0.0\n    for x, y in loader:\n        x, y = x.to(device), y.to(device)\n        with torch.set_grad_enabled(training):\n            out = model(x)\n            loss = loss_fn(out, y)\n        if training:\n            opt.zero_grad()\n            loss.backward()\n            opt.step()\n        running += loss.item() * len(y)\n        correct += (out.argmax(1) == y).sum().item()\n        total += len(y)\n    return running / total, correct / total\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--data\", default=\"data\")\n    ap.add_argument(\"--epochs\", type=int, default=15)\n    ap.add_argument(\"--lr\", type=float, default=3e-4)\n    args = ap.parse_args()\n\n    device = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n    train = DataLoader(LeafDataset(f\"{args.data}/train\"), batch_size=32, shuffle=True)\n    val = DataLoader(LeafDataset(f\"{args.data}/val\", train=False), batch_size=32)\n\n    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)\n    for p in model.parameters():\n        p.requires_grad = False\n    for p in model.layer4.parameters():\n        p.requires_grad = True\n    model.fc = nn.Linear(model.fc.in_features, len(CLASSES))\n    model.to(device)\n\n    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr)\n    loss_fn = nn.CrossEntropyLoss()\n    best = 0.0\n    for epoch in range(args.epochs):\n        tl, ta = run_epoch(model, train, loss_fn, opt, device)\n        vl, va = run_epoch(model, val, loss_fn, None, device)\n        print(f\"{epoch:02d} train {tl:.3f}/{ta:.3f}  val {vl:.3f}/{va:.3f}\")\n        if va > best:\n            best = va\n            torch.save(model.state_dict(), \"best.pt\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     {
+      "path": "evaluate.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import numpy as np\nimport matplotlib.pyplot as plt\nimport torch\nfrom torch.utils.data import DataLoader\nfrom torchvision import models\nimport tensorflow as tf\n\nfrom data import LeafDataset, CLASSES\n\nmodel = models.resnet18()\nmodel.fc = torch.nn.Linear(model.fc.in_features, len(CLASSES))\nmodel.load_state_dict(torch.load(\"best.pt\", map_location=\"cpu\"))\nmodel.eval()\n\ncm = np.zeros((3, 3), dtype=int)\nwith torch.no_grad():\n    for x, y in DataLoader(LeafDataset(\"data/test\", train=False), batch_size=64):\n        pred = model(x).argmax(1)\n        for t, p in zip(y.numpy(), pred.numpy()):\n            cm[t, p] += 1\n\nprint(\"accuracy\", np.trace(cm) / cm.sum())\nprint(\"recall per class\", np.diag(cm) / cm.sum(axis=1))\n\nplt.imshow(cm, cmap=\"Greens\")\nplt.xticks(range(3), CLASSES)\nplt.yticks(range(3), CLASSES)\nfor i in range(3):\n    for j in range(3):\n        plt.text(j, i, cm[i, j], ha=\"center\")\nplt.xlabel(\"predicted\")\nplt.ylabel(\"true\")\nplt.savefig(\"confusion.png\", dpi=150)\n"
+     },
+     {
+      "path": "demo/app.py",
+      "language": "Python",
+      "authored": false,
+      "content": "import cv2\nimport numpy as np\nimport torch\nfrom flask import Flask, request, jsonify\nfrom torchvision import models\n\napp = Flask(__name__)\nNAMES = [\"healthy\", \"rust\", \"scab\"]\nmodel = models.resnet18()\nmodel.fc = torch.nn.Linear(model.fc.in_features, 3)\nmodel.load_state_dict(torch.load(\"best.pt\", map_location=\"cpu\"))\nmodel.eval()\n\n\n@app.post(\"/predict\")\ndef predict():\n    raw = np.frombuffer(request.files[\"image\"].read(), np.uint8)\n    img = cv2.cvtColor(cv2.imdecode(raw, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)\n    img = cv2.resize(img, (224, 224)).astype(\"float32\") / 255\n    x = torch.from_numpy((img - 0.45) / 0.22).permute(2, 0, 1)[None].float()\n    with torch.no_grad():\n        probs = model(x).softmax(1)[0]\n    return jsonify({n: float(p) for n, p in zip(NAMES, probs)})\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s203/lane-lines",
+    "owner": "skillgraph-fake-s203",
+    "html_url": "https://github.com/skillgraph-fake-s203/lane-lines",
+    "description": null,
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-03-02T21:10:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 1940
+    },
+    "commits": {
+     "by_user": 11,
+     "total": 11
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# lane lines\n\n`python lanes.py video.mp4`\n\nstruggles with shadows.\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "lanes.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import sys\n\nimport cv2\nimport numpy as np\n\n\ndef region(edges):\n    h, w = edges.shape\n    mask = np.zeros_like(edges)\n    poly = np.array([[(0, h), (w // 2 - 40, int(h * 0.6)), (w // 2 + 40, int(h * 0.6)), (w, h)]], np.int32)\n    cv2.fillPoly(mask, poly, 255)\n    return cv2.bitwise_and(edges, mask)\n\n\ndef average(lines):\n    left, right = [], []\n    for x1, y1, x2, y2 in lines[:, 0]:\n        if x1 == x2:\n            continue\n        m, b = np.polyfit((x1, x2), (y1, y2), 1)\n        if abs(m) < 0.4:\n            continue\n        (left if m < 0 else right).append((m, b))\n    return [np.mean(s, axis=0) for s in (left, right) if s]\n\n\ndef process(frame):\n    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n    edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 50, 150)\n    lines = cv2.HoughLinesP(region(edges), 2, np.pi / 180, 60, minLineLength=40, maxLineGap=120)\n    if lines is None:\n        return frame\n    h = frame.shape[0]\n    for m, b in average(lines):\n        p1 = (int((h - b) / m), h)\n        p2 = (int((h * 0.62 - b) / m), int(h * 0.62))\n        cv2.line(frame, p1, p2, (0, 255, 0), 6)\n    return frame\n\n\ncap = cv2.VideoCapture(sys.argv[1])\nwhile True:\n    ok, frame = cap.read()\n    if not ok:\n        break\n    cv2.imshow(\"lanes\", process(frame))\n    if cv2.waitKey(1) == ord(\"q\"):\n        break\ncap.release()\n"
+     },
+     {
+      "path": "calibrate.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import glob\n\nimport cv2\nimport numpy as np\n\nobjp = np.zeros((6 * 9, 3), np.float32)\nobjp[:, :2] = np.mgrid[0:9, 0:6].T.reshape(-1, 2)\n\nobj_points, img_points = [], []\nfor name in glob.glob(\"calib/*.jpg\"):\n    gray = cv2.imread(name, cv2.IMREAD_GRAYSCALE)\n    found, corners = cv2.findChessboardCorners(gray, (9, 6))\n    if found:\n        obj_points.append(objp)\n        img_points.append(corners)\n    else:\n        print(\"no board in\", name)\n\nerr, K, dist, _, _ = cv2.calibrateCamera(obj_points, img_points, gray.shape[::-1], None, None)\nprint(\"reprojection error\", err)\nnp.savez(\"camera.npz\", K=K, dist=dist)\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,204 @@
+{
+ "id": "s306",
+ "language": "en",
+ "about": "Warehouse worker turned networking student, heavy exaggerator",
+ "truth": {
+  "bash": {
+   "kind": "shown",
+   "note": "CV; setup.sh, backup.sh, ping_sweep.sh"
+  },
+  "linux": {
+   "kind": "shown",
+   "note": "CV; server setup scripts"
+  },
+  "python": {
+   "kind": "shown",
+   "note": "CV; netcheck.py"
+  },
+  "networking": {
+   "kind": "shown",
+   "note": "CV; netcheck.py, ping_sweep.sh"
+  },
+  "monitoring": {
+   "kind": "shown",
+   "note": "CV host uptime checking; netcheck.py logs hosts that are down"
+  },
+  "nginx": {
+   "kind": "hidden",
+   "note": "setup.sh installs and configures a reverse proxy; not on CV"
+  },
+  "it-support": {
+   "kind": "private",
+   "note": "community centre helpdesk"
+  },
+  "cisco": {
+   "kind": "private",
+   "note": "HND labs"
+  },
+  "tcp-ip": {
+   "kind": "shown",
+   "note": "The CV lists TCP/IP and the student's own netcheck.py opens TCP connections with socket.socket(socket.AF_INET, socket.SOCK_STREAM) and s.connect((ip, port)), so a repo does show it."
+  },
+  "network-security": {
+   "kind": "hidden",
+   "note": "setup.sh sets up ufw firewall rules and fail2ban; not on CV"
+  },
+  "containerization": {
+   "kind": "inflated",
+   "note": "CV: containerised the homelab; only commented-out docker lines"
+  },
+  "docker": {
+   "kind": "inflated",
+   "note": "only commented-out lines"
+  },
+  "ansible": {
+   "kind": "inflated",
+   "note": "a ping-only first-try playbook"
+  },
+  "prometheus": {
+   "kind": "inflated",
+   "note": "prometheus_client imported, never used"
+  },
+  "grafana": {
+   "kind": "invented",
+   "note": "no dashboards anywhere"
+  },
+  "kubernetes": {
+   "kind": "invented",
+   "note": "k3s cluster is false"
+  },
+  "vpn": {
+   "kind": "invented",
+   "note": "WireGuard VPN is false"
+  },
+  "aws": {
+   "kind": "invented",
+   "note": "S3/IAM/EC2 migration is false"
+  },
+  "powershell": {
+   "kind": "teammates",
+   "note": ".ps1 files are authored:false"
+  },
+  "windows-administration": {
+   "kind": "teammates",
+   "note": "AD/DNS/DHCP scripts are authored:false"
+  }
+ },
+ "cv_text": "IT INFRASTRUCTURE / NETWORK ENGINEER\nResults-driven systems professional with strong hands-on experiance across cloud, containers and enterprise networks.\n\nTECHNICAL EXPERTISE\nLinux  Bash  Python  Docker  Kubernetes  Ansible  AWS  Prometheus/Grafana  Windows Server  Active Directory  PowerShell  Cisco  VPN  TCP/IP  Networking\n\nKEY ACHIEVEMENTS\n* Containerised our homelab services with Docker, writing my own images and compose stacks\n* Deployed a 3 node Kubernetes (k3s) cluster, rolling updates with zero downtime\n* Automated provisioning of all machines using Ansible playbooks & roles\n* Built Prometheus + Grafana dashboards with alerting for uptime monitoring of hosts and services\n* Configured a WireGuard VPN giving secure remote access to 12 users\n* Migrated backups to AWS (S3 lifecycle rules, IAM users, EC2 test instance)\n* College domain project: wrote PowerShell to bulk-create Active Directory accounts, administered Windows Server (DNS, DHCP, file shares)\n* Wrote bash + python scripts for backups and checking which hosts are down\n\nEXPERIENCE\nIT helpdesk volunteer - community centre   2025-now\n   fix laptops, wifi problems, set up printer, help older members\nWarehouse operative 2020-2025\n\nEDUCATION\nHND Computing (Networking), year 2\n  Cisco labs: VLANs, trunking, static routes on 2960 switches and routers (Packet Tracer + real kit)",
+ "github": {
+  "username": "skillgraph-fake-s306",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s306/homelab",
+    "owner": "skillgraph-fake-s306",
+    "html_url": "https://github.com/skillgraph-fake-s306/homelab",
+    "description": "my lab",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-12-05T01:14:00Z",
+    "topics": [],
+    "languages": {
+     "Bash": 1185,
+     "Python": 1058
+    },
+    "commits": {
+     "by_user": 23,
+     "total": 23
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# homelab\n\nUltimate self hosted infrastructure. More coming soon!!\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "prometheus-client\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "setup.sh",
+      "language": "Bash",
+      "authored": true,
+      "content": "#!/bin/bash\n# fresh ubuntu box -> my homelab\nset -e\n\nif [ \"$EUID\" -ne 0 ]; then\n  echo \"run with sudo\"\n  exit 1\nfi\n\napt update && apt upgrade -y\napt install -y nginx ufw fail2ban htop curl\n\nufw allow OpenSSH\nufw allow 'Nginx HTTP'\nufw --force enable\n\nmkdir -p /var/www/lab\necho \"<h1>lab is up</h1>\" > /var/www/lab/index.html\n\ncat > /etc/nginx/sites-available/lab <<'CONF'\nserver {\n    listen 80;\n    server_name lab.local;\n    root /var/www/lab;\n\n    location /status/ {\n        proxy_pass http://127.0.0.1:8000/;\n        proxy_set_header Host $host;\n    }\n}\nCONF\n\nln -sf /etc/nginx/sites-available/lab /etc/nginx/sites-enabled/lab\nrm -f /etc/nginx/sites-enabled/default\nnginx -t && systemctl reload nginx\n\n# apt install -y docker.io\n# docker run -d --name web -p 8080:80 nginx\n\necho done\n"
+     },
+     {
+      "path": "backup.sh",
+      "language": "Bash",
+      "authored": true,
+      "content": "#!/bin/bash\nSRC=/home/$SUDO_USER\nDEST=/mnt/usb/backup\nSTAMP=$(date +%F)\n\nif ! mountpoint -q /mnt/usb; then\n  echo \"usb not mounted!\" | tee -a /var/log/mybackup.log\n  exit 1\nfi\n\nmkdir -p \"$DEST\"\ntar --exclude=.cache -czf \"$DEST/home-$STAMP.tar.gz\" \"$SRC\"\nfind \"$DEST\" -name 'home-*.tar.gz' -mtime +14 -delete\necho \"$STAMP ok $(du -h \"$DEST/home-$STAMP.tar.gz\" | cut -f1)\" >> /var/log/mybackup.log\n"
+     },
+     {
+      "path": "netcheck.py",
+      "language": "Python",
+      "authored": true,
+      "content": "#!/usr/bin/env python3\n# pings my stuff every minute and writes down what is down\nimport socket\nimport subprocess\nimport time\nfrom datetime import datetime\n\nfrom prometheus_client import start_http_server, Gauge\n\nHOSTS = {\n    \"router\": (\"192.168.1.1\", 80),\n    \"nas\": (\"192.168.1.20\", 445),\n    \"pi\": (\"192.168.1.30\", 22),\n}\n\n\ndef ping(ip):\n    r = subprocess.run([\"ping\", \"-c\", \"1\", \"-W\", \"1\", ip], stdout=subprocess.DEVNULL)\n    return r.returncode == 0\n\n\ndef port_open(ip, port):\n    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n    s.settimeout(2)\n    try:\n        s.connect((ip, port))\n        return True\n    except OSError:\n        return False\n    finally:\n        s.close()\n\n\nwhile True:\n    for name, (ip, port) in HOSTS.items():\n        if not ping(ip):\n            state = \"DOWN\"\n        elif not port_open(ip, port):\n            state = \"UP but port %d closed\" % port\n        else:\n            continue\n        with open(\"netcheck.log\", \"a\") as log:\n            log.write(f\"{datetime.now():%F %T} {name} {state}\\n\")\n    time.sleep(60)\n"
+     },
+     {
+      "path": "ansible/playbook.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "---\n# first try\n- hosts: all\n  tasks:\n    - name: ping\n      ansible.builtin.ping:\n\n    # - name: install docker\n    #   apt:\n    #     name: docker.io\n    #     state: present\n    #   become: true\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Bash": 52.8,
+     "Python": 47.2
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s306/college-domain-project",
+    "owner": "skillgraph-fake-s306",
+    "html_url": "https://github.com/skillgraph-fake-s306/college-domain-project",
+    "description": "HND group assignment",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-06-11T13:00:00Z",
+    "topics": [],
+    "languages": {
+     "PowerShell": 1000,
+     "Bash": 192
+    },
+    "commits": {
+     "by_user": 2,
+     "total": 15
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "Group 4 - windows domain + lab network\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "scripts/new_users.ps1",
+      "language": "PowerShell",
+      "authored": false,
+      "content": "param([Parameter(Mandatory)][string]$Csv)\n\nImport-Module ActiveDirectory\n\n$users = Import-Csv $Csv -Delimiter \";\"\nforeach ($u in $users) {\n    $login = ($u.first.Substring(0,1) + $u.last).ToLower()\n    if (Get-ADUser -Filter \"SamAccountName -eq '$login'\") {\n        Write-Warning \"$login exists, skipped\"\n        continue\n    }\n    $first = Read-Host -AsSecureString \"Initial word for $login\"\n    New-ADUser -Name \"$($u.first) $($u.last)\" -SamAccountName $login `\n        -Path \"OU=$($u.dept),DC=college,DC=local\" `\n        -AccountPassword $first -Enabled $true -ChangePasswordAtLogon $true\n    Add-ADGroupMember -Identity \"GG_$($u.dept)\" -Members $login\n}\n"
+     },
+     {
+      "path": "scripts/check_services.ps1",
+      "language": "PowerShell",
+      "authored": false,
+      "content": "$servers = \"DC01\", \"FS01\"\n$services = \"DNS\", \"DHCPServer\", \"LanmanServer\"\n\nforeach ($s in $servers) {\n    Get-Service -ComputerName $s -Name $services -ErrorAction SilentlyContinue |\n        Where-Object Status -ne \"Running\" |\n        ForEach-Object {\n            Write-Host \"$s : $($_.Name) is $($_.Status)\" -ForegroundColor Red\n        }\n}\n"
+     },
+     {
+      "path": "ping_sweep.sh",
+      "language": "Bash",
+      "authored": true,
+      "content": "#!/bin/bash\n# which addresses answer in the lab subnet\nNET=${1:-192.168.10}\nfor i in $(seq 1 254); do\n  ( ping -c 1 -W 1 \"$NET.$i\" > /dev/null && echo \"$NET.$i up\" ) &\ndone\nwait\necho finished\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "PowerShell": 83.9,
+     "Bash": 16.1
+    }
+   }
+  ]
+ }
+}

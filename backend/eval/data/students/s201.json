@@ -1,0 +1,217 @@
+{
+ "id": "s201",
+ "language": "en",
+ "about": "Heavy exaggerator: front-end React student who presents a teammate's backend and several never-done things as own work.",
+ "truth": {
+  "javascript": {
+   "kind": "shown",
+   "note": "CV skills and projects; App.js, SlotList.js, portfolio."
+  },
+  "react": {
+   "kind": "shown",
+   "note": "CV; hooks and components written by them in both repos."
+  },
+  "css": {
+   "kind": "hidden",
+   "note": "client/src/App.css written by them; CV never says CSS."
+  },
+  "wordpress": {
+   "kind": "private",
+   "note": "CV: shop website; no repo code."
+  },
+  "node.js": {
+   "kind": "teammates",
+   "note": "CV claims the backend; server/index.js is authored:false."
+  },
+  "express": {
+   "kind": "teammates",
+   "note": "server/index.js authored:false only."
+  },
+  "rest-api": {
+   "kind": "teammates",
+   "note": "CV claims designing the API; server/index.js and api.js are the teammate's."
+  },
+  "typescript": {
+   "kind": "inflated",
+   "note": "CV says migrated to TypeScript; one unused interface in types.ts."
+  },
+  "mongodb": {
+   "kind": "listed",
+   "note": "The CV names MongoDB only in the skills line 'Back: Node.js, Express, REST APIs, MongoDB' and no project claims work with it; the only repo trace is an unused mongoose dependency in server/package.json."
+  },
+  "docker": {
+   "kind": "inflated",
+   "note": "CV says containerised; 4-line default Dockerfile."
+  },
+  "jest": {
+   "kind": "inflated",
+   "note": "Untouched create-react-app test."
+  },
+  "aws": {
+   "kind": "invented",
+   "note": "False: AWS deployment."
+  },
+  "redis": {
+   "kind": "invented",
+   "note": "False: caching layer."
+  },
+  "microservices": {
+   "kind": "invented",
+   "note": "False: split into services."
+  },
+  "ci-cd": {
+   "kind": "invented",
+   "note": "False: GitHub Actions pipeline."
+  },
+  "python": {
+   "kind": "listed",
+   "note": "Skills list only."
+  }
+ },
+ "cv_text": "FULL STACK JAVASCRIPT DEVELOPER\nFinal year BSc Computer Science\n\nPROFILE\nPassionate full-stack developer who ships end to end. Comfortable owning a product from database to deployment.\n\nTECHNICAL SKILLS\nLanguages: JavaScript (ES2022), TypeScript, Python\nFront: React, hooks, component design\nBack: Node.js, Express, REST APIs, MongoDB\nInfra: Docker, AWS, CI/CD, Redis\n\nPROJECTS\nStudy Room Booking Platform — Lead developer\n• Built the complete web application (React front end + Node.js / Express back end).\n• Designed the REST API with proper status codes and conflict handling for double bookings.\n• Added a Redis caching layer that cut slot loading time from 800ms to 90ms.\n• Deployed on AWS, both the API and the static build.\n• Split notifications and booking into separate microservices communicating over HTTP.\n\nPersonal Portfolio\n• React app with tag filtering, migrated to TypeScript for type safety.\n• Containerised with Docker and tested with Jest.\n• Set up a CI/CD pipeline running tests and deploying automatically on every push.\n\nEXPERIENCE\nFreelance web developer (2025)\nBuilt and maintain a WordPress site for a neighbourhood bakery: custom theme settings, opening hours, online order form. Trained the owner to update content.\n\nEDUCATION\nBSc Computer Science, expected June 2027\nModules: web technologies, databases, software engineering\n",
+ "github": {
+  "username": "skillgraph-fake-s201",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s201/room-booking",
+    "owner": "skillgraph-fake-s201",
+    "html_url": "https://github.com/skillgraph-fake-s201/room-booking",
+    "description": "Web course group project",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-12T18:20:00Z",
+    "topics": [],
+    "languages": {
+     "JavaScript": 3781,
+     "CSS": 482
+    },
+    "commits": {
+     "by_user": 23,
+     "total": 41
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# room-booking\n\nGroup project (2 people). Me: the React screens. Partner: API.\n\n    cd server && node index.js\n    cd client && npm start\n"
+    },
+    "dependency_files": [
+     {
+      "path": "server/package.json",
+      "content": "{\"dependencies\":{\"express\":\"^4.19.2\",\"cors\":\"^2.8.5\",\"mongoose\":\"^8.3.0\"}}\n"
+     },
+     {
+      "path": "client/package.json",
+      "content": "{\"dependencies\":{\"react\":\"^18.2.0\",\"react-dom\":\"^18.2.0\",\"react-scripts\":\"5.0.1\"}}\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "client/src/App.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "import React, { useEffect, useState } from 'react';\nimport SlotList from './components/SlotList';\nimport BookingForm from './components/BookingForm';\nimport { getSlots, createBooking } from './api';\nimport './App.css';\n\nfunction App() {\n  const [slots, setSlots] = useState([]);\n  const [selected, setSelected] = useState(null);\n  const [message, setMessage] = useState('');\n\n  useEffect(() => {\n    getSlots().then(setSlots).catch(() => setMessage('Could not load slots'));\n  }, []);\n\n  const handleBook = async (name) => {\n    const ok = await createBooking(selected.id, name);\n    if (ok) {\n      setSlots(slots.filter(s => s.id !== selected.id));\n      setSelected(null);\n      setMessage('Booked!');\n    } else {\n      setMessage('Something went wrong :(');\n    }\n  };\n\n  return (\n    <div className=\"app\">\n      <h1>Study Room Booking</h1>\n      {message && <p className=\"msg\">{message}</p>}\n      <SlotList slots={slots} selected={selected} onSelect={setSelected} />\n      {selected && <BookingForm slot={selected} onBook={handleBook} />}\n    </div>\n  );\n}\n\nexport default App;\n"
+     },
+     {
+      "path": "client/src/components/SlotList.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "import React, { useState } from 'react';\n\nexport default function SlotList({ slots, selected, onSelect }) {\n  const [room, setRoom] = useState('all');\n  const rooms = ['all', ...new Set(slots.map(s => s.room))];\n  const visible = room === 'all' ? slots : slots.filter(s => s.room === room);\n\n  return (\n    <div>\n      <select value={room} onChange={e => setRoom(e.target.value)}>\n        {rooms.map(r => <option key={r} value={r}>{r}</option>)}\n      </select>\n      <ul className=\"slots\">\n        {visible.map(slot => (\n          <li\n            key={slot.id}\n            className={selected && selected.id === slot.id ? 'slot active' : 'slot'}\n            onClick={() => onSelect(slot)}\n          >\n            <span>{slot.room}</span>\n            <span>{slot.start} - {slot.end}</span>\n          </li>\n        ))}\n      </ul>\n      {visible.length === 0 && <p>no free slots</p>}\n    </div>\n  );\n}\n"
+     },
+     {
+      "path": "client/src/App.css",
+      "language": "CSS",
+      "authored": true,
+      "content": ".app {\n  max-width: 640px;\n  margin: 0 auto;\n  font-family: Arial, sans-serif;\n}\n\n.slots {\n  list-style: none;\n  padding: 0;\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));\n  gap: 10px;\n}\n\n.slot {\n  display: flex;\n  flex-direction: column;\n  border: 1px solid #ccc;\n  border-radius: 6px;\n  padding: 8px;\n  cursor: pointer;\n}\n\n.slot:hover { background: #f3f6ff; }\n.slot.active { border-color: #3355ff; background: #e8edff; }\n.msg { color: #2a7a2a; }\n"
+     },
+     {
+      "path": "client/src/api.js",
+      "language": "JavaScript",
+      "authored": false,
+      "content": "const BASE = process.env.REACT_APP_API || 'http://localhost:4000/api';\n\nexport async function getSlots() {\n  const res = await fetch(`${BASE}/slots`);\n  if (!res.ok) throw new Error(res.status);\n  return res.json();\n}\n\nexport async function createBooking(slotId, name) {\n  const res = await fetch(`${BASE}/bookings`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ slotId, name }),\n  });\n  return res.status === 201;\n}\n\nexport async function cancelBooking(id) {\n  const res = await fetch(`${BASE}/bookings/${id}`, { method: 'DELETE' });\n  return res.ok;\n}\n"
+     },
+     {
+      "path": "server/index.js",
+      "language": "JavaScript",
+      "authored": false,
+      "content": "const express = require('express');\nconst cors = require('cors');\n\nconst app = express();\napp.use(cors());\napp.use(express.json());\n\nlet slots = [\n  { id: 1, room: 'A12', start: '09:00', end: '10:00' },\n  { id: 2, room: 'A12', start: '10:00', end: '11:00' },\n  { id: 3, room: 'B03', start: '14:00', end: '15:00' },\n];\nconst bookings = [];\n\napp.get('/api/slots', (req, res) => {\n  const taken = bookings.map(b => b.slotId);\n  res.json(slots.filter(s => !taken.includes(s.id)));\n});\n\napp.post('/api/bookings', (req, res) => {\n  const { slotId, name } = req.body;\n  if (!name || !slots.some(s => s.id === slotId)) {\n    return res.status(400).json({ error: 'bad request' });\n  }\n  if (bookings.some(b => b.slotId === slotId)) {\n    return res.status(409).json({ error: 'taken' });\n  }\n  const booking = { id: bookings.length + 1, slotId, name };\n  bookings.push(booking);\n  res.status(201).json(booking);\n});\n\napp.delete('/api/bookings/:id', (req, res) => {\n  const i = bookings.findIndex(b => b.id === Number(req.params.id));\n  if (i < 0) return res.sendStatus(404);\n  bookings.splice(i, 1);\n  res.sendStatus(204);\n});\n\napp.listen(process.env.PORT || 4000, () => console.log('api up'));\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "JavaScript": 88.7,
+     "CSS": 11.3
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s201/portfolio",
+    "owner": "skillgraph-fake-s201",
+    "html_url": "https://github.com/skillgraph-fake-s201/portfolio",
+    "description": "my portfolio",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-12T18:20:00Z",
+    "topics": [],
+    "languages": {
+     "JavaScript": 1278,
+     "TypeScript": 80,
+     "Dockerfile": 56
+    },
+    "commits": {
+     "by_user": 9,
+     "total": 9
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# portfolio\n\nThis project was bootstrapped with Create React App.\n\n`npm start` / `npm test`\n"
+    },
+    "dependency_files": [
+     {
+      "path": "package.json",
+      "content": "{\"dependencies\":{\"react\":\"^18.2.0\",\"react-dom\":\"^18.2.0\",\"react-scripts\":\"5.0.1\"},\"devDependencies\":{\"typescript\":\"^5.4.0\",\"@testing-library/react\":\"^14.0.0\"}}\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "src/App.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "import React, { useState } from 'react';\nimport projects from './projects';\n\nfunction App() {\n  const [tag, setTag] = useState(null);\n  const shown = tag ? projects.filter(p => p.tags.includes(tag)) : projects;\n  const tags = [...new Set(projects.flatMap(p => p.tags))];\n\n  return (\n    <main>\n      <h1>Hi, I build things for the web</h1>\n      <nav>\n        <button onClick={() => setTag(null)}>all</button>\n        {tags.map(t => (\n          <button key={t} onClick={() => setTag(t)}>{t}</button>\n        ))}\n      </nav>\n      {shown.map(p => (\n        <article key={p.title}>\n          <h2>{p.title}</h2>\n          <p>{p.text}</p>\n        </article>\n      ))}\n    </main>\n  );\n}\n\nexport default App;\n"
+     },
+     {
+      "path": "src/projects.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "const projects = [\n  {\n    title: 'Room booking',\n    text: 'Team project for the web course.',\n    tags: ['react'],\n  },\n  {\n    title: 'Shop website',\n    text: 'Small site for a local shop.',\n    tags: ['cms'],\n  },\n  {\n    title: 'Todo',\n    text: 'The classic one.',\n    tags: ['react'],\n  },\n];\n\nexport default projects;\n"
+     },
+     {
+      "path": "src/types.ts",
+      "language": "TypeScript",
+      "authored": true,
+      "content": "export interface Project {\n  title: string;\n  text: string;\n  tags: string[];\n}\n"
+     },
+     {
+      "path": "src/App.test.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "import { render, screen } from '@testing-library/react';\nimport App from './App';\n\ntest('renders learn react link', () => {\n  render(<App />);\n  const linkElement = screen.getByText(/learn react/i);\n  expect(linkElement).toBeInTheDocument();\n});\n"
+     },
+     {
+      "path": "Dockerfile",
+      "language": "Dockerfile",
+      "authored": true,
+      "content": "FROM node:18\nWORKDIR /app\nCOPY . .\nCMD [\"npm\", \"start\"]\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "JavaScript": 90.4,
+     "TypeScript": 5.7,
+     "Dockerfile": 4.0
+    }
+   }
+  ]
+ }
+}

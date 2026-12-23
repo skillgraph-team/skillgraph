@@ -1,0 +1,148 @@
+{
+ "id": "s301",
+ "language": "fr",
+ "about": "Ex-vendeur en reconversion, Java/Spring débutant",
+ "truth": {
+  "java": {
+   "kind": "shown",
+   "note": "CV compétences; tous les .java"
+  },
+  "spring-boot": {
+   "kind": "shown",
+   "note": "CV; gestion-stock"
+  },
+  "spring": {
+   "kind": "shown",
+   "note": "CV; injection et annotations Spring dans ProduitController"
+  },
+  "rest-api": {
+   "kind": "shown",
+   "note": "CV; ProduitController"
+  },
+  "oop": {
+   "kind": "shown",
+   "note": "CV POO; classes Produit/Rayon avec méthodes"
+  },
+  "databases": {
+   "kind": "shown",
+   "note": "CV base de données; entités et repository persistés"
+  },
+  "hibernate": {
+   "kind": "hidden",
+   "note": "entités jakarta.persistence dans Produit/Rayon; absent du CV"
+  },
+  "orm": {
+   "kind": "hidden",
+   "note": "relations @ManyToOne, JpaRepository; absent du CV"
+  },
+  "excel": {
+   "kind": "private",
+   "note": "inventaires au magasin; aucun repo"
+  },
+  "communication": {
+   "kind": "private",
+   "note": "conseil clients; aucun repo"
+  },
+  "mysql": {
+   "kind": "inflated",
+   "note": "CV: conception et administration; seulement le connecteur dans pom.xml"
+  },
+  "unit-testing": {
+   "kind": "inflated",
+   "note": "CV: tests des ventes; seulement contextLoads généré"
+  },
+  "junit": {
+   "kind": "inflated",
+   "note": "seulement le test généré vide"
+  },
+  "microservices": {
+   "kind": "invented",
+   "note": "projet à 3 services: faux, aucun repo"
+  },
+  "docker": {
+   "kind": "listed",
+   "note": "un mot 'notions'"
+  },
+  "html": {
+   "kind": "listed",
+   "note": "un mot"
+  }
+ },
+ "cv_text": "CURRICULUM VITAE\n\nReconversion  —  Développeur Java junior\n(recherche stage de 3 mois à partir d'avril)\n\nPROFIL\nAncien vendeur en magasin de bricolage (6 ans), je me reconverti dans l'informatique depuis septembre 2025. Motivé, serieux, j'apprend vite.\n\nFORMATION\n2025 - 2027   Titre pro Concepteur Développeur d'Applications (en cours)\n2015          Bac pro Commerce\n\nCOMPETENCES\nJava / POO        Spring Boot, Spring\nAPI REST          MySQL\nTests unitaires (JUnit)\nDocker (notions)      HTML\n\nPROJETS\nGestion de stock (projet de formation)\n- application back-end en Spring Boot inspirée de mon ancien travail : produits, rayons, ventes, alerte quand le stock est bas\n- API REST\n- conception et administration de la base MySQL\n- mise en place des tests unitaires avec JUnit\n  pour fiabiliser les ventes\n\nRefonte en microservices (formation, groupe)\n- découpage d'une application de commandes en 3 microservices (catalogue, commande, facturation) avec une gateway ; j'ai developpé le service facturation.\n\nEXPERIENCE\n2019-2025  Vendeur conseil, magasin de bricolage\n- conseil clients, gestion des réclamations, accueil des nouveaux\n- suivi des inventaires sous Excel (tableaux, formules, RECHERCHEV)\n\nDIVERS\nPermis B . Football en club . Bricolage",
+ "github": {
+  "username": "skillgraph-fake-s301",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s301/gestion-stock",
+    "owner": "skillgraph-fake-s301",
+    "html_url": "https://github.com/skillgraph-fake-s301/gestion-stock",
+    "description": "projet formation",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-18T20:41:00Z",
+    "topics": [],
+    "languages": {
+     "Java": 3701
+    },
+    "commits": {
+     "by_user": 14,
+     "total": 14
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# gestion-stock\n\nlancer avec `mvn spring-boot:run`\n"
+    },
+    "dependency_files": [
+     {
+      "path": "pom.xml",
+      "content": "<project>\n  <parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>3.3.4</version>\n  </parent>\n  <artifactId>gestion-stock</artifactId>\n  <dependencies>\n    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>\n    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>\n    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>runtime</scope></dependency>\n    <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><scope>runtime</scope></dependency>\n    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>\n  </dependencies>\n</project>\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "src/main/java/com/exemple/stock/StockApplication.java",
+      "language": "Java",
+      "authored": true,
+      "content": "package com.exemple.stock;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class StockApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(StockApplication.class, args);\n    }\n\n}\n"
+     },
+     {
+      "path": "src/main/java/com/exemple/stock/Produit.java",
+      "language": "Java",
+      "authored": true,
+      "content": "package com.exemple.stock;\n\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.ManyToOne;\n\n@Entity\npublic class Produit {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String nom;\n    private int quantite;\n    private double prix;\n\n    @ManyToOne\n    private Rayon rayon;\n\n    public Long getId() { return id; }\n    public void setId(Long id) { this.id = id; }\n    public String getNom() { return nom; }\n    public void setNom(String nom) { this.nom = nom; }\n    public int getQuantite() { return quantite; }\n    public void setQuantite(int quantite) { this.quantite = quantite; }\n    public double getPrix() { return prix; }\n    public void setPrix(double prix) { this.prix = prix; }\n    public Rayon getRayon() { return rayon; }\n    public void setRayon(Rayon rayon) { this.rayon = rayon; }\n\n    // pour savoir si il faut recommander\n    public boolean stockBas() {\n        return quantite < 5;\n    }\n}\n"
+     },
+     {
+      "path": "src/main/java/com/exemple/stock/Rayon.java",
+      "language": "Java",
+      "authored": true,
+      "content": "package com.exemple.stock;\n\nimport jakarta.persistence.*;\n\n@Entity\npublic class Rayon {\n    @Id @GeneratedValue\n    private Long id;\n    private String libelle;\n\n    public Long getId() { return id; }\n    public String getLibelle() { return libelle; }\n    public void setLibelle(String l) { this.libelle = l; }\n}\n"
+     },
+     {
+      "path": "src/main/java/com/exemple/stock/ProduitRepository.java",
+      "language": "Java",
+      "authored": true,
+      "content": "package com.exemple.stock;\n\nimport java.util.List;\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface ProduitRepository extends JpaRepository<Produit, Long> {\n    List<Produit> findByNomContainingIgnoreCase(String nom);\n}\n"
+     },
+     {
+      "path": "src/main/java/com/exemple/stock/ProduitController.java",
+      "language": "Java",
+      "authored": true,
+      "content": "package com.exemple.stock;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/api/produits\")\npublic class ProduitController {\n\n    @Autowired\n    private ProduitRepository repo;\n\n    @GetMapping\n    public List<Produit> tous(@RequestParam(required = false) String q) {\n        if (q != null) {\n            return repo.findByNomContainingIgnoreCase(q);\n        }\n        return repo.findAll();\n    }\n\n    @GetMapping(\"/alertes\")\n    public List<Produit> alertes() {\n        List<Produit> res = new ArrayList<>();\n        for (Produit p : repo.findAll()) {\n            if (p.stockBas()) res.add(p);\n        }\n        return res;\n    }\n\n    @PostMapping\n    public Produit ajouter(@RequestBody Produit p) {\n        return repo.save(p);\n    }\n\n    @PutMapping(\"/{id}/vente\")\n    public ResponseEntity<?> vendre(@PathVariable Long id, @RequestParam int n) {\n        Produit p = repo.findById(id).orElse(null);\n        if (p == null) return ResponseEntity.notFound().build();\n        if (n > p.getQuantite()) {\n            return ResponseEntity.badRequest().body(\"pas assez de stock\");\n        }\n        p.setQuantite(p.getQuantite() - n);\n        repo.save(p);\n        return ResponseEntity.ok(p);\n    }\n\n    @DeleteMapping(\"/{id}\")\n    public void supprimer(@PathVariable Long id) {\n        repo.deleteById(id);\n    }\n}\n"
+     },
+     {
+      "path": "src/test/java/com/exemple/stock/StockApplicationTests.java",
+      "language": "Java",
+      "authored": true,
+      "content": "package com.exemple.stock;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.boot.test.context.SpringBootTest;\n\n@SpringBootTest\nclass StockApplicationTests {\n\n    @Test\n    void contextLoads() {\n    }\n\n}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Java": 100.0
+    }
+   }
+  ]
+ }
+}

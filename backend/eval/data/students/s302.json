@@ -1,0 +1,160 @@
+{
+ "id": "s302",
+ "language": "en",
+ "about": "Second-year electronics student, hobby IoT",
+ "truth": {
+  "arduino": {
+   "kind": "shown",
+   "note": "CV; .ino sketches in both repos"
+  },
+  "c++": {
+   "kind": "shown",
+   "note": "CV; pump.h class, sketches"
+  },
+  "embedded-systems": {
+   "kind": "shown",
+   "note": "CV; firmware with sensors, pins, timing"
+  },
+  "iot": {
+   "kind": "shown",
+   "note": "CV; greenhouse_node.ino publishes over WiFi/MQTT"
+  },
+  "python": {
+   "kind": "hidden",
+   "note": "tools/serial_log.py; Python never named on CV"
+  },
+  "c": {
+   "kind": "private",
+   "note": "STM32 lab in C; no repo"
+  },
+  "debugging": {
+   "kind": "private",
+   "note": "oscilloscope/logic analyser in labs; no repo"
+  },
+  "teamwork": {
+   "kind": "private",
+   "note": "team of 3, helped group in lab"
+  },
+  "raspberry-pi": {
+   "kind": "teammates",
+   "note": "CV says they set it up; pi/dashboard.py is authored:false"
+  },
+  "rest-api": {
+   "kind": "inflated",
+   "note": "only an unused #include <WebServer.h>"
+  },
+  "fpga": {
+   "kind": "invented",
+   "note": "VHDL traffic light is false; no repo"
+  },
+  "assembly": {
+   "kind": "listed",
+   "note": "skills line only"
+  },
+  "matlab": {
+   "kind": "listed",
+   "note": "skills line only"
+  }
+ },
+ "cv_text": "STUDENT CV - 2nd year Electronics & Computer Eng.\n\nAbout me: i like making things that move or blink. Looking for a summer intership in embedded / IoT.\n\nSkills: Arduino, ESP32, C, C++, Raspberry Pi, VHDL/FPGA, Assembly, MATLAB, IoT, sensors, soldering\n\nPROJECTS\nSmart greenhouse (team of 3) 2026\nESP32 reads temp/humidity/soil and sends it over MQTT, pump turns on when the soil is dry.\nI wrote the firmware. I also set up the Raspberry Pi as broker and wrote the dashboard script w/ the warning LED.\nAdded a REST API on the ESP32 so the pump can be controlled from a phone.\n\nFPGA traffic light controller\nDesigned a 4-way traffic light in VHDL on a Basys 3, FSM with pedestrian button, testbench simulated in Vivado before flashing.\n\nLine follower robot (1st year)  Arduino Uno, 2 IR sensors, L298N\n\nCOURSEWORK / LABS\nMicrocontrollers lab: STM32 in C — GPIO, timers, UART with interrupts (lab reports, code stayed on uni PCs)\nSpent a lot of lab time debugging with the oscilloscope and logic analyser, found a wrong baud rate + a floating pin for my group.\n\nEducation\nBEng Electronics and Computer Engineering   2025 - present\nA-levels  Physics, Maths\n\nOther: part time pizza delivery",
+ "github": {
+  "username": "skillgraph-fake-s302",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s302/greenhouse",
+    "owner": "skillgraph-fake-s302",
+    "html_url": "https://github.com/skillgraph-fake-s302/greenhouse",
+    "description": "ESP32 greenhouse, group project",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-11-29T23:12:00Z",
+    "topics": [],
+    "languages": {
+     "C++": 1974,
+     "Python": 1260
+    },
+    "commits": {
+     "by_user": 17,
+     "total": 26
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# greenhouse\n\ncopy config_example.h to config.h before flashing\n\nTODO wiring diagram\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "greenhouse_node/greenhouse_node.ino",
+      "language": "C++",
+      "authored": true,
+      "content": "#include <WiFi.h>\n#include <WebServer.h>\n#include <PubSubClient.h>\n#include <DHT.h>\n#include \"config.h\"\n#include \"pump.h\"\n\nDHT dht(DHT_PIN, DHT22);\nWiFiClient net;\nPubSubClient mqtt(net);\nPump pump(PUMP_PIN);\n\nunsigned long lastSend = 0;\n\nvoid connectWifi() {\n  WiFi.begin(WIFI_NAME, WIFI_KEY);\n  while (WiFi.status() != WL_CONNECTED) {\n    delay(500);\n    Serial.print(\".\");\n  }\n  Serial.println(\"wifi ok\");\n}\n\nvoid onMessage(char* topic, byte* payload, unsigned int len) {\n  String msg;\n  for (unsigned int i = 0; i < len; i++) msg += (char)payload[i];\n  if (msg == \"on\") pump.start();\n  if (msg == \"off\") pump.stop();\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n  pump.begin();\n  connectWifi();\n  mqtt.setServer(BROKER, 1883);\n  mqtt.setCallback(onMessage);\n}\n\nvoid loop() {\n  if (!mqtt.connected()) {\n    if (mqtt.connect(\"greenhouse1\")) mqtt.subscribe(\"gh/pump\");\n    else delay(2000);\n  }\n  mqtt.loop();\n  pump.update();\n\n  // millis instead of delay so the pump can still stop\n  if (millis() - lastSend > 10000) {\n    lastSend = millis();\n    float t = dht.readTemperature();\n    float h = dht.readHumidity();\n    int soil = analogRead(SOIL_PIN);\n    if (isnan(t) || isnan(h)) {\n      Serial.println(\"dht error\");\n      return;\n    }\n    char buf[80];\n    snprintf(buf, sizeof(buf), \"%.1f,%.1f,%d\", t, h, soil);\n    mqtt.publish(\"gh/data\", buf);\n    Serial.println(buf);\n    if (soil > DRY_LEVEL) pump.start();\n  }\n}\n"
+     },
+     {
+      "path": "greenhouse_node/pump.h",
+      "language": "C++",
+      "authored": true,
+      "content": "#pragma once\n#include <Arduino.h>\n\nclass Pump {\n  public:\n    Pump(int pin) : _pin(pin), _on(false), _since(0) {}\n    void begin() { pinMode(_pin, OUTPUT); digitalWrite(_pin, LOW); }\n    void start() {\n      if (_on) return;\n      _on = true;\n      _since = millis();\n      digitalWrite(_pin, HIGH);\n    }\n    void stop() { _on = false; digitalWrite(_pin, LOW); }\n    // safety: never run more than 5s\n    void update() { if (_on && millis() - _since > 5000) stop(); }\n  private:\n    int _pin;\n    bool _on;\n    unsigned long _since;\n};\n"
+     },
+     {
+      "path": "tools/serial_log.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import csv\nimport sys\nimport time\n\nimport serial\n\nport = sys.argv[1] if len(sys.argv) > 1 else \"COM4\"\nser = serial.Serial(port, 115200, timeout=2)\n\nwith open(\"log.csv\", \"a\", newline=\"\") as out:\n    w = csv.writer(out)\n    while True:\n        line = ser.readline().decode(errors=\"ignore\").strip()\n        if line.count(\",\") != 2:\n            continue   # boot messages, dots etc\n        try:\n            t, h, soil = line.split(\",\")\n            row = [int(time.time()), float(t), float(h), int(soil)]\n        except ValueError:\n            print(\"bad line\", line)\n            continue\n        w.writerow(row)\n        out.flush()\n        print(row)\n"
+     },
+     {
+      "path": "pi/dashboard.py",
+      "language": "Python",
+      "authored": false,
+      "content": "# runs on the raspberry pi, shows last value + led if too hot\nimport paho.mqtt.client as mqtt\nfrom gpiozero import LED\nfrom signal import pause\n\nled = LED(17)\n\n\ndef on_connect(client, userdata, flags, rc, props=None):\n    client.subscribe(\"gh/data\")\n\n\ndef on_message(client, userdata, msg):\n    t, h, soil = msg.payload.decode().split(\",\")\n    print(f\"temp {t}  hum {h}  soil {soil}\")\n    if float(t) > 30:\n        led.blink(0.2, 0.2)\n    else:\n        led.off()\n\n\nc = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)\nc.on_connect = on_connect\nc.on_message = on_message\nc.connect(\"localhost\")\nc.loop_start()\npause()\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "C++": 61.0,
+     "Python": 39.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s302/linefollower",
+    "owner": "skillgraph-fake-s302",
+    "html_url": "https://github.com/skillgraph-fake-s302/linefollower",
+    "description": "robot",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-03-02T15:00:00Z",
+    "topics": [],
+    "languages": {
+     "C++": 1180
+    },
+    "commits": {
+     "by_user": 4,
+     "total": 4
+    },
+    "readme": null,
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "line_follower.ino",
+      "language": "C++",
+      "authored": true,
+      "content": "// 1st year robot\nconst int LEFT_S = A0;\nconst int RIGHT_S = A1;\nconst int ENA = 5, IN1 = 7, IN2 = 8;\nconst int ENB = 6, IN3 = 9, IN4 = 10;\nint threshold = 500;\n\nvoid motors(int l, int r) {\n  digitalWrite(IN1, l >= 0);\n  digitalWrite(IN2, l < 0);\n  digitalWrite(IN3, r >= 0);\n  digitalWrite(IN4, r < 0);\n  analogWrite(ENA, abs(l));\n  analogWrite(ENB, abs(r));\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(IN3, OUTPUT);\n  pinMode(IN4, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  bool left = analogRead(LEFT_S) > threshold;\n  bool right = analogRead(RIGHT_S) > threshold;\n  if (left && right)      motors(0, 0);\n  else if (left)          motors(-80, 150);\n  else if (right)         motors(150, -80);\n  else                    motors(140, 140);\n  delay(10);\n}\n"
+     },
+     {
+      "path": "calibrate.ino",
+      "language": "C++",
+      "authored": true,
+      "content": "int minV = 1023;\nint maxV = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(13, OUTPUT);\n  digitalWrite(13, HIGH);\n  unsigned long start = millis();\n  while (millis() - start < 5000) {\n    int v = analogRead(A0);\n    if (v < minV) minV = v;\n    if (v > maxV) maxV = v;\n  }\n  digitalWrite(13, LOW);\n  Serial.print(\"threshold=\");\n  Serial.println((minV + maxV) / 2);\n}\n\nvoid loop() {}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "C++": 100.0
+    }
+   }
+  ]
+ }
+}

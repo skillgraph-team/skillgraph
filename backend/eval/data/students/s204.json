@@ -1,0 +1,128 @@
+{
+  "id": "s204",
+  "language": "fr",
+  "about": "Profil data analyse entièrement honnête, jeune diplômé(e) de BUT.",
+  "truth": {
+    "python": {
+      "kind": "shown",
+      "note": "CV; charger.py, analyse.py."
+    },
+    "pandas": {
+      "kind": "shown",
+      "note": "CV; nettoyage et agrégations."
+    },
+    "sql": {
+      "kind": "shown",
+      "note": "CV; requetes.sql et schéma."
+    },
+    "postgresql": {
+      "kind": "shown",
+      "note": "CV; chargement via psycopg2 et fonctions PostgreSQL."
+    },
+    "data-analysis": {
+      "kind": "shown",
+      "note": "CV; projet vélos."
+    },
+    "data-visualization": {
+      "kind": "shown",
+      "note": "CV; graphiques."
+    },
+    "seaborn": {
+      "kind": "shown",
+      "note": "CV; analyse.py."
+    },
+    "statistics": {
+      "kind": "shown",
+      "note": "CV (test de Welch); analyse.py."
+    },
+    "matplotlib": {
+      "kind": "hidden",
+      "note": "Utilisé dans analyse.py; absent du CV."
+    },
+    "numpy": {
+      "kind": "hidden",
+      "note": "np.where dans analyse.py; absent du CV."
+    },
+    "scipy": {
+      "kind": "hidden",
+      "note": "stats.ttest_ind; absent du CV."
+    },
+    "excel": {
+      "kind": "private",
+      "note": "Alternance: tableaux croisés; aucun dépôt."
+    },
+    "power-bi": {
+      "kind": "private",
+      "note": "Alternance: tableau de bord; aucun dépôt."
+    },
+    "r": {
+      "kind": "listed",
+      "note": "Compétences: notions."
+    },
+    "english": {
+      "kind": "listed",
+      "note": "Anglais B1."
+    }
+  },
+  "cv_text": "DIPLÔMÉ BUT SCIENCE DES DONNÉES (2026)        Analyste de données junior\n\nCOMPETENCES\nPython (pandas, seaborn)     SQL / PostgreSQL\nStatistiques descriptives et tests    Dataviz\nExcel    Power BI\nR (notions)\n\nEXPERIENCE PROFESSIONNELLE\nsept 2025 - août 2026   Alternance, service contrôle de gestion d'une mutuelle\n . mise à jour des reportings mensuels sous Excel (tableaux croisés dynamiques, RECHERCHEV)\n . construction d'un tableau de bord Power BI pour le suivi des délais de remboursement,\n   utilisé par 3 responsables d'équipe\n . contrôle de cohérence des données avant envoi\n\nPROJETS\nFréquentation des pistes cyclables (projet personnel)\nDonnées open data des compteurs vélo : nettoyage avec pandas, chargement dans une base\nPostgreSQL, requêtes SQL (vues, moyennes glissantes), graphiques seaborn (profil horaire,\ncarte de chaleur) et test de Welch pour comparer semaine et week-end.\nAnalyse : les trajets domicile-travail dominent largement en semaine.\n\nFORMATION\nBUT Science des données, 2023-2026\nBaccalauréat STMG, mention bien\n\nLANGUES\nFrançais : langue maternelle\nAnglais : B1 (lecture de documentation)\n",
+  "github": {
+    "username": "skillgraph-fake-s204",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-s204/velos",
+        "owner": "skillgraph-fake-s204",
+        "html_url": "https://github.com/skillgraph-fake-s204/velos",
+        "description": "Analyse des compteurs vélo",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 2816,
+          "SQL": 591
+        },
+        "commits": {
+          "by_user": 18,
+          "total": 18
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Compteurs vélo\n\n1. mettre les CSV dans `donnees/`\n2. définir `BASE_URL`\n3. `python charger.py` puis `python analyse.py`\n\nLes requêtes utiles sont dans `requetes.sql`.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "pandas\npsycopg2-binary\nmatplotlib\nseaborn\nscipy\nnumpy\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "charger.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"Charge les comptages de vélos (CSV open data) dans PostgreSQL.\"\"\"\nimport os\nfrom pathlib import Path\n\nimport pandas as pd\nimport psycopg2\nfrom psycopg2.extras import execute_values\n\nSCHEMA = \"\"\"\nCREATE TABLE IF NOT EXISTS comptage (\n    compteur   TEXT NOT NULL,\n    horodatage TIMESTAMP NOT NULL,\n    passages   INTEGER NOT NULL,\n    PRIMARY KEY (compteur, horodatage)\n);\n\"\"\"\n\n\ndef nettoyer(chemin):\n    df = pd.read_csv(chemin, sep=\";\")\n    df.columns = [c.strip().lower().replace(\" \", \"_\") for c in df.columns]\n    df[\"horodatage\"] = pd.to_datetime(df[\"date_et_heure\"], utc=True).dt.tz_convert(\"Europe/Paris\").dt.tz_localize(None)\n    df = df.dropna(subset=[\"comptage_horaire\"])\n    df = df[df[\"comptage_horaire\"] >= 0]\n    return df.drop_duplicates(subset=[\"nom_du_compteur\", \"horodatage\"])\n\n\ndef main():\n    con = psycopg2.connect(os.environ[\"BASE_URL\"])\n    with con, con.cursor() as cur:\n        cur.execute(SCHEMA)\n        for fichier in Path(\"donnees\").glob(\"*.csv\"):\n            df = nettoyer(fichier)\n            lignes = list(df[[\"nom_du_compteur\", \"horodatage\", \"comptage_horaire\"]].itertuples(index=False, name=None))\n            execute_values(cur, \"INSERT INTO comptage VALUES %s ON CONFLICT DO NOTHING\", lignes)\n            print(fichier.name, len(lignes))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+          },
+          {
+            "path": "requetes.sql",
+            "language": "SQL",
+            "authored": true,
+            "content": "-- total par jour et par compteur\nCREATE OR REPLACE VIEW jour AS\nSELECT compteur,\n       date_trunc('day', horodatage)::date AS jour,\n       SUM(passages) AS total\nFROM comptage\nGROUP BY compteur, date_trunc('day', horodatage);\n\n-- les 10 compteurs les plus fréquentés\nSELECT compteur, ROUND(AVG(total)) AS moyenne\nFROM jour\nGROUP BY compteur\nORDER BY moyenne DESC\nLIMIT 10;\n\n-- moyenne glissante sur 7 jours\nSELECT compteur, jour, total,\n       AVG(total) OVER (PARTITION BY compteur ORDER BY jour\n                        ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS glissante\nFROM jour;\n"
+          },
+          {
+            "path": "analyse.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import os\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nimport psycopg2\nimport seaborn as sns\nfrom scipy import stats\n\ncon = psycopg2.connect(os.environ[\"BASE_URL\"])\ndf = pd.read_sql(\"SELECT compteur, horodatage, passages FROM comptage\", con)\n\ndf[\"jour\"] = df[\"horodatage\"].dt.date\ndf[\"heure\"] = df[\"horodatage\"].dt.hour\ndf[\"weekend\"] = np.where(df[\"horodatage\"].dt.dayofweek >= 5, \"week-end\", \"semaine\")\n\n# profil horaire\nprofil = df.groupby([\"weekend\", \"heure\"], as_index=False)[\"passages\"].mean()\nsns.lineplot(data=profil, x=\"heure\", y=\"passages\", hue=\"weekend\")\nplt.title(\"Profil horaire moyen\")\nplt.savefig(\"profil.png\", bbox_inches=\"tight\")\nplt.close()\n\n# semaine vs week-end : est-ce que la différence est réelle ?\ntotaux = df.groupby([\"jour\", \"weekend\"], as_index=False)[\"passages\"].sum()\na = totaux.loc[totaux[\"weekend\"] == \"semaine\", \"passages\"]\nb = totaux.loc[totaux[\"weekend\"] == \"week-end\", \"passages\"]\nt, p = stats.ttest_ind(a, b, equal_var=False)\nprint(f\"moyennes {a.mean():.0f} / {b.mean():.0f}  médianes {a.median():.0f} / {b.median():.0f}\")\nprint(f\"Welch t={t:.2f} p={p:.4f}\")\nprint(\"écart-types\", a.std().round(), b.std().round())\n\nsns.boxplot(data=totaux, x=\"weekend\", y=\"passages\")\nplt.savefig(\"boites.png\")\nplt.close()\n\ncarte = df.pivot_table(index=df[\"horodatage\"].dt.dayofweek, columns=\"heure\", values=\"passages\", aggfunc=\"mean\")\nsns.heatmap(carte, cmap=\"viridis\")\nplt.ylabel(\"jour (0 = lundi)\")\nplt.savefig(\"chaleur.png\", bbox_inches=\"tight\")\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Python": 82.7,
+          "SQL": 17.3
+        }
+      }
+    ]
+  }
+}

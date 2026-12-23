@@ -1,0 +1,311 @@
+{
+ "id": "s106",
+ "language": "en",
+ "about": "Career changer into DevOps: real Terraform, Docker and GitHub Actions; Kubernetes is a teammate's, the GitLab migration is false.",
+ "truth": {
+  "terraform": {
+   "kind": "shown",
+   "note": "CV club site; club-infra/terraform/main.tf and variables.tf."
+  },
+  "infrastructure-as-code": {
+   "kind": "shown",
+   "note": "CV 'everything as code'; club-infra/terraform."
+  },
+  "aws": {
+   "kind": "shown",
+   "note": "CV club site; main.tf creates the instance, security group, elastic IP and budget alarm."
+  },
+  "ec2": {
+   "kind": "shown",
+   "note": "CV 'one small EC2 instance'; aws_instance in main.tf."
+  },
+  "docker": {
+   "kind": "shown",
+   "note": "CV club site; club-infra/Dockerfile and the containers run by deploy.sh."
+  },
+  "github-actions": {
+   "kind": "shown",
+   "note": "CV club site; club-infra/.github/workflows/deploy.yml."
+  },
+  "ci-cd": {
+   "kind": "shown",
+   "note": "CV 'test, build and deploy on every merge'; deploy.yml."
+  },
+  "bash": {
+   "kind": "shown",
+   "note": "CV 'deploy script in Bash with rollback'; club-infra/scripts/deploy.sh."
+  },
+  "python": {
+   "kind": "hidden",
+   "note": "Never in the CV; tidy-images/tidy.py cleans old registry images."
+  },
+  "nginx": {
+   "kind": "hidden",
+   "note": "Never in the CV; club-infra/nginx/site.conf, reverse proxy with TLS, caching and rate limiting."
+  },
+  "linux": {
+   "kind": "private",
+   "note": "Part-time admin job at the university lab: 25 Linux machines. Really done, no repo."
+  },
+  "grafana": {
+   "kind": "private",
+   "note": "Internship: built the Grafana dashboards for the support team. Really done, no repo."
+  },
+  "monitoring": {
+   "kind": "private",
+   "note": "Internship: alerts and dashboards. Really done, no repo."
+  },
+  "azure": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "go": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "helm": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "ansible": {
+   "kind": "inflated",
+   "note": "CV 'automated the setup of all servers with Ansible roles'; the repo has a ping playbook and an untouched ansible-galaxy role."
+  },
+  "gitlab-ci": {
+   "kind": "invented",
+   "note": "CV: moved 14 projects from an old build server to GitLab CI; false."
+  },
+  "kubernetes": {
+   "kind": "teammates",
+   "note": "CV 'I ran our app on Kubernetes'; in ticketdesk all the manifests are a teammate's."
+  }
+ },
+ "cv_text": "Callum Ferreira-Whitlock                                       DevOps / platform engineering\n\nFormer kitchen manager, now finishing a conversion MSc in Computing (Sept 2025 - Jan 2027). Kitchens taught me checklists, handovers and staying calm when something is on fire. Available from Feb 2027.\n\nTECHNICAL SKILLS\nCloud & infra: AWS, Azure, Terraform, Ansible\nContainers: Docker, Kubernetes, Helm\nPipelines: GitHub Actions, GitLab CI\nScripting: Bash, Go\nObservability: Grafana\n\nEXPERIENCE\nPlatform Intern, Tidewell Energy, May 2026 to Aug 2026\n - Built Grafana dashboards and alerts used by the support team for the metering service. Removed 20+ alerts nobody acted on.\n - Moved 14 projects from an ageing build server to GitLab CI: shared pipeline templates, cached dependencies, average build down from 19 to 7 minutes.\n\nLab Assistant (part time), Dept. of Computing, Oct 2025 to now\n - Look after 25 Linux workstations and 2 servers: updates, user accounts, disk quotas, broken things in general\n\nKitchen Manager, The Copper Ladle, 2018 to 2025\n - Team of 9, stock and rota\n\nPROJECTS\nRowing club website hosting (2026, live)\nEverything as code: Terraform creates one small EC2 instance on AWS with its firewall and a budget alarm. GitHub Actions does test, build and deploy on every merge; the deploy script is in Bash and rolls back if the health check fails. The site runs in Docker. Costs the club under 9 pounds a month.\n\nHomelab\nAutomated the setup of all my servers with Ansible roles (users, SSH hardening, backups), so a fresh machine is ready in ten minutes.\n\nTicketDesk, MSc group project, 4 people\nHelp desk web app. I ran our app on Kubernetes: wrote the deployments, autoscaling and health probes, zero downtime during the final demo.\n\nEDUCATION\nMSc Computing (conversion), University of Eastmoor\nBA History, 2018\n",
+ "github": {
+  "username": "skillgraph-fake-s106",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s106/club-infra",
+    "owner": "skillgraph-fake-s106",
+    "html_url": "https://github.com/skillgraph-fake-s106/club-infra",
+    "description": "Hosting for the rowing club site",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-11-15T10:26:00Z",
+    "topics": [
+     "terraform",
+     "aws"
+    ],
+    "languages": {
+     "HCL": 2639,
+     "Shell": 1381,
+     "Nginx": 1105,
+     "Dockerfile": 412
+    },
+    "commits": {
+     "by_user": 53,
+     "total": 53
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# club-infra\n\nInfra + deployment for the club website. The site itself is a small Node app in `site/`.\n\n- `terraform/` the server (state is on my laptop, I know)\n- `nginx/` in front of the app\n- `scripts/deploy.sh` runs on the server, called by the workflow\n\nIf I get hit by a boat: ask the secretary for the AWS login, then read this file again.\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "terraform/main.tf",
+      "language": "HCL",
+      "authored": true,
+      "content": "terraform {\n  required_version = \">= 1.7\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.70\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = var.region\n  default_tags {\n    tags = { project = \"rowing-club\" }\n  }\n}\n\ndata \"aws_ami\" \"ubuntu\" {\n  most_recent = true\n  owners      = [\"099720109477\"] # Canonical\n  filter {\n    name   = \"name\"\n    values = [\"ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-*\"]\n  }\n}\n\nresource \"aws_security_group\" \"web\" {\n  name        = \"club-web\"\n  description = \"http(s) from anywhere, ssh from home\"\n\n  dynamic \"ingress\" {\n    for_each = toset([80, 443])\n    content {\n      from_port   = ingress.value\n      to_port     = ingress.value\n      protocol    = \"tcp\"\n      cidr_blocks = [\"0.0.0.0/0\"]\n    }\n  }\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = var.ssh_from\n  }\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.ubuntu.id\n  instance_type          = var.instance_type\n  key_name               = var.ssh_key_name\n  vpc_security_group_ids = [aws_security_group.web.id]\n  user_data              = file(\"${path.module}/first_boot.sh\")\n\n  root_block_device {\n    volume_size = 16\n    encrypted   = true\n  }\n  lifecycle {\n    # a new ubuntu image must not rebuild the server on a Friday night\n    ignore_changes = [ami]\n  }\n}\n\nresource \"aws_eip\" \"web\" {\n  instance = aws_instance.web.id\n}\n\nresource \"aws_budgets_budget\" \"monthly\" {\n  name         = \"club-monthly\"\n  budget_type  = \"COST\"\n  limit_amount = var.monthly_budget\n  limit_unit   = \"USD\"\n  time_unit    = \"MONTHLY\"\n\n  notification {\n    comparison_operator        = \"GREATER_THAN\"\n    threshold                  = 80\n    threshold_type             = \"PERCENTAGE\"\n    notification_type          = \"FORECASTED\"\n    subscriber_email_addresses = var.budget_alerts_to\n  }\n}\n\noutput \"address\" {\n  value = aws_eip.web.public_ip\n}\n"
+     },
+     {
+      "path": "terraform/variables.tf",
+      "language": "HCL",
+      "authored": true,
+      "content": "variable \"region\" {\n  type    = string\n  default = \"eu-west-2\"\n}\n\nvariable \"instance_type\" {\n  type    = string\n  default = \"t4g.micro\"\n}\n\nvariable \"ssh_key_name\" {\n  type        = string\n  description = \"Name of the key pair already in AWS\"\n}\n\nvariable \"ssh_from\" {\n  type        = list(string)\n  description = \"CIDR blocks allowed to ssh\"\n  validation {\n    condition     = !contains(var.ssh_from, \"0.0.0.0/0\")\n    error_message = \"Not the whole internet please.\"\n  }\n}\n\nvariable \"monthly_budget\" {\n  type    = string\n  default = \"12\"\n}\n\nvariable \"budget_alerts_to\" {\n  type = list(string)\n}\n"
+     },
+     {
+      "path": ".github/workflows/deploy.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "name: deploy\non:\n  pull_request:\n  push:\n    branches: [main]\n\nconcurrency:\n  group: deploy-${{ github.ref }}\n\nenv:\n  IMAGE: ghcr.io/${{ github.repository }}\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build --target test site -f Dockerfile\n      - run: shellcheck scripts/*.sh\n      - uses: hashicorp/setup-terraform@v3\n      - run: terraform -chdir=terraform fmt -check\n\n  release:\n    needs: test\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-24.04-arm\n    permissions:\n      contents: read\n      packages: write\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ github.token }}\n      - uses: docker/build-push-action@v6\n        with:\n          context: site\n          file: Dockerfile\n          push: true\n          tags: ${{ env.IMAGE }}:${{ github.sha }}\n      - name: deploy over ssh\n        env:\n          HOST: ${{ vars.HOST }}\n        run: |\n          install -m 700 -d ~/.ssh\n          echo \"${{ secrets.DEPLOY_KEY }}\" > ~/.ssh/id && chmod 600 ~/.ssh/id\n          echo \"${{ vars.HOST_FINGERPRINT }}\" > ~/.ssh/known_hosts\n          ssh -i ~/.ssh/id \"deploy@$HOST\" \"bash -s -- $IMAGE:${{ github.sha }}\" < scripts/deploy.sh\n"
+     },
+     {
+      "path": "scripts/deploy.sh",
+      "language": "Shell",
+      "authored": true,
+      "content": "#!/usr/bin/env bash\n# Start the new image next to the old one, check it, then switch.\n# usage: deploy.sh IMAGE\nset -euo pipefail\n\nimage=${1:?image missing}\nstate=/srv/club/port\nold_port=$(cat \"$state\" 2>/dev/null || echo 3001)\nif [[ $old_port == 3001 ]]; then new_port=3002; else new_port=3001; fi\n\nlog() { printf '%s %s\\n' \"$(date +%T)\" \"$*\"; }\n\ncleanup_failed() {\n    log \"FAILED, keeping the old version on $old_port\"\n    docker logs --tail 50 \"club-$new_port\" || true\n    docker rm -f \"club-$new_port\" >/dev/null 2>&1 || true\n    exit 1\n}\n\nhealthy() {\n    for _ in {1..20}; do\n        if curl -fsS \"http://127.0.0.1:$new_port/health\" >/dev/null 2>&1; then\n            return 0\n        fi\n        sleep 2\n    done\n    return 1\n}\n\nlog \"pulling $image\"\ndocker pull -q \"$image\"\ndocker rm -f \"club-$new_port\" >/dev/null 2>&1 || true\ndocker run -d --name \"club-$new_port\" --restart unless-stopped \\\n    --memory 300m --env-file /srv/club/app.env \\\n    -p \"127.0.0.1:$new_port:3000\" \"$image\" >/dev/null\n\nhealthy || cleanup_failed\n\necho \"server 127.0.0.1:$new_port;\" | sudo tee /etc/nginx/club-upstream.conf >/dev/null\nsudo nginx -t && sudo systemctl reload nginx\necho \"$new_port\" > \"$state\"\nlog \"now serving from $new_port\"\n\nsleep 10   # let the old one finish its requests\ndocker rm -f \"club-$old_port\" >/dev/null 2>&1 || true\ndocker image prune -af --filter \"until=720h\" >/dev/null\n"
+     },
+     {
+      "path": "Dockerfile",
+      "language": "Dockerfile",
+      "authored": true,
+      "content": "FROM node:22-alpine AS deps\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\n\nFROM deps AS test\nCOPY . .\nRUN npm test\n\nFROM node:22-alpine\nENV NODE_ENV=production\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev && npm cache clean --force\nCOPY src ./src\nCOPY public ./public\nUSER node\nEXPOSE 3000\nHEALTHCHECK --interval=30s CMD wget -qO- http://127.0.0.1:3000/health || exit 1\nCMD [\"node\", \"src/server.js\"]\n"
+     },
+     {
+      "path": "nginx/site.conf",
+      "language": "Nginx",
+      "authored": true,
+      "content": "limit_req_zone $binary_remote_addr zone=forms:1m rate=10r/m;\nproxy_cache_path /var/cache/nginx/club keys_zone=club:5m max_size=200m inactive=1d;\n\nupstream club {\n    include /etc/nginx/club-upstream.conf;   # written by deploy.sh\n}\n\nserver {\n    listen 80;\n    server_name rowing.example.org;\n    return 301 https://$host$request_uri;\n}\n\nserver {\n    listen 443 ssl;\n    http2 on;\n    server_name rowing.example.org;\n\n    ssl_certificate     /etc/letsencrypt/live/rowing.example.org/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/rowing.example.org/privkey.pem;\n    add_header Strict-Transport-Security \"max-age=31536000\" always;\n\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n\n    location / {\n        proxy_pass http://club;\n    }\n    location /photos/ {\n        proxy_pass http://club;\n        proxy_cache club;\n        proxy_cache_valid 200 1d;\n    }\n    location = /contact {\n        limit_req zone=forms burst=5 nodelay;   # the spam was unreal\n        proxy_pass http://club;\n    }\n}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "HCL": 47.7,
+     "Shell": 24.9,
+     "Nginx": 20.0,
+     "Dockerfile": 7.4
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s106/homelab",
+    "owner": "skillgraph-fake-s106",
+    "html_url": "https://github.com/skillgraph-fake-s106/homelab",
+    "description": "my servers at home",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-03-01T13:00:00Z",
+    "topics": [
+     "homelab"
+    ],
+    "languages": {},
+    "commits": {
+     "by_user": 3,
+     "total": 3
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# homelab\n\nLearning Ansible.\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "site.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "- hosts: all\n  tasks:\n    - name: check I can reach them\n      ansible.builtin.ping:\n"
+     },
+     {
+      "path": "roles/common/tasks/main.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "---\n# tasks file for common\n"
+     },
+     {
+      "path": "roles/common/meta/main.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "galaxy_info:\n  author: your name\n  description: your role description\n  company: your company (optional)\n\n  # If the issue tracker for your role is not on github, uncomment the\n  # next line and provide a value\n  # issue_tracker_url: http://example.com/issue/tracker\n\n  license: license (GPL-2.0-or-later, MIT, etc)\n\n  min_ansible_version: 2.1\n\n  galaxy_tags: []\n\ndependencies: []\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {}
+   },
+   {
+    "full_name": "skillgraph-fake-s106/tidy-images",
+    "owner": "skillgraph-fake-s106",
+    "html_url": "https://github.com/skillgraph-fake-s106/tidy-images",
+    "description": "Delete old container images from the registry",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-08-22T07:55:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 2681
+    },
+    "commits": {
+     "by_user": 7,
+     "total": 7
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# tidy-images\n\nKeeps the newest N versions of a container package and deletes the rest. Dry run unless you add `--delete`.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "requests\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "tidy.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Delete old versions of a container package, keep the newest ones.\"\"\"\nimport argparse\nimport os\nimport sys\nfrom datetime import datetime, timedelta, timezone\n\nfrom registry import Registry\n\n\ndef pick_old(versions, keep, min_age):\n    \"\"\"Versions to delete: not among the `keep` newest, and older than min_age.\"\"\"\n    newest_first = sorted(versions, key=lambda v: v[\"updated_at\"], reverse=True)\n    limit = datetime.now(timezone.utc) - min_age\n    old = []\n    for v in newest_first[keep:]:\n        tags = v[\"metadata\"][\"container\"][\"tags\"]\n        if \"latest\" in tags or any(t.startswith(\"v\") for t in tags):\n            continue  # releases stay forever\n        if datetime.fromisoformat(v[\"updated_at\"]) < limit:\n            old.append(v)\n    return old\n\n\ndef main():\n    p = argparse.ArgumentParser(description=__doc__)\n    p.add_argument(\"package\")\n    p.add_argument(\"--keep\", type=int, default=10)\n    p.add_argument(\"--days\", type=int, default=30)\n    p.add_argument(\"--delete\", action=\"store_true\", help=\"really delete\")\n    args = p.parse_args()\n\n    if \"REGISTRY_AUTH\" not in os.environ:\n        sys.exit(\"set REGISTRY_AUTH first\")\n    registry = Registry(os.environ[\"REGISTRY_AUTH\"])\n    old = pick_old(registry.versions(args.package), args.keep, timedelta(days=args.days))\n    for v in old:\n        print((\"deleting\" if args.delete else \"would delete\"), v[\"id\"], v[\"updated_at\"])\n        if args.delete:\n            registry.delete(args.package, v[\"id\"])\n    print(len(old), \"old versions\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     {
+      "path": "registry.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import time\n\nimport requests\n\nAPI = \"https://api.github.com/user/packages/container\"\n\n\nclass Registry:\n    def __init__(self, auth):\n        self.http = requests.Session()\n        self.http.headers.update({\n            \"Authorization\": f\"Bearer {auth}\",\n            \"Accept\": \"application/vnd.github+json\",\n        })\n\n    def _call(self, method, url, tries=4, **kwargs):\n        for attempt in range(tries):\n            r = self.http.request(method, url, timeout=15, **kwargs)\n            if r.status_code not in (429, 502, 503):\n                r.raise_for_status()\n                return r\n            time.sleep(2 ** attempt)\n        raise RuntimeError(f\"gave up on {url} after {tries} tries\")\n\n    def versions(self, package):\n        url = f\"{API}/{package}/versions\"\n        params = {\"per_page\": 100}\n        while url:\n            r = self._call(\"GET\", url, params=params)\n            yield from r.json()\n            url = r.links.get(\"next\", {}).get(\"url\")\n            params = None  # already in the next link\n\n    def delete(self, package, version_id):\n        self._call(\"DELETE\", f\"{API}/{package}/versions/{version_id}\")\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s106/ticketdesk",
+    "owner": "skillgraph-fake-s106",
+    "html_url": "https://github.com/skillgraph-fake-s106/ticketdesk",
+    "description": "MSc group project: help desk app",
+    "is_fork": true,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-05-06T12:12:00Z",
+    "topics": [
+     "msc"
+    ],
+    "languages": {
+     "JavaScript": 48210,
+     "CSS": 6120,
+     "Shell": 607
+    },
+    "commits": {
+     "by_user": 5,
+     "total": 96
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# TicketDesk\n\nGroup 7. App in `app/`, manifests in `k8s/`, seed data in `tools/`.\n\nSee the wiki for who does what.\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "k8s/web.yaml",
+      "language": "YAML",
+      "authored": false,
+      "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticketdesk-web\nspec:\n  replicas: 2\n  strategy:\n    rollingUpdate:\n      maxUnavailable: 0\n      maxSurge: 1\n  selector:\n    matchLabels: {app: ticketdesk-web}\n  template:\n    metadata:\n      labels: {app: ticketdesk-web}\n    spec:\n      containers:\n        - name: web\n          image: ghcr.io/group7/ticketdesk:1.4.0\n          ports: [{containerPort: 3000}]\n          envFrom:\n            - configMapRef: {name: ticketdesk}\n          resources:\n            requests: {cpu: 100m, memory: 128Mi}\n            limits: {memory: 256Mi}\n          readinessProbe:\n            httpGet: {path: /ready, port: 3000}\n            periodSeconds: 5\n          livenessProbe:\n            httpGet: {path: /health, port: 3000}\n            initialDelaySeconds: 15\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticketdesk-web\nspec:\n  selector: {app: ticketdesk-web}\n  ports: [{port: 80, targetPort: 3000}]\n"
+     },
+     {
+      "path": "k8s/autoscale.yaml",
+      "language": "YAML",
+      "authored": false,
+      "content": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: ticketdesk-web\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: ticketdesk-web\n  minReplicas: 2\n  maxReplicas: 6\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70\n"
+     },
+     {
+      "path": "tools/seed.sh",
+      "language": "Shell",
+      "authored": true,
+      "content": "#!/usr/bin/env bash\n# fill a running TicketDesk with fake tickets for the demo\nset -eu\n\nurl=${1:-http://localhost:3000}\ncount=${2:-50}\nsubjects=(\"Printer is haunted\" \"Cannot log in\" \"Projector shows green\" \"Mouse missing\" \"Wifi slow in lab 4\")\nlevels=(low normal high)\n\nfor i in $(seq 1 \"$count\"); do\n    subject=${subjects[$((RANDOM % ${#subjects[@]}))]}\n    level=${levels[$((RANDOM % 3))]}\n    curl -fsS -X POST \"$url/api/tickets\" \\\n        -H 'Content-Type: application/json' \\\n        -d \"{\\\"subject\\\": \\\"$subject #$i\\\", \\\"priority\\\": \\\"$level\\\"}\" >/dev/null\n    printf '.'\ndone\necho \" $count tickets\"\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "JavaScript": 87.8,
+     "CSS": 11.1,
+     "Shell": 1.1
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "id": "s202",
+ "language": "fr",
+ "about": "Étudiante ou étudiant en mobile Flutter, plutôt honnête avec deux gonflements (Firebase, Kotlin).",
+ "truth": {
+  "dart": {
+   "kind": "shown",
+   "note": "CV; tous les fichiers de l'appli."
+  },
+  "flutter": {
+   "kind": "shown",
+   "note": "CV; écrans et widgets."
+  },
+  "sqlite": {
+   "kind": "shown",
+   "note": "CV (stockage local SQLite); base.dart avec sqflite."
+  },
+  "rest-api": {
+   "kind": "shown",
+   "note": "CV (API météo); services/meteo.dart."
+  },
+  "sql": {
+   "kind": "hidden",
+   "note": "Requêtes SQL dans base.dart; le CV ne dit pas SQL."
+  },
+  "unit-testing": {
+   "kind": "hidden",
+   "note": "test/plante_test.dart; absent du CV."
+  },
+  "java": {
+   "kind": "private",
+   "note": "Stage décrit au CV; aucun dépôt."
+  },
+  "scrum": {
+   "kind": "private",
+   "note": "Stage: sprints; aucun dépôt."
+  },
+  "firebase": {
+   "kind": "inflated",
+   "note": "CV: synchro Firebase; seulement dépendance et lignes commentées."
+  },
+  "kotlin": {
+   "kind": "invented",
+   "note": "Faux: module natif de notifications."
+  },
+  "figma": {
+   "kind": "listed",
+   "note": "Liste de compétences."
+  },
+  "c": {
+   "kind": "listed",
+   "note": "Liste de compétences."
+  },
+  "english": {
+   "kind": "listed",
+   "note": "Langues: B2."
+  }
+ },
+ "cv_text": "Étudiant en L3 Informatique — développement mobile\nRecherche stage de 3 à 6 mois (à partir d'avril 2027)\n\nFORMATION\n2024 - 2027   Licence informatique\n2024          Bac général, spé NSI + maths\n\nEXPÉRIENCE\nÉté 2026 — Stage (8 semaines), éditeur de logiciels de gestion pour des garages\n  - correction de bugs sur l'appli interne en Java (module facturation)\n  - participation aux sprints Scrum (daily, revue, rétro)\n  - reprise d'un export PDF qui plantait sur les gros devis\n\nPROJETS\nArrosage (perso)\nApplication Flutter / Dart pour savoir quand arroser ses plantes.\nStockage local avec SQLite, appel à une API météo pour prévenir en cas de pluie.\nSynchronisation des plantes entre appareils avec Firebase (authentification + Firestore).\nJ'ai aussi écrit un module natif en Kotlin pour des notifications programmées qui restent\nactives après le redémarrage du téléphone.\n\nCOMPÉTENCES\nDart • Flutter • SQLite • Firebase • Kotlin\nJava • C\nOutils : Android Studio, Figma\n\nLANGUES\nFrançais (natif), anglais B2\n\nCentres d'intérêt : jardinage (d'où l'appli...), escalade, vélo\n",
+ "github": {
+  "username": "skillgraph-fake-s202",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s202/arrosage",
+    "owner": "skillgraph-fake-s202",
+    "html_url": "https://github.com/skillgraph-fake-s202/arrosage",
+    "description": "appli pour mes plantes",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-12T18:20:00Z",
+    "topics": [],
+    "languages": {
+     "Dart": 5576
+    },
+    "commits": {
+     "by_user": 34,
+     "total": 34
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Arrosage\n\nPetite appli Flutter pour ne plus oublier les plantes.\n\n```\nflutter pub get\nflutter run\n```\n\nIdées : photos, synchro entre téléphones.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "pubspec.yaml",
+      "content": "name: arrosage\ndependencies:\n  flutter:\n    sdk: flutter\n  sqflite: ^2.3.0\n  path: ^1.9.0\n  http: ^1.2.0\n  firebase_core: ^3.1.0\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "lib/main.dart",
+      "language": "Dart",
+      "authored": true,
+      "content": "import 'package:flutter/material.dart';\n// import 'package:firebase_core/firebase_core.dart';\nimport 'ecrans/liste_plantes.dart';\n\nvoid main() {\n  WidgetsFlutterBinding.ensureInitialized();\n  // await Firebase.initializeApp();  // plus tard pour la synchro\n  runApp(const ArrosageApp());\n}\n\nclass ArrosageApp extends StatelessWidget {\n  const ArrosageApp({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: 'Arrosage',\n      debugShowCheckedModeBanner: false,\n      theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),\n      home: const ListePlantes(),\n    );\n  }\n}\n"
+     },
+     {
+      "path": "lib/donnees/base.dart",
+      "language": "Dart",
+      "authored": true,
+      "content": "import 'package:path/path.dart';\nimport 'package:sqflite/sqflite.dart';\nimport '../modeles/plante.dart';\n\nclass Base {\n  static Database? _db;\n\n  static Future<Database> ouvrir() async {\n    if (_db != null) return _db!;\n    final chemin = join(await getDatabasesPath(), 'plantes.db');\n    _db = await openDatabase(chemin, version: 1, onCreate: (db, v) async {\n      await db.execute('''\n        CREATE TABLE plante(\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          nom TEXT NOT NULL,\n          intervalle INTEGER NOT NULL,\n          dernier_arrosage TEXT NOT NULL\n        )\n      ''');\n    });\n    return _db!;\n  }\n\n  static Future<List<Plante>> toutes() async {\n    final db = await ouvrir();\n    final lignes = await db.rawQuery(\n        'SELECT * FROM plante ORDER BY date(dernier_arrosage, \"+\" || intervalle || \" days\")');\n    return lignes.map(Plante.depuisMap).toList();\n  }\n\n  static Future<void> ajouter(Plante p) async {\n    final db = await ouvrir();\n    await db.insert('plante', p.versMap());\n  }\n\n  static Future<void> arroser(int id) async {\n    final db = await ouvrir();\n    await db.rawUpdate('UPDATE plante SET dernier_arrosage = ? WHERE id = ?',\n        [DateTime.now().toIso8601String(), id]);\n  }\n}\n"
+     },
+     {
+      "path": "lib/modeles/plante.dart",
+      "language": "Dart",
+      "authored": true,
+      "content": "class Plante {\n  final int? id;\n  final String nom;\n  final int intervalle;\n  final DateTime dernierArrosage;\n\n  Plante({this.id, required this.nom, required this.intervalle, required this.dernierArrosage});\n\n  int joursRestants(DateTime maintenant) {\n    final prochain = dernierArrosage.add(Duration(days: intervalle));\n    return prochain.difference(maintenant).inDays;\n  }\n\n  Map<String, Object?> versMap() => {\n        'nom': nom,\n        'intervalle': intervalle,\n        'dernier_arrosage': dernierArrosage.toIso8601String(),\n      };\n\n  static Plante depuisMap(Map<String, Object?> m) => Plante(\n        id: m['id'] as int?,\n        nom: m['nom'] as String,\n        intervalle: m['intervalle'] as int,\n        dernierArrosage: DateTime.parse(m['dernier_arrosage'] as String),\n      );\n}\n"
+     },
+     {
+      "path": "lib/ecrans/liste_plantes.dart",
+      "language": "Dart",
+      "authored": true,
+      "content": "import 'package:flutter/material.dart';\nimport '../donnees/base.dart';\nimport '../modeles/plante.dart';\nimport '../services/meteo.dart';\n\nclass ListePlantes extends StatefulWidget {\n  const ListePlantes({super.key});\n\n  @override\n  State<ListePlantes> createState() => _ListePlantesState();\n}\n\nclass _ListePlantesState extends State<ListePlantes> {\n  List<Plante> plantes = [];\n  bool? pluie;\n\n  @override\n  void initState() {\n    super.initState();\n    charger();\n  }\n\n  Future<void> charger() async {\n    final liste = await Base.toutes();\n    final p = await pluiePrevue(48.85, 2.35);\n    if (!mounted) return;\n    setState(() {\n      plantes = liste;\n      pluie = p;\n    });\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      appBar: AppBar(title: const Text('Mes plantes')),\n      body: Column(children: [\n        if (pluie == true) const ListTile(leading: Icon(Icons.water_drop), title: Text('Pluie prévue demain')),\n        Expanded(\n          child: ListView.builder(\n            itemCount: plantes.length,\n            itemBuilder: (context, i) {\n              final p = plantes[i];\n              final jours = p.joursRestants(DateTime.now());\n              return ListTile(\n                title: Text(p.nom),\n                subtitle: Text(jours <= 0 ? 'à arroser !' : 'dans $jours j'),\n                trailing: IconButton(\n                  icon: const Icon(Icons.check),\n                  onPressed: () async {\n                    await Base.arroser(p.id!);\n                    charger();\n                  },\n                ),\n              );\n            },\n          ),\n        ),\n      ]),\n    );\n  }\n}\n"
+     },
+     {
+      "path": "lib/services/meteo.dart",
+      "language": "Dart",
+      "authored": true,
+      "content": "import 'dart:convert';\nimport 'package:http/http.dart' as http;\n\n// renvoie null si on n'a pas de réseau\nFuture<bool?> pluiePrevue(double lat, double lon) async {\n  final url = Uri.https('api.open-meteo.com', '/v1/forecast', {\n    'latitude': '$lat',\n    'longitude': '$lon',\n    'daily': 'precipitation_sum',\n    'timezone': 'auto',\n  });\n  try {\n    final rep = await http.get(url).timeout(const Duration(seconds: 5));\n    if (rep.statusCode != 200) return null;\n    final data = jsonDecode(rep.body) as Map<String, dynamic>;\n    final pluies = (data['daily']['precipitation_sum'] as List).cast<num>();\n    return pluies.length > 1 && pluies[1] > 2;\n  } catch (e) {\n    return null;\n  }\n}\n"
+     },
+     {
+      "path": "test/plante_test.dart",
+      "language": "Dart",
+      "authored": true,
+      "content": "import 'package:flutter_test/flutter_test.dart';\nimport 'package:arrosage/modeles/plante.dart';\n\nvoid main() {\n  final base = DateTime(2026, 3, 1);\n  final p = Plante(nom: 'Basilic', intervalle: 3, dernierArrosage: base);\n\n  test('jours restants le jour même', () {\n    expect(p.joursRestants(base), 3);\n  });\n\n  test('en retard', () {\n    expect(p.joursRestants(DateTime(2026, 3, 6)), lessThan(0));\n  });\n\n  test('aller-retour map', () {\n    final copie = Plante.depuisMap({...p.versMap(), 'id': 7});\n    expect(copie.nom, 'Basilic');\n    expect(copie.id, 7);\n  });\n}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Dart": 100.0
+    }
+   }
+  ]
+ }
+}

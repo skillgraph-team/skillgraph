@@ -1,0 +1,219 @@
+{
+ "id": "s304",
+ "language": "en",
+ "about": "Care assistant turned junior tester",
+ "truth": {
+  "testing": {
+   "kind": "shown",
+   "note": "CV; selenium test suite"
+  },
+  "test-automation": {
+   "kind": "shown",
+   "note": "CV; automated UI tests"
+  },
+  "selenium": {
+   "kind": "shown",
+   "note": "CV; pages/ and tests/"
+  },
+  "python": {
+   "kind": "shown",
+   "note": "CV; all python files"
+  },
+  "pytest": {
+   "kind": "shown",
+   "note": "CV; fixtures and parametrize"
+  },
+  "github-actions": {
+   "kind": "hidden",
+   "note": ".github/workflows/tests.yml; not on CV"
+  },
+  "ci-cd": {
+   "kind": "hidden",
+   "note": "same workflow; CV never says CI or pipeline"
+  },
+  "jira": {
+   "kind": "private",
+   "note": "internship"
+  },
+  "agile": {
+   "kind": "private",
+   "note": "internship stand-ups, sprint reviews"
+  },
+  "technical-writing": {
+   "kind": "private",
+   "note": "test plans and tester guide at internship"
+  },
+  "cypress": {
+   "kind": "inflated",
+   "note": "CV: full suite; repo is the untouched generated spec"
+  },
+  "java": {
+   "kind": "inflated",
+   "note": "CV: test helpers; only hello world and a stub"
+  },
+  "sql": {
+   "kind": "invented",
+   "note": "queries against test database at internship: false"
+  },
+  "postman": {
+   "kind": "listed",
+   "note": "one word"
+  },
+  "linux": {
+   "kind": "listed",
+   "note": "'Linux basics'"
+  },
+  "scrum": {
+   "kind": "listed",
+   "note": "one word in skills"
+  }
+ },
+ "cv_text": "QA / SOFTWARE TESTER — junior\n\nAfter 8 years as a care home assistant I retrained in software testing (bootcamp 2026). Careful, patient, I notice the things other people skip.\n\nKEY SKILLS\nManual testing | Test automation | Selenium | Python | pytest | Cypress | Java | SQL | Jira | Postman | Linux basics | Scrum\n\nEXPERIENCE\nQA intern, small software company (Jun–Aug 2026)\n• wrote test cases and test plans for the booking module, kept the regression checklist up to date\n• logged and retested bugs in Jira, took part in the daily stand-ups and sprint reviews (agile team)\n• wrote a short user guide for testers who came after me\n• ran SQL queries (joins, filters) against the test database to check bookings were saved correctly\n\nCare assistant, 2017–2025\n\nPROJECTS\nSelenium UI tests for a demo shop\n   page objects, login + cart tests, parametrised with pytest\nCypress end-to-end suite\n   automated the main user journeys of a web app, runs before each release\nJava test utilities\n   built helper classes in Java for test data and assertions\n\nEDUCATION\nSoftware Testing Bootcamp (16 weeks), 2026\nISTQB foundation - studying",
+ "github": {
+  "username": "skillgraph-fake-s304",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s304/shop-ui-tests",
+    "owner": "skillgraph-fake-s304",
+    "html_url": "https://github.com/skillgraph-fake-s304/shop-ui-tests",
+    "description": "selenium tests (bootcamp)",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-09-27T11:30:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 2025
+    },
+    "commits": {
+     "by_user": 12,
+     "total": 12
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# shop ui tests\n\npip install -r requirements.txt\nset DEMO_WORD then run pytest\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "selenium==4.25.0\npytest==8.3.3\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "pages/login_page.py",
+      "language": "Python",
+      "authored": true,
+      "content": "from selenium.webdriver.common.by import By\nfrom selenium.webdriver.support.ui import WebDriverWait\nfrom selenium.webdriver.support import expected_conditions as EC\n\n\nclass LoginPage:\n    URL = \"https://www.saucedemo.com/\"\n\n    def __init__(self, driver):\n        self.driver = driver\n        self.wait = WebDriverWait(driver, 10)\n\n    def open(self):\n        self.driver.get(self.URL)\n\n    def login(self, user, word):\n        self.wait.until(EC.visibility_of_element_located((By.ID, \"user-name\"))).send_keys(user)\n        self.driver.find_element(By.ID, \"password\").send_keys(word)\n        self.driver.find_element(By.ID, \"login-button\").click()\n\n    def error_text(self):\n        return self.driver.find_element(By.CSS_SELECTOR, \"[data-test=error]\").text\n"
+     },
+     {
+      "path": "conftest.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import os\nimport pytest\nfrom selenium import webdriver\n\n\n@pytest.fixture\ndef driver():\n    opts = webdriver.ChromeOptions()\n    if os.getenv(\"HEADLESS\"):\n        opts.add_argument(\"--headless=new\")\n    d = webdriver.Chrome(options=opts)\n    d.set_window_size(1280, 900)\n    yield d\n    d.quit()\n\n\n@pytest.fixture\ndef demo_word():\n    return os.environ[\"DEMO_WORD\"]\n"
+     },
+     {
+      "path": "tests/test_login.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import pytest\nfrom selenium.webdriver.common.by import By\n\nfrom pages.login_page import LoginPage\n\n\ndef test_login_ok(driver, demo_word):\n    page = LoginPage(driver)\n    page.open()\n    page.login(\"standard_user\", demo_word)\n    assert \"inventory\" in driver.current_url\n\n\n@pytest.mark.parametrize(\"user,message\", [\n    (\"locked_out_user\", \"locked out\"),\n    (\"nobody\", \"do not match\"),\n    (\"\", \"Username is required\"),\n])\ndef test_login_errors(driver, demo_word, user, message):\n    page = LoginPage(driver)\n    page.open()\n    page.login(user, demo_word)\n    assert message in page.error_text()\n\n\ndef test_add_to_cart(driver, demo_word):\n    page = LoginPage(driver)\n    page.open()\n    page.login(\"standard_user\", demo_word)\n    driver.find_element(By.ID, \"add-to-cart-sauce-labs-backpack\").click()\n    badge = driver.find_element(By.CLASS_NAME, \"shopping_cart_badge\")\n    assert badge.text == \"1\"\n"
+     },
+     {
+      "path": ".github/workflows/tests.yml",
+      "language": "YAML",
+      "authored": true,
+      "content": "name: ui tests\non:\n  push:\n  pull_request:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest -v --junitxml=report.xml\n        env:\n          HEADLESS: \"1\"\n          DEMO_WORD: ${{ secrets.DEMO_WORD }}\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: report\n          path: report.xml\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s304/cypress-tests",
+    "owner": "skillgraph-fake-s304",
+    "html_url": "https://github.com/skillgraph-fake-s304/cypress-tests",
+    "description": null,
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-07-03T19:00:00Z",
+    "topics": [],
+    "languages": {
+     "JavaScript": 290
+    },
+    "commits": {
+     "by_user": 1,
+     "total": 1
+    },
+    "readme": null,
+    "dependency_files": [
+     {
+      "path": "package.json",
+      "content": "{\n  \"devDependencies\": {\n    \"cypress\": \"^13.15.0\"\n  }\n}\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "cypress/e2e/spec.cy.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "describe('template spec', () => {\n  it('passes', () => {\n    cy.visit('https://example.cypress.io')\n  })\n})\n"
+     },
+     {
+      "path": "cypress.config.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "const { defineConfig } = require(\"cypress\");\n\nmodule.exports = defineConfig({\n  e2e: {\n    setupNodeEvents(on, config) {\n      // implement node event listeners here\n    },\n  },\n});\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "JavaScript": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s304/java-utils",
+    "owner": "skillgraph-fake-s304",
+    "html_url": "https://github.com/skillgraph-fake-s304/java-utils",
+    "description": null,
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-04-12T10:00:00Z",
+    "topics": [],
+    "languages": {
+     "Java": 323
+    },
+    "commits": {
+     "by_user": 2,
+     "total": 2
+    },
+    "readme": null,
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "src/Main.java",
+      "language": "Java",
+      "authored": true,
+      "content": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello world!\");\n        for (int i = 1; i <= 5; i++) {\n            System.out.println(\"i = \" + i);\n        }\n    }\n}\n"
+     },
+     {
+      "path": "src/Calculator.java",
+      "language": "Java",
+      "authored": true,
+      "content": "public class Calculator {\n    public int add(int a, int b) {\n        return a + b;\n    }\n\n    // TODO the rest\n}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Java": 100.0
+    }
+   }
+  ]
+ }
+}

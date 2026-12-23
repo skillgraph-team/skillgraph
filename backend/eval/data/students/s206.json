@@ -1,0 +1,142 @@
+{
+ "id": "s206",
+ "language": "fr",
+ "about": "Développeur(se) front-end Vue en reconversion; bon sur Vue et l'accessibilité, gonfle Sass et invente Cypress.",
+ "truth": {
+  "vue": {
+   "kind": "shown",
+   "note": "CV; composants .vue."
+  },
+  "javascript": {
+   "kind": "shown",
+   "note": "CV; script setup et composable."
+  },
+  "html": {
+   "kind": "shown",
+   "note": "CV; templates."
+  },
+  "css": {
+   "kind": "shown",
+   "note": "CV; main.css et styles scoped."
+  },
+  "responsive-design": {
+   "kind": "shown",
+   "note": "CV; media queries."
+  },
+  "accessibility": {
+   "kind": "hidden",
+   "note": "aria, gestion du focus, Échap; absent du CV."
+  },
+  "rest-api": {
+   "kind": "listed",
+   "note": "CV liste 'API REST' dans les compétences; le code ne fait qu'un fetch d'un JSON statique."
+  },
+  "php": {
+   "kind": "private",
+   "note": "Stage agence WordPress; aucun dépôt."
+  },
+  "wordpress": {
+   "kind": "private",
+   "note": "Stage; aucun dépôt."
+  },
+  "sass": {
+   "kind": "inflated",
+   "note": "CV: architecture Sass; un fichier scss d'une ligne non importé."
+  },
+  "cypress": {
+   "kind": "invented",
+   "note": "Faux: tests de bout en bout."
+  },
+  "figma": {
+   "kind": "listed",
+   "note": "Compétences."
+  },
+  "photoshop": {
+   "kind": "listed",
+   "note": "Compétences."
+  }
+ },
+ "cv_text": "DEVELOPPEUR FRONT-END  (reconversion)\n\nAprès 6 ans dans la restauration, je me suis formé au web. Je cherche une alternance ou un premier poste front.\n\nCompétences techniques\nHTML5 / CSS3 / JavaScript    Vue 3 (composition API)    Sass\nresponsive design    API REST    Figma, Photoshop\n\nProjet principal\n\"Carnet de recettes\" - application Vue 3 + Vite\n> recherche en direct, favoris sauvegardés dans le navigateur, fiche recette en modale\n> mise en page adaptée mobile / tablette / ordinateur\n> architecture Sass complète (variables, mixins, thème clair et sombre)\n> tests end to end avec Cypress sur le parcours recherche -> ajout en favori\n\nStage (10 semaines, 2026) - agence web\nIntégration de maquettes dans des sites WordPress, modification de templates PHP,\nmise à jour d'extensions et correction de bugs d'affichage chez 4 clients\n(un salon de coiffure, deux artisans, une association).\n\nFormation\n2025-2026  Titre professionnel développeur web et web mobile\n2019       BTS Management en hôtellerie restauration\n\nAtouts : sens du client, rigueur, travail sous pression (service du soir!)\n",
+ "github": {
+  "username": "skillgraph-fake-s206",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s206/carnet-recettes",
+    "owner": "skillgraph-fake-s206",
+    "html_url": "https://github.com/skillgraph-fake-s206/carnet-recettes",
+    "description": "Mon carnet de recettes en Vue",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-12T18:20:00Z",
+    "topics": [],
+    "languages": {
+     "Vue": 3412,
+     "JavaScript": 500,
+     "CSS": 539,
+     "SCSS": 18
+    },
+    "commits": {
+     "by_user": 26,
+     "total": 26
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Carnet de recettes\n\nProjet de formation.\n\n```sh\nnpm install\nnpm run dev\n```\n\nLes recettes sont dans `public/recettes.json`.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "package.json",
+      "content": "{\"dependencies\":{\"vue\":\"^3.4.21\"},\"devDependencies\":{\"vite\":\"^5.2.0\",\"@vitejs/plugin-vue\":\"^5.0.4\",\"sass\":\"^1.75.0\"}}\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "src/App.vue",
+      "language": "Vue",
+      "authored": true,
+      "content": "<script setup>\nimport { computed, onMounted, ref } from 'vue'\nimport CarteRecette from './components/CarteRecette.vue'\nimport Modale from './components/Modale.vue'\nimport { useFavoris } from './composables/useFavoris'\n\nconst recettes = ref([])\nconst recherche = ref('')\nconst choisie = ref(null)\nconst erreur = ref(false)\nconst { favoris, basculer } = useFavoris()\n\nonMounted(async () => {\n  try {\n    const rep = await fetch(`${import.meta.env.BASE_URL}recettes.json`)\n    if (!rep.ok) throw new Error(rep.status)\n    recettes.value = await rep.json()\n  } catch (e) {\n    erreur.value = true\n  }\n})\n\nconst filtrees = computed(() =>\n  recettes.value.filter(r => r.titre.toLowerCase().includes(recherche.value.toLowerCase()))\n)\n</script>\n\n<template>\n  <header>\n    <h1>Carnet de recettes</h1>\n    <label for=\"q\">Rechercher</label>\n    <input id=\"q\" v-model=\"recherche\" type=\"search\" />\n  </header>\n  <main>\n    <p v-if=\"erreur\" role=\"alert\">Impossible de charger les recettes.</p>\n    <p aria-live=\"polite\">{{ filtrees.length }} recette(s)</p>\n    <ul class=\"grille\">\n      <li v-for=\"r in filtrees\" :key=\"r.id\">\n        <CarteRecette :recette=\"r\" :favori=\"favoris.includes(r.id)\" @ouvrir=\"choisie = r\" @favori=\"basculer(r.id)\" />\n      </li>\n    </ul>\n    <Modale v-if=\"choisie\" :titre=\"choisie.titre\" @fermer=\"choisie = null\">\n      <ol><li v-for=\"(etape, i) in choisie.etapes\" :key=\"i\">{{ etape }}</li></ol>\n    </Modale>\n  </main>\n</template>\n"
+     },
+     {
+      "path": "src/components/CarteRecette.vue",
+      "language": "Vue",
+      "authored": true,
+      "content": "<script setup>\ndefineProps({\n  recette: { type: Object, required: true },\n  favori: Boolean,\n})\ndefineEmits(['ouvrir', 'favori'])\n</script>\n\n<template>\n  <article class=\"carte\">\n    <img :src=\"recette.photo\" :alt=\"`Photo : ${recette.titre}`\" loading=\"lazy\" />\n    <h2>{{ recette.titre }}</h2>\n    <p>{{ recette.duree }} min</p>\n    <button type=\"button\" @click=\"$emit('ouvrir')\">Voir la recette</button>\n    <button type=\"button\" :aria-pressed=\"favori\" aria-label=\"Ajouter aux favoris\" @click=\"$emit('favori')\">\n      {{ favori ? '★' : '☆' }}\n    </button>\n  </article>\n</template>\n\n<style scoped>\n.carte { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; padding-bottom: .75rem; }\n.carte img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }\n.carte h2 { font-size: 1.1rem; margin: .5rem .75rem; }\n.carte p { margin: 0 .75rem .5rem; color: #666; }\n.carte button { margin-inline-start: .75rem; }\n</style>\n"
+     },
+     {
+      "path": "src/components/Modale.vue",
+      "language": "Vue",
+      "authored": true,
+      "content": "<script setup>\nimport { onMounted, onUnmounted, ref } from 'vue'\n\ndefineProps({ titre: String })\nconst emit = defineEmits(['fermer'])\nconst bouton = ref(null)\nlet avant = null\n\nfunction touche(e) {\n  if (e.key === 'Escape') emit('fermer')\n}\n\nonMounted(() => {\n  avant = document.activeElement\n  bouton.value.focus()\n  window.addEventListener('keydown', touche)\n})\nonUnmounted(() => {\n  window.removeEventListener('keydown', touche)\n  avant?.focus()\n})\n</script>\n\n<template>\n  <div class=\"fond\" @click.self=\"emit('fermer')\">\n    <div class=\"boite\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"titre-modale\">\n      <h2 id=\"titre-modale\">{{ titre }}</h2>\n      <slot />\n      <button ref=\"bouton\" type=\"button\" @click=\"emit('fermer')\">Fermer</button>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.fond { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; }\n.boite { background: white; padding: 1.5rem; border-radius: 12px; width: min(90vw, 32rem); max-height: 80vh; overflow: auto; }\n</style>\n"
+     },
+     {
+      "path": "src/composables/useFavoris.js",
+      "language": "JavaScript",
+      "authored": true,
+      "content": "import { ref, watch } from 'vue'\n\nconst CLE = 'favoris'\n\nexport function useFavoris() {\n  let depart = []\n  try {\n    depart = JSON.parse(localStorage.getItem(CLE)) ?? []\n  } catch {\n    depart = []\n  }\n  const favoris = ref(depart)\n\n  watch(favoris, v => localStorage.setItem(CLE, JSON.stringify(v)), { deep: true })\n\n  function basculer(id) {\n    const i = favoris.value.indexOf(id)\n    if (i === -1) favoris.value.push(id)\n    else favoris.value.splice(i, 1)\n  }\n\n  return { favoris, basculer }\n}\n"
+     },
+     {
+      "path": "src/assets/main.css",
+      "language": "CSS",
+      "authored": true,
+      "content": ":root {\n  --accent: #c2410c;\n  font-family: system-ui, sans-serif;\n}\n\nbody { margin: 0; padding: 1rem; background: #fffaf5; }\n\n.grille {\n  list-style: none;\n  padding: 0;\n  display: grid;\n  gap: 1rem;\n  grid-template-columns: 1fr;\n}\n\nbutton:focus-visible, input:focus-visible {\n  outline: 3px solid var(--accent);\n  outline-offset: 2px;\n}\n\n@media (min-width: 640px) {\n  .grille { grid-template-columns: repeat(2, 1fr); }\n}\n\n@media (min-width: 1024px) {\n  body { padding: 2rem 4rem; }\n  .grille { grid-template-columns: repeat(4, 1fr); }\n}\n"
+     },
+     {
+      "path": "src/assets/variables.scss",
+      "language": "SCSS",
+      "authored": true,
+      "content": "$accent: #c2410c;\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Vue": 76.3,
+     "JavaScript": 11.2,
+     "CSS": 12.1,
+     "SCSS": 0.4
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "id": "s205",
+ "language": "en",
+ "about": "Game programming graduate; solid Unity, but invents netcode and claims a teammate's leaderboard server.",
+ "truth": {
+  "c#": {
+   "kind": "shown",
+   "note": "CV; gameplay scripts."
+  },
+  "unity": {
+   "kind": "shown",
+   "note": "CV; MonoBehaviours, physics."
+  },
+  "oop": {
+   "kind": "shown",
+   "note": "CV skills; inheritance and interfaces in Enemy.cs."
+  },
+  "design-patterns": {
+   "kind": "hidden",
+   "note": "State machine, object pool, event bus; CV never says patterns."
+  },
+  "unreal-engine": {
+   "kind": "private",
+   "note": "Studio module project; no repo."
+  },
+  "lua": {
+   "kind": "inflated",
+   "note": "CV: Lua modding system; a 2-line config.lua."
+  },
+  "websockets": {
+   "kind": "invented",
+   "note": "False: real-time co-op netcode."
+  },
+  "python": {
+   "kind": "teammates",
+   "note": "CV claims leaderboard server; leaderboard.py authored:false."
+  },
+  "flask": {
+   "kind": "teammates",
+   "note": "Same file, authored:false."
+  },
+  "java": {
+   "kind": "listed",
+   "note": "Skills only."
+  },
+  "photoshop": {
+   "kind": "listed",
+   "note": "Skills only."
+  }
+ },
+ "cv_text": "GAMEPLAY PROGRAMMER — recent graduate (BSc Games Technology, 2026)\n\nwhat I do: 2D/3D gameplay, game feel, tools. 7 game jams and counting.\n\nSHIPPED / PROJECTS\n>> Lantern Run (Unity, C#) - jam game, team of 3\n   * tight platforming: coyote time, variable jump height\n   * enemies that patrol and chase the player\n   * added a modding system in Lua so players can script their own levels and enemy behaviour\n   * wrote the online leaderboard server in Python (Flask)\n   * real-time two player co-op over WebSockets, with client-side prediction to hide lag\n\n>> \"Deep Shift\" (Unreal Engine 5) - 2nd year studio module\n   Blueprint + some gameplay code: interaction system, inventory UI and a lift puzzle.\n   Source stayed on the university Perforce server.\n\nSKILLS\nC#  |  Unity  |  Unreal  |  Lua  |  Python  |  Java\nOOP, vector maths, profiling\nPhotoshop (basic sprites)\n\nEDUCATION\nBSc (Hons) Games Technology 2023-2026 — 2:1\nDissertation: player perception of input latency in platform games\n\nalso: volunteer at a local retro gaming event\n",
+ "github": {
+  "username": "skillgraph-fake-s205",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s205/lantern-run",
+    "owner": "skillgraph-fake-s205",
+    "html_url": "https://github.com/skillgraph-fake-s205/lantern-run",
+    "description": "48h jam game",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-05-18T07:40:00Z",
+    "topics": [],
+    "languages": {
+     "C#": 3976,
+     "Lua": 51,
+     "Python": 609
+    },
+    "commits": {
+     "by_user": 19,
+     "total": 33
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Lantern Run\n\nMade in 48h. Arrows to move, space to jump.\n\nScripts: me. Art + server: teammates.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "server/requirements.txt",
+      "content": "flask==3.0.3\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "Assets/Scripts/PlayerController.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using UnityEngine;\n\npublic class PlayerController : MonoBehaviour, IDamageable\n{\n    [SerializeField] float speed = 6f;\n    [SerializeField] float jumpForce = 11f;\n    [SerializeField] LayerMask ground;\n    [SerializeField] Transform feet;\n\n    Rigidbody2D body;\n    float move;\n    float coyote;\n    int hp = 3;\n\n    void Awake() => body = GetComponent<Rigidbody2D>();\n\n    void Update()\n    {\n        move = Input.GetAxisRaw(\"Horizontal\");\n        bool grounded = Physics2D.OverlapCircle(feet.position, 0.15f, ground);\n        coyote = grounded ? 0.1f : coyote - Time.deltaTime;\n\n        if (Input.GetButtonDown(\"Jump\") && coyote > 0f)\n        {\n            body.velocity = new Vector2(body.velocity.x, jumpForce);\n            coyote = 0f;\n        }\n        // short hop\n        if (Input.GetButtonUp(\"Jump\") && body.velocity.y > 0)\n            body.velocity = new Vector2(body.velocity.x, body.velocity.y * 0.5f);\n    }\n\n    void FixedUpdate()\n    {\n        body.velocity = new Vector2(move * speed, body.velocity.y);\n    }\n\n    public void TakeDamage(int amount)\n    {\n        hp -= amount;\n        GameEvents.RaiseHealthChanged(hp);\n        if (hp <= 0) GameEvents.RaisePlayerDied();\n    }\n}\n"
+     },
+     {
+      "path": "Assets/Scripts/Enemy.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using UnityEngine;\n\npublic interface IDamageable\n{\n    void TakeDamage(int amount);\n}\n\npublic abstract class EnemyState\n{\n    protected readonly Enemy enemy;\n    protected EnemyState(Enemy e) { enemy = e; }\n    public abstract void Tick();\n}\n\npublic class Patrol : EnemyState\n{\n    public Patrol(Enemy e) : base(e) { }\n    public override void Tick()\n    {\n        enemy.Move(enemy.direction);\n        if (Mathf.Abs(enemy.transform.position.x - enemy.startX) > 3f)\n            enemy.direction *= -1;\n        if (enemy.DistanceToPlayer() < 4f) enemy.Change(new Chase(enemy));\n    }\n}\n\npublic class Chase : EnemyState\n{\n    public Chase(Enemy e) : base(e) { }\n    public override void Tick()\n    {\n        float dir = Mathf.Sign(enemy.player.position.x - enemy.transform.position.x);\n        enemy.Move(dir * 1.6f);\n        if (enemy.DistanceToPlayer() > 6f) enemy.Change(new Patrol(enemy));\n    }\n}\n\npublic class Enemy : MonoBehaviour\n{\n    public Transform player;\n    public float direction = 1f;\n    public float startX;\n    EnemyState state;\n\n    void Start() { startX = transform.position.x; state = new Patrol(this); }\n    void Update() => state.Tick();\n    public void Change(EnemyState next) => state = next;\n    public void Move(float d) => transform.Translate(d * 2f * Time.deltaTime, 0, 0);\n    public float DistanceToPlayer() => Vector2.Distance(transform.position, player.position);\n\n    void OnCollisionEnter2D(Collision2D c)\n    {\n        if (c.gameObject.TryGetComponent<IDamageable>(out var target))\n            target.TakeDamage(1);\n    }\n}\n"
+     },
+     {
+      "path": "Assets/Scripts/Pool.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using System.Collections.Generic;\nusing UnityEngine;\n\n// reuse bullets instead of Instantiate/Destroy every shot\npublic class Pool : MonoBehaviour\n{\n    public static Pool Instance { get; private set; }\n\n    [SerializeField] GameObject prefab;\n    [SerializeField] int warmup = 20;\n    readonly Queue<GameObject> free = new Queue<GameObject>();\n\n    void Awake()\n    {\n        Instance = this;\n        for (int i = 0; i < warmup; i++)\n        {\n            var o = Instantiate(prefab, transform);\n            o.SetActive(false);\n            free.Enqueue(o);\n        }\n    }\n\n    public GameObject Get(Vector3 pos)\n    {\n        var o = free.Count > 0 ? free.Dequeue() : Instantiate(prefab, transform);\n        o.transform.position = pos;\n        o.SetActive(true);\n        return o;\n    }\n\n    public void Release(GameObject o)\n    {\n        o.SetActive(false);\n        free.Enqueue(o);\n    }\n}\n"
+     },
+     {
+      "path": "Assets/Scripts/GameEvents.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using System;\n\npublic static class GameEvents\n{\n    public static event Action<int> HealthChanged;\n    public static event Action PlayerDied;\n\n    public static void RaiseHealthChanged(int hp)\n    {\n        HealthChanged?.Invoke(hp);\n    }\n\n    public static void RaisePlayerDied()\n    {\n        PlayerDied?.Invoke();\n    }\n}\n"
+     },
+     {
+      "path": "Mods/config.lua",
+      "language": "Lua",
+      "authored": true,
+      "content": "-- TODO modding support\nconfig = { gravity = 1.0 }\n"
+     },
+     {
+      "path": "server/leaderboard.py",
+      "language": "Python",
+      "authored": false,
+      "content": "import sqlite3\n\nfrom flask import Flask, request, jsonify\n\napp = Flask(__name__)\n\n\ndef db():\n    con = sqlite3.connect(\"scores.db\")\n    con.execute(\"CREATE TABLE IF NOT EXISTS score (name TEXT, ms INTEGER)\")\n    return con\n\n\n@app.get(\"/scores\")\ndef top():\n    rows = db().execute(\"SELECT name, ms FROM score ORDER BY ms LIMIT 10\").fetchall()\n    return jsonify([{\"name\": n, \"ms\": ms} for n, ms in rows])\n\n\n@app.post(\"/scores\")\ndef add():\n    data = request.get_json()\n    con = db()\n    with con:\n        con.execute(\"INSERT INTO score VALUES (?, ?)\", (data[\"name\"][:12], int(data[\"ms\"])))\n    return \"\", 201\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "C#": 85.8,
+     "Lua": 1.1,
+     "Python": 13.1
+    }
+   }
+  ]
+ }
+}

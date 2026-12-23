@@ -1,0 +1,240 @@
+{
+ "id": "s101",
+ "language": "fr",
+ "about": "M2 student in machine learning; solid on tabular data, but the plant-disease CNN and the API are oversold.",
+ "truth": {
+  "python": {
+   "kind": "shown",
+   "note": "CV skills and projects; all repos."
+  },
+  "scikit-learn": {
+   "kind": "shown",
+   "note": "CV churn project; prevision-abandon/entrainement.py builds pipelines, cross-validation and a grid search."
+  },
+  "pandas": {
+   "kind": "shown",
+   "note": "CV churn project; preparation.py and features.py clean, merge and group DataFrames."
+  },
+  "matplotlib": {
+   "kind": "shown",
+   "note": "CV churn project; graphiques.py draws the calibration and importance charts."
+  },
+  "data-visualization": {
+   "kind": "shown",
+   "note": "CV 'visualisation des résultats'; graphiques.py."
+  },
+  "numpy": {
+   "kind": "hidden",
+   "note": "Never named in the CV; preparation.py (log1p, clip, where) and graphiques.py (argsort, linspace)."
+  },
+  "pytest": {
+   "kind": "hidden",
+   "note": "Never named in the CV; tests/test_preparation.py uses fixtures and parametrize."
+  },
+  "unit-testing": {
+   "kind": "hidden",
+   "note": "Never named in the CV; tests/test_preparation.py."
+  },
+  "time-series": {
+   "kind": "private",
+   "note": "Internship: weekly demand forecasting with SARIMA. Really done, no repo."
+  },
+  "sql": {
+   "kind": "private",
+   "note": "Internship: wrote the extraction queries. Really done, no repo."
+  },
+  "r": {
+   "kind": "listed",
+   "note": "Only a word in the skills list; one course."
+  },
+  "docker": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "pytorch": {
+   "kind": "inflated",
+   "note": "CV says a CNN was built and trained at 92 %; feuilles-malades/cnn.py is an unfinished class whose forward raises NotImplementedError."
+  },
+  "fastapi": {
+   "kind": "invented",
+   "note": "CV says the churn model was served with FastAPI to the sales team; false, no such work exists."
+  },
+  "rest-api": {
+   "kind": "invented",
+   "note": "Same false sentence about the prediction API."
+  },
+  "xgboost": {
+   "kind": "teammates",
+   "note": "CV 'j'ai entraîné et réglé le modèle XGBoost'; in defi-energie only the teammate's modele_xgb.py uses it."
+  }
+ },
+ "cv_text": "Inès Valcourt-Brémond\nÉtudiante en Master 2 Intelligence Artificielle et Apprentissage\nRecherche stage de fin d'études (6 mois) – machine learning – à partir de mars 2027\n\nFORMATION\n2025 – 2027   Master Informatique, parcours IA et apprentissage – Université des Trois-Rives\n2022 – 2025   Licence Mathématiques-Informatique, mention bien\n\nEXPÉRIENCE\nStagiaire data – Coopérative Grainor (distribution alimentaire)          avril – août 2026\n- Prévision hebdomadaire de la demande pour 140 produits frais : analyse des saisonnalités,\nmodèle SARIMA comparé à une moyenne mobile (erreur réduite de 18 % sur 12 semaines)\n- Écriture des requêtes SQL d'extraction des ventes et des stocks (jointures, fenêtres glissantes)\n- Présentation des résultats aux responsables de rayon toutes les deux semaines\n\nPROJETS\nPrévision d'abandon client (perso, 2026)\nNettoyage d'un jeu de 7 000 clients avec pandas, comparaison de modèles scikit-learn\n(régression logistique, forêt aléatoire), validation croisée, visualisation des résultats avec\nMatplotlib. J'ai ensuite exposé le modèle via une API REST FastAPI, interrogée chaque matin par\nl'équipe commerciale d'une association partenaire pour établir sa liste d'appels.\n\nDétection de maladies sur feuilles de vigne (2025-2026)\nConception et entraînement d'un réseau convolutif sous PyTorch : augmentation d'images,\narrêt anticipé, 92 % de précision sur le jeu de test. Vision par ordinateur, deep learning.\n\nDéfi Énergie – challenge inter-universités, équipe de 3 (nov. 2025)\nPrévoir la consommation de bâtiments. J'ai construit les variables et j'ai entraîné et réglé le modèle\nXGBoost qui nous a placés 11e sur 64 équipes.\n\nCOMPÉTENCES\nLangages : Python, SQL, R\nML : scikit-learn, pandas, XGBoost, PyTorch\nOutils : Docker, Matplotlib\n\nCENTRES D'INTÉRÊT\nEscalade en salle, trésorière de l'asso de jeux de société\n",
+ "github": {
+  "username": "skillgraph-fake-s101",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s101/prevision-abandon",
+    "owner": "skillgraph-fake-s101",
+    "html_url": "https://github.com/skillgraph-fake-s101/prevision-abandon",
+    "description": "Prévoir quels clients vont partir (données tabulaires)",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-18T19:42:00Z",
+    "topics": [
+     "machine-learning"
+    ],
+    "languages": {
+     "Python": 6080
+    },
+    "commits": {
+     "by_user": 27,
+     "total": 27
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Prévision d'abandon\n\nDonnées : fichier `clients.csv` du cours (non versionné, trop gros).\n\n    pip install -r requirements.txt\n    python entrainement.py clients.csv\n    python graphiques.py\n\nRésultat actuel : AUC ≈ 0,84 avec la forêt aléatoire, 0,83 avec la régression logistique.\nDonc franchement la régression suffit.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "pandas==2.2.2\nnumpy\nscikit-learn==1.5.1\nmatplotlib\njoblib\npytest\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "preparation.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Nettoyage du fichier clients et création des variables.\"\"\"\nimport numpy as np\nimport pandas as pd\n\nCIBLE = \"parti\"\nCOLONNES_NUM = [\"anciennete\", \"facture_log\", \"facture_par_mois\", \"nb_appels\"]\nCOLONNES_CAT = [\"contrat\", \"paiement\", \"region\"]\n\n\ndef charger(chemin):\n    df = pd.read_csv(chemin, sep=\";\", decimal=\",\")\n    df.columns = [c.strip().lower().replace(\" \", \"_\") for c in df.columns]\n    return df\n\n\ndef nettoyer(df):\n    df = df.drop_duplicates(subset=\"id_client\").copy()\n    # il y a des espaces dans la colonne total_facture pour les nouveaux clients...\n    df[\"total_facture\"] = pd.to_numeric(df[\"total_facture\"], errors=\"coerce\")\n    nouveaux = df[\"anciennete\"] == 0\n    df.loc[nouveaux, \"total_facture\"] = 0.0\n    df = df.dropna(subset=[\"total_facture\", \"contrat\"])\n    df[\"paiement\"] = df[\"paiement\"].fillna(\"inconnu\")\n    df[CIBLE] = (df[CIBLE].str.lower() == \"oui\").astype(int)\n    return df\n\n\ndef ajouter_variables(df):\n    df = df.copy()\n    df[\"facture_log\"] = np.log1p(df[\"total_facture\"])\n    mois = np.clip(df[\"anciennete\"], 1, None)\n    df[\"facture_par_mois\"] = df[\"total_facture\"] / mois\n    # au dela de 10 appels c'est presque toujours une erreur de saisie\n    df[\"nb_appels\"] = np.where(df[\"nb_appels\"] > 10, 10, df[\"nb_appels\"])\n    return df\n\n\ndef tout_preparer(chemin):\n    df = ajouter_variables(nettoyer(charger(chemin)))\n    X = df[COLONNES_NUM + COLONNES_CAT]\n    return X, df[CIBLE]\n\n\ndef taux_par_contrat(df):\n    return (\n        df.groupby(\"contrat\")[CIBLE]\n        .agg([\"mean\", \"size\"])\n        .rename(columns={\"mean\": \"taux\", \"size\": \"nb\"})\n        .sort_values(\"taux\", ascending=False)\n    )\n"
+     },
+     {
+      "path": "entrainement.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import sys\n\nimport joblib\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import classification_report, roc_auc_score\nfrom sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nfrom preparation import COLONNES_CAT, COLONNES_NUM, tout_preparer\n\nGRAINE = 42\n\n\ndef pipeline(modele):\n    pre = ColumnTransformer([\n        (\"num\", StandardScaler(), COLONNES_NUM),\n        (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), COLONNES_CAT),\n    ])\n    return Pipeline([(\"pre\", pre), (\"modele\", modele)])\n\n\n# class_weight parce que seulement ~26 % des clients partent\nCANDIDATS = {\n    \"logistique\": (\n        LogisticRegression(max_iter=1000, class_weight=\"balanced\"),\n        {\"modele__C\": [0.01, 0.1, 1, 10]},\n    ),\n    \"foret\": (\n        RandomForestClassifier(random_state=GRAINE, class_weight=\"balanced\"),\n        {\"modele__n_estimators\": [200, 400], \"modele__min_samples_leaf\": [1, 5, 20]},\n    ),\n}\n\n\ndef comparer(X, y):\n    plis = StratifiedKFold(n_splits=5, shuffle=True, random_state=GRAINE)\n    resultats = {}\n    for nom, (modele, grille) in CANDIDATS.items():\n        recherche = GridSearchCV(pipeline(modele), grille, cv=plis, scoring=\"roc_auc\", n_jobs=-1)\n        recherche.fit(X, y)\n        print(f\"{nom:12s} AUC cv = {recherche.best_score_:.3f}  {recherche.best_params_}\")\n        resultats[nom] = recherche\n    return max(resultats.values(), key=lambda r: r.best_score_)\n\n\nif __name__ == \"__main__\":\n    X, y = tout_preparer(sys.argv[1])\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.2, stratify=y, random_state=GRAINE\n    )\n    meilleur = comparer(X_train, y_train)\n    proba = meilleur.predict_proba(X_test)[:, 1]\n    print(\"AUC test :\", round(roc_auc_score(y_test, proba), 3))\n    print(classification_report(y_test, proba > 0.5))\n    joblib.dump((meilleur.best_estimator_, X_test, y_test), \"modele.joblib\")\n"
+     },
+     {
+      "path": "graphiques.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import joblib\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom sklearn.calibration import calibration_curve\nfrom sklearn.inspection import permutation_importance\n\n\ndef courbe_calibration(ax, y, proba):\n    vrai, predit = calibration_curve(y, proba, n_bins=10)\n    ax.plot(np.linspace(0, 1, 2), np.linspace(0, 1, 2), \"--\", color=\"grey\", label=\"parfait\")\n    ax.plot(predit, vrai, marker=\"o\", label=\"modèle\")\n    ax.set_xlabel(\"probabilité prédite\")\n    ax.set_ylabel(\"part réelle de départs\")\n    ax.legend()\n\n\ndef importances(ax, modele, X, y):\n    res = permutation_importance(modele, X, y, scoring=\"roc_auc\", n_repeats=10, random_state=0)\n    ordre = np.argsort(res.importances_mean)\n    ax.barh(X.columns[ordre], res.importances_mean[ordre], xerr=res.importances_std[ordre])\n    ax.set_title(\"Importance (baisse d'AUC)\")\n\n\nif __name__ == \"__main__\":\n    modele, X, y = joblib.load(\"modele.joblib\")\n    fig, (gauche, droite) = plt.subplots(1, 2, figsize=(12, 5))\n    courbe_calibration(gauche, y, modele.predict_proba(X)[:, 1])\n    importances(droite, modele, X, y)\n    fig.tight_layout()\n    fig.savefig(\"resultats.png\", dpi=150)\n"
+     },
+     {
+      "path": "tests/test_preparation.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import pandas as pd\nimport pytest\n\nfrom preparation import ajouter_variables, nettoyer, taux_par_contrat\n\n\n@pytest.fixture\ndef brut():\n    return pd.DataFrame({\n        \"id_client\": [1, 1, 2, 3],\n        \"anciennete\": [12, 12, 0, 5],\n        \"total_facture\": [\"600\", \"600\", \" \", \"abc\"],\n        \"contrat\": [\"annuel\", \"annuel\", \"mensuel\", \"mensuel\"],\n        \"paiement\": [\"carte\", \"carte\", None, \"carte\"],\n        \"nb_appels\": [2, 2, 45, 1],\n        \"parti\": [\"Non\", \"Non\", \"Oui\", \"Oui\"],\n    })\n\n\ndef test_doublons_et_valeurs_illisibles_enleves(brut):\n    propre = nettoyer(brut)\n    assert list(propre[\"id_client\"]) == [1, 2]\n\n\ndef test_nouveau_client_a_zero(brut):\n    propre = nettoyer(brut).set_index(\"id_client\")\n    assert propre.loc[2, \"total_facture\"] == 0\n    assert propre.loc[2, \"paiement\"] == \"inconnu\"\n\n\n@pytest.mark.parametrize(\"client, attendu\", [(1, 50.0), (2, 0.0)])\ndef test_facture_par_mois(brut, client, attendu):\n    df = ajouter_variables(nettoyer(brut)).set_index(\"id_client\")\n    assert df.loc[client, \"facture_par_mois\"] == pytest.approx(attendu)\n\n\ndef test_taux_par_contrat(brut):\n    taux = taux_par_contrat(nettoyer(brut))\n    assert taux.index[0] == \"mensuel\"\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s101/feuilles-malades",
+    "owner": "skillgraph-fake-s101",
+    "html_url": "https://github.com/skillgraph-fake-s101/feuilles-malades",
+    "description": "CNN pour les maladies de la vigne (en cours)",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-01-09T22:10:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 804
+    },
+    "commits": {
+     "by_user": 4,
+     "total": 4
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Feuilles malades\n\nClasser des photos de feuilles de vigne : saine / mildiou / oïdium.\nEn cours...\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "torch\ntorchvision\npillow\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "cnn.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import torch\nimport torch.nn as nn\n\n\nclass ReseauFeuilles(nn.Module):\n    def __init__(self, nb_classes=3):\n        super().__init__()\n        self.conv1 = nn.Conv2d(3, 16, 3)\n        # TODO : les autres couches\n\n    def forward(self, x):\n        raise NotImplementedError\n\n\n# TODO boucle d'entrainement\n"
+     },
+     {
+      "path": "compter.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Compte les photos par classe, pour voir si c'est équilibré.\"\"\"\nimport sys\nfrom collections import Counter\nfrom pathlib import Path\n\nEXTENSIONS = {\".jpg\", \".jpeg\", \".png\"}\n\n\ndef compter(dossier):\n    total = Counter()\n    for fichier in Path(dossier).rglob(\"*\"):\n        if fichier.suffix.lower() in EXTENSIONS:\n            total[fichier.parent.name] += 1\n    return total\n\n\nif __name__ == \"__main__\":\n    for classe, nb in compter(sys.argv[1]).most_common():\n        print(f\"{classe:15s} {nb}\")\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s101-equipe/defi-energie",
+    "owner": "skillgraph-fake-s101-equipe",
+    "html_url": "https://github.com/skillgraph-fake-s101-equipe/defi-energie",
+    "description": "Défi Énergie 2025, équipe Kilowatt",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2025-11-30T23:51:00Z",
+    "topics": [
+     "challenge"
+    ],
+    "languages": {
+     "Python": 2375
+    },
+    "commits": {
+     "by_user": 11,
+     "total": 38
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Défi Énergie - équipe Kilowatt\n\n- `features.py` : Inès\n- `modele_xgb.py` : Tomasz\n- `soumission.py` : tout le monde (à 23h50)\n\nClassement final : 11e / 64\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "pandas\nxgboost==2.1.2\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "features.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Variables pour la consommation des bâtiments.\"\"\"\nimport pandas as pd\n\n\ndef lire(releves, batiments):\n    r = pd.read_csv(releves, parse_dates=[\"heure\"])\n    b = pd.read_csv(batiments)\n    return r.merge(b, on=\"id_batiment\", how=\"left\", validate=\"many_to_one\")\n\n\ndef calendrier(df):\n    df[\"h\"] = df[\"heure\"].dt.hour\n    df[\"jour\"] = df[\"heure\"].dt.dayofweek\n    df[\"weekend\"] = (df[\"jour\"] >= 5).astype(int)\n    return df\n\n\ndef moyennes(df, train):\n    # calculées sur le train seulement !! sinon fuite\n    ref = train.groupby([\"id_batiment\", \"h\", \"weekend\"])[\"conso\"].mean().rename(\"conso_moy\")\n    return df.merge(ref.reset_index(), on=[\"id_batiment\", \"h\", \"weekend\"], how=\"left\")\n\n\ndef construire(df, train):\n    df = moyennes(calendrier(df), calendrier(train))\n    df[\"surface_par_etage\"] = df[\"surface\"] / df[\"etages\"].clip(lower=1)\n    df[\"conso_moy\"] = df[\"conso_moy\"].fillna(train[\"conso\"].mean())\n    return df.drop(columns=[\"heure\", \"type_chauffage\"])\n"
+     },
+     {
+      "path": "modele_xgb.py",
+      "language": "Python",
+      "authored": false,
+      "content": "from xgboost import XGBRegressor\n\nPARAMS = dict(\n    n_estimators=1500,\n    learning_rate=0.03,\n    max_depth=7,\n    subsample=0.8,\n    colsample_bytree=0.7,\n    early_stopping_rounds=50,\n    eval_metric=\"rmse\",\n)\n\n\ndef split_by_building(df, frac=0.2, seed=7):\n    ids = df[\"id_batiment\"].drop_duplicates().sample(frac=frac, random_state=seed)\n    mask = df[\"id_batiment\"].isin(ids)\n    return df[~mask], df[mask]\n\n\ndef fit(df, target=\"conso\"):\n    tr, va = split_by_building(df)\n    model = XGBRegressor(**PARAMS)\n    model.fit(\n        tr.drop(columns=[target]), tr[target],\n        eval_set=[(va.drop(columns=[target]), va[target])],\n        verbose=100,\n    )\n    print(\"best iteration\", model.best_iteration, \"rmse\", model.best_score)\n    return model\n"
+     },
+     {
+      "path": "soumission.py",
+      "language": "Python",
+      "authored": false,
+      "content": "from features import construire, lire\nfrom modele_xgb import fit\n\nif __name__ == \"__main__\":\n    train = lire(\"data/train.csv\", \"data/batiments.csv\")\n    test = lire(\"data/test.csv\", \"data/batiments.csv\")\n    ids = test[\"id_ligne\"]\n    model = fit(construire(train, train).drop(columns=[\"id_ligne\"]))\n    X = construire(test, train).drop(columns=[\"id_ligne\"])\n    out = ids.to_frame()\n    out[\"conso\"] = model.predict(X).clip(min=0)\n    # verifications avant envoi, on a deja perdu un essai comme ca\n    assert out[\"id_ligne\"].is_unique\n    assert out[\"conso\"].notna().all()\n    out.to_csv(\"soumission.csv\", index=False)\n    print(len(out), \"lignes\")\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   }
+  ]
+ }
+}

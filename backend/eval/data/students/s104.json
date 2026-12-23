@@ -1,0 +1,290 @@
+{
+ "id": "s104",
+ "language": "en",
+ "about": "Final-year security student: real network and crypto code, a real SOC internship, but an invented penetration test.",
+ "truth": {
+  "python": {
+   "kind": "shown",
+   "note": "CV skills and projects; portwatch and lockbox are in Python."
+  },
+  "tcp-ip": {
+   "kind": "shown",
+   "note": "CV 'TCP connect scan and banner grabbing'; portwatch/scan.py works on raw TCP sockets."
+  },
+  "cryptography": {
+   "kind": "shown",
+   "note": "CV lockbox project; lockbox/box.py uses scrypt and AES-GCM with an authenticated header."
+  },
+  "sqlite": {
+   "kind": "hidden",
+   "note": "Never in the CV; portwatch/store.py keeps the scan history in SQLite."
+  },
+  "sql": {
+   "kind": "hidden",
+   "note": "Never in the CV; portwatch/store.py, joins and EXCEPT queries."
+  },
+  "bash": {
+   "kind": "hidden",
+   "note": "Never in the CV; portwatch/audit.sh checks sshd settings, SUID files and listening ports."
+  },
+  "linux": {
+   "kind": "hidden",
+   "note": "Never in the CV; portwatch/audit.sh and authlog.py work on sshd, SUID files, ss and auth.log."
+  },
+  "siem": {
+   "kind": "private",
+   "note": "SOC internship: tuned Wazuh rules and triaged alerts. Really done, no repo."
+  },
+  "wireshark": {
+   "kind": "private",
+   "note": "SOC internship: analysed captures of a beaconing workstation. Really done, no repo."
+  },
+  "cisco": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "powershell": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "java": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "flask": {
+   "kind": "inflated",
+   "note": "CV 'built a Flask dashboard'; scan-dashboard is the hello-world app with an empty config."
+  },
+  "penetration-testing": {
+   "kind": "invented",
+   "note": "CV: web penetration test for a housing charity; false, never happened."
+  },
+  "owasp": {
+   "kind": "invented",
+   "note": "Same false engagement, 'following the OWASP testing guide'."
+  },
+  "docker": {
+   "kind": "teammates",
+   "note": "CV 'I packaged the challenges with Docker'; in the ctf repo the Dockerfile and compose file are a teammate's."
+  }
+ },
+ "cv_text": "Priya Lindqvist-Oyelaran\nCYBER SECURITY STUDENT | blue team first, curious about the rest\n\nABOUT ME\nFinal year BSc Cyber Security. I like reading logs more than most people do. Looking for a graduate SOC analyst or security engineer role, summer 2027.\n\nEXPERIENCE\n\nSOC Intern — Brackwater Managed Services (Jul 2026 – Sep 2026)\n• First-line triage of 30 to 40 alerts per shift in the company SIEM (Wazuh); rewrote six noisy rules, which cut false positives on failed logins by about half\n• Traced a workstation calling out every 60 seconds by going through packet captures in Wireshark, and wrote the incident note\n\nSecurity Volunteer — Openhearth Housing Charity (Feb 2026 – Apr 2026)\n• Carried out a two week penetration test of the tenant portal, following the OWASP testing guide\n• Reported 9 findings, including a stored XSS in the message form and an access control flaw exposing other tenants' files, then retested the fixes with their developer\n\nPROJECTS\n\nportwatch — Python tool that inventories my home network: TCP connect scan and banner grabbing, tells me when a new service shows up. Built a Flask dashboard on top with charts per device and login.\nlockbox — file encryption from the command line (AES-GCM, key derived with scrypt). Written to understand applied cryptography, not to replace real tools.\nUni CTF 2026 — organising team of 4, 120 players. I wrote two of the challenges and packaged all of them with Docker so each team got its own isolated instance.\n\nEDUCATION\nBSc Cyber Security, Northmere University, 2024 – 2027 (predicted First)\nModules: network security, malware analysis, applied cryptography, digital forensics\n\nTECH\nPython, Docker, Wireshark, Wazuh, Flask, Cisco IOS, PowerShell, Java\n\nOTHER\nNight-shift friendly. Amateur radio licence.\n",
+ "github": {
+  "username": "skillgraph-fake-s104",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s104/portwatch",
+    "owner": "skillgraph-fake-s104",
+    "html_url": "https://github.com/skillgraph-fake-s104/portwatch",
+    "description": "What is listening on my network, and since when",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-30T21:05:00Z",
+    "topics": [
+     "security",
+     "networking"
+    ],
+    "languages": {
+     "Python": 5716,
+     "Shell": 1050
+    },
+    "commits": {
+     "by_user": 33,
+     "total": 33
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# portwatch\n\nOnly scan networks you own!\n\n    python -m portwatch 192.168.1.0/28\n    python -m portwatch.authlog /var/log/auth.log\n\nNo dependencies, just Python 3.11+.\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "portwatch/scan.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"TCP connect scan with a small banner grab. For my own network only.\"\"\"\nimport ipaddress\nimport socket\nfrom concurrent.futures import ThreadPoolExecutor\nfrom dataclasses import dataclass\n\nCOMMON = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 631, 3306, 3389, 5432, 8000, 8080, 9100]\nSPEAKS_FIRST = {21, 22, 25, 110, 143}\n\n\n@dataclass(frozen=True)\nclass Service:\n    host: str\n    port: int\n    banner: str\n\n\ndef grab(sock, host, port):\n    \"\"\"Some servers talk first, for HTTP we have to ask.\"\"\"\n    try:\n        if port not in SPEAKS_FIRST:\n            sock.sendall(f\"HEAD / HTTP/1.0\\r\\nHost: {host}\\r\\n\\r\\n\".encode())\n        data = sock.recv(256)\n    except (socket.timeout, ConnectionResetError):\n        return \"\"\n    lines = data.decode(\"latin-1\").splitlines()\n    for line in lines:\n        if line.lower().startswith(\"server:\"):\n            return line[7:].strip()\n    return lines[0].strip() if lines else \"\"\n\n\ndef check(host, port, timeout=0.7):\n    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n    sock.settimeout(timeout)\n    try:\n        # connect_ex returns 0 when the 3-way handshake is done.\n        # refused = RST = host is up but port closed, timeout = filtered or no host\n        if sock.connect_ex((host, port)) != 0:\n            return None\n        return Service(host, port, grab(sock, host, port))\n    except OSError:\n        return None\n    finally:\n        sock.close()\n\n\ndef scan(network, ports=COMMON, workers=100):\n    net = ipaddress.ip_network(network, strict=False)\n    if not net.is_private:\n        raise ValueError(\"private networks only\")\n    targets = [(str(h), p) for h in net.hosts() for p in ports]\n    with ThreadPoolExecutor(workers) as pool:\n        found = pool.map(lambda t: check(*t), targets)\n        return [s for s in found if s]\n"
+     },
+     {
+      "path": "portwatch/store.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import sqlite3\n\nSCHEMA = \"\"\"\nCREATE TABLE IF NOT EXISTS scans (\n    id INTEGER PRIMARY KEY,\n    network TEXT NOT NULL,\n    at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\nCREATE TABLE IF NOT EXISTS services (\n    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,\n    host TEXT NOT NULL,\n    port INTEGER NOT NULL,\n    banner TEXT,\n    PRIMARY KEY (scan_id, host, port)\n);\n\"\"\"\n\n\ndef connect(path=\"portwatch.db\"):\n    db = sqlite3.connect(path)\n    db.execute(\"PRAGMA foreign_keys = ON\")\n    db.executescript(SCHEMA)\n    return db\n\n\ndef save(db, network, services):\n    with db:\n        scan_id = db.execute(\"INSERT INTO scans (network) VALUES (?)\", (network,)).lastrowid\n        db.executemany(\n            \"INSERT INTO services VALUES (?, ?, ?, ?)\",\n            [(scan_id, s.host, s.port, s.banner) for s in services],\n        )\n    return scan_id\n\n\ndef previous_scan(db, network, scan_id):\n    row = db.execute(\n        \"SELECT MAX(id) FROM scans WHERE network = ? AND id < ?\", (network, scan_id)\n    ).fetchone()\n    return row[0]\n\n\ndef only_in(db, a, b):\n    \"\"\"Services seen in scan a but not in scan b.\"\"\"\n    return db.execute(\n        \"\"\"SELECT host, port FROM services WHERE scan_id = ?\n           EXCEPT\n           SELECT host, port FROM services WHERE scan_id = ?\n           ORDER BY host, port\"\"\",\n        (a, b),\n    ).fetchall()\n\n\ndef first_seen(db, host, port):\n    return db.execute(\n        \"\"\"SELECT MIN(scans.at) FROM services\n           JOIN scans ON scans.id = services.scan_id\n           WHERE host = ? AND port = ?\"\"\",\n        (host, port),\n    ).fetchone()[0]\n"
+     },
+     {
+      "path": "portwatch/__main__.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import sys\n\nfrom . import store\nfrom .scan import scan\n\n\ndef main():\n    if len(sys.argv) != 2:\n        sys.exit(\"usage: python -m portwatch NETWORK   (ex: 192.168.1.0/28)\")\n    network = sys.argv[1]\n    services = scan(network)\n    db = store.connect()\n    now = store.save(db, network, services)\n    before = store.previous_scan(db, network, now)\n\n    for s in services:\n        print(f\"{s.host:15} {s.port:5}  {s.banner[:50]:50}  since {store.first_seen(db, s.host, s.port)}\")\n    if before is None:\n        print(\"first scan of this network, nothing to compare\")\n        return\n    for host, port in store.only_in(db, now, before):\n        print(f\"NEW   {host}:{port}\")\n    for host, port in store.only_in(db, before, now):\n        print(f\"GONE  {host}:{port}\")\n\n\nmain()\n"
+     },
+     {
+      "path": "portwatch/authlog.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Find brute force attempts in auth.log.\n\nAlert when one address fails LIMIT times in WINDOW, and shout louder if\nthe same address then logs in successfully.\n\"\"\"\nimport re\nimport sys\nfrom collections import defaultdict, deque\nfrom datetime import datetime, timedelta\n\nLIMIT = 6\nWINDOW = timedelta(minutes=5)\n\nLINE = re.compile(\n    r\"^(?P<when>\\w{3}\\s+\\d+ [\\d:]{8}) \\S+ sshd\\[\\d+\\]: \"\n    r\"(?P<what>Failed|Accepted) \\w+ for (?:invalid user )?(?P<user>\\S+) from (?P<ip>[\\d.]+)\"\n)\n\n\ndef events(lines, year):\n    for line in lines:\n        m = LINE.match(line)\n        if m:\n            # syslog has no year, thanks syslog\n            when = datetime.strptime(f\"{year} {m['when']}\", \"%Y %b %d %H:%M:%S\")\n            yield when, m[\"what\"], m[\"user\"], m[\"ip\"]\n\n\ndef detect(lines, year):\n    failures = defaultdict(deque)\n    noisy = set()\n    for when, what, user, ip in events(lines, year):\n        if what == \"Accepted\":\n            if ip in noisy:\n                yield \"CRITICAL\", when, ip, f\"login as {user} after brute force\"\n            continue\n        recent = failures[ip]\n        recent.append(when)\n        while when - recent[0] > WINDOW:\n            recent.popleft()\n        if len(recent) >= LIMIT and ip not in noisy:\n            noisy.add(ip)\n            yield \"WARNING\", when, ip, f\"{len(recent)} failures in {WINDOW}\"\n\n\nif __name__ == \"__main__\":\n    with open(sys.argv[1], errors=\"replace\") as f:\n        for level, when, ip, text in detect(f, datetime.now().year):\n            print(f\"[{level}] {when:%d %b %H:%M} {ip}: {text}\")\n"
+     },
+     {
+      "path": "audit.sh",
+      "language": "Shell",
+      "authored": true,
+      "content": "#!/usr/bin/env bash\n# quick look at one of my machines, run as root\nset -euo pipefail\n\nBASELINE=${1:-/var/lib/audit}\nmkdir -p \"$BASELINE\"\nwarnings=0\n\nwarn() {\n    echo \"  [!] $*\"\n    warnings=$((warnings + 1))\n}\n\necho \"== sshd\"\ndeclare -A wanted=([permitrootlogin]=no [passwordauthentication]=no [x11forwarding]=no)\nsettings=$(sshd -T)\nfor name in \"${!wanted[@]}\"; do\n    value=$(awk -v n=\"$name\" '$1 == n { print $2 }' <<< \"$settings\")\n    [[ $value == \"${wanted[$name]}\" ]] || warn \"$name is '$value', expected '${wanted[$name]}'\"\ndone\n\necho \"== new SUID files\"\nfind / -xdev -perm -4000 -type f 2>/dev/null | sort > \"$BASELINE/suid.new\"\nif [[ -f $BASELINE/suid ]]; then\n    while read -r file; do\n        warn \"$file\"\n    done < <(comm -13 \"$BASELINE/suid\" \"$BASELINE/suid.new\")\nfi\nmv \"$BASELINE/suid.new\" \"$BASELINE/suid\"\n\necho \"== listening on every interface\"\nwhile read -r addr; do\n    warn \"port ${addr##*:}\"\ndone < <(ss -tlnH | awk '$4 ~ /^(0\\.0\\.0\\.0|\\*|\\[::\\]):/ { print $4 }' | sort -u)\n\necho \"$warnings warning(s)\"\nexit $((warnings > 0))\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 84.5,
+     "Shell": 15.5
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s104/lockbox",
+    "owner": "skillgraph-fake-s104",
+    "html_url": "https://github.com/skillgraph-fake-s104/lockbox",
+    "description": "Encrypt a file with a passphrase. Learning project.",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-04-19T11:33:00Z",
+    "topics": [
+     "cryptography"
+    ],
+    "languages": {
+     "Python": 2343
+    },
+    "commits": {
+     "by_user": 12,
+     "total": 12
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# lockbox\n\n`python cli.py seal notes.txt` / `python cli.py open notes.txt.box`\n\nFile format: `LBX1 | salt (16) | nonce (12) | ciphertext + tag`\n\nPlease use `age` for anything that matters.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "cryptography>=43\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "box.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"The format and the crypto. Nothing here touches the disk.\"\"\"\nimport os\n\nfrom cryptography.exceptions import InvalidTag\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.scrypt import Scrypt\n\nMAGIC = b\"LBX1\"\nSALT, NONCE = 16, 12\n\n\nclass BadBox(Exception):\n    \"\"\"Wrong passphrase, or the file was changed. We can't tell which.\"\"\"\n\n\ndef derive(passphrase: str, salt: bytes) -> bytes:\n    # n=2**15 takes ~0.1 s here, slow enough to annoy someone guessing\n    return Scrypt(salt=salt, length=32, n=2**15, r=8, p=1).derive(passphrase.encode())\n\n\ndef seal(plain: bytes, passphrase: str) -> bytes:\n    salt = os.urandom(SALT)\n    nonce = os.urandom(NONCE)  # never reuse with the same key! new salt = new key anyway\n    header = MAGIC + salt + nonce\n    # the header is authenticated too, otherwise you could swap the magic\n    return header + AESGCM(derive(passphrase, salt)).encrypt(nonce, plain, header)\n\n\ndef unseal(box: bytes, passphrase: str) -> bytes:\n    size = len(MAGIC) + SALT + NONCE\n    header, body = box[:size], box[size:]\n    if not header.startswith(MAGIC) or len(header) < size:\n        raise BadBox(\"not a lockbox file\")\n    salt = header[len(MAGIC):len(MAGIC) + SALT]\n    nonce = header[-NONCE:]\n    try:\n        return AESGCM(derive(passphrase, salt)).decrypt(nonce, body, header)\n    except InvalidTag:\n        raise BadBox(\"wrong passphrase or damaged file\") from None\n"
+     },
+     {
+      "path": "cli.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import argparse\nimport getpass\nimport sys\nfrom pathlib import Path\n\nfrom box import BadBox, seal, unseal\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"action\", choices=[\"seal\", \"open\"])\n    ap.add_argument(\"file\", type=Path)\n    args = ap.parse_args()\n\n    phrase = getpass.getpass(\"passphrase: \")\n    data = args.file.read_bytes()\n    if args.action == \"seal\":\n        if phrase != getpass.getpass(\"again: \"):\n            sys.exit(\"they don't match\")\n        out = args.file.with_name(args.file.name + \".box\")\n        out.write_bytes(seal(data, phrase))\n    else:\n        out = args.file.with_suffix(\"\")\n        if out.exists():\n            sys.exit(f\"{out} already exists, not overwriting\")\n        try:\n            out.write_bytes(unseal(data, phrase))\n        except BadBox as e:\n            sys.exit(str(e))\n    print(\"wrote\", out)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s104/scan-dashboard",
+    "owner": "skillgraph-fake-s104",
+    "html_url": "https://github.com/skillgraph-fake-s104/scan-dashboard",
+    "description": "dashboard for portwatch",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-11-02T00:12:00Z",
+    "topics": [],
+    "languages": {
+     "Python": 186
+    },
+    "commits": {
+     "by_user": 2,
+     "total": 2
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# scan-dashboard\n\ncoming soon\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "flask\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "app.py",
+      "language": "Python",
+      "authored": true,
+      "content": "from flask import Flask\n\napp = Flask(__name__)\n\n\n@app.route(\"/\")\ndef hello_world():\n    return \"<p>Hello, World!</p>\"\n"
+     },
+     {
+      "path": "config.py",
+      "language": "Python",
+      "authored": true,
+      "content": "# config for the dashboard\nDEBUG = True\n# TODO path to portwatch.db\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s104-ctf/unictf-2026",
+    "owner": "skillgraph-fake-s104-ctf",
+    "html_url": "https://github.com/skillgraph-fake-s104-ctf/unictf-2026",
+    "description": "Challenges for the 2026 student CTF",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-03-14T08:58:00Z",
+    "topics": [
+     "ctf"
+    ],
+    "languages": {
+     "Python": 830,
+     "Dockerfile": 378
+    },
+    "commits": {
+     "by_user": 9,
+     "total": 72
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# UniCTF 2026\n\nOne folder per challenge. `infra/` starts one instance per team (ask Bram).\nSolutions are in the private repo, don't commit them here!!\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "challenges/rusty-lock/make.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Challenge 'rusty lock' (easy): repeating-key XOR on an English text.\n\nThe key is short on purpose, players find its length by counting repeats.\n\"\"\"\nimport secrets\nimport string\nimport sys\nfrom itertools import cycle\nfrom pathlib import Path\n\n\ndef xor(data: bytes, key: bytes) -> bytes:\n    return bytes(a ^ b for a, b in zip(data, cycle(key)))\n\n\ndef make(team: str, story: Path, out: Path):\n    key = \"\".join(secrets.choice(string.ascii_lowercase) for _ in range(5)).encode()\n    flag = \"unictf{\" + secrets.token_hex(6) + \"}\"\n    text = story.read_text().replace(\"@@FLAG@@\", flag)\n    out.mkdir(parents=True, exist_ok=True)\n    (out / f\"{team}.enc\").write_bytes(xor(text.encode(), key))\n    return flag\n\n\nif __name__ == \"__main__\":\n    for team in sys.argv[1:]:\n        print(team, make(team, Path(\"story.txt\"), Path(\"dist\")))\n"
+     },
+     {
+      "path": "infra/Dockerfile",
+      "language": "Dockerfile",
+      "authored": false,
+      "content": "FROM python:3.12-slim\nRUN apt-get update \\\n && apt-get install -y --no-install-recommends socat \\\n && rm -rf /var/lib/apt/lists/*\nRUN useradd --create-home --shell /usr/sbin/nologin player\nARG CHALLENGE\nCOPY challenges/${CHALLENGE}/ /srv/\nWORKDIR /srv\nRUN chmod -R a-w /srv\nUSER player\nEXPOSE 4000\nCMD [\"socat\", \"TCP-LISTEN:4000,reuseaddr,fork\", \"EXEC:python3 serve.py,stderr\"]\n"
+     },
+     {
+      "path": "infra/compose.yml",
+      "language": "YAML",
+      "authored": false,
+      "content": "x-limits: &limits\n  mem_limit: 64m\n  cpus: 0.25\n  pids_limit: 50\n  read_only: true\n  cap_drop: [ALL]\n  restart: unless-stopped\n\nservices:\n  rusty-lock:\n    <<: *limits\n    build:\n      context: ..\n      dockerfile: infra/Dockerfile\n      args: {CHALLENGE: rusty-lock}\n    ports: [\"${BASE_PORT}1:4000\"]\n  parrot:\n    <<: *limits\n    build:\n      context: ..\n      dockerfile: infra/Dockerfile\n      args: {CHALLENGE: parrot}\n    ports: [\"${BASE_PORT}2:4000\"]\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 68.7,
+     "Dockerfile": 31.3
+    }
+   }
+  ]
+ }
+}

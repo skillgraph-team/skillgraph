@@ -1,0 +1,179 @@
+{
+ "id": "s305",
+ "language": "fr",
+ "about": "BTS SIO 2e année, C#/.NET",
+ "truth": {
+  "c#": {
+   "kind": "shown",
+   "note": "CV; GestionParc"
+  },
+  "dotnet": {
+   "kind": "shown",
+   "note": "CV; GestionParc"
+  },
+  "oop": {
+   "kind": "shown",
+   "note": "CV; héritage Materiel/Ordinateur"
+  },
+  "sql-server": {
+   "kind": "shown",
+   "note": "CV; SqlConnection dans MaterielDao"
+  },
+  "sql": {
+   "kind": "shown",
+   "note": "CV; requêtes SELECT/INSERT"
+  },
+  "databases": {
+   "kind": "shown",
+   "note": "CV; accès à la base dans MaterielDao"
+  },
+  "powershell": {
+   "kind": "hidden",
+   "note": "scripts/sauvegarde.ps1; absent du CV"
+  },
+  "it-support": {
+   "kind": "private",
+   "note": "stage lycée"
+  },
+  "windows-administration": {
+   "kind": "private",
+   "note": "AD et GPO au stage"
+  },
+  "asp.net": {
+   "kind": "inflated",
+   "note": "seulement le modèle WeatherForecast généré"
+  },
+  "rest-api": {
+   "kind": "inflated",
+   "note": "CV: API de réservation; le seul contrôleur est le modèle généré"
+  },
+  "orm": {
+   "kind": "teammates",
+   "note": "ReservationContext.cs est authored:false"
+  },
+  "azure": {
+   "kind": "invented",
+   "note": "hébergement App Service faux, aucune trace"
+  },
+  "uml": {
+   "kind": "listed",
+   "note": "un mot"
+  },
+  "english": {
+   "kind": "listed",
+   "note": "'anglais technique'"
+  }
+ },
+ "cv_text": "BTS SIO option SLAM  (2ème année)\n\nObjectif : alternance développeur .NET\n\nCompétences techniques\nC# / .NET  ASP.NET  SQL Server  SQL  Entity Framework (ORM)  Azure  UML\nProgrammation objet, bases de données\nAnglais technique\n\nRéalisations\n> GestionParc : appli console C# pour suivre le matériel des salles (héritage, accès SQL Server avec requêtes paramétrées).\n> API REST de réservation de salles en ASP.NET Core (en binôme). J'ai développé les contrôleurs, et la couche de données avec Entity Framework : modèle, relations, vérification qu'une salle est libre.\n> Hébergement de l'API sur Azure : création d'un App Service + base Azure SQL, configuration du déploiement et des variables, suivi des coûts avec le crédit étudiant.\n\nExpérience professionnelle\nStage de 6 semaines (mai-juin 2026) - service informatique d'un lycée\n- dépannage des postes, préparation de 30 PC (masterisation)\n- création des comptes et des groupes dans Active Directory, GPO pour les imprimantes\n- réponses aux tickets\n\nFormation\nBTS SIO 2025-2027\nBac STI2D 2025\n\nCentres d'interet : montage de PC, basket",
+ "github": {
+  "username": "skillgraph-fake-s305",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s305/GestionParc",
+    "owner": "skillgraph-fake-s305",
+    "html_url": "https://github.com/skillgraph-fake-s305/GestionParc",
+    "description": "appli console bts",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-11-15T16:45:00Z",
+    "topics": [],
+    "languages": {
+     "C#": 2942,
+     "PowerShell": 590
+    },
+    "commits": {
+     "by_user": 9,
+     "total": 9
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "GestionParc\n\nil faut SQL Server Express et la base Parc\n"
+    },
+    "dependency_files": [],
+    "code_files": [
+     {
+      "path": "GestionParc/Materiel.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using System;\n\nnamespace GestionParc\n{\n    public class Materiel\n    {\n        public int Id { get; set; }\n        public string Nom { get; set; }\n        public string Salle { get; set; }\n        public DateTime DateAchat { get; set; }\n\n        public virtual string Description()\n        {\n            return Nom + \" (salle \" + Salle + \")\";\n        }\n\n        public bool Vieux()\n        {\n            return (DateTime.Now - DateAchat).TotalDays > 365 * 5;\n        }\n    }\n\n    public class Ordinateur : Materiel\n    {\n        public int RamGo { get; set; }\n\n        public override string Description()\n        {\n            return \"PC \" + base.Description() + \" - \" + RamGo + \" Go\";\n        }\n    }\n}\n"
+     },
+     {
+      "path": "GestionParc/MaterielDao.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using System;\nusing System.Collections.Generic;\nusing System.Data.SqlClient;\n\nnamespace GestionParc\n{\n    public class MaterielDao\n    {\n        private string chaine = @\"Server=.\\SQLEXPRESS;Database=Parc;Integrated Security=true\";\n\n        public List<Materiel> Lister()\n        {\n            var liste = new List<Materiel>();\n            using (var cnx = new SqlConnection(chaine))\n            {\n                cnx.Open();\n                var cmd = new SqlCommand(\"SELECT Id, Nom, Salle, DateAchat FROM Materiel ORDER BY Salle\", cnx);\n                using (var r = cmd.ExecuteReader())\n                {\n                    while (r.Read())\n                    {\n                        liste.Add(new Materiel\n                        {\n                            Id = r.GetInt32(0),\n                            Nom = r.GetString(1),\n                            Salle = r.GetString(2),\n                            DateAchat = r.GetDateTime(3)\n                        });\n                    }\n                }\n            }\n            return liste;\n        }\n\n        public void Ajouter(Materiel m)\n        {\n            using (var cnx = new SqlConnection(chaine))\n            {\n                cnx.Open();\n                var cmd = new SqlCommand(\"INSERT INTO Materiel (Nom, Salle, DateAchat) VALUES (@n, @s, @d)\", cnx);\n                cmd.Parameters.AddWithValue(\"@n\", m.Nom);\n                cmd.Parameters.AddWithValue(\"@s\", m.Salle);\n                cmd.Parameters.AddWithValue(\"@d\", m.DateAchat);\n                cmd.ExecuteNonQuery();\n            }\n        }\n    }\n}\n"
+     },
+     {
+      "path": "GestionParc/Program.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using System;\nusing GestionParc;\n\nvar dao = new MaterielDao();\nstring choix = \"\";\nwhile (choix != \"q\")\n{\n    Console.WriteLine(\"1 liste  2 ajouter  q quitter\");\n    choix = Console.ReadLine();\n    if (choix == \"1\")\n    {\n        foreach (var m in dao.Lister())\n        {\n            Console.WriteLine(m.Description() + (m.Vieux() ? \"  !! à remplacer\" : \"\"));\n        }\n    }\n    else if (choix == \"2\")\n    {\n        Console.Write(\"nom : \");\n        var nom = Console.ReadLine();\n        Console.Write(\"salle : \");\n        var salle = Console.ReadLine();\n        dao.Ajouter(new Materiel { Nom = nom, Salle = salle, DateAchat = DateTime.Today });\n    }\n}\n"
+     },
+     {
+      "path": "scripts/sauvegarde.ps1",
+      "language": "PowerShell",
+      "authored": true,
+      "content": "# sauvegarde de la base + on garde que 7 jours\nparam(\n    [string]$Dossier = \"C:\\Sauvegardes\"\n)\n\nif (-not (Test-Path $Dossier)) {\n    New-Item -ItemType Directory -Path $Dossier | Out-Null\n}\n\n$date = Get-Date -Format \"yyyy-MM-dd\"\n$fichier = Join-Path $Dossier \"Parc_$date.bak\"\n\ntry {\n    sqlcmd -S \".\\SQLEXPRESS\" -E -Q \"BACKUP DATABASE Parc TO DISK = '$fichier'\"\n    Write-Host \"OK : $fichier\"\n} catch {\n    Write-Warning \"La sauvegarde a échoué : $_\"\n    exit 1\n}\n\nGet-ChildItem $Dossier -Filter *.bak |\n    Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } |\n    Remove-Item\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "C#": 83.3,
+     "PowerShell": 16.7
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s305/reservation-salles",
+    "owner": "skillgraph-fake-s305",
+    "html_url": "https://github.com/skillgraph-fake-s305/reservation-salles",
+    "description": "projet en binôme",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-10-02T21:03:00Z",
+    "topics": [],
+    "languages": {
+     "C#": 2185
+    },
+    "commits": {
+     "by_user": 3,
+     "total": 11
+    },
+    "readme": null,
+    "dependency_files": [
+     {
+      "path": "Api/Api.csproj",
+      "content": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.EntityFrameworkCore.SqlServer\" Version=\"8.0.8\" />\n    <PackageReference Include=\"Swashbuckle.AspNetCore\" Version=\"6.6.2\" />\n  </ItemGroup>\n</Project>\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "Api/Program.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "var builder = WebApplication.CreateBuilder(args);\n\n// Add services to the container.\n\nbuilder.Services.AddControllers();\n// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle\nbuilder.Services.AddEndpointsApiExplorer();\nbuilder.Services.AddSwaggerGen();\n\nvar app = builder.Build();\n\n// Configure the HTTP request pipeline.\nif (app.Environment.IsDevelopment())\n{\n    app.UseSwagger();\n    app.UseSwaggerUI();\n}\n\napp.UseHttpsRedirection();\n\napp.UseAuthorization();\n\napp.MapControllers();\n\napp.Run();\n"
+     },
+     {
+      "path": "Api/Controllers/WeatherForecastController.cs",
+      "language": "C#",
+      "authored": true,
+      "content": "using Microsoft.AspNetCore.Mvc;\n\nnamespace Api.Controllers;\n\n[ApiController]\n[Route(\"[controller]\")]\npublic class WeatherForecastController : ControllerBase\n{\n    private static readonly string[] Summaries = new[]\n    {\n        \"Freezing\", \"Bracing\", \"Chilly\", \"Cool\", \"Mild\", \"Warm\", \"Balmy\", \"Hot\", \"Sweltering\", \"Scorching\"\n    };\n\n    [HttpGet(Name = \"GetWeatherForecast\")]\n    public IEnumerable<WeatherForecast> Get()\n    {\n        return Enumerable.Range(1, 5).Select(index => new WeatherForecast\n        {\n            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),\n            TemperatureC = Random.Shared.Next(-20, 55),\n            Summary = Summaries[Random.Shared.Next(Summaries.Length)]\n        })\n        .ToArray();\n    }\n}\n"
+     },
+     {
+      "path": "Api/Data/ReservationContext.cs",
+      "language": "C#",
+      "authored": false,
+      "content": "using Microsoft.EntityFrameworkCore;\n\nnamespace Api.Data;\n\npublic class Reservation\n{\n    public int Id { get; set; }\n    public int SalleId { get; set; }\n    public Salle Salle { get; set; } = null!;\n    public DateTime Debut { get; set; }\n    public DateTime Fin { get; set; }\n}\n\npublic class Salle\n{\n    public int Id { get; set; }\n    public string Nom { get; set; } = \"\";\n    public List<Reservation> Reservations { get; set; } = new();\n}\n\npublic class ReservationContext : DbContext\n{\n    public ReservationContext(DbContextOptions<ReservationContext> o) : base(o) { }\n\n    public DbSet<Salle> Salles => Set<Salle>();\n    public DbSet<Reservation> Reservations => Set<Reservation>();\n\n    public async Task<bool> EstLibre(int salleId, DateTime debut, DateTime fin)\n    {\n        return !await Reservations.AnyAsync(r =>\n            r.SalleId == salleId && r.Debut < fin && debut < r.Fin);\n    }\n}\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "C#": 100.0
+    }
+   }
+  ]
+ }
+}

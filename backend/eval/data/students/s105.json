@@ -1,0 +1,253 @@
+{
+ "id": "s105",
+ "language": "fr",
+ "about": "Heavy exaggerator: really does classic text classification with scikit-learn, claims LLMs, RAG, Spark and cloud work.",
+ "truth": {
+  "python": {
+   "kind": "shown",
+   "note": "CV skills and projects; all repos."
+  },
+  "scikit-learn": {
+   "kind": "shown",
+   "note": "CV avis project; avis-restos/classer.py (TF-IDF, LinearSVC, cross-validation)."
+  },
+  "web-scraping": {
+   "kind": "hidden",
+   "note": "Never in the CV; avis-restos/collecte.py downloads and parses review pages with BeautifulSoup."
+  },
+  "matplotlib": {
+   "kind": "hidden",
+   "note": "Never in the CV; avis-restos/erreurs.py draws the confusion matrix."
+  },
+  "sql": {
+   "kind": "private",
+   "note": "Library internship: queries on the loans database. Really done, no repo."
+  },
+  "excel": {
+   "kind": "private",
+   "note": "Library internship: monthly Excel tables with pivot tables. Really done, no repo."
+  },
+  "c++": {
+   "kind": "listed",
+   "note": "Only a word in the skills list."
+  },
+  "hugging-face": {
+   "kind": "inflated",
+   "note": "CV 'fine-tuning de CamemBERT avec Hugging Face'; resume-auto/essai.py only runs the default pipeline on one sentence."
+  },
+  "pytorch": {
+   "kind": "inflated",
+   "note": "CV 'boucle d'entraînement PyTorch'; torch is imported in resume-auto/essai.py and never used."
+  },
+  "deep-learning": {
+   "kind": "inflated",
+   "note": "CV presents it as the student's speciality; no model is trained in any repo."
+  },
+  "langchain": {
+   "kind": "inflated",
+   "note": "CV 'chaînes LangChain'; only a line in resume-auto/requirements.txt."
+  },
+  "rag": {
+   "kind": "invented",
+   "note": "CV: RAG assistant on 12,000 legal documents; false."
+  },
+  "llms": {
+   "kind": "invented",
+   "note": "CV: fine-tuned Mistral 7B with LoRA for a law firm; false."
+  },
+  "apache-spark": {
+   "kind": "invented",
+   "note": "CV: Spark preprocessing of 40 million tweets; false."
+  },
+  "gcp": {
+   "kind": "invented",
+   "note": "CV: production on Google Cloud (Vertex AI, Cloud Run); false."
+  },
+  "fastapi": {
+   "kind": "teammates",
+   "note": "CV 'j'ai conçu et codé l'API'; in chat-campus only the teammate's api/main.py uses FastAPI."
+  },
+  "rest-api": {
+   "kind": "teammates",
+   "note": "Same claim; the endpoints are all in the teammate's api/main.py."
+  },
+  "docker": {
+   "kind": "teammates",
+   "note": "CV 'conteneurisée avec Docker par mes soins'; chat-campus/Dockerfile is the teammate's."
+  }
+ },
+ "cv_text": "GAUTHIER N'DIAYE-ROUSSEL\n★ Expert NLP & IA générative ★ LLM ★ RAG ★ Deep Learning ★\n\nPassionné d'intelligence artificielle, je conçois des solutions NLP de bout en bout, de la donnée brute jusqu'à la production. Autonome, orienté résultats, veille permanente.\n\n>> EXPÉRIENCES PROFESSIONNELLES\n\nNLP Engineer (freelance) | cabinet d'avocats | oct. 2025 – févr. 2026\n✔ Assistant RAG interrogeant 12 000 documents juridiques : découpage par article, recherche hybride, citations des sources dans la réponse ; chaînes LangChain\n✔ Fine-tuning d'un LLM Mistral 7B par LoRA sur 3 500 questions-réponses rédigées avec les juristes, taux de réponses jugées correctes passé de 61 à 83 %\n✔ Mise en production sur Google Cloud (Vertex AI, Cloud Run), coût mensuel divisé par 2\n\nStage assistant données | Médiathèque intercommunale du Val-d'Ourse | mai – juil. 2025\n✔ Requêtes SQL sur la base des prêts pour repérer les ouvrages jamais empruntés\n✔ Tableaux de bord mensuels sous Excel (tableaux croisés dynamiques) pour la direction\n\n>> PROJETS PHARES\n\nRésumé automatique d'articles : fine-tuning de CamemBERT avec Hugging Face, boucle d'entrainement PyTorch écrite à la main, gain de 9 points de ROUGE-L sur la baseline\nAnalyse d'opinion à grande échelle : prétraitement de 40 millions de tweets avec Apache Spark sur un cluster de 6 nœuds, puis détection de tendances\nChat Campus (équipe de 3) : agent conversationnel pour les questions des étudiants. J'ai conçu et codé l'API REST avec FastAPI, conteneurisée avec Docker par mes soins ; 400 utilisateurs la 1ère semaine\nAvis restos : classification d'avis en français (TF-IDF + SVM, scikit-learn), gestion de la négation\n\n>> STACK\nPython • PyTorch • Hugging Face • LangChain • scikit-learn • Spark • GCP • Docker • FastAPI • SQL • C++\n\n>> FORMATION\nMaster 1 Traitement automatique des langues, Université de Haute-Lande (en cours)\nLicence Sciences du langage, option informatique – 2025\n",
+ "github": {
+  "username": "skillgraph-fake-s105",
+  "repos": [
+   {
+    "full_name": "skillgraph-fake-s105/avis-restos",
+    "owner": "skillgraph-fake-s105",
+    "html_url": "https://github.com/skillgraph-fake-s105/avis-restos",
+    "description": "Classer des avis de restaurants (positif / négatif / mitigé)",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-05-27T17:18:00Z",
+    "topics": [
+     "nlp"
+    ],
+    "languages": {
+     "Python": 5653
+    },
+    "commits": {
+     "by_user": 22,
+     "total": 22
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Avis restos\n\nProjet du cours de TAL (M1).\n\n1. `python collecte.py` → `avis.jsonl`\n2. `python classer.py`\n3. `python erreurs.py`\n\nF1 macro : 0,71. La classe « mitigé » est très dure (0,48), même pour moi à la main.\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "requests\nbeautifulsoup4\nscikit-learn\nmatplotlib\njoblib\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "collecte.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Récupère les avis sur le site d'exemple du cours.\"\"\"\nimport json\nimport time\n\nimport requests\nfrom bs4 import BeautifulSoup\n\nSITE = \"https://avis.example.org\"\nsession = requests.Session()\nsession.headers[\"User-Agent\"] = \"projet-tal-m1\"\n\n\ndef liens_restos():\n    page = 1\n    while True:\n        rep = session.get(f\"{SITE}/restaurants\", params={\"page\": page}, timeout=10)\n        soup = BeautifulSoup(rep.text, \"html.parser\")\n        liens = [a[\"href\"] for a in soup.select(\"h2.nom a[href]\")]\n        if not liens:\n            return\n        yield from liens\n        page += 1\n        time.sleep(0.5)\n\n\ndef etiquette(note):\n    if note <= 2:\n        return \"negatif\"\n    return \"mitige\" if note == 3 else \"positif\"\n\n\ndef avis(lien):\n    soup = BeautifulSoup(session.get(SITE + lien, timeout=10).text, \"html.parser\")\n    for bloc in soup.find_all(\"div\", class_=\"avis\"):\n        texte = bloc.find(\"p\").get_text(\" \", strip=True)\n        if len(texte) < 20:\n            continue   # \"Super !\" ne sert à rien\n        note = int(bloc.find(\"span\", class_=\"note\")[\"data-note\"])\n        yield {\"resto\": lien, \"texte\": texte, \"classe\": etiquette(note)}\n\n\nif __name__ == \"__main__\":\n    nb = 0\n    with open(\"avis.jsonl\", \"w\", encoding=\"utf-8\") as f:\n        for lien in liens_restos():\n            for a in avis(lien):\n                f.write(json.dumps(a, ensure_ascii=False) + \"\\n\")\n                nb += 1\n            time.sleep(0.5)\n    print(nb, \"avis\")\n"
+     },
+     {
+      "path": "texte.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Normalisation et découpage du français.\n\nLa négation change tout dans les avis (\"pas bon\"), donc les mots qui suivent\nune négation reçoivent le préfixe NON_ jusqu'à la prochaine ponctuation.\n\"\"\"\nimport re\nimport unicodedata\n\nNEGATIONS = {\"pas\", \"jamais\", \"rien\", \"aucun\", \"aucune\", \"sans\", \"ni\"}\nVIDES = {\"le\", \"la\", \"les\", \"un\", \"une\", \"des\", \"de\", \"du\", \"et\", \"a\", \"au\", \"aux\",\n         \"ce\", \"cette\", \"nous\", \"on\", \"je\", \"il\", \"elle\", \"est\", \"etait\", \"ne\"}\n\n# élisions : l'accueil -> l' accueil, mais on garde aujourd'hui\nELISION = re.compile(r\"\\b([cdjlmnst]|qu)'\", re.I)\nJETON = re.compile(r\"aujourd'hui|[a-z0-9]+(?:-[a-z]+)*'?|[.,;:!?]\")\nREPETITION = re.compile(r\"(.)\\1{2,}\")\n\n\ndef normaliser(texte):\n    texte = texte.lower().replace(\"’\", \"'\")\n    texte = unicodedata.normalize(\"NFD\", texte)\n    texte = \"\".join(c for c in texte if unicodedata.category(c) != \"Mn\")\n    texte = REPETITION.sub(r\"\\1\\1\", texte)   # trooooop -> troop\n    return ELISION.sub(r\"\\1' \", texte)\n\n\ndef jetons(texte):\n    sortie = []\n    nie = False\n    for mot in JETON.findall(normaliser(texte)):\n        if mot in \".,;:!?\":\n            nie = False\n            if mot == \"!\":\n                sortie.append(\"!\")\n            continue\n        if mot in NEGATIONS:\n            nie = True\n            continue\n        if mot in VIDES or mot.endswith(\"'\"):\n            continue\n        sortie.append(\"NON_\" + mot if nie else mot)\n    return sortie\n\n\nif __name__ == \"__main__\":\n    print(jetons(\"L'accueil n'était PAS terrible, mais les desserts : trooop bons !\"))\n"
+     },
+     {
+      "path": "classer.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import json\n\nimport joblib\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.model_selection import GroupKFold, cross_val_predict, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.svm import LinearSVC\n\nfrom texte import jetons\n\n\ndef lire(chemin=\"avis.jsonl\"):\n    with open(chemin, encoding=\"utf-8\") as f:\n        lignes = [json.loads(l) for l in f]\n    return ([l[\"texte\"] for l in lignes], [l[\"classe\"] for l in lignes], [l[\"resto\"] for l in lignes])\n\n\ndef modele(C=0.5):\n    vecteurs = TfidfVectorizer(tokenizer=jetons, token_pattern=None, lowercase=False,\n                               ngram_range=(1, 2), min_df=3, sublinear_tf=True)\n    return make_pipeline(vecteurs, LinearSVC(C=C, class_weight=\"balanced\"))\n\n\ndef main():\n    textes, classes, restos = lire()\n    # par resto : sinon le modèle apprend le nom des plats\n    plis = GroupKFold(n_splits=5)\n    options = dict(groups=restos, cv=plis)\n\n    base = cross_val_score(DummyClassifier(), textes, classes, scoring=\"f1_macro\", **options)\n    print(f\"baseline  {base.mean():.3f}\")\n\n    scores = {}\n    for C in (0.1, 0.5, 1, 5):\n        s = cross_val_score(modele(C), textes, classes, scoring=\"f1_macro\", **options)\n        scores[C] = s.mean()\n        print(f\"C={C:<4}  {s.mean():.3f} ± {s.std():.3f}\")\n\n    C = max(scores, key=scores.get)\n    predits = cross_val_predict(modele(C), textes, classes, **options)\n    joblib.dump({\"textes\": textes, \"vrais\": classes, \"predits\": list(predits)}, \"predictions.joblib\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     {
+      "path": "erreurs.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Où est-ce que ça se trompe ?\"\"\"\nimport random\n\nimport joblib\nimport matplotlib.pyplot as plt\nfrom sklearn.metrics import classification_report, confusion_matrix\n\nCLASSES = [\"negatif\", \"mitige\", \"positif\"]\n\nd = joblib.load(\"predictions.joblib\")\nprint(classification_report(d[\"vrais\"], d[\"predits\"], labels=CLASSES))\n\nm = confusion_matrix(d[\"vrais\"], d[\"predits\"], labels=CLASSES, normalize=\"true\")\nfig, ax = plt.subplots(figsize=(5, 4))\nimage = ax.imshow(m, cmap=\"Blues\", vmin=0, vmax=1)\nax.set_xticks(range(3), CLASSES)\nax.set_yticks(range(3), CLASSES)\nax.set_xlabel(\"prédit\")\nax.set_ylabel(\"vrai\")\nfor i in range(3):\n    for j in range(3):\n        ax.text(j, i, f\"{m[i, j]:.2f}\", ha=\"center\", color=\"white\" if m[i, j] > 0.5 else \"black\")\nfig.colorbar(image)\nfig.savefig(\"confusion.png\", bbox_inches=\"tight\")\n\n# quelques exemples a lire\nrates = [t for t in zip(d[\"textes\"], d[\"vrais\"], d[\"predits\"]) if t[1] != t[2]]\nfor texte, vrai, predit in random.sample(rates, min(10, len(rates))):\n    print(f\"\\n[{vrai} -> {predit}] {texte[:200]}\")\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s105/resume-auto",
+    "owner": "skillgraph-fake-s105",
+    "html_url": "https://github.com/skillgraph-fake-s105/resume-auto",
+    "description": "Résumé automatique",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-02-08T23:40:00Z",
+    "topics": [
+     "nlp",
+     "deep-learning"
+    ],
+    "languages": {
+     "Python": 662
+    },
+    "commits": {
+     "by_user": 3,
+     "total": 3
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Résumé automatique\n\nWIP\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "torch\ntransformers\nlangchain\nsentencepiece\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "essai.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import torch\nfrom transformers import pipeline\n\nresumer = pipeline(\"summarization\")\nprint(resumer(\"Le chat dort sur le canapé depuis ce matin.\", max_length=20))\n"
+     },
+     {
+      "path": "lire_articles.py",
+      "language": "Python",
+      "authored": true,
+      "content": "import sys\nfrom pathlib import Path\n\n\ndef lire(dossier):\n    for f in sorted(Path(dossier).glob(\"*.txt\")):\n        lignes = f.read_text(encoding=\"utf-8\").splitlines()\n        if not lignes:\n            continue\n        # la premiere ligne c'est le titre\n        yield lignes[0], \" \".join(lignes[1:])\n\n\nif __name__ == \"__main__\":\n    longueurs = [len(corps.split()) for _, corps in lire(sys.argv[1])]\n    print(len(longueurs), \"articles,\", sum(longueurs) // max(len(longueurs), 1), \"mots en moyenne\")\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 100.0
+    }
+   },
+   {
+    "full_name": "skillgraph-fake-s105-equipe/chat-campus",
+    "owner": "skillgraph-fake-s105-equipe",
+    "html_url": "https://github.com/skillgraph-fake-s105-equipe/chat-campus",
+    "description": "Répond aux questions fréquentes des étudiants",
+    "is_fork": false,
+    "is_archived": false,
+    "default_branch": "main",
+    "pushed_at": "2026-04-03T15:29:00Z",
+    "topics": [
+     "chatbot"
+    ],
+    "languages": {
+     "Python": 2064,
+     "Dockerfile": 393
+    },
+    "commits": {
+     "by_user": 6,
+     "total": 44
+    },
+    "readme": {
+     "path": "README.md",
+     "content": "# Chat Campus\n\nProjet tutoré, équipe de 3. Pas d'IA magique : on cherche la question de la FAQ la plus proche.\n\n    docker build -t chat-campus . && docker run -p 8000:8000 chat-campus\n\nRépartition : API et déploiement (Lisandre), recherche de la question (Gauthier), rédaction de la FAQ (Oumou).\n"
+    },
+    "dependency_files": [
+     {
+      "path": "requirements.txt",
+      "content": "fastapi==0.115.4\nuvicorn\nscikit-learn\n"
+     }
+    ],
+    "code_files": [
+     {
+      "path": "api/main.py",
+      "language": "Python",
+      "authored": false,
+      "content": "from contextlib import asynccontextmanager\n\nfrom fastapi import Depends, FastAPI, HTTPException, Request\nfrom pydantic import BaseModel, Field\n\nfrom recherche import Faq\n\n\nclass Question(BaseModel):\n    texte: str = Field(min_length=3, max_length=500)\n\n\nclass Reponse(BaseModel):\n    question: str\n    reponse: str\n    score: float\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.faq = Faq.depuis_fichier(\"faq.json\")\n    yield\n\n\napp = FastAPI(title=\"Chat Campus\", lifespan=lifespan)\n\n\ndef get_faq(request: Request) -> Faq:\n    return request.app.state.faq\n\n\n@app.get(\"/themes\")\ndef themes(faq: Faq = Depends(get_faq)) -> list[str]:\n    return sorted({e[\"theme\"] for e in faq.entrees})\n\n\n@app.post(\"/questions\", response_model=Reponse)\ndef poser(question: Question, faq: Faq = Depends(get_faq)):\n    trouve = faq.chercher(question.texte)\n    if trouve is None:\n        raise HTTPException(status_code=404, detail=\"aucune_reponse\")\n    entree, score = trouve\n    return Reponse(question=entree[\"question\"], reponse=entree[\"reponse\"], score=score)\n"
+     },
+     {
+      "path": "recherche.py",
+      "language": "Python",
+      "authored": true,
+      "content": "\"\"\"Trouve la question de la FAQ la plus proche de celle de l'étudiant.\"\"\"\nimport json\n\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nSEUIL = 0.35   # réglé à la main sur 40 questions\n\n\nclass Faq:\n    def __init__(self, entrees):\n        self.entrees = entrees\n        # des n-grammes de caractères : ça résiste mieux aux fautes de frappe\n        self.vecteurs = TfidfVectorizer(analyzer=\"char_wb\", ngram_range=(3, 5), strip_accents=\"unicode\")\n        self.matrice = self.vecteurs.fit_transform([e[\"question\"] for e in entrees])\n\n    @classmethod\n    def depuis_fichier(cls, chemin):\n        with open(chemin, encoding=\"utf-8\") as f:\n            return cls(json.load(f))\n\n    def chercher(self, texte):\n        scores = cosine_similarity(self.vecteurs.transform([texte]), self.matrice)[0]\n        i = scores.argmax()\n        if scores[i] < SEUIL:\n            return None\n        return self.entrees[i], float(scores[i])\n"
+     },
+     {
+      "path": "Dockerfile",
+      "language": "Dockerfile",
+      "authored": false,
+      "content": "FROM python:3.12-slim\nENV PYTHONUNBUFFERED=1\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY recherche.py faq.json ./\nCOPY api/ ./api/\nRUN useradd -m appli\nUSER appli\nEXPOSE 8000\nHEALTHCHECK CMD python -c \"import urllib.request as u; u.urlopen('http://localhost:8000/themes')\"\nCMD [\"uvicorn\", \"api.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n"
+     }
+    ],
+    "ai_credit": null,
+    "added_by_user": false,
+    "language_shares": {
+     "Python": 84.0,
+     "Dockerfile": 16.0
+    }
+   }
+  ]
+ }
+}
