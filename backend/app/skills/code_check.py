@@ -1,0 +1,98 @@
+"""How a person's CV and their code compare (M18.5, D-048): docs/design/evidence-model.md
+section 11. Computed when read and stored nowhere; never a status, a score or a category.
+
+- `code_check(links, category, repos_read)`: one skill's value, from its judged links:
+  `backed_by_code`, `trace_only`, `cv_only`, `code_only`, `not_checkable` or None.
+- `is_cv_only(skills, on_cv, backed, not_checkable)`: whether a saved match rests on the CV
+  only: it matches at least one required skill that code could show, and nothing but the CV
+  supports the required skills it matches.
+
+"On the CV" is any `cv_*` link (a LinkedIn export uses these types too) except education,
+"wants to learn", inferred links and experience typed in the app; and a certification that
+is only a line on the CV (an uploaded certificate, or a checked link, isn't the CV).
+An inferred link to a
+repo isn't a mention either: the repo doesn't name the skill.
+"""
+
+from collections.abc import Collection, Mapping, Sequence
+from typing import Any, Literal
+
+from app.skills.status_rules import INFERRED, LINK_CHECKED, Link
+
+CodeCheck = Literal["backed_by_code", "trace_only", "cv_only", "code_only", "not_checkable"]
+
+CODE_TYPES: frozenset[str] = frozenset({"repo_code", "repo_language"})
+"""The evidence that can show a skill in code; the other `repo_*` types only mention it."""
+REPO_TYPES: frozenset[str] = CODE_TYPES | {"repo_dependency", "repo_readme"}
+ON_CV_TYPES: frozenset[str] = frozenset(
+    {"cv_skills_list", "cv_summary", "cv_experience", "cv_project"}
+)
+NOT_CHECKABLE_CATEGORIES: frozenset[str] = frozenset(
+    {"soft", "spoken_language", "practice", "area"}
+)
+"""Categories (app/skills/data/README.md) that code can't be expected to show."""
+
+
+def code_check(
+    links: Sequence[Link], category: str | None, *, repos_read: bool
+) -> CodeCheck | None:
+    """`repos_read`: there are imported repos and the last build read them."""
+    if not repos_read:
+        return None
+    on_cv = any(is_on_cv(link) for link in links)
+    in_repos = [link for link in links if link.type in REPO_TYPES and link.reason_code != INFERRED]
+    code = [link for link in in_repos if link.type in CODE_TYPES]
+    if any(link.judgement == "supports" for link in code):
+        return "backed_by_code" if on_cv else "code_only"
+    if not on_cv:
+        return None
+    if category in NOT_CHECKABLE_CATEGORIES and not code:
+        return "not_checkable"  # even if a README names it: code couldn't show it
+    return "trace_only" if in_repos else "cv_only"
+
+
+def is_on_cv(link: Link) -> bool:
+    if link.type == "certificate":
+        # Only a CV or a LinkedIn export gives a section; an uploaded certificate has
+        # `field` and `link_status` instead (app/skills/certificate_finder.py).
+        return "section" in link.location and link.reason_code not in (LINK_CHECKED, INFERRED)
+    return (
+        link.type in ON_CV_TYPES
+        and link.reason_code not in ("wants_to_learn", INFERRED)
+        and link.location.get("typed") is not True
+    )
+
+
+def is_cv_only(
+    skills: Sequence[Mapping[str, Any]],
+    *,
+    on_cv: Collection[str],
+    backed: Collection[str],
+    not_checkable: Collection[str],
+) -> bool:
+    """`skills`: a saved match's `details["skills"]`. `on_cv`: the skills the CV
+    supports now. `backed`: those anything else supports (code, a project or experience
+    typed in the app, a portfolio, a certificate, a self-test, a confirmation...).
+    `not_checkable`: the skills code can't show.
+
+    Each matched requirement stands for the skill asked for and, when a narrower one covers
+    it (`via`), that one too: "Databases" covered by PostgreSQL can be shown by code. One
+    covered by an alternative stands for that alternative."""
+    by_id = {s["skill_id"]: s for s in skills}
+    could_show = False
+    for skill in skills:
+        if skill["importance"] != "required":
+            continue
+        if skill["group"] == "covered_by_alternative":
+            skill = by_id.get(skill.get("alternative_id"), skill)
+        elif skill["group"] != "matched":
+            continue
+        covering = {s for s in (skill["skill_id"], skill.get("via")) if s}
+        if any(s in backed for s in covering):
+            return False
+        if all(s in not_checkable for s in covering):
+            continue
+        if not any(s in on_cv for s in covering):
+            return False  # its evidence is gone since the match was saved
+        could_show = True
+    return could_show

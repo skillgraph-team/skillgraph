@@ -125,6 +125,22 @@ def test_deleting_the_account_leaves_no_rows_and_no_files(
     assert files_in(folders["cache"]) == []  # the cached GitHub answers for their username
 
 
+def test_deleting_the_account_deletes_the_cached_answers_about_a_team_repo(
+    client: TestClient, db_session: Session, folders: dict[str, Path]
+) -> None:
+    fill_account(client, db_session, "team@example.com")
+    source = db_session.scalars(select(Source).where(Source.title == "test-student/shop-api")).one()
+    source.title = "team/shop"  # adding team repos by name comes in M18.4
+    db_session.commit()
+    fake = FakeGitHub()
+    fake.answer("raw:/team/shop/main/app.py", "x = 1")
+    fake.client(folders["cache"]).get_raw("team/shop", "main", "app.py")
+
+    assert delete_account(client).status_code == 204
+
+    assert files_in(folders["cache"]) == []
+
+
 def test_other_users_keep_their_rows_and_files(
     client: TestClient, db_session: Session, folders: dict[str, Path]
 ) -> None:

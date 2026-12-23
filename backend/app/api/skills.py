@@ -16,9 +16,12 @@ Each skill: `id`, `skill_id`, `names` (en / fr / ar), `category`, `status`, `con
 `reason` (`code` plus `evidence_id`, for the screen to explain), `hidden`, `disputed`,
 `note`, `produced_by` (rules / multi_agent), `agent_run_id` (the run that built it, for
 its timeline), `agent_language` (the language that run wrote in, null for the rules;
-#142), and `evidence` (each quote with its type, location, language, `judgement`,
-`reason_code` and, when an agent judged it, its `explanation`, in `agent_language`).
-Quotes are never translated.
+#142), `code_check` (how the CV and the code compare: backed_by_code / trace_only /
+cv_only / code_only / not_checkable; evidence model §11, D-048), `repos` (none / not_read /
+read: whether a build has read the imported repos as they are now, the same on every skill;
+`code_check` is null unless `read`), and `evidence` (each quote with its type, location,
+language, `judgement`, `reason_code` and, when an agent judged it, its `explanation`, in
+`agent_language`). Quotes are never translated.
 
 Errors (body `{"detail": {"code": ...}}`):
 - 503 `skill_list_not_loaded`: the skill list isn't in the database yet

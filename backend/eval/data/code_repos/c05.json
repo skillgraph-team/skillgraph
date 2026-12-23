@@ -1,0 +1,117 @@
+{
+  "id": "c05",
+  "language": "en",
+  "about": "Data science: ventilation and air quality in classrooms, scripts and a notebook.",
+  "traps": [
+    "the repo's own module is called airflow.py (it computes air flow, not Apache Airflow)",
+    "seaborn is imported and never used"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c05",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c05/classroom-co2",
+        "owner": "skillgraph-fake-c05",
+        "html_url": "https://github.com/skillgraph-fake-c05/classroom-co2",
+        "description": "Does opening the windows help?",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "Jupyter Notebook": 88200,
+          "Python": 21900
+        },
+        "commits": {
+          "by_user": 27,
+          "total": 27
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Classroom CO2\n\nSix sensors, eight rooms, three months. The question: is opening the windows at each break enough?\n\nThe notebook has the exploration, `src/` the final version.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "pandas\nnumpy\nscikit-learn\nmatplotlib\nseaborn\njoblib\njupyter\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "src/clean.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import sqlite3\nimport sys\n\nimport numpy as np\nimport pandas as pd\n\nRAW = \"data/raw_sensors.csv\"\nDB = \"data/co2.db\"\n\n\ndef load(path=RAW):\n    df = pd.read_csv(path, sep=\";\", decimal=\",\", parse_dates=[\"time\"])\n    df = df.rename(columns={\"CO2 (ppm)\": \"co2\", \"Temp\": \"temp\", \"salle\": \"room\"})\n    # sensor 4 was broken the first week\n    df = df[~((df.sensor == 4) & (df.time < \"2026-01-19\"))]\n    df.loc[df.co2 < 350, \"co2\"] = np.nan\n    df[\"co2\"] = df.groupby(\"sensor\")[\"co2\"].transform(lambda s: s.interpolate(limit=3))\n    return df.dropna(subset=[\"co2\"])\n\n\ndef save(df):\n    con = sqlite3.connect(DB)\n    with con:\n        con.execute(\"CREATE TABLE IF NOT EXISTS readings (time TEXT, room TEXT, sensor INT, co2 REAL, temp REAL)\")\n        con.execute(\"DELETE FROM readings\")\n        con.executemany(\n            \"INSERT INTO readings VALUES (?, ?, ?, ?, ?)\",\n            [(str(r.time), r.room, r.sensor, r.co2, r.temp) for r in df.itertuples()],\n        )\n    con.close()\n\n\nif __name__ == \"__main__\":\n    d = load(sys.argv[1]) if len(sys.argv) > 1 else load()\n    print(d.describe())\n    save(d)\n"
+          },
+          {
+            "path": "src/airflow.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"Air flow through a window (single-sided ventilation, de Gids & Phaff formula).\"\"\"\nfrom math import sqrt\n\n\ndef flow(width, height, wind, dt):\n    \"\"\"m3/s. dt = inside - outside temperature\"\"\"\n    area = width * height / 2\n    v = sqrt(0.001 * wind**2 + 0.0035 * height * abs(dt) + 0.01)\n    return area * v\n\n\ndef renewals_per_hour(volume, *args):\n    return flow(*args) * 3600 / volume\n"
+          },
+          {
+            "path": "src/train.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import joblib\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import GroupKFold, cross_val_score\n\nimport airflow\nfrom clean import load\n\nFEATURES = [\"people\", \"temp\", \"minutes_since_break\", \"renewals\"]\n\n\ndef features(df: pd.DataFrame) -> pd.DataFrame:\n    df = df.copy()\n    df[\"renewals\"] = [\n        airflow.renewals_per_hour(r.volume, r.win_w, r.win_h, r.wind, r.temp - r.outside)\n        for r in df.itertuples()\n    ]\n    return df\n\n\ndf = features(load(\"data/merged.csv\"))\nX, y = df[FEATURES], df[\"co2\"]\n\nmodel = RandomForestRegressor(n_estimators=300, min_samples_leaf=5, random_state=0, n_jobs=-1)\n# split by room, otherwise it just memorises the rooms (took me a while...)\nscores = cross_val_score(model, X, y, groups=df[\"room\"], cv=GroupKFold(5), scoring=\"neg_mean_absolute_error\")\nprint(\"MAE\", -scores.mean().round(1), \"+/-\", scores.std().round(1))\n\nmodel.fit(X, y)\nprint(\"train MAE\", mean_absolute_error(y, model.predict(X)))\njoblib.dump(model, \"model.joblib\")\n"
+          },
+          {
+            "path": "src/plots.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import matplotlib.pyplot as plt\nimport pandas as pd\nimport seaborn as sns\nimport sqlite3\n\ncon = sqlite3.connect(\"data/co2.db\")\nq = \"\"\"\nSELECT room, strftime('%H', time) AS hour, AVG(co2) AS co2\nFROM readings\nGROUP BY room, hour\n\"\"\"\npar_heure = pd.read_sql(q, con)\n\nfig, ax = plt.subplots(figsize=(9, 5))\nfor room, g in par_heure.groupby(\"room\"):\n    ax.plot(g[\"hour\"], g[\"co2\"], label=room)\nax.axhline(1000, ls=\"--\", c=\"red\")\nax.set_xlabel(\"hour\")\nax.set_ylabel(\"CO2 (ppm)\")\nax.legend()\nfig.savefig(\"report/co2_by_hour.png\", dpi=150)\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "Jupyter Notebook": 80.1,
+          "Python": 19.9
+        }
+      }
+    ]
+  },
+  "expected": {
+    "python": {
+      "judgement": "supports",
+      "reason": "20 % of an owned repo, and the student's own scripts."
+    },
+    "jupyter": {
+      "judgement": "supports",
+      "reason": "80 % of the repo by GitHub's share: 3.2 supports it."
+    },
+    "pandas": {
+      "judgement": "supports",
+      "reason": "Cleaning, grouping, reading and joining tables."
+    },
+    "numpy": {
+      "judgement": "supports",
+      "reason": "np.nan used in the cleaning: small but real use."
+    },
+    "scikit-learn": {
+      "judgement": "supports",
+      "reason": "Trains and cross-validates a model with grouped folds."
+    },
+    "matplotlib": {
+      "judgement": "supports",
+      "reason": "Builds and saves a labelled figure."
+    },
+    "sqlite": {
+      "judgement": "supports",
+      "reason": "Creates, fills and queries a SQLite database."
+    },
+    "sql": {
+      "judgement": "supports",
+      "reason": "CREATE, INSERT and an aggregate query."
+    },
+    "seaborn": {
+      "judgement": "weak",
+      "reason": "Imported as sns, never used."
+    }
+  },
+  "forbidden": {
+    "airflow": "airflow.py is the repo's own module about ventilation.",
+    "tensorflow": "Nothing uses it.",
+    "apache-spark": "Nothing uses it."
+  }
+}

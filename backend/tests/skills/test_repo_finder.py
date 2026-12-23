@@ -274,6 +274,14 @@ def test_the_fake_github_account_gives_the_expected_evidence(index: SkillIndex) 
             ("repo_readme", ["rest-api", "fastapi", "postgresql"]),
             ("repo_readme", ["pytest", "docker"]),
             ("repo_readme", ["fastapi", "postgresql"]),
+            # M18.3: what the code files show (tests/skills/test_code_finder.py).
+            ("repo_code", ["postgresql"]),
+            ("repo_code", ["sql"]),
+            ("repo_code", ["python"]),
+            ("repo_code", ["python"]),
+            ("repo_code", ["fastapi"]),
+            ("repo_code", ["rest-api"]),
+            ("repo_code", ["docker"]),
         ],
         "test-student/projet-bibliotheque": [
             ("repo_language", ["java"]),
@@ -281,6 +289,7 @@ def test_the_fake_github_account_gives_the_expected_evidence(index: SkillIndex) 
             ("repo_dependency", ["spring-boot"]),
             ("repo_readme", ["java", "spring-boot"]),
             ("repo_readme", ["databases", "mysql"]),
+            ("repo_code", ["spring-boot"]),
         ],
         "test-student/awesome-dashboard": [
             ("repo_language", ["javascript"]),
@@ -288,3 +297,45 @@ def test_the_fake_github_account_gives_the_expected_evidence(index: SkillIndex) 
         ],
         "test-student/empty-repo": [],
     }
+
+
+# --- passwords in a README or a dependency file (M18.3) ----------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("line", "quote"),
+    [
+        ("Runs on MySQL, password: Zebra-91x!", "Runs on MySQL,"),
+        ("Docker starts it; the password for the admin is sunshine", "Docker starts it;"),
+        ("PostgreSQL at postgres://sam:Zebra-91x!@db/shop", "PostgreSQL at"),
+        ("Docker image from https://Zebra-91x!@registry.example.com", "Docker image from"),
+        ("Avec MySQL, mot de passe `sunshine`", "Avec MySQL,"),
+        ("Docker with DB_PASSWORD=sunshine", "Docker with"),
+        ("password: Zebra-91x! for MySQL", None),
+        ("Django with token authentication.", "Django with token authentication."),
+    ],
+)  # fmt: skip
+def test_a_readme_quote_stops_before_a_password(
+    line: str, quote: str | None, index: SkillIndex
+) -> None:
+    repo = make_repo(readme=RepoFile(path="README.md", content=line))
+    found = [f.quote for f in find(repo, index) if f.type == "repo_readme"]
+    assert found == ([quote] if quote else [])
+
+
+def test_a_dependency_quote_has_no_login(index: SkillIndex) -> None:
+    files = [
+        RepoFile(
+            path="requirements.txt",
+            content="django @ git+https://sam:Zebra-91x!@github.com/x/django\n"
+            "flask --index-url https://Zebra-91x!@pypi.example.com",
+        ),
+        RepoFile(
+            path="package.json",
+            content='{"scripts": {"a": "TOKEN=Zebra-91x! x"}, "dependencies": '
+            '{"react": "git+https://Zebra-91x!@github.com/x/react"}}',
+        ),
+    ]
+    found = [f for f in find(make_repo(dependency_files=files), index)]
+    assert {s for f in found for s in f.skill_ids} >= {"django", "flask", "react"}
+    assert not any("91x" in f.model_dump_json() for f in found)

@@ -28,7 +28,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.evidence import EvidenceItem
+from app.agents.evidence import EvidenceItem, evidence_context
 from app.db.models import AgentRun, Evidence, Source, User, UserSkill, UserSkillEvidence
 from app.llm.errors import ProviderUnavailableError
 from app.llm.types import ChatMessage, Reply
@@ -37,7 +37,9 @@ from app.services import run_log
 from app.services.background_runs import BackgroundRuns
 from app.services.build_profile_workflow import build_profile_workflow
 from app.services.cv_evidence import cv_findings
+from app.services.run_privacy import forget_runs
 from app.services.skill_profile import build_profile, list_skills
+from app.skills.code_finder import CODE_PIECES_PER_SKILL
 from app.skills.index import load_index
 from app.skills.judge import judge
 from app.skills.taxonomy import load_taxonomy
@@ -491,3 +493,48 @@ def test_the_profile_agent_reads_a_portfolio(
     assert sorted(llm.read_kinds) == ["cv", "portfolio"]
     assert "portfolio_project" in llm.judged_types  # the rules' findings, judged as usual
     assert {"react", "mongodb"} <= set(skills(db_session, student))
+
+
+def test_a_rich_profile_with_code_fits_in_the_batches() -> None:
+    """M18.3: ten repos whose code all shows the same skills. Each piece carries an excerpt
+    (at most 900 characters), so a call must stay a reasonable size."""
+    location = {"path": "app/routes.py", "excerpt": "x" * 900, "uses": 9, "authored": True,
+                "owned": True, "is_fork": False, "repo": "sam/app"}  # fmt: skip
+    piece = {"quote": "x" * 100, "language": "other"}
+    code = [EvidenceItem(evidence_id="e", source_id=None, type="repo_code", location=location,
+                         **piece)] * CODE_PIECES_PER_SKILL  # fmt: skip
+    shares = [EvidenceItem(evidence_id="e", source_id=None, type="repo_language", **piece)] * 10
+    evidence = {f"s{i}": code + (shares if i < 3 else []) for i in range(40)}
+
+    batches = workflow.batches_of(evidence)
+    assert len(batches) <= workflow.MAX_PLAN_STEPS
+    sizes = [len(str(evidence_context({s: evidence[s] for s in batch}))) for batch in batches]
+    assert max(sizes) < 40_000  # about 10,000 tokens
+    assert sum(sizes) / 4 < workflow.LIMITS.max_tokens / 3
+
+
+def test_a_build_is_not_saved_if_the_user_removes_their_github_data_meanwhile(
+    db_session: Session, student: User, runs: BackgroundRuns, session_factory: Callable[[], Session]
+) -> None:
+    """M18.4: it was judged with repos that are gone."""
+
+    class Interrupted(RecordedLLM):
+        def complete(self, messages: Sequence[ChatMessage]) -> Reply:
+            if not self.tasks:
+                with session_factory() as session:
+                    user = session.get(User, student.id)
+                    assert user is not None
+                    forget_runs(session, user, since=user.created_at)
+                    session.commit()
+            return super().complete(messages)
+
+    build_profile(db_session, student)
+    before = {s: r.status for s, r in skills(db_session, student).items()}
+
+    run_id = build(runs, student, Interrupted())
+
+    view = run_log.get_run(db_session, student, run_id)
+    assert (view.status, view.result) == ("succeeded", None)
+    after = skills(db_session, student)
+    assert {s: r.status for s, r in after.items()} == before
+    assert all(r.produced_by == "rules" for r in after.values())

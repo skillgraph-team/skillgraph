@@ -340,4 +340,4 @@ Shown next to each skill; computed from its links, stored nowhere, and never a s
 | `not_checkable` | On the CV, and code can't show it: categories `soft`, `spoken_language`, `practice`, `area` with no code link |
 | null | No repo is imported, or none of the above |
 
-"On the CV" = any link of a `cv_*` type, except `cv_education`, a `wants_to_learn` or an inferred one, and except typed experience (`location.typed`).
+"On the CV" = any link of a `cv_*` type, except `cv_education`, a `wants_to_learn` or an inferred one, and except typed experience (`location.typed`). A `certificate` link counts too when it is only a line on the CV or LinkedIn export (`location.section`), not an uploaded certificate or one whose link was checked.

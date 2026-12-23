@@ -33,7 +33,14 @@
           "location": {
             "repo": "lina-dev/shop-api",
             "path": "app/routes.py",
-            "line": 12
+            "lines": [12, 13],
+            "language": "Python",
+            "owned": true,
+            "is_fork": false,
+            "authored": true,
+            "uses": 42,
+            "code_lines": 42,
+            "excerpt": "router = APIRouter()\n\n\n@router.get(\"/products\")\ndef list_products(db: Session = Depends(get_db)):\n    return db.scalars(select(Product)).all()"
           }
         },
         {
@@ -182,7 +189,14 @@
           "location": {
             "repo": "sam-codes/hello",
             "path": "main.py",
-            "line": 1
+            "lines": [1, 1],
+            "language": "Python",
+            "owned": true,
+            "is_fork": false,
+            "authored": true,
+            "uses": 0,
+            "code_lines": 1,
+            "excerpt": "import pandas as pd\n\nprint(\"Hello, world!\")"
           }
         },
         {
@@ -238,7 +252,14 @@
           "location": {
             "repo": "sam-codes/mysite",
             "path": "polls/models.py",
-            "line": 4
+            "lines": [4, 6],
+            "language": "Python",
+            "owned": true,
+            "is_fork": false,
+            "authored": true,
+            "uses": 7,
+            "code_lines": 12,
+            "excerpt": "from django.db import models\n\n\nclass Question(models.Model):\n    question_text = models.CharField(max_length=200)\n    pub_date = models.DateTimeField(\"date published\")"
           }
         },
         {

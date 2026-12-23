@@ -202,6 +202,20 @@
   color: var(--color-text-muted);
 }
 
+/* Code from a repository (M18.5): long paths and lines wrap instead of widening the page. */
+.code-evidence {
+  overflow-wrap: anywhere;
+}
+
+/* The CV compared with the code (M18.5): three short groups, close together. */
+.code-check-group {
+  margin-block-end: var(--space-4);
+}
+
+.code-check-group > * {
+  margin-block: 0 var(--space-1);
+}
+
 /* Opportunities (M7.7): a match card stacks its lines; the category word stands out. */
 .match-card {
   flex-direction: column;

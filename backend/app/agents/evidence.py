@@ -28,6 +28,9 @@ How it works, step by step:
      `weak` with that type's reason;
    - `supports` on a repo_language that fails share >= 10 / owned / not a fork becomes
      `weak` with the failing condition as reason;
+   - `supports` on a repo_code that fails section 3.2b (a fork, a file the person didn't
+     write in, someone else's repo) becomes `weak` with the failing condition as reason; so does one
+     on a project tool's starter file that nobody changed (`own_lines` is 0);
    - a reason code that doesn't fit the type and judgement is replaced by the one that
      does (e.g. `named_in_summary` on a skills-list entry → `named_in_list`).
    Each change is listed in `corrections`, for the run log and the evaluation.
@@ -51,7 +54,15 @@ from app.agents.runtime.orchestrator import Runner
 from app.agents.runtime.refs import EvidenceRef, SkillRef
 from app.db.values import EvidenceType, Judgement, SourceLanguage
 from app.llm.client import LLMClient
-from app.skills.status_rules import Link, SkillResult, compute, language_link_ok, validate
+from app.skills.status_rules import (
+    Link,
+    SkillResult,
+    code_link_problem,
+    compute,
+    language_link_ok,
+    untouched_template,
+    validate,
+)
 
 PROMPT_FILE = (
     Path(__file__).resolve().parents[3]
@@ -83,7 +94,7 @@ ALLOWED_REASONS: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "repo_code": {
         "supports": ("code_uses_skill",),
-        "weak": ("template_or_trivial_code", "forked_repo", "not_owned_repo"),
+        "weak": ("template_or_trivial_code", "forked_repo", "not_author", "not_owned_repo"),
     },
     "cv_education": {"weak": ("education_only",)},
     "repo_dependency": {"weak": ("dependency_only",)},
@@ -96,6 +107,8 @@ Why = Literal[
     "not_judged",
     "context_type_never_supports",
     "language_conditions_fail",
+    "code_conditions_fail",
+    "untouched_template",
     "reason_doesnt_fit_type",
 ]
 
@@ -166,9 +179,17 @@ def evidence_context(batch: Mapping[str, list[EvidenceItem]]) -> dict[str, JsonV
     for skill_id, evidence in batch.items():
         if any(e.type == "assessment" for e in evidence):
             raise AssessmentNotAllowedError(f"assessment evidence for {skill_id} (D-014)")
-        items: list[JsonValue] = [e.model_dump(mode="json") for e in evidence]
+        items: list[JsonValue] = [_shown(e) for e in evidence]
         skills.append({"skill_id": skill_id, "evidence": items})
     return {"skills": skills}
+
+
+def _shown(item: EvidenceItem) -> JsonValue:
+    """The piece without what only the screen needs: a link says nothing about the code."""
+    if item.type != "repo_code":
+        return item.model_dump(mode="json")
+    location = {k: v for k, v in item.location.items() if k not in ("url", "weight")}
+    return item.model_copy(update={"location": location}).model_dump(mode="json")
 
 
 class _SkillContext(BaseModel):
@@ -283,6 +304,12 @@ def _fix(j: LinkJudgement, item: EvidenceItem) -> tuple[LinkJudgement, Why | Non
         and not language_link_ok(item.location)
     ):
         return _as(j, "weak", _failing_condition(item.location)), "language_conditions_fail"
+    if j.judgement == "supports" and item.type == "repo_code":
+        problem = code_link_problem(item.location)
+        if problem is not None:
+            return _as(j, "weak", problem), "code_conditions_fail"
+        if untouched_template(item.location):
+            return _as(j, "weak", "template_or_trivial_code"), "untouched_template"
     fitting = allowed.get(j.judgement, ())
     if j.reason_code in fitting or (j.judgement == "weak" and j.reason_code == INFERRED):
         return j, None

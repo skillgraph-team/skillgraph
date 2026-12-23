@@ -144,7 +144,12 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 judged=run.links,
                 run_id=ctx.run_id,
                 judged_by_rules=run.judged_by_rules,
+                read_as=inputs.read_as,
             )
+            # Last, so that rows are locked in the order a removal locks them (no deadlock).
+            if run_log.content_removed(session, ctx.run_id):  # judged with repos now gone
+                session.rollback()
+                return run.outcome
             result = changes.model_dump(mode="json")
             result["sources_fingerprint"] = inputs.fingerprint  # for the weekly re-sync
             run_log.set_result(session, ctx.run_id, result)
@@ -341,6 +346,8 @@ class _Inputs:
     rule_findings: dict[uuid.UUID, list[Finding]]
     catalogue: SkillCatalogue
     fingerprint: str
+    read_as: dict[uuid.UUID, str]
+    """Each source's own fingerprint, to notice one that changes during the run."""
 
 
 def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:
@@ -359,6 +366,7 @@ def _read_inputs(session: Session, user_id: uuid.UUID) -> _Inputs:
         rule_findings=source_findings(session, rows),
         catalogue=load_catalogue(session),
         fingerprint=sources_fingerprint(rows),
+        read_as={row.id: sources_fingerprint([row]) for row in rows},
     )
 
 

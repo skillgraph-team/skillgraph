@@ -93,7 +93,13 @@
     "code_used_up": "Ce code n'a plus d'utilisations ou a expiré.",
     "code_already_redeemed": "Vous avez déjà utilisé ce code.",
     "code_wrong_audience": "Ce code est destiné à un autre type de compte (étudiant ou organisation).",
-    "reload": "Recharger la page"
+    "reload": "Recharger la page",
+    "github_repo_name_invalid": "Indiquez un dépôt sous la forme propriétaire/nom ou par son adresse github.com.",
+    "github_username_required": "Importez d'abord votre propre nom d'utilisateur GitHub : il permet de savoir quels commits sont les vôtres.",
+    "github_repo_limit_reached": "Vous avez atteint le nombre maximal de dépôts d'équipe. Supprimez-en un pour en ajouter un autre.",
+    "github_repo_not_found": "GitHub n'a aucun dépôt public de ce nom. Les dépôts privés ne peuvent pas être lus.",
+    "github_repo_is_fork": "Ce dépôt est un fork, une copie d'un autre, et ne peut donc pas compter comme votre travail. Ajoutez le dépôt d'origine si vous y avez des commits.",
+    "github_repo_no_commits": "Aucun commit de ce dépôt n'est lié à votre compte GitHub. Vérifiez que vos commits utilisent une adresse e-mail ajoutée à votre compte."
   },
   "auth": {
     "checking": "Vérification de la connexion…",
@@ -211,10 +217,14 @@
     "github": {
       "title": "GitHub",
       "consent": {
-        "what": "SkillGraph peut lire les données publiques d'un nom d'utilisateur GitHub : ses dépôts, leurs langages, les fichiers README, les fichiers de dépendances (comme requirements.txt ou package.json) et le nombre de commits de cet utilisateur.",
+        "what": "SkillGraph lit les dépôts publics d'un nom d'utilisateur GitHub, et les dépôts d'équipe que vous ajoutez, pour trouver les compétences que montre votre travail : leurs langages, leurs thèmes, le README, les fichiers de dépendances (comme requirements.txt) et jusqu'à 12 fichiers de code par dépôt. Il les relit chaque semaine, sauf si vous désactivez la mise à jour hebdomadaire.",
         "public": "Seules les données publiques sont lues. SkillGraph ne demande jamais votre mot de passe GitHub.",
-        "withdraw": "Vous pouvez retirer ce consentement à tout moment. Tout ce qui a été importé de GitHub est alors supprimé.",
-        "allow": "Autoriser l'import GitHub"
+        "withdraw": "Vous pouvez retirer ce consentement à tout moment. Tout ce qui a été lu sur GitHub est alors supprimé, avec les preuves qui en viennent et les textes que les agents IA en ont tirés.",
+        "allow": "Autoriser l'import GitHub",
+        "commits": "Il compte vos commits pour savoir quel travail est le vôtre. Il ne lit vos messages de commit que pour voir quels outils d'IA ils mentionnent ; cette mention ne change pas vos compétences.",
+        "ai": "De courts extraits de ces fichiers, avec les noms du dépôt et du fichier, sont envoyés au modèle d'IA qui évalue les preuves et compare vos compétences aux stages.",
+        "employers": "SkillGraph ne montre aux employeurs ni votre code ni les noms de vos dépôts, sauf si vous choisissez de partager avec eux votre profil GitHub ou un exercice pratique.",
+        "changed": "Ce texte a changé depuis que vous l'avez accepté. Nouveau : SkillGraph lit aussi des fichiers de code et les messages de commit, et envoie de courts extraits du code au modèle d'IA. Ce que vous avez importé reste en place jusqu'à votre décision, et la mise à jour hebdomadaire de GitHub est suspendue."
       },
       "username": "Nom d'utilisateur GitHub",
       "username_invalid": "Un nom d'utilisateur GitHub ne contient que des lettres, des chiffres et des tirets simples, 39 caractères au maximum.",
@@ -223,13 +233,23 @@
       "imported": "Dépôts importés : {{count}}.",
       "withdraw": "Retirer le consentement",
       "confirm_withdraw": "Retirer le consentement et supprimer tous les dépôts importés ?",
-      "withdraw_yes": "Oui, retirer"
+      "withdraw_yes": "Oui, retirer",
+      "add_repo": {
+        "label": "Ajouter un dépôt d'équipe",
+        "hint": "Son nom (propriétaire/nom) ou son adresse github.com. Il doit être public, sur le compte de quelqu'un d'autre, et contenir des commits de vous.",
+        "add": "Ajouter le dépôt",
+        "added": "{{name}} ajouté. Reconstruisez ensuite votre profil pour y trouver des compétences."
+      },
+      "also_cleared": "Cela efface aussi ce que les agents IA ont écrit depuis que vous avez autorisé GitHub : les explications de vos preuves et les correspondances de votre rapport de stages. Les règles fixes recalculent les correspondances qu'ils avaient expliquées. La liste des analyses reste, ainsi que vos compétences, sauf si leur seule preuve est supprimée. Relancez ensuite l'analyse IA.",
+      "confirm_username": "Remplacer {{old}} par {{new}} ? Les dépôts importés de {{old}} et les dépôts d'équipe que vous avez ajoutés seront supprimés.",
+      "username_yes": "Oui, remplacer"
     },
     "list": {
       "title": "Déjà ajoutées",
       "loading": "Chargement des sources…",
       "empty": "Aucune source pour l'instant. Envoyez un CV ou importez GitHub pour commencer.",
-      "confirm_delete": "Supprimer cette source ?"
+      "confirm_delete": "Supprimer cette source ?",
+      "confirm_delete_own_repo": "Supprimer ce dépôt ? Il est sur votre propre compte : la prochaine importation ou mise à jour hebdomadaire peut le faire revenir."
     },
     "kind": {
       "cv": "CV",
@@ -282,6 +302,15 @@
       "label": "Relire mon GitHub et mon portfolio chaque semaine et mettre à jour mon profil",
       "hint": "Seules les sources que vous avez autorisées sont lues. Les changements apparaissent dans les mises à jour de votre profil.",
       "saved": "Enregistré."
+    },
+    "repo": {
+      "own": "Votre dépôt",
+      "team": "Dépôt d'équipe que vous avez ajouté",
+      "fork": "Un fork : son code n'est pas lu",
+      "commits": "Vos commits : {{mine}} sur {{total}}",
+      "code_files": "Fichiers de code lus : {{total}} (les vôtres : {{mine}})",
+      "code_not_read": "Importez à nouveau pour lire son code",
+      "ai_credit": "Outils d'IA mentionnés dans vos derniers commits : {{credited}} sur {{checked}} ({{tools}}). Cela ne change pas vos compétences."
     }
   },
   "runs": {
@@ -353,7 +382,8 @@
       "none": "Rien n'a changé depuis la dernière construction."
     },
     "see_skills": "Voir vos compétences",
-    "see_match": "Voir la correspondance"
+    "see_match": "Voir la correspondance",
+    "no_result": "Cette analyse est terminée, mais ses résultats n'ont pas été conservés. Cela arrive quand des données GitHub sont supprimées pendant l'analyse. Relancez-la pour en obtenir de nouveaux."
   },
   "skills": {
     "title": "Vos compétences",
@@ -398,7 +428,27 @@
       "multi_agent": "Construites par les agents IA"
     },
     "see_run": "Voir comment les agents ont travaillé",
-    "agent_says": "Agent IA :"
+    "agent_says": "Agent IA :",
+    "code_check": {
+      "title": "Votre CV et votre code",
+      "limit": "Le code montre qu'un projet utilise une compétence, pas que vous la maîtrisez.",
+      "connect": "Importez vos dépôts GitHub pour voir quelles compétences de votre CV sont appuyées par du code, et lesquelles manquent à votre CV.",
+      "connect_link": "Connecter GitHub",
+      "backed": {
+        "title": "Appuyées par votre code",
+        "advice": "Gardez-les sur votre CV : vous avez du code à montrer."
+      },
+      "cv": {
+        "title": "Seulement sur votre CV",
+        "advice": "Ajoutez un projet qui les utilise, ou préparez-vous à les expliquer en entretien.",
+        "trace": "Vos dépôts les mentionnent, mais aucun code ne montre que vous les utilisez : {{skills}}"
+      },
+      "code": {
+        "title": "Dans votre code, mais absentes de votre CV",
+        "advice": "Ajoutez-les à votre CV."
+      },
+      "not_read": "Vos dépôts GitHub n'ont pas été lus depuis leur importation. Reconstruisez votre profil pour les comparer à votre CV."
+    }
   },
   "evidence": {
     "judgement": {
@@ -451,9 +501,12 @@
       "no_evidence": "Aucune preuve pour l'instant.",
       "assessment_confirmed": "Une personne d'une organisation vérifiée a contrôlé cette compétence.",
       "certificate_link_checked": "Un certificat sur cette compétence, confirmé sur le site de l'organisme qui l'a délivré.",
-      "certificate_link_mismatch": "Le lien du certificat affiche un autre nom ou un autre intitulé."
+      "certificate_link_mismatch": "Le lien du certificat affiche un autre nom ou un autre intitulé.",
+      "not_author": "D'autres personnes ont écrit ce fichier : aucun de vos commits n'y figure."
     },
-    "confirmed": "Évaluée · confirmée par {{organization}} · {{date}}"
+    "confirmed": "Évaluée · confirmée par {{organization}} · {{date}}",
+    "code_line": "ligne {{line}}",
+    "code_lines": "lignes {{from}} à {{to}}"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -537,7 +590,9 @@
       "experience_asked": "Expérience demandée :",
       "qualification_asked": "Études demandées :"
     },
-    "closed": "Clôturée : cette offre n'accepte plus de candidatures."
+    "closed": "Clôturée : cette offre n'accepte plus de candidatures.",
+    "cv_only": "D'après votre CV seulement",
+    "cv_only_why": "Les compétences requises que vous avez pour cette offre ne reposent que sur votre CV. Ajoutez un projet qui les utilise, ou préparez-vous à les expliquer en entretien."
   },
   "report": {
     "title": "Rapport",
@@ -579,7 +634,8 @@
     "matches": {
       "title": "Vos meilleures correspondances",
       "considered": "Offres comparées : {{count}}",
-      "empty": "Aucune offre n'a encore pu être comparée."
+      "empty": "Aucune offre n'a encore pu être comparée.",
+      "removed": "Les correspondances de ce rapport ne sont plus disponibles : des données GitHub ont été supprimées depuis, ou les offres ont disparu. Relancez la recherche de stages pour obtenir un nouveau rapport."
     },
     "gaps": {
       "title": "Écarts",
@@ -1100,7 +1156,8 @@
       "language_share_ok": "Une grande part du code dans un dépôt du candidat.",
       "not_owned_repo": "Le dépôt n'est pas sur le compte GitHub du candidat.",
       "code_uses_skill": "Du code dans un dépôt du candidat l'utilise vraiment.",
-      "added_by_user": "Ajoutée par le candidat."
+      "added_by_user": "Ajoutée par le candidat.",
+      "not_author": "D'autres personnes ont écrit ce fichier : aucun commit du candidat n'y figure."
     }
   },
   "plan": {

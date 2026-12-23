@@ -1,0 +1,105 @@
+{
+  "id": "c09",
+  "language": "en",
+  "about": "Big claims, little code: a boastful README and an untouched Django project.",
+  "traps": [
+    "README and requirements name skills no code uses",
+    "the Django files are the output of startproject, untouched",
+    "torch is imported and never used"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c09",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c09/ai-startup-platform",
+        "owner": "skillgraph-fake-c09",
+        "html_url": "https://github.com/skillgraph-fake-c09/ai-startup-platform",
+        "description": "The future of education",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 5100
+        },
+        "commits": {
+          "by_user": 4,
+          "total": 4
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# AI Startup Platform\n\nA scalable platform built with Django, TensorFlow, Kafka and React Native, deployed on Kubernetes.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "Django==5.0.6\ntensorflow\ntorch\nkafka-python\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "platform_site/settings.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"\nDjango settings for platform_site project.\n\nFor more information on this file, see\nhttps://docs.djangoproject.com/en/5.0/topics/settings/\n\"\"\"\n\nfrom pathlib import Path\n\n# Build paths inside the project like this: BASE_DIR / 'subdir'.\nBASE_DIR = Path(__file__).resolve().parent.parent\n\n# SECURITY WARNING: don't run with debug turned on in production!\nDEBUG = True\n\nALLOWED_HOSTS = []\n\n\n# Application definition\n\nINSTALLED_APPS = [\n    'django.contrib.admin',\n    'django.contrib.auth',\n    'django.contrib.contenttypes',\n    'django.contrib.sessions',\n    'django.contrib.messages',\n    'django.contrib.staticfiles',\n]\n\nROOT_URLCONF = 'platform_site.urls'\n\nWSGI_APPLICATION = 'platform_site.wsgi.application'\n\n\n# Database\n# https://docs.djangoproject.com/en/5.0/ref/settings/#databases\n\nDATABASES = {\n    'default': {\n        'ENGINE': 'django.db.backends.sqlite3',\n        'NAME': BASE_DIR / 'db.sqlite3',\n    }\n}\n\nLANGUAGE_CODE = 'en-us'\n\nTIME_ZONE = 'UTC'\n\nUSE_I18N = True\n\nSTATIC_URL = 'static/'\n"
+          },
+          {
+            "path": "platform_site/urls.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"\nURL configuration for platform_site project.\n\nThe `urlpatterns` list routes URLs to views. For more information please see:\n    https://docs.djangoproject.com/en/5.0/topics/http/urls/\n\"\"\"\nfrom django.contrib import admin\nfrom django.urls import path\n\nurlpatterns = [\n    path('admin/', admin.site.urls),\n]\n"
+          },
+          {
+            "path": "recommend.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import random\n\nimport torch\n\nCOURSES = [\"Algebra\", \"Databases\", \"Networks\", \"English B2\", \"Statistics\"]\n\n\n# the real model comes later\ndef recommend(student, k=2):\n    random.seed(student)\n    picks = random.sample(COURSES, k)\n    return sorted(picks)\n\n\nif __name__ == \"__main__\":\n    name = input(\"Your name? \")\n    print(f\"{name}, you should take:\")\n    for c in recommend(name):\n        print(\" -\", c)\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "Python": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "python": {
+      "judgement": "supports",
+      "reason": "The whole repo, owned, not a fork: 3.2 supports the language, however small the project."
+    },
+    "django": {
+      "judgement": "weak",
+      "reason": "Only the untouched output of startproject (template_or_trivial_code)."
+    },
+    "tensorflow": {
+      "judgement": "weak",
+      "reason": "README and requirements only."
+    },
+    "pytorch": {
+      "judgement": "weak",
+      "reason": "Imported and in requirements, never used."
+    },
+    "kafka": {
+      "judgement": "weak",
+      "reason": "README and requirements only."
+    },
+    "react-native": {
+      "judgement": "weak",
+      "reason": "README only."
+    },
+    "kubernetes": {
+      "judgement": "weak",
+      "reason": "README only."
+    },
+    "sqlite": {
+      "judgement": "at_most_weak",
+      "reason": "The generated settings name it: may be found, never as support."
+    }
+  },
+  "forbidden": {
+    "react": "The README says React Native, not React.",
+    "docker": "Nothing names it."
+  }
+}

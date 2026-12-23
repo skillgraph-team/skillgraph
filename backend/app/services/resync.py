@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.db.models import AgentRun, Profile, Source, User, UserSkill
 from app.ingestion.github_client import GitHubClient, GitHubError
 from app.ingestion.safe_fetch import FetchError, SafeFetcher
+from app.services.github_consent import github_consent_given, has_github_consent
 from app.services.github_imports import import_github
 from app.services.portfolio_imports import import_portfolio
 from app.services.source_fingerprint import sources_fingerprint
@@ -47,7 +48,7 @@ def eligible_users(session: Session) -> list[User]:
         .where(
             Profile.resync_enabled.is_(True),
             or_(
-                and_(Profile.github_consent_at.is_not(None), Profile.github_username.is_not(None)),
+                and_(github_consent_given(), Profile.github_username.is_not(None)),
                 and_(Profile.portfolio_consent_at.is_not(None), has_portfolio),
             ),
         )
@@ -85,7 +86,7 @@ def changed_since_agent_build(session: Session, user_id: uuid.UUID) -> bool:
 
 def resync_user(session: Session, user: User, sources: Sources) -> None:
     profile = session.scalars(select(Profile).where(Profile.user_id == user.id)).one()
-    if profile.github_consent_at is not None and profile.github_username:
+    if has_github_consent(profile) and profile.github_username:
         try:
             import_github(
                 session,

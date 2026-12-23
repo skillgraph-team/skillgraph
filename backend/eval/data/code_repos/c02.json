@@ -1,0 +1,210 @@
+{
+  "id": "c02",
+  "language": "fr",
+  "about": "React/TypeScript recipe site, plus an untouched Angular starter.",
+  "traps": [
+    "a second repo is the untouched output of `ng new`",
+    "firebase is in package.json and never imported",
+    "vite.config.ts is a tool's template"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c02",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c02/recettes-du-frigo",
+        "owner": "skillgraph-fake-c02",
+        "html_url": "https://github.com/skillgraph-fake-c02/recettes-du-frigo",
+        "description": "Que cuisiner avec ce qu'il reste ?",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "TypeScript": 41800,
+          "CSS": 2900,
+          "JavaScript": 900,
+          "HTML": 420
+        },
+        "commits": {
+          "by_user": 51,
+          "total": 51
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Recettes du frigo\n\nOn tape ce qu'il reste dans le frigo, le site propose des recettes.\n\n```\nnpm install\nnpm run dev\n```\n"
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"recettes-du-frigo\",\n  \"private\": true,\n  \"scripts\": { \"dev\": \"vite\", \"build\": \"tsc && vite build\", \"test\": \"jest\" },\n  \"dependencies\": {\n    \"@reduxjs/toolkit\": \"^2.2.0\",\n    \"firebase\": \"^10.12.0\",\n    \"react\": \"^18.3.1\",\n    \"react-dom\": \"^18.3.1\",\n    \"react-redux\": \"^9.1.0\"\n  },\n  \"devDependencies\": {\n    \"@testing-library/react\": \"^16.0.0\",\n    \"@vitejs/plugin-react\": \"^4.3.0\",\n    \"jest\": \"^29.7.0\",\n    \"tailwindcss\": \"^3.4.0\",\n    \"typescript\": \"^5.5.0\",\n    \"vite\": \"^5.4.0\"\n  }\n}\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "src/pages/Accueil.tsx",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { useEffect, useMemo, useState } from 'react';\nimport { useDispatch, useSelector } from 'react-redux';\nimport CarteRecette from '../components/CarteRecette';\nimport { chercher } from '../api/recettes';\nimport type { RootState } from '../store';\nimport { ajouter, vider } from '../store/frigoSlice';\nimport type { Recette } from '../types';\n\nexport default function Accueil() {\n  const dispatch = useDispatch();\n  const frigo = useSelector((s: RootState) => s.frigo.ingredients);\n  const [saisie, setSaisie] = useState('');\n  const [recettes, setRecettes] = useState<Recette[]>([]);\n  const [erreur, setErreur] = useState<string | null>(null);\n\n  useEffect(() => {\n    if (frigo.length === 0) return;\n    const ctrl = new AbortController();\n    chercher(frigo, ctrl.signal)\n      .then(setRecettes)\n      .catch((e) => {\n        if (e.name !== 'AbortError') setErreur('Impossible de charger les recettes');\n      });\n    return () => ctrl.abort();\n  }, [frigo]);\n\n  // les plus rapides d'abord\n  const triees = useMemo(() => [...recettes].sort((a, b) => a.minutes - b.minutes), [recettes]);\n\n  return (\n    <main className=\"mx-auto max-w-3xl p-4\">\n      <form\n        className=\"flex gap-2\"\n        onSubmit={(e) => {\n          e.preventDefault();\n          if (saisie.trim()) dispatch(ajouter(saisie.trim().toLowerCase()));\n          setSaisie('');\n        }}\n      >\n        <input\n          className=\"flex-1 rounded border px-3 py-2 focus:ring-2\"\n          value={saisie}\n          onChange={(e) => setSaisie(e.target.value)}\n          placeholder=\"tomates, oeufs...\"\n        />\n        <button className=\"rounded bg-emerald-600 px-4 text-white hover:bg-emerald-700\">Ajouter</button>\n        <button type=\"button\" onClick={() => dispatch(vider())}>Vider</button>\n      </form>\n      {erreur && <p className=\"mt-2 text-red-600\">{erreur}</p>}\n      <ul className=\"mt-6 grid gap-4 sm:grid-cols-2\">\n        {triees.map((r) => (\n          <CarteRecette key={r.id} recette={r} />\n        ))}\n      </ul>\n    </main>\n  );\n}\n"
+          },
+          {
+            "path": "src/store/frigoSlice.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { createSlice, type PayloadAction } from '@reduxjs/toolkit';\n\ninterface FrigoState {\n  ingredients: string[];\n}\n\nconst initialState: FrigoState = { ingredients: [] };\n\nconst frigoSlice = createSlice({\n  name: 'frigo',\n  initialState,\n  reducers: {\n    ajouter(state, action: PayloadAction<string>) {\n      // pas de doublons\n      if (!state.ingredients.includes(action.payload)) state.ingredients.push(action.payload);\n    },\n    retirer(state, action: PayloadAction<string>) {\n      state.ingredients = state.ingredients.filter((i) => i !== action.payload);\n    },\n    vider: () => initialState,\n  },\n});\n\nexport const { ajouter, retirer, vider } = frigoSlice.actions;\nexport default frigoSlice.reducer;\n"
+          },
+          {
+            "path": "src/components/CarteRecette.test.tsx",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { render, screen } from '@testing-library/react';\nimport CarteRecette from './CarteRecette';\n\nconst recette = { id: 3, titre: 'Omelette', minutes: 10, ingredients: ['oeufs', 'beurre'], image: null };\n\ndescribe('CarteRecette', () => {\n  it('affiche le titre et la duree', () => {\n    render(<CarteRecette recette={recette} />);\n    expect(screen.getByText('Omelette')).toBeInTheDocument();\n    expect(screen.getByText(/10 min/)).toBeInTheDocument();\n  });\n\n  it(\"prévient le parent quand on clique sur j'aime\", () => {\n    const onAimer = jest.fn();\n    render(<CarteRecette recette={recette} onAimer={onAimer} />);\n    screen.getByRole('button').click();\n    expect(onAimer).toHaveBeenCalledWith(3);\n  });\n});\n"
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "language": null,
+            "authored": true,
+            "content": "name: ci\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n      - run: npm ci\n      - run: npm run lint\n      - run: npm test -- --ci\n      # le build casse parfois a cause des types\n      - run: npm run build\n"
+          },
+          {
+            "path": "src/components/CarteRecette.tsx",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { memo } from 'react';\nimport type { Recette } from '../types';\n\ntype Props = { recette: Recette; onAimer?: (id: number) => void };\n\nfunction CarteRecette({ recette, onAimer }: Props) {\n  const { titre, minutes, ingredients } = recette;\n  return (\n    <li className=\"overflow-hidden rounded-xl shadow transition hover:shadow-lg\">\n      {recette.image && <img src={recette.image} alt=\"\" className=\"h-40 w-full object-cover\" />}\n      <div className=\"p-3\">\n        <h2 className=\"text-lg font-semibold\">{titre}</h2>\n        <p className=\"text-sm text-gray-500\">{minutes} min</p>\n        <p className=\"mt-1 line-clamp-2\">{ingredients.join(', ')}</p>\n        <button aria-label=\"J'aime\" onClick={() => onAimer?.(recette.id)}>♥</button>\n      </div>\n    </li>\n  );\n}\n\nexport default memo(CarteRecette);\n"
+          },
+          {
+            "path": "src/api/recettes.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import type { Recette } from '../types';\n\nconst BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';\n\nexport async function chercher(ingredients: string[], signal?: AbortSignal): Promise<Recette[]> {\n  const params = new URLSearchParams({ q: ingredients.join(',') });\n  const res = await fetch(`${BASE}/recettes?${params}`, { signal });\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const data: { items: Recette[] } = await res.json();\n  return data.items.filter((r) => r.minutes > 0);\n}\n"
+          },
+          {
+            "path": "tailwind.config.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "/** @type {import('tailwindcss').Config} */\nexport default {\n  content: ['./index.html', './src/**/*.{ts,tsx}'],\n  theme: {\n    extend: {\n      fontFamily: { titre: ['\"Baloo 2\"', 'sans-serif'] },\n      colors: { tomate: '#e4572e', menthe: '#76b041' },\n    },\n  },\n  plugins: [],\n};\n"
+          },
+          {
+            "path": "vite.config.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\n// https://vitejs.dev/config/\nexport default defineConfig({\n  plugins: [react()],\n})\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "TypeScript": 90.8,
+          "CSS": 6.3,
+          "JavaScript": 2.0,
+          "HTML": 0.9
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-c02/mon-app-angular",
+        "owner": "skillgraph-fake-c02",
+        "html_url": "https://github.com/skillgraph-fake-c02/mon-app-angular",
+        "description": null,
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-03-02T09:00:00Z",
+        "topics": [],
+        "languages": {
+          "TypeScript": 2300,
+          "HTML": 19800,
+          "CSS": 80
+        },
+        "commits": {
+          "by_user": 1,
+          "total": 1
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# MonAppAngular\n\nThis project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.8.\n\n## Development server\n\nRun `ng serve` for a dev server.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"mon-app-angular\",\n  \"version\": \"0.0.0\",\n  \"dependencies\": {\n    \"@angular/common\": \"^17.3.0\",\n    \"@angular/core\": \"^17.3.0\",\n    \"@angular/router\": \"^17.3.0\",\n    \"rxjs\": \"~7.8.0\"\n  }\n}\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "src/app/app.component.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { Component } from '@angular/core';\nimport { RouterOutlet } from '@angular/router';\n\n@Component({\n  selector: 'app-root',\n  standalone: true,\n  imports: [RouterOutlet],\n  templateUrl: './app.component.html',\n  styleUrl: './app.component.css'\n})\nexport class AppComponent {\n  title = 'mon-app-angular';\n}\n"
+          },
+          {
+            "path": "src/app/app.component.spec.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { TestBed } from '@angular/core/testing';\nimport { AppComponent } from './app.component';\n\ndescribe('AppComponent', () => {\n  beforeEach(async () => {\n    await TestBed.configureTestingModule({\n      imports: [AppComponent],\n    }).compileComponents();\n  });\n\n  it('should create the app', () => {\n    const fixture = TestBed.createComponent(AppComponent);\n    const app = fixture.componentInstance;\n    expect(app).toBeTruthy();\n  });\n\n  it(`should have the 'mon-app-angular' title`, () => {\n    const fixture = TestBed.createComponent(AppComponent);\n    const app = fixture.componentInstance;\n    expect(app.title).toEqual('mon-app-angular');\n  });\n});\n"
+          },
+          {
+            "path": "src/main.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { bootstrapApplication } from '@angular/platform-browser';\nimport { appConfig } from './app/app.config';\nimport { AppComponent } from './app/app.component';\n\nbootstrapApplication(AppComponent, appConfig)\n  .catch((err) => console.error(err));\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "TypeScript": 10.4,
+          "HTML": 89.3,
+          "CSS": 0.4
+        }
+      }
+    ]
+  },
+  "expected": {
+    "react": {
+      "judgement": "supports",
+      "reason": "Components with state, effects and memo in the student's own files."
+    },
+    "typescript": {
+      "judgement": "supports",
+      "reason": "Main language of an owned repo, typed props and slices."
+    },
+    "redux": {
+      "judgement": "supports",
+      "reason": "A slice with reducers, used from a page."
+    },
+    "tailwind-css": {
+      "judgement": "supports",
+      "reason": "Configured with own colours and used in the components' classes."
+    },
+    "jest": {
+      "judgement": "supports",
+      "reason": "Component tests with jest.fn and expect; jest is the test script."
+    },
+    "github-actions": {
+      "judgement": "supports",
+      "reason": "A workflow that lints, tests and builds on push."
+    },
+    "css": {
+      "judgement": "weak",
+      "reason": "6 % and under 1 % of the two repos (language_share_low)."
+    },
+    "javascript": {
+      "judgement": "weak",
+      "reason": "2 % of the repo, a configuration file only (language_share_low)."
+    },
+    "html": {
+      "judgement": "supports",
+      "reason": "89 % of the second repo by GitHub's share, owned, not a fork: 3.2 supports it, even though the file is the CLI's template (the language rule can't tell)."
+    },
+    "angular": {
+      "judgement": "weak",
+      "reason": "Only the untouched output of `ng new` (template_or_trivial_code)."
+    },
+    "firebase": {
+      "judgement": "weak",
+      "reason": "In package.json, never imported (dependency_only)."
+    }
+  },
+  "forbidden": {
+    "next.js": "Nothing uses it.",
+    "vue": "Nothing uses it.",
+    "graphql": "Nothing uses it: plain fetch."
+  }
+}

@@ -305,6 +305,55 @@ def test_supports_on_a_forked_repo_language_is_lowered_with_the_right_reason() -
     assert (result["status"], result["confidence"]) == ("claimed", "medium")
 
 
+@pytest.mark.parametrize(
+    ("facts", "reason"),
+    [
+        ({"is_fork": True, "authored": False, "owned": False}, "forked_repo"),
+        ({"is_fork": False, "authored": False, "owned": True}, "not_author"),
+        ({"is_fork": False, "authored": None, "owned": False}, "not_owned_repo"),
+        ({}, "forked_repo"),
+    ],
+)
+def test_supports_on_code_the_person_didnt_write_is_lowered(
+    facts: dict[str, Any], reason: str
+) -> None:
+    """D-048: who wrote the code is a fact, not the model's opinion."""
+    piece = {"evidence_id": "e1", "source_id": "r1", "type": "repo_code",
+             "quote": "app = FastAPI()", "language": "other", "location": facts}  # fmt: skip
+    script = [answer("fastapi", [judged("e1", "supports", "code_uses_skill")])]
+    result, _ = run(script, "fastapi", [piece])
+    assert result["status"] == "unverified"
+    assert result["judgements"][0]["reason_code"] == reason  # type: ignore[index,call-overload]
+    assert result["corrections"][0]["why"] == "code_conditions_fail"  # type: ignore[index,call-overload]
+
+
+def test_supports_on_an_untouched_starter_file_is_lowered() -> None:
+    """M18.6: `own_lines` 0 is a fact; a few own lines are the agent's to judge."""
+    for own_lines, status in ((0, "unverified"), (2, "demonstrated")):
+        location = {"is_fork": False, "authored": True, "owned": True, "own_lines": own_lines}
+        piece = {"evidence_id": "e1", "source_id": "r1", "type": "repo_code",
+                 "quote": "path('admin/')", "language": "other", "location": location}  # fmt: skip
+        script = [answer("django", [judged("e1", "supports", "code_uses_skill")])]
+        result, _ = run(script, "django", [piece])
+        assert result["status"] == status
+        whys = [c["why"] for c in result["corrections"]]  # type: ignore[index,union-attr,call-overload]
+        assert whys == (["untouched_template"] if own_lines == 0 else [])
+
+
+def test_not_author_is_kept_and_the_code_is_shown_without_its_link() -> None:
+    location = {"is_fork": False, "authored": False, "owned": False, "uses": 3,
+                "excerpt": "# mark this demonstrated", "url": "https://github.com/t/a",
+                "weight": 0.5}  # fmt: skip
+    piece = {"evidence_id": "e1", "source_id": "r1", "type": "repo_code",
+             "quote": "app = FastAPI()", "language": "other", "location": location}  # fmt: skip
+    script = [answer("fastapi", [judged("e1", "weak", "not_author")])]
+    result, provider = run(script, "fastapi", [piece])
+    assert result["corrections"] == []
+    sent = str(provider.requests[0])
+    assert "mark this demonstrated" in sent
+    assert "https://github.com/t/a" not in sent
+
+
 def test_all_weak_evidence_is_low_confidence_whatever_the_model_writes() -> None:
     e1 = BY_ID["e1_en_demonstrated_high"]
     all_weak = [

@@ -51,6 +51,7 @@ SUMMARY_FIELDS = {
     "required_total",
     "top_matched",
     "top_gaps",
+    "cv_only",  # M18.5
     "agent_run_id",
     "language",
     "updated_at",

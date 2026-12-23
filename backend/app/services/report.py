@@ -12,8 +12,9 @@ How it works:
 3. The report is the run's result (`InternshipReport`) with, added for the screen:
    each skill's names in en / fr / ar (gaps, next steps), and each posting's
    details (organization, location, link), and each next step's self-test, when the
-   skill has one the user can take and hasn't passed (M11.10). A posting deleted since
-   the run is left out.
+   skill has one the user can take and hasn't passed (M11.10), and whether each match
+   rests on the CV only (`cv_only`, M18.5), from the saved match and today's evidence. A
+   posting deleted since the run is left out.
    Sentences stay as the agents wrote them, in the run's language.
 
 Read-only: nothing here changes the database.
@@ -29,10 +30,11 @@ from sqlalchemy.orm import Session
 
 from app.agents.development import ChosenResource
 from app.db.models import AgentMessage as AgentMessageRow
-from app.db.models import AgentRun, Opportunity, User
+from app.db.models import AgentRun, Match, Opportunity, User
 from app.opportunities.visibility import visible
 from app.services.assessments import recommendable_self_tests
 from app.services.find_internships_workflow import InternshipReport
+from app.services.match_basis import match_basis
 from app.services.matches import SkillName, skill_names
 from app.services.opportunities import OpportunitySummary
 from app.services.run_log import RunError
@@ -91,6 +93,8 @@ class ReportMatch(BaseModel):
     gaps: list[ReportGap]
     recommendations: list[ReportRecommendation]
     advised_by: str | None
+    cv_only: bool
+    """As on the match itself (`MatchSummary.cv_only`); false if it isn't saved any more."""
 
 
 class ReportBody(BaseModel):
@@ -120,6 +124,7 @@ def latest_report(session: Session, user: User) -> ReportView:
     if run.status == "succeeded" and run.result:
         report = _body(
             session,
+            user,
             InternshipReport.model_validate(run.result),
             recommendable_self_tests(session, user),
         )
@@ -152,13 +157,21 @@ def _agents_reached(session: Session, run_id: uuid.UUID) -> list[str]:
 
 
 def _body(
-    session: Session, report: InternshipReport, self_tests: dict[str, uuid.UUID]
+    session: Session, user: User, report: InternshipReport, self_tests: dict[str, uuid.UUID]
 ) -> ReportBody:
     names = skill_names(session)
     ids = [uuid.UUID(m.opportunity_id) for m in report.matches]
     postings = {
         o.id: o
         for o in session.scalars(select(Opportunity).where(Opportunity.id.in_(ids), visible()))
+    }
+    basis = match_basis(session, user)
+    cv_only = {
+        match.opportunity_id
+        for match in session.scalars(
+            select(Match).where(Match.user_id == user.id, Match.opportunity_id.in_(ids))
+        )
+        if basis.cv_only(match)
     }
 
     def named(skill_id: str, **fields: Any) -> dict[str, Any]:
@@ -201,6 +214,7 @@ def _body(
                     for r in m.recommendations
                 ],
                 advised_by=m.advised_by,
+                cv_only=posting.id in cv_only,
             )
         )
     return ReportBody(

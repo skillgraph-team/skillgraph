@@ -59,6 +59,8 @@ export interface ReportMatch {
   gaps: ReportGap[];
   recommendations: ReportRecommendation[];
   advised_by: "agent" | "rules" | null;
+  /** As on the match itself (M18.5). */
+  cv_only: boolean;
 }
 
 export interface Report {

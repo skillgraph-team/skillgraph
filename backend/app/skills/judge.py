@@ -15,8 +15,11 @@ The agents (Systems B and C) make the same judgement their own way (M6.3).
   `readme_only`): context only.
 - **Repo language:** supports `language_share_ok` only if the share is ≥ 10 %, the repo is
   owned by the person and isn't a fork; otherwise weak `forked_repo`, `not_owned_repo` or
-  `language_share_low`, checked in that order. **Repo code:** supports
-  `code_uses_skill` unless forked or not owned.
+  `language_share_low`, checked in that order.
+- **Repo code** (D-048): weak `forked_repo`, `not_author` or `not_owned_repo` when the
+  facts of §3.2b fail; then weak `template_or_trivial_code` when the skill is imported but
+  never used (`uses` is 0), the file has almost no code (`code_lines`) or is a project
+  tool's own file, unchanged (`own_lines` is 0); otherwise supports `code_uses_skill`.
 - **Certificate:** supports `certificate_match` (the finder only links a skill the
   certificate names). **User added:** supports `added_by_user`. **Self-test** (D-040):
   supports `self_test_passed` if `location["passed"]`, else weak `self_test_incomplete`
@@ -34,7 +37,7 @@ from pydantic import BaseModel
 
 from app.db.values import EvidenceType, Judgement
 from app.skills.normalize import normalize
-from app.skills.status_rules import language_link_ok
+from app.skills.status_rules import code_link_problem, language_link_ok, untouched_template
 
 
 def _phrases(text: str) -> tuple[str, ...]:
@@ -172,6 +175,10 @@ ACTION_VERBS = _phrases(
 )
 
 
+MIN_CODE_LINES = 5
+"""A source file with fewer lines of code (imports aside) is a "hello world"."""
+
+
 class Judged(BaseModel):
     judgement: Judgement
     reason_code: str
@@ -184,6 +191,11 @@ def _has(quote_key: str, phrases: tuple[str, ...]) -> bool:
 
 def _judged(judgement: Judgement, reason_code: str) -> Judged:
     return Judged(judgement=judgement, reason_code=reason_code)
+
+
+def _almost_empty(location: dict[str, Any]) -> bool:
+    code_lines = location.get("code_lines")
+    return isinstance(code_lines, int) and code_lines < MIN_CODE_LINES
 
 
 def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
@@ -206,13 +218,19 @@ def judge(type_: EvidenceType, quote: str, location: dict[str, Any]) -> Judged:
             return _judged("weak", "dependency_only")
         case "repo_readme":
             return _judged("weak", "readme_only")
-        case "repo_language" | "repo_code":
+        case "repo_code":
+            problem = code_link_problem(location)
+            if problem is not None:
+                return _judged("weak", problem)
+            unused = location.get("uses") == 0
+            if unused or _almost_empty(location) or untouched_template(location):
+                return _judged("weak", "template_or_trivial_code")
+            return _judged("supports", "code_uses_skill")
+        case "repo_language":
             if location.get("is_fork") is True:
                 return _judged("weak", "forked_repo")
             if location.get("owned") is False:
                 return _judged("weak", "not_owned_repo")
-            if type_ == "repo_code":
-                return _judged("supports", "code_uses_skill")
             if language_link_ok(location):
                 return _judged("supports", "language_share_ok")
             return _judged("weak", "language_share_low")

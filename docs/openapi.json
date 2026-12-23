@@ -1051,10 +1051,56 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SourceOut"
+                    "$ref": "#/components/schemas/SourceSummary"
                   },
                   "type": "array",
                   "title": "Response Import Github Sources Github Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/sources/github/repo": {
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Add Github Repo",
+        "operationId": "add_github_repo_sources_github_repo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubRepoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSummary"
                 }
               }
             }
@@ -5329,6 +5375,33 @@
         "type": "object",
         "title": "AcceptIn"
       },
+      "AiCreditOut": {
+        "properties": {
+          "commits_checked": {
+            "type": "integer",
+            "title": "Commits Checked"
+          },
+          "commits_credited": {
+            "type": "integer",
+            "title": "Commits Credited"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "commits_checked",
+          "commits_credited",
+          "tools"
+        ],
+        "title": "AiCreditOut",
+        "description": "AI tools credited in the user's latest commit messages. Information only (D-048)."
+      },
       "Analytics": {
         "properties": {
           "cohort_id": {
@@ -6390,6 +6463,24 @@
           "linked"
         ],
         "title": "CohortView"
+      },
+      "CommitsOut": {
+        "properties": {
+          "by_user": {
+            "type": "integer",
+            "title": "By User"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "by_user",
+          "total"
+        ],
+        "title": "CommitsOut"
       },
       "CompareIn": {
         "properties": {
@@ -7580,6 +7671,20 @@
         ],
         "title": "GitHubImportIn"
       },
+      "GitHubRepoIn": {
+        "properties": {
+          "repo": {
+            "type": "string",
+            "title": "Repo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "repo"
+        ],
+        "title": "GitHubRepoIn"
+      },
       "GroupNode": {
         "properties": {
           "skill_id": {
@@ -7876,6 +7981,10 @@
             "type": "array",
             "title": "Top Gaps"
           },
+          "cv_only": {
+            "type": "boolean",
+            "title": "Cv Only"
+          },
           "agent_run_id": {
             "anyOf": [
               {
@@ -7981,6 +8090,7 @@
           "required_total",
           "top_matched",
           "top_gaps",
+          "cv_only",
           "agent_run_id",
           "language",
           "updated_at",
@@ -8059,6 +8169,10 @@
             "type": "array",
             "title": "Top Gaps"
           },
+          "cv_only": {
+            "type": "boolean",
+            "title": "Cv Only"
+          },
           "agent_run_id": {
             "anyOf": [
               {
@@ -8094,6 +8208,7 @@
           "required_total",
           "top_matched",
           "top_gaps",
+          "cv_only",
           "agent_run_id",
           "language",
           "updated_at"
@@ -9513,6 +9628,76 @@
         ],
         "title": "RenameIn"
       },
+      "RepoFacts": {
+        "properties": {
+          "added_by_user": {
+            "type": "boolean",
+            "title": "Added By User"
+          },
+          "owned": {
+            "type": "boolean",
+            "title": "Owned"
+          },
+          "is_fork": {
+            "type": "boolean",
+            "title": "Is Fork"
+          },
+          "commits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommitsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code_files": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Files"
+          },
+          "code_files_by_user": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Files By User"
+          },
+          "ai_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiCreditOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "added_by_user",
+          "owned",
+          "is_fork",
+          "commits",
+          "code_files",
+          "code_files_by_user",
+          "ai_credit"
+        ],
+        "title": "RepoFacts",
+        "description": "What the sources screen says about a repo. Never its files' text."
+      },
       "ReportBody": {
         "properties": {
           "language": {
@@ -9637,6 +9822,10 @@
               }
             ],
             "title": "Advised By"
+          },
+          "cv_only": {
+            "type": "boolean",
+            "title": "Cv Only"
           }
         },
         "type": "object",
@@ -9648,7 +9837,8 @@
           "headline",
           "gaps",
           "recommendations",
-          "advised_by"
+          "advised_by",
+          "cv_only"
         ],
         "title": "ReportMatch"
       },
@@ -10607,6 +10797,33 @@
             ],
             "title": "Agent Language"
           },
+          "code_check": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "backed_by_code",
+                  "trace_only",
+                  "cv_only",
+                  "code_only",
+                  "not_checkable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Check"
+          },
+          "repos": {
+            "type": "string",
+            "enum": [
+              "none",
+              "not_read",
+              "read"
+            ],
+            "title": "Repos"
+          },
           "evidence": {
             "items": {
               "$ref": "#/components/schemas/EvidenceView"
@@ -10630,6 +10847,8 @@
           "produced_by",
           "agent_run_id",
           "agent_language",
+          "code_check",
+          "repos",
           "evidence"
         ],
         "title": "SkillView"
@@ -10765,6 +10984,16 @@
               }
             ],
             "title": "Link Status"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepoFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created_at": {
             "type": "string",

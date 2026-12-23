@@ -26,6 +26,14 @@ export type EvidenceType =
   | "self_test"
   | "assessment";
 
+/** How the CV and the code compare for a skill (evidence model section 11, D-048). */
+export type CodeCheck =
+  | "backed_by_code"
+  | "trace_only"
+  | "cv_only"
+  | "code_only"
+  | "not_checkable";
+
 export interface Evidence {
   id: string;
   source_id: string | null;
@@ -60,6 +68,11 @@ export interface Skill {
   agent_run_id: string | null;
   /** The language that run wrote in (the evidence `explanation`s); null for the rules. */
   agent_language: Language | null;
+  /** null unless `repos` is "read", or when there's nothing to compare. */
+  code_check: CodeCheck | null;
+  /** The same on every skill: GitHub repositories imported or not, and read or not by a
+   * profile build since they were imported. */
+  repos: "none" | "not_read" | "read";
   evidence: Evidence[];
 }
 

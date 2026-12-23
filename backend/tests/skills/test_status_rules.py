@@ -249,6 +249,21 @@ def test_supports_on_a_language_that_fails_the_conditions_is_refused() -> None:
         assert violation(links, "demonstrated", "medium") == "repo_language_conditions"
 
 
+def test_supports_on_code_that_fails_the_conditions_is_refused() -> None:
+    """Guardrail 4 with section 3.2b (D-048)."""
+    ok = {"owned": False, "is_fork": False, "authored": True}
+    validate([link("repo_code", "supports", "code_uses_skill", REPO, **ok)],
+             "demonstrated", "medium")  # fmt: skip
+    for facts in (
+        ok | {"is_fork": True},
+        ok | {"authored": False, "owned": True},
+        ok | {"authored": None},
+        {},
+    ):
+        links = [link("repo_code", "supports", "code_uses_skill", REPO, **facts)]
+        assert violation(links, "demonstrated", "medium") == "repo_code_conditions"
+
+
 def test_a_wrong_status_or_confidence_is_refused() -> None:
     links = [link("cv_skills_list", "supports", "named_in_list")]
     assert violation(links, "demonstrated", "medium") == "status_mismatch"

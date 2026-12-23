@@ -1,5 +1,5 @@
 {
-  "_about": "Saved GitHub API answers for the made-up account test-student (M3.6). Shapes follow GitHub's REST API (checked against api.github.com on 2026-11-26), trimmed to the fields we use. Keys are the path plus the query, sorted.",
+  "_about": "Saved GitHub API answers for the made-up account test-student (M3.6). Shapes follow GitHub's REST API (checked against api.github.com on 2026-11-26), trimmed to the fields we use. Keys are the path plus the query, sorted. Files (keys starting with \"raw:\") are the text the file host sends (M18.2).",
   "responses": {
     "/users/test-student/repos?per_page=20&sort=pushed&type=owner": {
       "status": 200,
@@ -125,20 +125,6 @@
         }
       ]
     },
-    "/repos/test-student/shop-api/readme": {
-      "status": 200,
-      "headers": {
-        "ETag": "W/\"607468358383\""
-      },
-      "body": {
-        "type": "file",
-        "name": "README.md",
-        "path": "README.md",
-        "encoding": "base64",
-        "size": 129,
-        "content": "IyBzaG9wLWFwaQoKQSBzbWFsbCBSRVNUIEFQSSBmb3IgYW4gb25saW5lIHNob3AsIGJ1aWx0IHdp\ndGggRmFzdEFQSSBhbmQgUG9zdGdyZVNRTC4KSXQgaGFzIHRlc3RzIHdpdGggcHl0ZXN0IGFuZCBy\ndW5zIGluIERvY2tlci4K\n"
-      }
-    },
     "/repos/test-student/shop-api/git/trees/main?recursive=1": {
       "status": 200,
       "headers": {
@@ -152,13 +138,13 @@
             "path": "README.md",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 129
           },
           {
             "path": "requirements.txt",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 54
           },
           {
             "path": "app",
@@ -169,13 +155,13 @@
             "path": "app/routes.py",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 494
           },
           {
             "path": "app/db.py",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 650
           },
           {
             "path": "admin",
@@ -186,7 +172,7 @@
             "path": "admin/package.json",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 124
           },
           {
             "path": "admin/node_modules/react/package.json",
@@ -198,37 +184,9 @@
             "path": "Dockerfile",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 157
           }
         ]
-      }
-    },
-    "/repos/test-student/shop-api/contents/requirements.txt?ref=main": {
-      "status": 200,
-      "headers": {
-        "ETag": "W/\"711910880654\""
-      },
-      "body": {
-        "type": "file",
-        "name": "requirements.txt",
-        "path": "requirements.txt",
-        "encoding": "base64",
-        "size": 54,
-        "content": "ZmFzdGFwaT09MC4xMTUuMApwc3ljb3BnW2JpbmFyeV09PTMuMi4xCnB5dGVzdD09OC4zLjIK\n"
-      }
-    },
-    "/repos/test-student/shop-api/contents/admin/package.json?ref=main": {
-      "status": 200,
-      "headers": {
-        "ETag": "W/\"796986955904\""
-      },
-      "body": {
-        "type": "file",
-        "name": "package.json",
-        "path": "admin/package.json",
-        "encoding": "base64",
-        "size": 124,
-        "content": "ewogICJuYW1lIjogInNob3AtYWRtaW4iLAogICJkZXBlbmRlbmNpZXMiOiB7CiAgICAicmVhY3Qi\nOiAiXjE4LjMuMCIKICB9LAogICJkZXZEZXBlbmRlbmNpZXMiOiB7CiAgICAidml0ZSI6ICJeNS40\nLjAiCiAgfQp9Cg==\n"
       }
     },
     "/repos/test-student/projet-bibliotheque/languages": {
@@ -254,20 +212,6 @@
         }
       ]
     },
-    "/repos/test-student/projet-bibliotheque/readme": {
-      "status": 200,
-      "headers": {
-        "ETag": "W/\"146087406175\""
-      },
-      "body": {
-        "type": "file",
-        "name": "README.md",
-        "path": "README.md",
-        "encoding": "base64",
-        "size": 160,
-        "content": "IyBQcm9qZXQgYmlibGlvdGjDqHF1ZQoKVW5lIGFwcGxpY2F0aW9uIGRlIGdlc3Rpb24gZGUgYmli\nbGlvdGjDqHF1ZSDDqWNyaXRlIGVuIEphdmEgYXZlYyBTcHJpbmcgQm9vdC4KTGVzIGxpdnJlcyBz\nb250IHN0b2Nrw6lzIGRhbnMgdW5lIGJhc2UgZGUgZG9ubsOpZXMgTXlTUUwuCg==\n"
-      }
-    },
     "/repos/test-student/projet-bibliotheque/git/trees/main?recursive=1": {
       "status": 200,
       "headers": {
@@ -281,35 +225,21 @@
             "path": "README.md",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 160
           },
           {
             "path": "pom.xml",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 196
           },
           {
             "path": "src/main/java/App.java",
             "mode": "100644",
             "type": "blob",
-            "size": 100
+            "size": 279
           }
         ]
-      }
-    },
-    "/repos/test-student/projet-bibliotheque/contents/pom.xml?ref=main": {
-      "status": 200,
-      "headers": {
-        "ETag": "W/\"96143426944\""
-      },
-      "body": {
-        "type": "file",
-        "name": "pom.xml",
-        "path": "pom.xml",
-        "encoding": "base64",
-        "size": 196,
-        "content": "PHByb2plY3Q+CiAgPGRlcGVuZGVuY2llcz4KICAgIDxkZXBlbmRlbmN5PgogICAgICA8Z3JvdXBJ\nZD5vcmcuc3ByaW5nZnJhbWV3b3JrLmJvb3Q8L2dyb3VwSWQ+CiAgICAgIDxhcnRpZmFjdElkPnNw\ncmluZy1ib290LXN0YXJ0ZXItd2ViPC9hcnRpZmFjdElkPgogICAgPC9kZXBlbmRlbmN5PgogIDwv\nZGVwZW5kZW5jaWVzPgo8L3Byb2plY3Q+Cg==\n"
       }
     },
     "/repos/test-student/awesome-dashboard/languages": {
@@ -348,6 +278,134 @@
       "status": 404,
       "headers": {},
       "body": null
+    },
+    "/repos/test-student/shop-api/commits?author=test-student&path=Dockerfile&per_page=1": {
+      "status": 200,
+      "headers": {},
+      "body": []
+    },
+    "/repos/test-student/shop-api/commits?author=test-student&path=app%2Fdb.py&per_page=1": {
+      "status": 200,
+      "headers": {},
+      "body": [
+        {
+          "sha": "6",
+          "commit": {
+            "message": "Add it"
+          }
+        }
+      ]
+    },
+    "/repos/test-student/shop-api/commits?author=test-student&path=app%2Froutes.py&per_page=1": {
+      "status": 200,
+      "headers": {},
+      "body": [
+        {
+          "sha": "6",
+          "commit": {
+            "message": "Add it"
+          }
+        }
+      ]
+    },
+    "/repos/test-student/shop-api/commits?author=test-student&per_page=100": {
+      "status": 200,
+      "headers": {},
+      "body": [
+        {
+          "sha": "3a",
+          "commit": {
+            "message": "Add orders\n\nCo-Authored-By: Claude <noreply@anthropic.com>"
+          }
+        },
+        {
+          "sha": "e",
+          "commit": {
+            "message": "Fix the cursor"
+          }
+        },
+        {
+          "sha": "d",
+          "commit": {
+            "message": "First version"
+          }
+        }
+      ]
+    },
+    "raw:/test-student/shop-api/main/README.md": {
+      "status": 200,
+      "headers": {
+        "ETag": "W/\"607468358383\""
+      },
+      "body": "# shop-api\n\nA small REST API for an online shop, built with FastAPI and PostgreSQL.\nIt has tests with pytest and runs in Docker.\n"
+    },
+    "raw:/test-student/shop-api/main/requirements.txt": {
+      "status": 200,
+      "headers": {
+        "ETag": "W/\"711910880654\""
+      },
+      "body": "fastapi==0.115.0\npsycopg[binary]==3.2.1\npytest==8.3.2\n"
+    },
+    "raw:/test-student/shop-api/main/admin/package.json": {
+      "status": 200,
+      "headers": {
+        "ETag": "W/\"796986955904\""
+      },
+      "body": "{\n  \"name\": \"shop-admin\",\n  \"dependencies\": {\n    \"react\": \"^18.3.0\"\n  },\n  \"devDependencies\": {\n    \"vite\": \"^5.4.0\"\n  }\n}\n"
+    },
+    "raw:/test-student/shop-api/main/app/routes.py": {
+      "status": 200,
+      "headers": {
+        "ETag": "\"c0de01\""
+      },
+      "body": "from fastapi import APIRouter, HTTPException\n\nfrom app.db import find_product, save_order\n\nrouter = APIRouter(prefix=\"/products\")\n\n\n@router.get(\"/{product_id}\")\ndef read_product(product_id: int) -> dict:\n    product = find_product(product_id)\n    if product is None:\n        raise HTTPException(status_code=404)\n    return product\n\n\n@router.post(\"/{product_id}/orders\", status_code=201)\ndef order_product(product_id: int, quantity: int = 1) -> dict:\n    return save_order(product_id, quantity)\n"
+    },
+    "raw:/test-student/shop-api/main/app/db.py": {
+      "status": 200,
+      "headers": {
+        "ETag": "\"c0de02\""
+      },
+      "body": "import psycopg\n\nconnection = psycopg.connect(\"dbname=shop\")\n\n\ndef find_product(product_id: int) -> dict | None:\n    with connection.cursor() as cursor:\n        cursor.execute(\"SELECT id, name, price FROM products WHERE id = %s\", (product_id,))\n        row = cursor.fetchone()\n    return {\"id\": row[0], \"name\": row[1], \"price\": row[2]} if row else None\n\n\ndef save_order(product_id: int, quantity: int) -> dict:\n    with connection.cursor() as cursor:\n        cursor.execute(\n            \"INSERT INTO orders (product_id, quantity) VALUES (%s, %s) RETURNING id\",\n            (product_id, quantity),\n        )\n        return {\"id\": cursor.fetchone()[0]}\n"
+    },
+    "raw:/test-student/shop-api/main/Dockerfile": {
+      "status": 200,
+      "headers": {
+        "ETag": "\"c0de03\""
+      },
+      "body": "FROM python:3.12-slim\nWORKDIR /srv\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\"]\n"
+    },
+    "/repos/test-student/projet-bibliotheque/commits?author=test-student&per_page=100": {
+      "status": 200,
+      "headers": {},
+      "body": [
+        {
+          "sha": "1",
+          "commit": {
+            "message": "Premier commit"
+          }
+        }
+      ]
+    },
+    "raw:/test-student/projet-bibliotheque/main/README.md": {
+      "status": 200,
+      "headers": {
+        "ETag": "W/\"146087406175\""
+      },
+      "body": "# Projet bibliothèque\n\nUne application de gestion de bibliothèque écrite en Java avec Spring Boot.\nLes livres sont stockés dans une base de données MySQL.\n"
+    },
+    "raw:/test-student/projet-bibliotheque/main/pom.xml": {
+      "status": 200,
+      "headers": {
+        "ETag": "W/\"96143426944\""
+      },
+      "body": "<project>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-web</artifactId>\n    </dependency>\n  </dependencies>\n</project>\n"
+    },
+    "raw:/test-student/projet-bibliotheque/main/src/main/java/App.java": {
+      "status": 200,
+      "headers": {
+        "ETag": "\"c0de04\""
+      },
+      "body": "package shop;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class App {\n    public static void main(String[] args) {\n        SpringApplication.run(App.class, args);\n    }\n}\n"
     }
   }
 }

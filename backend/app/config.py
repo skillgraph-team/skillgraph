@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     # Saved GitHub answers (public data only), reused for `github_cache_seconds`.
     github_cache_dir: Path = BACKEND_DIR / "storage" / "github_cache"
     github_cache_seconds: int = Field(default=3600, ge=0)
-    # Most recently pushed repos imported per user. Each costs up to ~6 requests, so 10
+    # Most recently pushed repos imported per user. Ten cost at most 59 requests, which
     # fits in the 60 an hour allowed without a token; raise it when GITHUB_TOKEN is set.
     github_max_repos: int = Field(default=10, ge=1, le=100)
 

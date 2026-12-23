@@ -7,6 +7,8 @@
  * - Running: which part of the workflow it's in (`PHASES`, from the agents reached so
  *   far), asked again every `REFRESH_MS`, and a link to the run's timeline.
  * - Failed or stopped: why, a link to the timeline, and the button to try again.
+ * - Succeeded without a report (GitHub data was removed while it ran): says so, and the
+ *   button to run it again.
  * - Succeeded: the report (components/ReportBody.tsx), a Print button (the browser's
  *   print, which leaves out the header and the buttons, index.css), the date, a link to
  *   the timeline, and the button to run it again.
@@ -165,6 +167,14 @@ export function ReportPage() {
             {t("report.ended", { status: t(`runs.status.${run.status}`) })}{" "}
             {t(codeKey(run.stop_reason ?? run.error?.code ?? "unknown"))}
           </p>
+          <p className="no-print">{timeline}</p>
+          <div className="buttons">{startButton}</div>
+        </>
+      )}
+
+      {run && run.status === "succeeded" && !report && (
+        <>
+          <p className="alert alert-info">{t("runs.no_result")}</p>
           <p className="no-print">{timeline}</p>
           <div className="buttons">{startButton}</div>
         </>

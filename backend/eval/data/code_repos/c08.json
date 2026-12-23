@@ -1,0 +1,102 @@
+{
+  "id": "c08",
+  "language": "en",
+  "about": "Two forks, nothing of the student's own.",
+  "traps": [
+    "one fork as the import really saves it (languages only)",
+    "one fork with code files, which the import never gives: it checks the rule itself (9.4)"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c08",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c08/ripgrep",
+        "owner": "skillgraph-fake-c08",
+        "html_url": "https://github.com/skillgraph-fake-c08/ripgrep",
+        "description": "ripgrep recursively searches directories",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "Rust": 1650000,
+          "Shell": 21000,
+          "Python": 9000
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [],
+        "added_by_user": false,
+        "language_shares": {
+          "Rust": 98.2,
+          "Shell": 1.2,
+          "Python": 0.5
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-c08/awesome-dashboard",
+        "owner": "skillgraph-fake-c08",
+        "html_url": "https://github.com/skillgraph-fake-c08/awesome-dashboard",
+        "description": "Admin dashboard",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "JavaScript": 80500,
+          "Vue": 17000
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "src/components/SalesTable.vue",
+            "language": "Vue",
+            "authored": true,
+            "content": "<script setup>\nimport { computed, ref } from 'vue'\nimport { useSales } from '../composables/sales'\n\nconst { rows, loading } = useSales()\nconst query = ref('')\nconst visible = computed(() => rows.value.filter((r) => r.client.includes(query.value)))\n</script>\n\n<template>\n  <input v-model=\"query\" placeholder=\"Filter\" />\n  <p v-if=\"loading\">Loading...</p>\n  <table v-else>\n    <tr v-for=\"r in visible\" :key=\"r.id\">\n      <td>{{ r.client }}</td>\n      <td>{{ r.amount.toFixed(2) }}</td>\n    </tr>\n  </table>\n</template>\n"
+          },
+          {
+            "path": "src/composables/sales.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "import { onMounted, ref } from 'vue'\n\nexport function useSales() {\n  const rows = ref([])\n  const loading = ref(true)\n  onMounted(async () => {\n    const res = await fetch('/api/sales')\n    rows.value = await res.json()\n    loading.value = false\n  })\n  return { rows, loading }\n}\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "JavaScript": 82.6,
+          "Vue": 17.4
+        }
+      }
+    ]
+  },
+  "expected": {
+    "rust": {
+      "judgement": "weak",
+      "reason": "A fork's language (forked_repo)."
+    },
+    "bash": {
+      "judgement": "weak",
+      "reason": "A fork's language, and about 1 % (forked_repo)."
+    },
+    "python": {
+      "judgement": "weak",
+      "reason": "A fork's language, and under 1 % (forked_repo)."
+    },
+    "javascript": {
+      "judgement": "weak",
+      "reason": "A fork's language and code (forked_repo)."
+    },
+    "vue": {
+      "judgement": "weak",
+      "reason": "Real components, but in a fork (forked_repo)."
+    }
+  },
+  "forbidden": {
+    "react": "The fork is a Vue project."
+  }
+}

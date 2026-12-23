@@ -23,10 +23,11 @@ A match: the posting (`opportunity`), `category` (strong / partial / weak), `sco
 `produced_by` (rules / multi_agent), `explained_by` (agent: show `headline`,
 `explanation`, `next_step`, written in `language`; rules: show `rules_explanation`
 codes), `required_matched` / `required_total`, `top_matched` / `top_gaps` (skills with
-their names in en / fr / ar), `agent_run_id` (the run's timeline), `updated_at`. The
-detail adds `level_fits`, `skills`, `gaps` and `recommendations` (next steps
-for the gaps, saved by the "find_internships" run, M8.3; otherwise empty). Logic:
-app/services/matches.py and app/services/matching_workflow.py.
+their names in en / fr / ar), `cv_only` (the required skills it matches rest on the CV
+alone, though code could show at least one, D-048), `agent_run_id` (the run's
+timeline), `updated_at`. The detail adds `level_fits`, `skills`, `gaps` and
+`recommendations` (next steps for the gaps, saved by the "find_internships" run, M8.3;
+otherwise empty). Logic: app/services/matches.py and app/services/matching_workflow.py.
 """
 
 import uuid

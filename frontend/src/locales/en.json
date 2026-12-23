@@ -93,7 +93,13 @@
     "code_used_up": "This code has no uses left or has expired.",
     "code_already_redeemed": "You've already used this code.",
     "code_wrong_audience": "This code is for another kind of account (a student or an organization).",
-    "reload": "Reload the page"
+    "reload": "Reload the page",
+    "github_repo_name_invalid": "Enter a repository as owner/name or as its github.com address.",
+    "github_username_required": "Import your own GitHub username first: it shows which commits are yours.",
+    "github_repo_limit_reached": "You've added as many team repositories as you can. Delete one to add another.",
+    "github_repo_not_found": "GitHub has no public repository with this name. Private repositories can't be read.",
+    "github_repo_is_fork": "This repository is a fork, a copy of another one, so it can't count as your work. Add the original repository if you have commits in it.",
+    "github_repo_no_commits": "No commit in this repository is linked to your GitHub account. Check that your commits use an email address added to your account."
   },
   "auth": {
     "checking": "Checking your login…",
@@ -211,10 +217,14 @@
     "github": {
       "title": "GitHub",
       "consent": {
-        "what": "SkillGraph can read the public data of a GitHub username: its repositories, their languages, README files, dependency files (such as requirements.txt or package.json) and how many commits are by that user.",
+        "what": "SkillGraph reads the public repositories of a GitHub username, and the team repositories you add, to find the skills your work shows: their languages, topics, README, dependency files (such as requirements.txt) and up to 12 code files in each. It reads them again each week unless you turn off the weekly update.",
         "public": "Only public data is read. SkillGraph never asks for your GitHub password.",
-        "withdraw": "You can withdraw this consent at any time. Everything imported from GitHub is then deleted.",
-        "allow": "Allow GitHub import"
+        "withdraw": "You can withdraw this consent at any time. Everything read from GitHub is then deleted, with the evidence found in it and the texts the AI agents wrote about it.",
+        "allow": "Allow GitHub import",
+        "commits": "It counts your commits to see which work is yours. It reads your commit messages only to see which AI tools they credit; that credit doesn't change your skills.",
+        "ai": "Short excerpts of these files, with the names of the repository and the file, are sent to the AI model that judges the evidence and compares your skills with internships.",
+        "employers": "SkillGraph doesn't show employers your code or the names of your repositories, unless you choose to share your GitHub profile or a practical task with them.",
+        "changed": "This text has changed since you agreed to it. New: SkillGraph also reads code files and commit messages, and sends short excerpts of the code to the AI model. What you imported stays until you decide, and the weekly update of GitHub is paused."
       },
       "username": "GitHub username",
       "username_invalid": "A GitHub username has only letters, digits and single hyphens, up to 39 characters.",
@@ -223,13 +233,23 @@
       "imported": "Repositories imported: {{count}}.",
       "withdraw": "Withdraw consent",
       "confirm_withdraw": "Withdraw consent and delete every imported repository?",
-      "withdraw_yes": "Yes, withdraw"
+      "withdraw_yes": "Yes, withdraw",
+      "add_repo": {
+        "label": "Add a team repository",
+        "hint": "Its name (owner/name) or its github.com address. It must be public, on someone else's account, and have commits of yours.",
+        "add": "Add the repository",
+        "added": "{{name}} added. Next, build your profile again to find the skills in it."
+      },
+      "also_cleared": "This also clears what the AI agents wrote since you allowed GitHub: the explanations of your evidence and the matches in your internship report. The fixed rules recalculate the matches they explained. The list of runs stays, and so do your skills, unless their only evidence is deleted. Run the AI analysis again afterwards.",
+      "confirm_username": "Replace {{old}} with {{new}}? The repositories imported from {{old}} and the team repositories you added will be deleted.",
+      "username_yes": "Yes, replace"
     },
     "list": {
       "title": "Added so far",
       "loading": "Loading the sources…",
       "empty": "No sources yet. Upload a CV or import GitHub to start.",
-      "confirm_delete": "Delete this source?"
+      "confirm_delete": "Delete this source?",
+      "confirm_delete_own_repo": "Delete this repository? It's on your own account, so the next import or weekly update can bring it back."
     },
     "kind": {
       "cv": "CV",
@@ -282,6 +302,15 @@
       "label": "Read my GitHub and portfolio again each week and update my profile",
       "hint": "Only sources you've allowed are read. Changes appear in your profile updates.",
       "saved": "Saved."
+    },
+    "repo": {
+      "own": "Your repository",
+      "team": "Team repository you added",
+      "fork": "A fork: its code isn't read",
+      "commits": "Your commits: {{mine}} of {{total}}",
+      "code_files": "Code files read: {{total}} (yours: {{mine}})",
+      "code_not_read": "Import again to read its code",
+      "ai_credit": "AI tools credited in your last commits: {{credited}} of {{checked}} ({{tools}}). This doesn't change your skills."
     }
   },
   "runs": {
@@ -353,7 +382,8 @@
       "none": "Nothing changed since the last build."
     },
     "see_skills": "See your skills",
-    "see_match": "See the match"
+    "see_match": "See the match",
+    "no_result": "This analysis finished, but its results weren't kept. That happens when GitHub data is removed while it runs. Run it again to get new ones."
   },
   "skills": {
     "title": "Your skills",
@@ -398,7 +428,27 @@
       "multi_agent": "Built by the AI agents"
     },
     "see_run": "See how the agents worked",
-    "agent_says": "AI agent:"
+    "agent_says": "AI agent:",
+    "code_check": {
+      "title": "Your CV and your code",
+      "limit": "Code shows that a project uses a skill, not that you understand it.",
+      "connect": "Import your GitHub repositories to see which skills on your CV are backed by code, and which ones your CV is missing.",
+      "connect_link": "Connect GitHub",
+      "backed": {
+        "title": "Backed by your code",
+        "advice": "Keep them on your CV: you have code to show for them."
+      },
+      "cv": {
+        "title": "Only on your CV",
+        "advice": "Add a project that uses them, or be ready to explain them in an interview.",
+        "trace": "Your repositories mention these, but no code shows you using them: {{skills}}"
+      },
+      "code": {
+        "title": "In your code but missing from your CV",
+        "advice": "Add them to your CV."
+      },
+      "not_read": "Your GitHub repositories haven't been read since they were imported. Build your profile again to compare them with your CV."
+    }
   },
   "evidence": {
     "judgement": {
@@ -451,9 +501,12 @@
       "no_evidence": "No evidence yet.",
       "assessment_confirmed": "A person from a verified organization checked this skill.",
       "certificate_link_checked": "A certificate about this skill, confirmed on the issuer's website.",
-      "certificate_link_mismatch": "The certificate's link shows a different name or title."
+      "certificate_link_mismatch": "The certificate's link shows a different name or title.",
+      "not_author": "Other people wrote this file: none of your commits are in it."
     },
-    "confirmed": "Assessed · confirmed by {{organization}} · {{date}}"
+    "confirmed": "Assessed · confirmed by {{organization}} · {{date}}",
+    "code_line": "line {{line}}",
+    "code_lines": "lines {{from}} to {{to}}"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -537,7 +590,9 @@
       "experience_asked": "Experience asked for:",
       "qualification_asked": "Studies asked for:"
     },
-    "closed": "Closed: this posting no longer takes applications."
+    "closed": "Closed: this posting no longer takes applications.",
+    "cv_only": "Based on your CV only",
+    "cv_only_why": "The required skills you have for this posting rest on your CV alone. Add a project that uses them, or be ready to explain them in an interview."
   },
   "report": {
     "title": "Report",
@@ -579,7 +634,8 @@
     "matches": {
       "title": "Your best matches",
       "considered": "Postings compared: {{count}}",
-      "empty": "No posting could be compared yet."
+      "empty": "No posting could be compared yet.",
+      "removed": "The matches of this report are no longer available: GitHub data was removed since, or the postings are gone. Find internships again to get a new report."
     },
     "gaps": {
       "title": "Gaps",
@@ -1100,7 +1156,8 @@
       "language_share_ok": "A large share of the code in the candidate's own repository.",
       "not_owned_repo": "The repository isn't on the candidate's GitHub account.",
       "code_uses_skill": "Code in the candidate's repository really uses it.",
-      "added_by_user": "Added by the candidate."
+      "added_by_user": "Added by the candidate.",
+      "not_author": "Other people wrote this file: none of the candidate's commits are in it."
     }
   },
   "plan": {

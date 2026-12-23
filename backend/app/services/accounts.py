@@ -4,14 +4,12 @@
 Emails arrive already normalised (trimmed, lowercase) from the API schemas; the
 database also refuses uppercase emails (T-057).
 
-Deleting an account (M3.9) removes the files first, then the rows:
-1. the user's upload folder `<upload_dir>/<user id>/` (their CVs, T-086);
-2. the cached GitHub answers for their GitHub username (T-093);
-3. the `users` row; the database deletes every other personal row with it
-   (ON DELETE CASCADE, see docs/design/schema.md and tests/db/test_delete_user.py).
-Files first: if removing them fails, the error stops everything before any row is
-deleted, so the user still has an account and can try again. The other way round, a
-failure would leave their CV on disk with no account left to delete it from.
+Deleting an account (M3.9) removes the rows first, then the files:
+1. the `users` row; the database deletes every other personal row with it
+   (ON DELETE CASCADE, see docs/design/schema.md and tests/db/test_delete_user.py);
+2. after the commit, the user's upload folder `<upload_dir>/<user id>/` (their CVs, T-086);
+3. and the cached GitHub answers about their username and their repos (T-093).
+Files last: a failed commit then never leaves rows pointing to files that are gone.
 """
 
 import shutil
@@ -26,6 +24,7 @@ from app.auth.passwords import hash_password, verify_dummy, verify_password
 from app.db.models import Profile, User
 from app.db.values import Language
 from app.ingestion.github_client import forget_cached_user
+from app.services.repo_sources import imported_repos
 
 
 class EmailTakenError(Exception):
@@ -83,6 +82,7 @@ def delete_account(
 
     user_folder = upload_dir / str(user.id)  # the id is a UUID: it can't point elsewhere
     username = session.scalar(select(Profile.github_username).where(Profile.user_id == user.id))
+    repos = imported_repos(session, user)
     session.delete(user)
     session.flush()
 
@@ -90,6 +90,6 @@ def delete_account(
         if user_folder.exists():
             shutil.rmtree(user_folder)
         if username:
-            forget_cached_user(github_cache_dir, username)
+            forget_cached_user(github_cache_dir, username, repos)
 
     return delete_files

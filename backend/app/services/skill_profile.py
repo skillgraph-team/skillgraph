@@ -58,7 +58,10 @@ from app.services.profile_save import (
     rules_judgements,
     save_profile,
 )
+from app.services.repo_reading import ReposState, repos_state
 from app.services.source_findings import source_findings, sources_of
+from app.services.source_fingerprint import RULES_ONLY_SOURCES
+from app.skills.code_check import CodeCheck, code_check
 from app.skills.judge import judge
 from app.skills.status_rules import CONFIDENCE_ORDER, STATUS_ORDER, Link, compute
 
@@ -105,6 +108,12 @@ class SkillView(BaseModel):
     """The agent run that built it (the AI agents), for the link to its timeline."""
     agent_language: Language | None
     """The language that run wrote in: the evidence `explanation`s are in it (#142)."""
+    code_check: CodeCheck | None
+    """How the CV and the code compare for it (evidence model §11, D-048), worked out when
+    read; None unless `repos` is `read`. For the user only: employers never see it."""
+    repos: ReposState
+    """The same for every skill: `none` imported, `not_read` by a build since they were
+    imported, or `read`. For the user only."""
     evidence: list[EvidenceView]
 
 
@@ -130,10 +139,6 @@ def build_profile(
         cause=cause,
     )
     return list_skills(session, user)
-
-
-RULES_ONLY_SOURCES = ("self_test", "confirmation")
-"""Sources whose evidence no agent ever judges (D-040): self-tests and confirmations."""
 
 
 def add_rules_only_source(
@@ -237,7 +242,11 @@ def list_skills(session: Session, user: User) -> list[SkillView]:
         .where(UserSkill.user_id == user.id)
     ).all()
     evidence_by_row = _evidence_by_skill(session, user)
-    views = [_view(row, skill, evidence_by_row[row.id], language) for row, skill, language in rows]
+    repos = repos_state(session, user.id)
+    views = [
+        _view(row, skill, evidence_by_row[row.id], language, repos=repos)
+        for row, skill, language in rows
+    ]
     return sorted(
         views,
         key=lambda v: (
@@ -264,7 +273,8 @@ def update_skill(
     assert skill is not None  # the foreign key guarantees it
     run = session.get(AgentRun, row.agent_run_id) if row.agent_run_id else None
     language = run.language if run else None
-    return _view(row, skill, _evidence_by_skill(session, user)[row.id], language)
+    evidence = _evidence_by_skill(session, user)[row.id]
+    return _view(row, skill, evidence, language, repos=repos_state(session, user.id))
 
 
 def _evidence_by_skill(session: Session, user: User) -> dict[uuid.UUID, list[EvidenceView]]:
@@ -294,9 +304,15 @@ def _evidence_by_skill(session: Session, user: User) -> dict[uuid.UUID, list[Evi
 
 
 def _view(
-    row: UserSkill, skill: Skill, evidence: list[EvidenceView], language: str | None
+    row: UserSkill,
+    skill: Skill,
+    evidence: list[EvidenceView],
+    language: str | None,
+    *,
+    repos: ReposState,
 ) -> SkillView:
-    result = compute([_link(e) for e in evidence])
+    links = [_link(e) for e in evidence]
+    result = compute(links)
     reason_id = uuid.UUID(result.reason.evidence_id) if result.reason.evidence_id else None
     return SkillView(
         id=row.id,
@@ -316,6 +332,8 @@ def _view(
         produced_by=row.produced_by,
         agent_run_id=row.agent_run_id,
         agent_language=_language(language),
+        code_check=code_check(links, skill.category, repos_read=repos == "read"),
+        repos=repos,
         evidence=evidence,
     )
 

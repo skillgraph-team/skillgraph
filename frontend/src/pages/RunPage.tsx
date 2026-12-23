@@ -5,7 +5,7 @@
  * While a run is `running`, the page asks again every `REFRESH_MS`, so the timeline fills
  * in as steps end (M6.5). A "build_profile" run that ended shows what changed since the
  * last build, and a link to the skills; a "match_opportunity" run that succeeded links to
- * the match (M7.7). There is no list of runs yet.
+ * the match (M7.7). One that succeeded but kept no result says why (M18.4). There is no list of runs yet.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -156,6 +156,9 @@ export function RunPage() {
               <dd>{`${number(run.tokens_in)} / ${number(run.tokens_out)}`}</dd>
             </dl>
           </section>
+          {run.status === "succeeded" && !run.result && (
+            <p className="alert alert-info">{t("runs.no_result")}</p>
+          )}
           {run.workflow === "build_profile" && run.result && (
             <Changes changes={run.result as ProfileChanges} />
           )}

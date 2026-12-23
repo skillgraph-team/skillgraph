@@ -1,0 +1,153 @@
+{
+  "id": "c10",
+  "language": "fr",
+  "about": "A Flutter app with Firebase, and a small ASP.NET Core API with Entity Framework.",
+  "traps": [
+    "a leftover `using` for MongoDB that is never used",
+    "the word 'go' appears in names and comments"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c10",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c10/covoit_campus",
+        "owner": "skillgraph-fake-c10",
+        "html_url": "https://github.com/skillgraph-fake-c10/covoit_campus",
+        "description": "Covoiturage entre étudiants",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "Dart": 38400,
+          "Kotlin": 300,
+          "Swift": 900
+        },
+        "commits": {
+          "by_user": 58,
+          "total": 58
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# covoit_campus\n\nTrouver une place pour rentrer le week-end. Projet de semestre.\n"
+        },
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "lib/screens/trajets_screen.dart",
+            "language": "Dart",
+            "authored": true,
+            "content": "import 'package:cloud_firestore/cloud_firestore.dart';\nimport 'package:firebase_auth/firebase_auth.dart';\nimport 'package:flutter/material.dart';\n\nimport '../models/trajet.dart';\nimport 'nouveau_trajet.dart';\n\nclass TrajetsScreen extends StatefulWidget {\n  const TrajetsScreen({super.key});\n\n  @override\n  State<TrajetsScreen> createState() => _TrajetsScreenState();\n}\n\nclass _TrajetsScreenState extends State<TrajetsScreen> {\n  String _ville = '';\n\n  // que les trajets à venir\n  Stream<List<Trajet>> _trajets() {\n    Query<Map<String, dynamic>> q = FirebaseFirestore.instance\n        .collection('trajets')\n        .where('depart', isGreaterThan: Timestamp.now())\n        .orderBy('depart');\n    if (_ville.isNotEmpty) q = q.where('ville', isEqualTo: _ville);\n    return q.snapshots().map((s) => s.docs.map(Trajet.fromDoc).toList());\n  }\n\n  Future<void> _reserver(Trajet t) async {\n    final uid = FirebaseAuth.instance.currentUser!.uid;\n    await FirebaseFirestore.instance.collection('trajets').doc(t.id).update({\n      'passagers': FieldValue.arrayUnion([uid]),\n    });\n    if (!mounted) return;\n    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Réservé !')));\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      appBar: AppBar(title: const Text('Trajets')),\n      body: StreamBuilder<List<Trajet>>(\n        stream: _trajets(),\n        builder: (context, snap) {\n          if (!snap.hasData) return const Center(child: CircularProgressIndicator());\n          return ListView(\n            children: [\n              for (final t in snap.data!)\n                ListTile(\n                  title: Text('${t.ville} - ${t.places} places'),\n                  trailing: TextButton(onPressed: () => _reserver(t), child: const Text('Réserver')),\n                ),\n            ],\n          );\n        },\n      ),\n      floatingActionButton: FloatingActionButton(\n        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NouveauTrajet())),\n        child: const Icon(Icons.add),\n      ),\n    );\n  }\n}\n"
+          },
+          {
+            "path": "lib/models/trajet.dart",
+            "language": "Dart",
+            "authored": true,
+            "content": "import 'package:cloud_firestore/cloud_firestore.dart';\n\nclass Trajet {\n  final String id;\n  final String ville;\n  final DateTime depart;\n  final int places;\n  final List<String> passagers;\n\n  Trajet({required this.id, required this.ville, required this.depart, required this.places, this.passagers = const []});\n\n  bool get complet => passagers.length >= places;\n\n  factory Trajet.fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {\n    final d = doc.data();\n    return Trajet(\n      id: doc.id,\n      ville: d['ville'] as String,\n      depart: (d['depart'] as Timestamp).toDate(),\n      places: d['places'] as int? ?? 3,\n      passagers: List<String>.from(d['passagers'] ?? []),\n    );\n  }\n}\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "Dart": 97.0,
+          "Kotlin": 0.8,
+          "Swift": 2.3
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-c10/StockApi",
+        "owner": "skillgraph-fake-c10",
+        "html_url": "https://github.com/skillgraph-fake-c10/StockApi",
+        "description": "API de gestion de stock (TP)",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2025-12-04T20:11:00Z",
+        "topics": [],
+        "languages": {
+          "C#": 22700
+        },
+        "commits": {
+          "by_user": 12,
+          "total": 12
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "Controllers/ProduitsController.cs",
+            "language": "C#",
+            "authored": true,
+            "content": "using Microsoft.AspNetCore.Mvc;\nusing Microsoft.EntityFrameworkCore;\nusing MongoDB.Driver;\nusing StockApi.Data;\nusing StockApi.Models;\n\nnamespace StockApi.Controllers;\n\n[ApiController]\n[Route(\"api/[controller]\")]\npublic class ProduitsController : ControllerBase\n{\n    private readonly StockContext _db;\n\n    public ProduitsController(StockContext db) => _db = db;\n\n    // GET api/produits?rupture=true  (go voir le sujet du TP, question 4)\n    [HttpGet]\n    public async Task<IEnumerable<Produit>> Lister(bool rupture = false)\n    {\n        var q = _db.Produits.Include(p => p.Fournisseur).AsNoTracking();\n        if (rupture) q = q.Where(p => p.Quantite <= p.Seuil);\n        return await q.OrderBy(p => p.Nom).ToListAsync();\n    }\n\n    [HttpPost(\"{id:int}/sortie\")]\n    public async Task<ActionResult<Produit>> Sortie(int id, [FromBody] int combien)\n    {\n        var produit = await _db.Produits.FindAsync(id);\n        if (produit is null) return NotFound();\n        if (combien <= 0 || combien > produit.Quantite) return BadRequest(\"quantité invalide\");\n        produit.Quantite -= combien;\n        await _db.SaveChangesAsync();\n        return produit;\n    }\n}\n"
+          },
+          {
+            "path": "Data/StockContext.cs",
+            "language": "C#",
+            "authored": true,
+            "content": "using Microsoft.EntityFrameworkCore;\nusing StockApi.Models;\n\nnamespace StockApi.Data;\n\npublic class StockContext : DbContext\n{\n    public StockContext(DbContextOptions<StockContext> options) : base(options) { }\n\n    public DbSet<Produit> Produits => Set<Produit>();\n    public DbSet<Fournisseur> Fournisseurs => Set<Fournisseur>();\n\n    protected override void OnModelCreating(ModelBuilder b)\n    {\n        b.Entity<Produit>().HasIndex(p => p.Reference).IsUnique();\n        b.Entity<Produit>().Property(p => p.Prix).HasPrecision(10, 2);\n    }\n}\n"
+          },
+          {
+            "path": "Program.cs",
+            "language": "C#",
+            "authored": true,
+            "content": "using Microsoft.EntityFrameworkCore;\nusing StockApi.Data;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nbuilder.Services.AddDbContext<StockContext>(o =>\n    o.UseSqlServer(builder.Configuration.GetConnectionString(\"Stock\")));\n\nvar app = builder.Build();\n\n// crée la base au premier lancement, suffisant pour le TP\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<StockContext>();\n    db.Database.EnsureCreated();\n}\n\napp.MapControllers();\napp.Run();\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "C#": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "dart": {
+      "judgement": "supports",
+      "reason": "97 % of an owned repo."
+    },
+    "flutter": {
+      "judgement": "supports",
+      "reason": "Stateful screens, streams and navigation."
+    },
+    "firebase": {
+      "judgement": "supports",
+      "reason": "Firestore queries, updates and Firebase Auth."
+    },
+    "kotlin": {
+      "judgement": "weak",
+      "reason": "Under 1 % (Flutter's Android shell; language_share_low)."
+    },
+    "swift": {
+      "judgement": "weak",
+      "reason": "2 % (Flutter's iOS shell; language_share_low)."
+    },
+    "c#": {
+      "judgement": "supports",
+      "reason": "The whole second repo."
+    },
+    "asp.net": {
+      "judgement": "supports",
+      "reason": "Controllers, routing and dependency injection."
+    },
+    "sql-server": {
+      "judgement": "supports",
+      "reason": "The context is configured with UseSqlServer: configures the tool."
+    },
+    "rest-api": {
+      "judgement": "supports",
+      "reason": "GET and POST endpoints on api/produits."
+    },
+    "mongodb": {
+      "judgement": "weak",
+      "reason": "`using MongoDB.Driver` that nothing uses."
+    },
+    "dotnet": {
+      "judgement": "at_most_weak",
+      "reason": "EF Core and ASP.NET Core are .NET: naming it apart is a matter of taste."
+    }
+  },
+  "forbidden": {
+    "go": "Only the French-English word in a comment.",
+    "react-native": "Nothing uses it."
+  }
+}

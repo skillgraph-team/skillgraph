@@ -52,6 +52,7 @@ from app.opportunities.requirements import (
 )
 from app.opportunities.visibility import is_visible, visible
 from app.services.assessments import recommendable_self_tests
+from app.services.match_basis import MatchBasis, match_basis
 from app.services.opportunities import (
     OpportunityNotFoundError,
     OpportunitySummary,
@@ -412,6 +413,9 @@ class MatchSummary(BaseModel):
     top_matched: list[SkillName]
     top_gaps: list[SkillName]
     """Required skills missing or to strengthen, at most `TOP`."""
+    cv_only: bool
+    """The required skills it matches rest on the CV alone, though code could show at least
+    one (M18.5, D-048). From the evidence as it is now; never changes the score or category."""
     agent_run_id: uuid.UUID | None
     language: str
     updated_at: datetime
@@ -451,7 +455,8 @@ def list_matches(session: Session, user: User) -> list[MatchSummary]:
         .where(Match.user_id == user.id)
     ).all()
     names = _names(session)
-    out = [_summary(match, opportunity, names) for match, opportunity in rows]
+    basis = match_basis(session, user)
+    out = [_summary(match, opportunity, names, basis) for match, opportunity in rows]
     return sorted(
         out,
         key=lambda m: (CATEGORY_ORDER.get(m.category, 9), -(m.score or 0), m.opportunity.title),
@@ -501,7 +506,7 @@ def get_match(session: Session, user: User, opportunity_id: uuid.UUID) -> MatchD
             )
         )
     return MatchDetail(
-        **_summary(match, opportunity, names).model_dump(),
+        **_summary(match, opportunity, names, match_basis(session, user)).model_dump(),
         level_fits=details.get("level_fits"),
         explanation=details.get("explanation"),
         next_step=details.get("next_step"),
@@ -530,7 +535,9 @@ def _str_or_none(value: uuid.UUID | None) -> str | None:
     return str(value) if value else None
 
 
-def _summary(match: Match, opportunity: Opportunity, names: SkillCatalogueNames) -> MatchSummary:
+def _summary(
+    match: Match, opportunity: Opportunity, names: SkillCatalogueNames, basis: MatchBasis
+) -> MatchSummary:
     skills = match.details.get("skills", [])
     required = [s for s in skills if s["importance"] == "required"]
     covered = ("matched", "covered_by_alternative")
@@ -550,6 +557,7 @@ def _summary(match: Match, opportunity: Opportunity, names: SkillCatalogueNames)
             :TOP
         ],
         top_gaps=[_name(s["skill_id"], names) for s in required if s["group"] not in covered][:TOP],
+        cv_only=basis.cv_only(match),
         agent_run_id=match.agent_run_id,
         language=match.language,
         updated_at=match.updated_at,

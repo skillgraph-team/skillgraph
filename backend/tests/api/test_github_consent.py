@@ -100,6 +100,22 @@ def test_withdrawing_consent_deletes_the_imported_repos_and_cache(
     assert error_code(import_github(student)) == "github_consent_required"
 
 
+def test_withdrawing_consent_deletes_the_cached_answers_about_a_team_repo(
+    student: TestClient, db_session: Session, fake_github: FakeGitHub, tmp_path: Path
+) -> None:
+    student.put(CONSENT)
+    import_github(student)
+    source = db_session.scalars(select(Source).where(Source.title == "test-student/shop-api")).one()
+    source.title = "team/shop"  # adding team repos by name comes in M18.4
+    db_session.commit()
+    fake_github.answer("raw:/team/shop/main/app.py", "x = 1")
+    fake_github.client(tmp_path / "cache").get_raw("team/shop", "main", "app.py")
+
+    student.delete(CONSENT)
+
+    assert list((tmp_path / "cache").iterdir()) == []
+
+
 def test_withdrawing_keeps_the_cv(student: TestClient, db_session: Session) -> None:
     cv = Path(__file__).resolve().parents[1] / "fixtures" / "cv" / "cv_en.pdf"
     settings = app.dependency_overrides[get_settings]()

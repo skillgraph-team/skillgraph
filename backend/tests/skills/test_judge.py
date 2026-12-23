@@ -135,6 +135,28 @@ def test_repo_code_supports_unless_forked_or_not_owned() -> None:
     assert verdict("repo_code", "x", owned=False, is_fork=False) == ("weak", "not_owned_repo")
 
 
+def test_repo_code_needs_the_person_to_have_written_in_the_file() -> None:
+    """D-048, evidence model §3.2b: a fork, then who wrote it, then whose repo it is."""
+    team = {"owned": False, "is_fork": False}
+    assert verdict("repo_code", "x", **team, authored=True)[0] == "supports"
+    assert verdict("repo_code", "x", **team, authored=False) == ("weak", "not_author")
+    assert verdict("repo_code", "x", **team, authored=None) == ("weak", "not_owned_repo")
+    mine = {"owned": True, "is_fork": False}
+    assert verdict("repo_code", "x", **mine, authored=None)[0] == "supports"
+    assert verdict("repo_code", "x", **mine, authored=False) == ("weak", "not_author")
+    fork = {"owned": True, "is_fork": True, "authored": False}
+    assert verdict("repo_code", "x", **fork) == ("weak", "forked_repo")
+
+
+def test_repo_code_that_uses_nothing_or_is_almost_empty_is_weak() -> None:
+    facts = {"owned": True, "is_fork": False, "authored": True}
+    trivial = ("weak", "template_or_trivial_code")
+    assert verdict("repo_code", "import x", **facts, uses=0, code_lines=80) == trivial
+    assert verdict("repo_code", "x()", **facts, uses=1, code_lines=4) == trivial
+    assert verdict("repo_code", "x()", **facts, uses=1, code_lines=5)[0] == "supports"
+    assert verdict("repo_code", "RUN x", **facts, uses=2)[0] == "supports"  # configuration
+
+
 # --- new sources (D-043) ----------------------------------------------------------------------
 
 

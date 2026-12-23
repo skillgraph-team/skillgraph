@@ -1,0 +1,145 @@
+{
+  "id": "c07",
+  "language": "en",
+  "about": "Team repo owned by a classmate: the student wrote the Express/MongoDB part only.",
+  "traps": [
+    "React and Socket.IO files were written by teammates (authored false)",
+    "nobody knows who wrote the CI file (authored null) and the repo isn't the student's"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c07",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-team-noodles/campus-eats",
+        "owner": "skillgraph-fake-team-noodles",
+        "html_url": "https://github.com/skillgraph-fake-team-noodles/campus-eats",
+        "description": "Group 4 - web project",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "JavaScript": 61000,
+          "CSS": 5200,
+          "Dockerfile": 300
+        },
+        "commits": {
+          "by_user": 41,
+          "total": 163
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Campus Eats\n\nOrder your lunch before the queue. Group 4: four people.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "server/package.json",
+            "content": "{\n  \"name\": \"campus-eats-server\",\n  \"scripts\": { \"test\": \"node --test\" },\n  \"dependencies\": {\n    \"express\": \"^4.19.2\",\n    \"mongoose\": \"^8.4.0\",\n    \"socket.io\": \"^4.7.5\"\n  }\n}\n"
+          },
+          {
+            "path": "client/package.json",
+            "content": "{\n  \"name\": \"campus-eats-client\",\n  \"dependencies\": {\n    \"react\": \"^18.3.1\",\n    \"react-dom\": \"^18.3.1\",\n    \"socket.io-client\": \"^4.7.5\"\n  }\n}\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "server/routes/orders.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "const express = require('express');\nconst Order = require('../models/order');\nconst { requireUser } = require('../middleware/auth');\n\nconst router = express.Router();\n\n// all the routes here need a logged in student\nrouter.use(requireUser);\n\nrouter.get('/', async (req, res) => {\n  const orders = await Order.find({ student: req.user.id }).sort('-createdAt').limit(50);\n  res.json(orders);\n});\n\nrouter.post('/', async (req, res) => {\n  const { items, pickup } = req.body;\n  if (!Array.isArray(items) || items.length === 0) {\n    return res.status(400).json({ error: 'empty order' });\n  }\n  const order = await Order.create({ student: req.user.id, items, pickup });\n  req.app.get('events').emit('order', order);\n  res.status(201).json(order);\n});\n\nrouter.patch('/:id/cancel', async (req, res) => {\n  const order = await Order.findOneAndUpdate(\n    { _id: req.params.id, student: req.user.id, status: 'waiting' },\n    { status: 'cancelled' },\n    { new: true }\n  );\n  if (!order) return res.sendStatus(404);\n  res.json(order);\n});\n\nmodule.exports = router;\n"
+          },
+          {
+            "path": "client/src/App.jsx",
+            "language": "JavaScript",
+            "authored": false,
+            "content": "import { useEffect, useState } from 'react';\nimport { io } from 'socket.io-client';\nimport Menu from './Menu';\n\nconst socket = io();\n\nexport default function App() {\n  const [orders, setOrders] = useState([]);\n  useEffect(() => {\n    fetch('/api/orders').then((r) => r.json()).then(setOrders);\n    socket.on('order:ready', (o) => setOrders((all) => all.map((x) => (x._id === o._id ? o : x))));\n    return () => socket.off('order:ready');\n  }, []);\n  return (\n    <div className=\"app\">\n      <Menu onOrder={(o) => setOrders([o, ...orders])} />\n      <ul>{orders.map((o) => <li key={o._id} className={o.status}>{o.items.length} items - {o.status}</li>)}</ul>\n    </div>\n  );\n}\n"
+          },
+          {
+            "path": "server/models/order.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "const mongoose = require('mongoose');\n\nconst orderSchema = new mongoose.Schema(\n  {\n    student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },\n    items: [{ dish: String, qty: { type: Number, min: 1, default: 1 }, price: Number }],\n    pickup: Date,\n    status: { type: String, enum: ['waiting', 'ready', 'cancelled'], default: 'waiting' },\n  },\n  { timestamps: true }\n);\n\norderSchema.virtual('total').get(function () {\n  return this.items.reduce((sum, i) => sum + i.qty * i.price, 0);\n});\n\n// used by the kitchen screen\norderSchema.statics.countByDish = function (since) {\n  return this.aggregate([\n    { $match: { createdAt: { $gte: since }, status: { $ne: 'cancelled' } } },\n    { $unwind: '$items' },\n    { $group: { _id: '$items.dish', n: { $sum: '$items.qty' } } },\n    { $sort: { n: -1 } },\n  ]);\n};\n\nmodule.exports = mongoose.model('Order', orderSchema);\n"
+          },
+          {
+            "path": ".github/workflows/test.yml",
+            "language": null,
+            "authored": null,
+            "content": "name: test\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 20 }\n      - run: npm ci && npm test\n        working-directory: server\n"
+          },
+          {
+            "path": "server/realtime.js",
+            "language": "JavaScript",
+            "authored": false,
+            "content": "const { Server } = require('socket.io');\n\nmodule.exports = function realtime(httpServer, events) {\n  const io = new Server(httpServer, { cors: { origin: process.env.CLIENT_URL } });\n  io.on('connection', (socket) => {\n    socket.on('kitchen:join', () => socket.join('kitchen'));\n  });\n  events.on('order', (order) => io.to('kitchen').emit('order:new', order));\n  return io;\n};\n"
+          },
+          {
+            "path": "server/scripts/import-menu.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "// node scripts/import-menu.js menu.csv\nconst fs = require('node:fs');\nconst readline = require('node:readline');\nconst mongoose = require('mongoose');\nconst Dish = require('../models/dish');\n\nasync function main(file) {\n  await mongoose.connect(process.env.MONGO_URL || 'mongodb://localhost/eats');\n  const lines = readline.createInterface({ input: fs.createReadStream(file) });\n  let n = 0;\n  for await (const line of lines) {\n    const [name, price] = line.split(';');\n    if (!price) continue; // header or empty\n    await Dish.updateOne({ name: name.trim() }, { price: Number(price.replace(',', '.')) }, { upsert: true });\n    n++;\n  }\n  console.log(`${n} dishes`);\n  await mongoose.disconnect();\n}\n\nmain(process.argv[2]).catch((e) => {\n  console.error(e);\n  process.exit(1);\n});\n"
+          },
+          {
+            "path": "Dockerfile",
+            "language": null,
+            "authored": false,
+            "content": "FROM node:20-alpine\nWORKDIR /app\nCOPY server/package*.json ./\nRUN npm ci --omit=dev\nCOPY server .\nCMD [\"node\", \"index.js\"]\n"
+          }
+        ],
+        "added_by_user": true,
+        "language_shares": {
+          "JavaScript": 91.7,
+          "CSS": 7.8,
+          "Dockerfile": 0.5
+        }
+      }
+    ]
+  },
+  "expected": {
+    "express": {
+      "judgement": "supports",
+      "reason": "Router, middleware and handlers in a file the student wrote (9.9)."
+    },
+    "mongodb": {
+      "judgement": "supports",
+      "reason": "Mongoose schema, aggregation and upserts in the student's files."
+    },
+    "node.js": {
+      "judgement": "supports",
+      "reason": "A command-line script on node:fs and node:readline streams, and the Express server."
+    },
+    "javascript": {
+      "judgement": "supports",
+      "reason": "The share doesn't count (not_owned_repo), but the student's own files are JavaScript (9.9, Python row)."
+    },
+    "rest-api": {
+      "judgement": "supports",
+      "reason": "GET/POST/PATCH handlers on orders."
+    },
+    "react": {
+      "judgement": "weak",
+      "reason": "Only in a teammate's file (not_author)."
+    },
+    "websockets": {
+      "judgement": "weak",
+      "reason": "Socket.IO only in teammates' files (not_author)."
+    },
+    "docker": {
+      "judgement": "weak",
+      "reason": "The Dockerfile is a teammate's (not_author)."
+    },
+    "github-actions": {
+      "judgement": "weak",
+      "reason": "Author unknown and the repo isn't the student's (not_owned_repo)."
+    },
+    "css": {
+      "judgement": "weak",
+      "reason": "The team's share, not the student's (not_owned_repo)."
+    }
+  },
+  "forbidden": {
+    "redis": "Nothing uses it.",
+    "typescript": "Nothing uses it.",
+    "postgresql": "Nothing uses it."
+  }
+}

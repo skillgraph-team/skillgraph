@@ -648,6 +648,29 @@ export function fakeBackend() {
         ];
         return json(repos);
       }
+      case "POST /sources/github/repo": {
+        if (!loggedIn) return error(401, "not_authenticated");
+        if (!loggedIn.githubUsername) return error(409, "github_username_required");
+        const added = {
+          id: `repo-${body.repo}`,
+          kind: "github_repo" as const,
+          title: body.repo as string,
+          language: "en" as const,
+          url: `https://github.com/${body.repo}`,
+          repo: {
+            added_by_user: true,
+            owned: false,
+            is_fork: false,
+            commits: { by_user: 12, total: 40 },
+            code_files: 9,
+            code_files_by_user: 4,
+            ai_credit: null,
+          },
+          created_at: "2026-12-23T10:00:00Z",
+        };
+        loggedIn.sources = [...loggedIn.sources, added];
+        return json(added);
+      }
       case "POST /auth/password":
         if (!loggedIn) return error(401, "not_authenticated");
         if (body.current_password !== loggedIn.password)
@@ -774,6 +797,11 @@ export function fakeBackend() {
         account.matches = structuredClone(matches);
         account.matchesTo = structuredClone(matchesTo);
       }
+    },
+    /** The account imported `username` after agreeing to an older consent text (M18.4). */
+    setOldGitHubConsent(email: string, username: string) {
+      const account = accounts.get(email);
+      if (account) Object.assign(account, { consentedAt: null, githubUsername: username });
     },
     /** What GET /report gives this account from now on (null: never run). */
     setReport(email: string, report: ReportView | null) {

@@ -404,6 +404,10 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 agent_run_id=ctx.run_id,
                 recommendations=m.recommendations,
             )
+        # Last, so that rows are locked in the order a removal locks them (no deadlock).
+        if run_log.content_removed(session, ctx.run_id):  # its sentences may quote a repo
+            session.rollback()
+            return run.outcome
         run_log.set_result(session, ctx.run_id, run.report.model_dump(mode="json"))
         session.commit()
     return run.outcome

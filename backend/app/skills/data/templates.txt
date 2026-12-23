@@ -1,0 +1,1002 @@
+What tools write in a new project, by file name (read by app/skills/code_templates.py; how to
+add one: README.md). Several versions of a tool can follow each other in one section.
+
+=== app.component.ts app.ts
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, RouterOutlet],
+  imports: [CommonModule],
+  imports: [RouterOutlet],
+  imports: [],
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+  styleUrl: './app.component.css'
+})
+export class AppComponent {
+export class App {
+  title = 'app';
+  protected title = 'app';
+  protected readonly title = signal('app');
+}
+=== app.component.spec.ts app.spec.ts
+describe('AppComponent', () => {
+  beforeEach(async () => {
+  beforeEach(async(() => {
+  beforeEach(() => TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
+      imports: [AppComponent],
+      imports: [App],
+      declarations: [AppComponent],
+      declarations: [
+        AppComponent
+      imports: [
+        RouterTestingModule
+    }).compileComponents();
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const app = fixture.debugElement.componentInstance;
+    expect(app).toBeTruthy();
+    expect(app.title).toEqual('app');
+  it('should render title', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const compiled = fixture.nativeElement;
+    const compiled = fixture.debugElement.nativeElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, app');
+    expect(compiled.querySelector('.content span')?.textContent).toContain('app');
+    expect(compiled.querySelector('.content span').textContent).toContain('app');
+=== app.module.ts app-module.ts app-routing.module.ts app.routes.ts app.config.ts
+const routes: Routes = [];
+export const routes: Routes = [];
+@NgModule({
+  declarations: [
+    AppComponent
+    App
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+  providers: [],
+  providers: [
+    provideBrowserGlobalErrorListeners()
+  bootstrap: [AppComponent]
+  bootstrap: [App]
+export class AppModule { }
+export class AppRoutingModule { }
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter(routes)]
+  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideRouter(routes)]
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideZonelessChangeDetection(),
+    provideRouter(routes)
+=== main.ts
+if (environment.production) {
+  enableProdMode();
+}
+platformBrowserDynamic().bootstrapModule(AppModule)
+platformBrowserDynamic().bootstrapModule(AppModule, {
+  ngZoneEventCoalescing: true
+})
+  .catch(err => console.error(err));
+  .catch((err) => console.error(err));
+bootstrapApplication(AppComponent, appConfig)
+bootstrapApplication(App, appConfig)
+createApp(App).mount('#app')
+const app = createApp(App)
+app.use(createPinia())
+app.use(router)
+app.mount('#app')
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  await app.listen(3000);
+  await app.listen(process.env.PORT ?? 3000);
+bootstrap();
+=== main.js index.js main.jsx index.jsx main.tsx index.tsx
+ReactDOM.render(
+  <React.StrictMode>
+  <StrictMode>
+    <App />
+    <App />,
+  </React.StrictMode>,
+  </StrictMode>,
+  document.getElementById('root')
+const root = ReactDOM.createRoot(document.getElementById('root'));
+const root = ReactDOM.createRoot(
+  document.getElementById('root') as HTMLElement
+root.render(
+ReactDOM.createRoot(document.getElementById('root')).render(
+ReactDOM.createRoot(document.getElementById('root')!).render(
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
+serviceWorker.unregister();
+reportWebVitals();
+createApp(App).mount('#app')
+createApp(App).use(router).mount('#app')
+createApp(App).use(store).use(router).mount('#app')
+const app = createApp(App)
+app.use(createPinia())
+app.use(router)
+app.mount('#app')
+Vue.config.productionTip = false
+new Vue({
+  render: h => h(App),
+}).$mount('#app')
+=== App.js App.jsx App.tsx
+function App() {
+const App: React.FC = () => {
+  return (
+    <div className="App">
+      <header className="App-header">
+        <img src={logo} className="App-logo" alt="logo" />
+        <p>
+          Edit <code>src/App.js</code> and save to reload.
+          Edit <code>src/App.tsx</code> and save to reload.
+        </p>
+        <a
+          className="App-link"
+          href="https://reactjs.org"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Learn React
+        </a>
+      </header>
+    </div>
+  const [count, setCount] = useState(0)
+    <>
+      <div>
+        <a href="https://vite.dev" target="_blank">
+          <img src={viteLogo} className="logo" alt="Vite logo" />
+        <a href="https://react.dev" target="_blank">
+          <img src={reactLogo} className="logo react" alt="React logo" />
+      <h1>Vite + React</h1>
+      <div className="card">
+        <button onClick={() => setCount((count) => count + 1)}>
+          count is {count}
+        </button>
+          Edit <code>src/App.jsx</code> and save to test HMR
+          Edit <code>src/App.tsx</code> and save to test HMR
+      <p className="read-the-docs">
+        Click on the Vite and React logos to learn more
+      </p>
+    </>
+export default App;
+export default App
+=== App.test.js App.test.jsx App.test.tsx
+test('renders learn react link', () => {
+it('renders without crashing', () => {
+  render(<App />);
+  const { getByText } = render(<App />);
+  const linkElement = getByText(/learn react/i);
+  const linkElement = screen.getByText(/learn react/i);
+  expect(linkElement).toBeInTheDocument();
+  const div = document.createElement('div');
+  ReactDOM.render(<App />, div);
+  ReactDOM.unmountComponentAtNode(div);
+=== App.vue HelloWorld.vue
+<script setup>
+<script setup lang="ts">
+<script lang="ts">
+<script>
+defineProps<{ msg: string }>()
+defineProps({
+  msg: String,
+})
+const count = ref(0)
+export default {
+export default defineComponent({
+  name: 'App',
+  components: {
+    HelloWorld
+  props: {
+    msg: String
+</script>
+<template>
+  <div>
+    <a href="https://vite.dev" target="_blank">
+    <a href="https://vitejs.dev" target="_blank">
+      <img src="/vite.svg" class="logo" alt="Vite logo" />
+    <a href="https://vuejs.org/" target="_blank">
+      <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
+    </a>
+  </div>
+  <HelloWorld msg="Vite + Vue" />
+  <div id="app">
+  <img alt="Vue logo" src="./assets/logo.png">
+  <HelloWorld msg="Welcome to Your Vue.js App"/>
+  <h1>{{ msg }}</h1>
+  <div class="card">
+    <button type="button" @click="count++">count is {{ count }}</button>
+    <p>
+      Edit
+      <code>components/HelloWorld.vue</code> to test HMR
+    </p>
+  <p>
+    Check out
+    <a href="https://vuejs.org/guide/quick-start.html#local" target="_blank"
+      >create-vue</a
+    >, the official Vue + Vite starter
+  </p>
+  <p class="read-the-docs">Click on the Vite and Vue logos to learn more</p>
+</template>
+<style scoped>
+<style>
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+.logo.vue:hover {
+  filter: drop-shadow(0 0 2em #42b883aa);
+.read-the-docs {
+  color: #888;
+#app {
+  font-family: Avenir, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: center;
+  color: #2c3e50;
+  margin-top: 60px;
+</style>
+=== layout.tsx layout.js layout.jsx
+const inter = Inter({ subsets: ["latin"] });
+const geistSans = Geist({
+const geistMono = Geist_Mono({
+const geistSans = localFont({
+const geistMono = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  subsets: ["latin"],
+});
+export const metadata = {
+export const metadata: Metadata = {
+  title: "Create Next App",
+  description: "Generated by create next app",
+};
+export default function RootLayout({
+export default function RootLayout({ children }) {
+  children,
+}: Readonly<{
+}: {
+  children: React.ReactNode;
+  children: React.ReactNode
+}>) {
+}) {
+  return (
+    <html lang="en">
+      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        {children}
+      </body>
+    </html>
+=== page.tsx page.js page.jsx index.js index.tsx
+export default function Home() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-between p-24">
+    <div className="grid grid-rows-[20px_1fr_20px] items-center">
+    <div className={styles.page}>
+      <main className={styles.main}>
+      <main className="flex flex-col gap-8 row-start-2">
+        <Image
+          className="dark:invert"
+          className={styles.logo}
+          aria-hidden
+          src="/next.svg"
+          alt="Next.js logo"
+          width={180}
+          width={20}
+          width={16}
+          width={100}
+          height={38}
+          height={37}
+          height={24}
+          height={20}
+          height={16}
+          priority
+        />
+        <ol className="list-inside">
+        <ol>
+          <li className="mb-2">
+          <li>
+            Get started by editing{" "}
+            Get started by editing <code>app/page.tsx</code>.
+            Get started by editing&nbsp;
+            <code className="font-mono font-bold">app/page.tsx</code>
+            <code className="font-semibold">
+              app/page.tsx
+              src/app/page.tsx
+            </code>
+            .
+          </li>
+          <li>Save and see your changes instantly.</li>
+          <li className="tracking-[-.01em]">
+            Save and see your changes instantly.
+        </ol>
+        <div className="flex gap-4">
+          <a
+            className="rounded-full"
+            href="https://vercel.com/new"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Deploy now
+            Read our docs
+            By{" "}
+          Learn
+          Examples
+          Templates
+          Go to nextjs.org →
+          </a>
+        </div>
+      </main>
+      <footer className="row-start-3">
+      <footer className={styles.footer}>
+      </footer>
+    </div>
+=== settings.py
+BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SECRET_KEY = 'x'
+DEBUG = True
+ALLOWED_HOSTS = []
+INSTALLED_APPS = [
+MIDDLEWARE = [
+ROOT_URLCONF = 'x'
+TEMPLATES = [
+    {
+        'BACKEND': 'x',
+        'DIRS': [],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+WSGI_APPLICATION = 'x'
+ASGI_APPLICATION = 'x'
+DATABASES = {
+    'default': {
+        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'NAME': 'x',
+AUTH_PASSWORD_VALIDATORS = [
+LANGUAGE_CODE = 'en-us'
+TIME_ZONE = 'UTC'
+USE_I18N = True
+USE_L10N = True
+USE_TZ = True
+STATIC_URL = 'static/'
+DEFAULT_AUTO_FIELD = 'x'
+=== urls.py
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    url(r'^admin/', admin.site.urls),
+=== manage.py wsgi.py asgi.py
+def main():
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'x')
+    try:
+    except ImportError as exc:
+        raise ImportError(
+        ) from exc
+    execute_from_command_line(sys.argv)
+if __name__ == '__main__':
+    main()
+application = get_wsgi_application()
+application = get_asgi_application()
+=== models.py views.py admin.py tests.py
+=== apps.py
+class __NAME__(AppConfig):
+    default_auto_field = 'x'
+    name = 'x'
+=== web.php api.php console.php
+Route::get('/', function () {
+    return view('welcome');
+Route::get('/user', function (Request $request) {
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+Artisan::command('inspire', function () {
+    $this->comment(Inspiring::quote());
+})->purpose('Display an inspiring quote');
+=== User.php
+class User extends Authenticatable
+    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
+    use Notifiable;
+    protected $fillable = [
+    protected $hidden = [
+    protected $casts = [
+    protected function casts(): array
+        return [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+=== ExampleTest.php
+class ExampleTest extends TestCase
+    use RefreshDatabase;
+    public function test_the_application_returns_a_successful_response(): void
+    public function test_that_true_is_true(): void
+    public function test_example()
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $this->assertTrue(true);
+=== *Application.java
+@SpringBootApplication
+public class __NAME__ {
+	public static void main(String[] args) {
+		SpringApplication.run(__NAME__.class, args);
+=== *ApplicationTests.java
+@SpringBootTest
+@RunWith(SpringRunner.class)
+class __NAME__ {
+public class __NAME__ {
+	@Test
+	void contextLoads() {
+	public void contextLoads() {
+=== *Application.kt
+@SpringBootApplication
+class __NAME__
+fun main(args: Array<String>) {
+	runApplication<__NAME__>(*args)
+=== *ApplicationTests.kt
+@SpringBootTest
+class __NAME__ {
+	@Test
+	fun contextLoads() {
+=== Program.cs
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
+builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+var app = builder.Build();
+if (app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
+    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.MapStaticAssets();
+app.UseRouting();
+app.UseAuthorization();
+app.MapControllers();
+app.MapRazorPages();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapGet("/", () => "Hello World!");
+app.Run();
+Console.WriteLine("Hello, World!");
+=== WeatherForecastController.cs WeatherForecast.cs
+[ApiController]
+[Route("[controller]")]
+public class WeatherForecastController : ControllerBase
+    private static readonly string[] Summaries = new[]
+    private static readonly string[] Summaries =
+    private readonly ILogger<WeatherForecastController> _logger;
+    public WeatherForecastController(ILogger<WeatherForecastController> logger)
+        _logger = logger;
+    [HttpGet(Name = "GetWeatherForecast")]
+    [HttpGet]
+    public IEnumerable<WeatherForecast> Get()
+        return Enumerable.Range(1, 5).Select(index => new WeatherForecast
+            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Date = DateTime.Now.AddDays(index),
+            TemperatureC = Random.Shared.Next(-20, 55),
+            Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+        .ToArray();
+public class WeatherForecast
+    public DateOnly Date { get; set; }
+    public DateTime Date { get; set; }
+    public int TemperatureC { get; set; }
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    public string? Summary { get; set; }
+=== main.dart
+void main() {
+void main() => runApp(MyApp());
+  runApp(const MyApp());
+  runApp(MyApp());
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  const MyApp({Key? key}) : super(key: key);
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: MyHomePage(title: 'Flutter Demo Home Page'),
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+  const MyHomePage({Key? key, required this.title}) : super(key: key);
+  final String title;
+  State<MyHomePage> createState() => _MyHomePageState();
+  _MyHomePageState createState() => _MyHomePageState();
+class _MyHomePageState extends State<MyHomePage> {
+  int _counter = 0;
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(widget.title),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
+          children: <Widget>[
+          children: [
+            const Text(
+            Text(
+            const Text('You have pushed the button this many times:'),
+              'You have pushed the button this many times:',
+              '$_counter',
+              style: Theme.of(context).textTheme.headlineMedium,
+              style: Theme.of(context).textTheme.headline4,
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
+        child: Icon(Icons.add),
+=== widget_test.dart
+void main() {
+  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+    expect(find.text('0'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+=== app.controller.ts app.service.ts app.controller.spec.ts
+@Controller()
+export class AppController {
+  constructor(private readonly appService: AppService) {}
+  @Get()
+  getHello(): string {
+    return this.appService.getHello();
+@Injectable()
+export class AppService {
+    return 'Hello World!';
+describe('AppController', () => {
+  let appController: AppController;
+  beforeEach(async () => {
+    const app: TestingModule = await Test.createTestingModule({
+      controllers: [AppController],
+      providers: [AppService],
+    }).compile();
+    appController = app.get<AppController>(AppController);
+  describe('root', () => {
+    it('should return "Hello World!"', () => {
+      expect(appController.getHello()).toBe('Hello World!');
+=== src/Kernel.php
+class Kernel extends BaseKernel
+    use MicroKernelTrait;
+    protected function configureContainer(ContainerConfigurator $container): void
+        $container->import('../config/{packages}/*.yaml');
+        $container->import('../config/{packages}/'.$this->environment.'/*.yaml');
+        $container->import('../config/services.yaml');
+        $container->import('../config/{services}_'.$this->environment.'.yaml');
+        if (is_file(\dirname(__DIR__).'/config/services.yaml')) {
+        } else {
+            $container->import('../config/{services}.php');
+    protected function configureRoutes(RoutingConfigurator $routes): void
+        $routes->import('../config/{routes}/'.$this->environment.'/*.yaml');
+        $routes->import('../config/{routes}/*.yaml');
+        $routes->import('../config/routes.yaml');
+            $routes->import('../config/{routes}.php');
+=== public/index.php
+<?php
+require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
+return function (array $context) {
+    return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
+=== config/services.yaml
+parameters:
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+=== *Controller.php
+class __NAME__ extends AbstractController
+final class __NAME__ extends AbstractController
+    #[Route('/home', name: 'app_home')]
+    public function index(): Response
+        return $this->render('home/index.html.twig', [
+            'controller_name' => 'HomeController',
+        ]);
+=== ExampleUnitTest.kt ExampleUnitTest.java ExampleInstrumentedTest.kt ExampleInstrumentedTest.java
+class ExampleUnitTest {
+public class ExampleUnitTest {
+class ExampleInstrumentedTest {
+public class ExampleInstrumentedTest {
+    @Test
+    fun addition_isCorrect() {
+    public void addition_isCorrect() {
+    public void addition_isCorrect() throws Exception {
+        assertEquals(4, 2 + 2)
+@RunWith(AndroidJUnit4::class)
+@RunWith(AndroidJUnit4.class)
+    fun useAppContext() {
+    public void useAppContext() {
+    public void useAppContext() throws Exception {
+        val appContext = InstrumentationRegistry.getInstrumentation().targetContext
+        Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertEquals("com.example.app", appContext.packageName)
+        assertEquals("com.example.app", appContext.getPackageName());
+=== MainActivity.kt MainActivity.java
+class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+public class MainActivity extends AppCompatActivity {
+    @Override
+    override fun onCreate(savedInstanceState: Bundle?) {
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+            return insets;
+        setContent {
+            __NAME__ {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                    Greeting("Android")
+                    Greeting(
+                        name = "Android",
+                        modifier = Modifier.padding(innerPadding)
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+fun Greeting(name: String) {
+    Text(
+        text = "Hello $name!",
+        modifier = modifier
+    Text(text = "Hello $name!")
+@Preview(showBackground = true)
+fun GreetingPreview() {
+fun DefaultPreview() {
+    __NAME__ {
+        Greeting("Android")
+=== ui/theme/Theme.kt ui/theme/Color.kt ui/theme/Type.kt
+val Purple80 = Color(0xFFD0BCFF)
+val PurpleGrey80 = Color(0xFFCCC2DC)
+val Pink80 = Color(0xFFEFB8C8)
+val Purple40 = Color(0xFF6650a4)
+val PurpleGrey40 = Color(0xFF625b71)
+val Pink40 = Color(0xFF7D5260)
+val Typography = Typography(
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp
+private val DarkColorScheme = darkColorScheme(
+private val LightColorScheme = lightColorScheme(
+    primary = Purple80,
+    secondary = PurpleGrey80,
+    tertiary = Pink80
+    primary = Purple40,
+    secondary = PurpleGrey40,
+    tertiary = Pink40
+@Composable
+fun __NAME__(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val colorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        darkTheme -> DarkColorScheme
+        else -> LightColorScheme
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = colorScheme.primary.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = Typography,
+        content = content
+=== App.js App.tsx
+export default function App() {
+  return (
+    <View style={styles.container}>
+      <Text>Open up App.js to start working on your app!</Text>
+      <Text>Open up App.tsx to start working on your app!</Text>
+      <StatusBar style="auto" />
+    </View>
+  );
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+=== app.js routes/index.js routes/users.js
+var app = express();
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'jade');
+app.use(logger('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/', indexRouter);
+app.use('/users', usersRouter);
+app.use(function(req, res, next) {
+  next(createError(404));
+app.use(function(err, req, res, next) {
+  res.locals.message = err.message;
+  res.locals.error = req.app.get('env') === 'development' ? err : {};
+  res.status(err.status || 500);
+  res.render('error');
+module.exports = app;
+var router = express.Router();
+router.get('/', function(req, res, next) {
+  res.render('index', { title: 'Express' });
+  res.send('respond with a resource');
+module.exports = router;
+=== application_controller.rb application_record.rb config/routes.rb
+class ApplicationController < ActionController::Base
+class ApplicationController < ActionController::API
+  allow_browser versions: :modern
+class ApplicationRecord < ActiveRecord::Base
+  primary_abstract_class
+  self.abstract_class = true
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+end
+=== templates/deployment.yaml templates/service.yaml templates/serviceaccount.yaml templates/ingress.yaml templates/hpa.yaml templates/tests/test-connection.yaml
+apiVersion: v1
+apiVersion: apps/v1
+apiVersion: autoscaling/v2
+apiVersion: networking.k8s.io/v1
+kind: Service
+kind: ServiceAccount
+kind: Deployment
+kind: Ingress
+kind: HorizontalPodAutoscaler
+kind: Pod
+metadata:
+  name: {{ include "__NAME__.fullname" . }}
+  name: {{ include "__NAME__.serviceAccountName" . }}
+  name: "{{ include "__NAME__.fullname" . }}-test-connection"
+  labels:
+    {{- include "__NAME__.labels" . | nindent 4 }}
+        {{- include "__NAME__.labels" . | nindent 8 }}
+    {{- include "__NAME__.selectorLabels" . | nindent 4 }}
+      {{- include "__NAME__.selectorLabels" . | nindent 6 }}
+        {{- include "__NAME__.selectorLabels" . | nindent 8 }}
+  annotations:
+      annotations:
+    "helm.sh/hook": test
+    {{- toYaml . | nindent 4 }}
+        {{- toYaml . | nindent 8 }}
+      {{- toYaml . | nindent 8 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  {{- end -}}
+    matchLabels:
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+        {{- with .Values.podLabels }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+      serviceAccountName: {{ include "__NAME__.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+            {{- toYaml .Values.securityContext | nindent 12 }}
+            {{- toYaml . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              containerPort: 80
+              protocol: TCP
+          {{- with .Values.livenessProbe }}
+          {{- with .Values.readinessProbe }}
+          livenessProbe:
+          readinessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+            httpGet:
+              path: /
+              port: http
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.volumeMounts }}
+          volumeMounts:
+      {{- with .Values.volumes }}
+      volumes:
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+      {{- with .Values.affinity }}
+      affinity:
+      {{- with .Values.tolerations }}
+      tolerations:
+{{- if .Values.serviceAccount.create -}}
+  {{- with .Values.serviceAccount.annotations }}
+automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+{{- if .Values.ingress.enabled -}}
+  {{- with .Values.ingress.annotations }}
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- if .Values.ingress.tls }}
+  tls:
+    {{- range .Values.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            {{- with .pathType }}
+            pathType: {{ . }}
+            backend:
+              service:
+                name: {{ include "__NAME__.fullname" $ }}
+                port:
+                  number: {{ $.Values.service.port }}
+{{- if .Values.autoscaling.enabled }}
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "__NAME__.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    {{- if .Values.autoscaling.targetCPUUtilizationPercentage }}
+    {{- if .Values.autoscaling.targetMemoryUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: cpu
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+          averageUtilization: {{ .Values.autoscaling.targetMemoryUtilizationPercentage }}
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['{{ include "__NAME__.fullname" . }}:{{ .Values.service.port }}']
+  restartPolicy: Never
+=== prometheus.yml prometheus.yaml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+rule_files:
+scrape_configs:
+  - job_name: "prometheus"
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          app: "prometheus"
+=== nginx.conf default.conf
+user  nginx;
+worker_processes  auto;
+worker_processes  1;
+error_log  /var/log/nginx/error.log notice;
+error_log  /var/log/nginx/error.log warn;
+pid        /var/run/nginx.pid;
+pid        /run/nginx.pid;
+events {
+    worker_connections  1024;
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                      '$status $body_bytes_sent "$http_referer" '
+                      '"$http_user_agent" "$http_x_forwarded_for"';
+    access_log  /var/log/nginx/access.log  main;
+    sendfile        on;
+    keepalive_timeout  65;
+    include /etc/nginx/conf.d/*.conf;
+server {
+    listen       80;
+    listen  [::]:80;
+    server_name  localhost;
+    location / {
+        root   /usr/share/nginx/html;
+        index  index.html index.htm;
+    error_page   500 502 503 504  /50x.html;
+    location = /50x.html {
+=== dbt_project.yml
+name: __NAME__
+name: '__NAME__'
+version: '1.0.0'
+config-version: 2
+profile: __NAME__
+profile: '__NAME__'
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+models:
+  __NAME__:
+    example:
+      +materialized: view
+=== my_first_dbt_model.sql my_second_dbt_model.sql
+{{ config(materialized='table') }}
+with source_data as (
+    select 1 as id
+    union all
+    select null as id
+select *
+from source_data
+from {{ ref('my_first_dbt_model') }}
+where id = 1

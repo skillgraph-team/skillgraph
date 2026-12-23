@@ -4,7 +4,7 @@ The skills SkillGraph knows about, their other names, and which skill belongs un
 CSV files (UTF-8, comma-separated, with a header row). The first three are loaded into
 the `skills`, `skill_aliases` and `skill_relations` tables with
 `cd backend && uv run python -m app.skills.taxonomy` (M4.2); run it again after editing
-them. The other three are read straight from here. The checks are in
+them. The others are read straight from here. The checks are in
 `backend/tests/skills/test_skill_data.py`, `test_resource_data.py` and
 `test_repo_mapping_data.py`.
 
@@ -63,6 +63,35 @@ them. The other three are read straight from here. The checks are in
   match wins. Scoped npm names (`@types/node`) only match through this file.
 - Only list packages that clearly mean the skill. A helper library that works with many
   tools (`requests`, `lodash`) isn't a skill.
+
+**`imports.csv`**: `family,import,skill_ids,names` (M18.3)
+- What source code imports, for `repo_code` evidence. `family` is the import style:
+  `python`, `javascript` (TypeScript too), `java` (Kotlin too), `php`, `csharp`, `dart`,
+  `go`, `swift`, `ruby`. `import` is written as in the code (`sklearn`,
+  `org.springframework`, `Doctrine\ORM`); it also covers everything under it, and the
+  longest entry wins. JavaScript also uses `packages.csv`.
+- `skill_ids`: one or more, separated by spaces, only skills the import clearly shows.
+- `names`: for imports that don't say what they bring in (all of C#, Dart, Swift and Ruby;
+  Java's `import x.*`): the names whose presence in the code is a use.
+- Nothing is guessed: an import that isn't listed gives no skill. Leave out names that
+  are also ordinary words or likely names for a student's own file (`motor`, `kafka`:
+  list `kafka.KafkaProducer` instead).
+
+- When a framework's own package is about another tool, list both: `org.springframework.kafka`
+  is `spring kafka`.
+
+**`templates.txt`**: starter files that project tools write (M18.6)
+- One section per file: `=== name1 name2` (a leading `*` matches any beginning; a name with a
+  `/` is the end of the path, `templates/service.yaml`), then the file's lines, pasted as the tool writes them. The lines of other versions go in the same
+  section, in any order. Leave out imports, comments and lines that are only strings.
+- `__NAME__` stands for any name (a Java class called after the project).
+- A student's file is "untouched" only when **every** line of its code is listed, so a
+  missing line is harmless and a line that students write themselves is not: never add one.
+
+**`shown_words.txt`**: the only words shown when they stand as a value in code or settings (M18.3)
+- `image: postgres` stays, `password: sunshine` becomes `password: …` (app/skills/code_shown.py).
+- Add names of technologies and their own keywords only; never a word that could be a password,
+  a person or a place. A missing word only hides a little more.
 
 **`github_languages.csv`**: `language,skill_id` (M4.3)
 - GitHub language names that aren't a skill's name or alias: `Dockerfile,docker`,

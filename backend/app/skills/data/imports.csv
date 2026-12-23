@@ -1,0 +1,310 @@
+family,import,skill_ids,names
+python,fastapi,fastapi,
+python,flask,flask,
+python,flask_restful,flask rest-api,
+python,flask_sqlalchemy,flask sqlalchemy,
+python,django,django,
+python,rest_framework,django rest-api,
+python,sqlalchemy,sqlalchemy,
+python,sqlalchemy.dialects.postgresql,sqlalchemy postgresql,
+python,sqlalchemy.dialects.mysql,sqlalchemy mysql,
+python,sqlmodel,orm,
+python,psycopg,postgresql,
+python,psycopg2,postgresql,
+python,asyncpg,postgresql,
+python,pymysql,mysql,
+python,mysql.connector,mysql,
+python,MySQLdb,mysql,
+python,sqlite3,sqlite,
+python,aiosqlite,sqlite,
+python,pyodbc,sql,
+python,pymongo,mongodb,
+python,motor.motor_asyncio,mongodb,
+python,mongoengine,mongodb,
+python,redis,redis,
+python,neo4j,neo4j,
+python,elasticsearch,elasticsearch,
+python,cassandra.cluster,cassandra,
+python,firebase_admin,firebase,
+python,supabase,supabase,
+python,boto3,aws,
+python,google.cloud,gcp,
+python,google.cloud.bigquery,bigquery,
+python,azure.storage,azure,
+python,azure.identity,azure,
+python,azure.functions,azure,
+python,pandas,pandas,
+python,numpy,numpy,
+python,scipy,scipy,
+python,matplotlib,matplotlib,
+python,seaborn,seaborn,
+python,plotly,plotly,
+python,dash,plotly,
+python,sklearn,scikit-learn,
+python,tensorflow,tensorflow,
+python,tensorflow.keras,tensorflow keras,
+python,keras,keras,
+python,torch,pytorch,
+python,torchvision,pytorch,
+python,pytorch_lightning,pytorch,
+python,xgboost,xgboost,
+python,transformers,hugging-face,
+python,datasets.load_dataset,hugging-face,
+python,huggingface_hub,hugging-face,
+python,cv2,opencv,
+python,nltk,nlp,
+python,spacy,nlp,
+python,openai,llms,
+python,anthropic,llms,
+python,langchain,langchain,
+python,langchain_core,langchain,
+python,langchain_community,langchain,
+python,langchain_openai,langchain,
+python,gymnasium,reinforcement-learning,
+python,stable_baselines3,reinforcement-learning,
+python,mlflow,mlops,
+python,pyspark,apache-spark,
+python,kafka.KafkaProducer,kafka,
+python,kafka.KafkaConsumer,kafka,
+python,confluent_kafka,kafka,
+python,airflow,airflow,
+python,snowflake.connector,snowflake,
+python,bs4,web-scraping,
+python,scrapy,web-scraping,
+python,selenium,selenium,
+python,playwright.sync_api,playwright,
+python,playwright.async_api,playwright,
+python,pytest,pytest,
+python,unittest,unit-testing,
+python,strawberry.fastapi,graphql,
+python,graphene,graphql,
+python,websockets,websockets,
+python,flask_socketio,flask websockets,
+python,RPi.GPIO,raspberry-pi,
+python,gpiozero,raspberry-pi,
+python,web3,blockchain,
+python,cryptography.fernet,cryptography,
+python,cryptography.hazmat,cryptography,
+python,prometheus_client,prometheus,
+python,django.contrib.postgres,django postgresql,
+python,django.test,django unit-testing,
+python,django_redis,django redis,
+python,channels.generic,django websockets,
+python,sqlalchemy.dialects.sqlite,sqlalchemy sqlite,
+python,sqlalchemy.dialects.mssql,sqlalchemy sql-server,
+python,sqlalchemy.dialects.oracle,sqlalchemy oracle-database,
+python,flask_pymongo,flask mongodb,
+python,flask_mysqldb,flask mysql,
+python,google.cloud.firestore,gcp firebase,
+python,langchain_huggingface,langchain hugging-face,
+python,langchain_anthropic,langchain,
+python,langgraph,langchain,
+python,airflow.providers.amazon,airflow aws,
+python,airflow.providers.google,airflow gcp,
+python,airflow.providers.postgres,airflow postgresql,
+python,airflow.providers.mysql,airflow mysql,
+python,airflow.providers.docker,airflow docker,
+python,airflow.providers.snowflake,airflow snowflake,
+python,airflow.providers.apache.spark,airflow apache-spark,
+python,airflow.providers.apache.kafka,airflow kafka,
+python,pyspark.ml,apache-spark machine-learning,
+python,cx_Oracle,oracle-database,
+python,oracledb,oracle-database,
+javascript,react,react,
+javascript,react-dom,react,
+javascript,react-native,react-native,
+javascript,next,next.js,
+javascript,vue,vue,
+javascript,pinia,vue,
+javascript,nuxt,nuxt,
+javascript,svelte,svelte,
+javascript,jquery,jquery,
+javascript,redux,redux,
+javascript,express,express,
+javascript,fs,node.js,
+javascript,http,node.js,
+javascript,child_process,node.js,
+javascript,node:fs,node.js,
+javascript,node:fs/promises,node.js,
+javascript,fs/promises,node.js,
+javascript,node:http,node.js,
+javascript,node:child_process,node.js,
+javascript,mongodb,mongodb,
+javascript,redis,redis,
+javascript,sqlite3,sqlite,
+javascript,mysql,mysql,
+javascript,prisma,prisma,
+javascript,firebase,firebase,
+javascript,socket.io,websockets,
+javascript,graphql,graphql,
+javascript,plotly.js,plotly,
+javascript,@tensorflow/tfjs,tensorflow,
+javascript,@jest/globals,jest,
+javascript,cypress,cypress,
+javascript,selenium-webdriver,selenium,
+javascript,langchain,langchain,
+javascript,bootstrap,bootstrap,
+javascript,react-bootstrap,react bootstrap,
+javascript,ethers,blockchain,
+javascript,web3,blockchain,
+javascript,@nestjs/mongoose,nestjs mongodb,
+javascript,@nestjs/typeorm,nestjs orm,
+javascript,@nestjs/graphql,nestjs graphql,
+javascript,@nestjs/websockets,nestjs websockets,
+javascript,@nestjs/microservices,nestjs microservices,
+javascript,@nestjs/testing,nestjs unit-testing,
+javascript,@angular/fire,angular firebase,
+javascript,@aws-sdk/client-s3,aws s3,
+javascript,@aws-sdk/client-ec2,aws ec2,
+javascript,@aws-sdk/client-lambda,aws aws-lambda,
+javascript,aws-sdk/clients/s3,aws s3,
+javascript,aws-sdk/clients/ec2,aws ec2,
+javascript,aws-sdk/clients/lambda,aws aws-lambda,
+javascript,@google-cloud/bigquery,gcp bigquery,
+javascript,@google-cloud/firestore,gcp firebase,
+javascript,drizzle-orm,orm,
+javascript,drizzle-orm/pg-core,orm postgresql,
+javascript,drizzle-orm/node-postgres,orm postgresql,
+javascript,drizzle-orm/mysql-core,orm mysql,
+javascript,drizzle-orm/sqlite-core,orm sqlite,
+javascript,@langchain/core,langchain,
+javascript,@langchain/openai,langchain,
+javascript,@langchain/community,langchain,
+javascript,prom-client,prometheus,
+javascript,neo4j-driver,neo4j,
+javascript,oracledb,oracle-database,
+javascript,node:path,node.js,
+javascript,node:os,node.js,
+javascript,node:readline,node.js,
+java,org.springframework,spring,RestController Controller Service Repository Autowired Component GetMapping PostMapping RequestMapping Bean Configuration
+java,org.springframework.boot,spring-boot,SpringBootApplication SpringApplication SpringBootTest
+java,jakarta.persistence,hibernate,Entity Table Column ManyToOne OneToMany ManyToMany GeneratedValue EntityManager
+java,javax.persistence,hibernate,Entity Table Column ManyToOne OneToMany ManyToMany GeneratedValue EntityManager
+java,org.hibernate,hibernate,Session SessionFactory Transaction
+java,org.junit,junit unit-testing,Test BeforeEach AfterEach Before After assertEquals assertTrue assertFalse assertThrows assertNotNull
+java,org.mockito,unit-testing,Mock InjectMocks when verify mock
+java,org.openqa.selenium,selenium,WebDriver WebElement By
+java,java.sql,sql,Connection PreparedStatement ResultSet Statement DriverManager
+java,com.mongodb,mongodb,MongoClient MongoCollection
+java,org.apache.kafka,kafka,KafkaProducer KafkaConsumer
+java,org.apache.spark,apache-spark,SparkSession Dataset JavaRDD
+java,org.apache.hadoop,hadoop,Mapper Reducer Job Configuration
+java,redis.clients.jedis,redis,Jedis JedisPool
+java,android,android,Activity Bundle Intent View Context
+java,androidx,android,AppCompatActivity Fragment ViewModel RecyclerView
+java,androidx.compose,jetpack-compose,Composable Column Row Text Modifier
+java,com.google.firebase,firebase,FirebaseAuth FirebaseFirestore FirebaseDatabase
+java,com.graphql,graphql,
+java,org.springframework.kafka,spring kafka,KafkaTemplate KafkaListener EnableKafka
+java,org.springframework.data.redis,spring redis,RedisTemplate StringRedisTemplate RedisConnectionFactory RedisHash
+java,org.springframework.data.mongodb,spring mongodb,MongoRepository MongoTemplate Document
+java,org.springframework.data.elasticsearch,spring elasticsearch,ElasticsearchRepository ElasticsearchOperations Document
+java,org.springframework.data.neo4j,spring neo4j,Neo4jRepository Node Relationship
+java,org.springframework.data.cassandra,spring cassandra,CassandraRepository Table PrimaryKey
+java,org.springframework.data.jpa,spring hibernate,JpaRepository Query Modifying
+java,org.springframework.jdbc,spring sql,JdbcTemplate NamedParameterJdbcTemplate RowMapper
+java,org.springframework.web.socket,spring websockets,WebSocketHandler TextWebSocketHandler WebSocketSession EnableWebSocket EnableWebSocketMessageBroker
+java,org.springframework.messaging.simp,spring websockets,SimpMessagingTemplate
+java,org.springframework.graphql,spring graphql,QueryMapping MutationMapping SchemaMapping
+java,org.springframework.ai,spring llms,ChatClient ChatModel
+java,org.springframework.boot.test,spring-boot unit-testing,SpringBootTest AutoConfigureMockMvc WebMvcTest DataJpaTest MockBean
+java,software.amazon.awssdk,aws,
+java,software.amazon.awssdk.services.s3,aws s3,S3Client PutObjectRequest GetObjectRequest
+java,software.amazon.awssdk.services.lambda,aws aws-lambda,LambdaClient
+java,com.amazonaws,aws,
+java,com.amazonaws.services.s3,aws s3,AmazonS3
+java,com.amazonaws.services.lambda,aws aws-lambda,RequestHandler Context
+java,org.neo4j.driver,neo4j,Driver Session GraphDatabase
+java,co.elastic.clients,elasticsearch,ElasticsearchClient
+java,oracle.jdbc,oracle-database,OracleDriver OracleDataSource OracleConnection
+java,io.prometheus,prometheus,Counter Gauge Histogram Summary CollectorRegistry
+php,Illuminate,laravel,
+php,Laravel,laravel,
+php,Symfony,symfony,
+php,Doctrine\ORM,orm,
+php,PHPUnit,unit-testing,
+php,Illuminate\Database\Eloquent,laravel orm,
+php,Illuminate\Support\Facades\Redis,laravel redis,
+php,Illuminate\Foundation\Testing,laravel unit-testing,
+php,MongoDB\Laravel,laravel mongodb,
+php,Jenssegers\Mongodb,laravel mongodb,
+php,MongoDB,mongodb,
+php,Predis,redis,
+php,Aws,aws,
+php,Aws\S3,aws s3,
+php,Aws\Lambda,aws aws-lambda,
+php,Kreait\Firebase,firebase,
+php,Elastic\Elasticsearch,elasticsearch,
+php,Symfony\Component\Cache\Adapter\RedisAdapter,symfony redis,
+php,Prometheus,prometheus,
+csharp,Microsoft.AspNetCore,asp.net,ControllerBase Controller ApiController HttpGet HttpPost HttpPut HttpDelete IActionResult ActionResult WebApplication IApplicationBuilder IFormFile Authorize
+csharp,Microsoft.EntityFrameworkCore,orm,DbContext DbSet ModelBuilder DbContextOptions ToListAsync FirstOrDefaultAsync
+csharp,Microsoft.Data.SqlClient,sql-server,SqlConnection SqlCommand SqlDataReader
+csharp,System.Data.SqlClient,sql-server,SqlConnection SqlCommand SqlDataReader
+csharp,Npgsql,postgresql,NpgsqlConnection NpgsqlCommand
+csharp,MySql.Data.MySqlClient,mysql,MySqlConnection MySqlCommand
+csharp,MongoDB.Driver,mongodb,MongoClient IMongoCollection IMongoDatabase
+csharp,UnityEngine,unity,MonoBehaviour GameObject Transform Vector3 Vector2 Rigidbody Rigidbody2D SerializeField Input Time Instantiate
+csharp,Xunit,unit-testing,Fact Theory Assert
+csharp,NUnit.Framework,unit-testing,Test TestFixture Assert
+csharp,Xamarin.Forms,xamarin,ContentPage Application Shell
+csharp,Microsoft.AspNetCore.SignalR,asp.net websockets,Hub HubConnection IHubContext MapHub
+csharp,Microsoft.Data.Sqlite,sqlite,SqliteConnection SqliteCommand
+csharp,Microsoft.Extensions.Caching.StackExchangeRedis,asp.net redis,AddStackExchangeRedisCache RedisCache
+csharp,StackExchange.Redis,redis,ConnectionMultiplexer IConnectionMultiplexer IDatabase
+csharp,Confluent.Kafka,kafka,ProducerBuilder ConsumerBuilder IProducer IConsumer ProducerConfig ConsumerConfig
+csharp,Amazon.S3,aws s3,AmazonS3Client IAmazonS3 PutObjectRequest GetObjectRequest
+csharp,Amazon.Lambda,aws aws-lambda,ILambdaContext LambdaSerializer
+csharp,Azure.Storage,azure,BlobServiceClient BlobContainerClient QueueClient
+csharp,Azure.Identity,azure,DefaultAzureCredential
+csharp,Neo4j.Driver,neo4j,IDriver GraphDatabase
+csharp,HotChocolate,graphql,AddGraphQLServer QueryType ObjectType
+csharp,Prometheus,prometheus,Metrics
+csharp,Oracle.ManagedDataAccess,oracle-database,OracleConnection OracleCommand
+dart,flutter,flutter,StatelessWidget StatefulWidget Widget BuildContext Scaffold MaterialApp ChangeNotifier runApp setState
+dart,flutter_test,flutter unit-testing,testWidgets WidgetTester expect
+dart,cloud_firestore,firebase,FirebaseFirestore QuerySnapshot DocumentSnapshot
+dart,firebase_auth,firebase,FirebaseAuth UserCredential
+dart,firebase_core,firebase,Firebase
+dart,sqflite,sqlite,openDatabase Database
+go,testing,unit-testing,
+go,github.com/lib/pq,postgresql,
+go,github.com/jackc/pgx,postgresql,
+go,github.com/go-sql-driver/mysql,mysql,
+go,database/sql,sql,
+go,gorm.io/gorm,orm,
+go,go.mongodb.org/mongo-driver/mongo,mongodb,
+go,github.com/redis/go-redis,redis,
+go,github.com/gorilla/websocket,websockets,
+go,google.golang.org/api,gcp,
+go,k8s.io/client-go,kubernetes,
+go,gorm.io/driver/postgres,orm postgresql,
+go,gorm.io/driver/mysql,orm mysql,
+go,gorm.io/driver/sqlite,orm sqlite,
+go,gorm.io/driver/sqlserver,orm sql-server,
+go,github.com/jmoiron/sqlx,sql,
+go,github.com/mattn/go-sqlite3,sqlite,
+go,modernc.org/sqlite,sqlite,
+go,github.com/segmentio/kafka-go,kafka,
+go,github.com/go-redis/redis,redis,
+go,github.com/aws/aws-sdk-go,aws,
+go,github.com/aws/aws-sdk-go/service/s3,aws s3,
+go,github.com/aws/aws-sdk-go/service/ec2,aws ec2,
+go,github.com/aws/aws-sdk-go-v2,aws,
+go,github.com/aws/aws-sdk-go-v2/service/s3,aws s3,
+go,github.com/aws/aws-sdk-go-v2/service/ec2,aws ec2,
+go,github.com/aws/aws-lambda-go,aws aws-lambda,
+go,cloud.google.com/go,gcp,
+go,cloud.google.com/go/bigquery,gcp bigquery,
+go,github.com/neo4j/neo4j-go-driver,neo4j,
+go,github.com/elastic/go-elasticsearch,elasticsearch,
+go,github.com/stretchr/testify,unit-testing,
+go,github.com/graphql-go/graphql,graphql,
+go,github.com/prometheus/client_golang,prometheus,
+go,github.com/godror/godror,oracle-database,
+go,github.com/sijms/go-ora,oracle-database,
+swift,SwiftUI,swiftui,View State Binding ObservedObject NavigationStack NavigationView VStack HStack Text
+swift,UIKit,ios,UIViewController UIView UITableView UILabel UIButton UIApplication
+swift,XCTest,unit-testing,XCTestCase XCTAssertEqual XCTAssertTrue
+ruby,rspec,unit-testing,RSpec expect describe
+ruby,selenium-webdriver,selenium,Selenium

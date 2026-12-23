@@ -8,9 +8,11 @@ import httpx
 import pytest
 
 from app.ingestion.github_client import (
+    RAW_MAX_BYTES,
     GitHubClient,
     GitHubRateLimitError,
     GitHubUnavailableError,
+    forget_cached_repos,
     forget_cached_user,
 )
 from tests.fixtures.github.fake_github import BASE_URL, FakeGitHub
@@ -209,3 +211,114 @@ def test_a_200_that_isnt_json_is_github_unavailable(tmp_path: Path) -> None:
     fake.handle = html  # type: ignore[method-assign]
     with pytest.raises(GitHubUnavailableError):
         fake.client(tmp_path, cache_seconds=0).get(LANGUAGES)
+
+
+RAW_README = "raw:/test-student/shop-api/main/README.md"
+
+
+def test_raw_file_is_cached_and_never_gets_the_token(tmp_path: Path) -> None:
+    fake = FakeGitHub()
+    clock = Clock()
+    client = fake.client(tmp_path, cache_seconds=60, token="ghp_secret_test_token", clock=clock)
+
+    first = client.get_raw("test-student/shop-api", "main", "README.md")
+    again = client.get_raw("test-student/shop-api", "main", "README.md")
+    clock.now += 61
+    checked = client.get_raw("test-student/shop-api", "main", "README.md")  # a 304
+
+    assert first is not None and first.text.startswith("# shop-api") and not first.truncated
+    assert first == again == checked
+    assert fake.requests == [RAW_README, RAW_README]
+    assert all("Authorization" not in headers for headers in fake.seen_headers)
+
+
+def test_raw_address_is_quoted(tmp_path: Path) -> None:
+    seen: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(404)
+
+    http = httpx.Client(base_url=BASE_URL, transport=httpx.MockTransport(handle))
+    client = GitHubClient(http, cache_dir=tmp_path, cache_seconds=60)
+
+    assert client.get_raw("me/app", "feature/a#1", "pages/[id]/été ?100%.ts") is None
+    assert seen == [
+        "https://raw.githubusercontent.com/me/app/feature/a%231/"
+        "pages/%5Bid%5D/%C3%A9t%C3%A9%20%3F100%25.ts"
+    ]
+
+
+def test_a_renamed_repo_is_followed_on_the_same_host_only(tmp_path: Path) -> None:
+    seen: list[str] = []
+    targets = {
+        "/repos/old/app": "https://api.github.com/repositories/7",
+        "/repos/evil/app": "https://evil.example/steal",
+        "/repos/loop/app": "https://api.github.com/repos/loop/app",
+    }
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.host)
+        if request.url.path in targets:
+            return httpx.Response(301, headers={"Location": targets[request.url.path]})
+        return httpx.Response(200, json={"full_name": "new/app"})
+
+    http = httpx.Client(base_url=BASE_URL, transport=httpx.MockTransport(handle))
+    client = GitHubClient(http, cache_dir=tmp_path, cache_seconds=60, token="ghp_test")
+
+    assert client.get("/repos/old/app") == {"full_name": "new/app"}
+    assert client.api_requests == 2
+    assert forget_cached_repos(tmp_path, ["Old/App"]) == 1  # saved under the name we asked for
+    for path in ("/repos/evil/app", "/repos/loop/app"):
+        with pytest.raises(GitHubUnavailableError):
+            client.get(path)
+    assert set(seen) == {"api.github.com"} and len(seen) == 2 + 1 + 3
+
+
+def test_huge_raw_file_is_cut_off(tmp_path: Path) -> None:
+    fake = FakeGitHub()
+    fake.answer(RAW_README, "a" * (RAW_MAX_BYTES + 1))
+
+    file = fake.client(tmp_path).get_raw("test-student/shop-api", "main", "README.md")
+
+    assert file is not None and file.truncated and len(file.text) == RAW_MAX_BYTES
+
+
+def test_contributors_of_a_huge_repo_are_nothing_not_an_error(tmp_path: Path) -> None:
+    """GitHub refuses to list them (torvalds/linux) with a 403: it failed the import."""
+    message = "The history or contributor list is too large to list contributors for this repo"
+    http = httpx.Client(
+        base_url=BASE_URL,
+        transport=httpx.MockTransport(lambda _: httpx.Response(403, json={"message": message})),
+    )
+    client = GitHubClient(http, cache_dir=tmp_path, cache_seconds=60)
+
+    assert client.get("/repos/torvalds/linux/contributors") is None
+
+
+def test_forget_cached_user_covers_files_team_repos_and_commit_searches(tmp_path: Path) -> None:
+    fake = FakeGitHub()
+    client = fake.client(tmp_path)
+    gone = [
+        "raw:/test-student/shop-api/main/README.md",
+        "raw:/team/shop/main/app.py",
+        "/repos/team/shop",
+        "/repos/team/shop/languages",
+        "/repos/other/app/commits?author=Test-Student&per_page=1",
+    ]
+    stays = [
+        "raw:/team/shop-two/main/app.py",
+        "raw:/users/test-student/main/app.py",  # an account named "users"
+        "/repos/team/shop-two/languages",
+        "/repos/other/app/commits?author=someone&per_page=1",
+    ]
+    for key in gone + stays:
+        fake.answer(key, "text" if key.startswith("raw:") else [])
+        if key.startswith("raw:"):
+            owner, name, branch, path = key.removeprefix("raw:/").split("/")
+            client.get_raw(f"{owner}/{name}", branch, path)
+        else:
+            client.get(key)
+
+    assert forget_cached_user(tmp_path, "test-student", ["Team/Shop"]) == len(gone)
+    assert len(list(tmp_path.iterdir())) == len(stays)

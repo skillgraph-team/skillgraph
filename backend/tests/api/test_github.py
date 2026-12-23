@@ -90,6 +90,16 @@ def test_repo_source_holds_readme_languages_dependencies_and_commits(
         "requirements.txt",
         "admin/package.json",
     ]
+    assert {file["path"]: file["authored"] for file in details["code_files"]} == {
+        "app/routes.py": True,
+        "app/db.py": True,
+        "Dockerfile": False,
+    }
+    assert details["ai_credit"] == {
+        "commits_checked": 3,
+        "commits_credited": 1,
+        "tools": ["Claude"],
+    }
 
 
 def test_readme_language_is_the_source_language(student: TestClient, db_session: Session) -> None:
@@ -128,7 +138,7 @@ def test_importing_again_updates_the_same_rows(
 
 
 def test_another_username_replaces_the_old_repos(
-    student: TestClient, db_session: Session, fake_github: FakeGitHub
+    student: TestClient, db_session: Session, fake_github: FakeGitHub, tmp_path: Path
 ) -> None:
     import_github(student)
     fake_github.responses["/users/other-student/repos?per_page=20&sort=pushed&type=owner"] = {
@@ -143,6 +153,8 @@ def test_another_username_replaces_the_old_repos(
     assert response.json() == []
     db_session.expire_all()
     assert repo_sources(db_session) == []
+    cached = [path.read_text(encoding="utf-8") for path in (tmp_path / "cache").iterdir()]
+    assert len(cached) == 1 and "test-student" not in cached[0]
 
 
 def test_unknown_github_user(student: TestClient, db_session: Session) -> None:

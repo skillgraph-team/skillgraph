@@ -5,6 +5,8 @@ builds start here: the rules' (app/services/skill_profile.py) and the agents'
     sources = sources_of(session, user_id)
     findings = source_findings(session, sources)   # source id -> its findings
 
+Code evidence is limited per skill over all the repos (`limit_code_findings`, M18.3).
+
 A new kind of source is added in one place: `_find` picks the finder for each kind.
 """
 
@@ -25,6 +27,7 @@ from app.services.portfolio_evidence import portfolio_findings
 from app.services.project_evidence import project_findings
 from app.services.repo_evidence import repo_findings
 from app.services.self_test_evidence import self_test_findings
+from app.skills.code_finder import limit_code_findings
 from app.skills.findings import Finding
 from app.skills.index import SkillIndex, load_index
 
@@ -56,7 +59,8 @@ def source_findings(
     username = session.scalar(
         select(Profile.github_username).where(Profile.user_id == sources[0].user_id)
     )
-    return {s.id: _find(session, s, index, username, today) for s in sources}
+    found = {s.id: _find(session, s, index, username, today) for s in sources}
+    return limit_code_findings(found)
 
 
 def _find(

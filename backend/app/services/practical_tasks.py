@@ -38,6 +38,7 @@ from app.services.assessments import (
     close_if_expired,
     own_attempt,
 )
+from app.services.github_consent import has_github_consent
 from app.services.self_test_evidence import record_self_test
 
 
@@ -66,7 +67,7 @@ def check_attempt(
     if attempt.finished_at is not None:
         raise AttemptFinishedError(attempt_id)
     profile = session.scalar(select(Profile).where(Profile.user_id == user.id))
-    if profile is None or not profile.github_username or profile.github_consent_at is None:
+    if profile is None or not profile.github_username or not has_github_consent(profile):
         raise GitHubAccountRequiredError(attempt_id)
     task = task_for_skill(assessment.skill_id)
     if task is None:

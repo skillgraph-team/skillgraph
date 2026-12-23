@@ -199,6 +199,10 @@ def _run(ctx: WorkflowContext, opportunity_id: uuid.UUID, provider: Provider) ->
             language=ctx.language,
             agent_run_id=ctx.run_id,
         )
+        # Last, so that rows are locked in the order a removal locks them (no deadlock).
+        if run_log.content_removed(session, ctx.run_id):  # its sentences may quote a repo
+            session.rollback()
+            return run.outcome
         run_log.set_result(
             session,
             ctx.run_id,

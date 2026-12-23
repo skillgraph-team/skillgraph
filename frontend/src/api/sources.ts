@@ -26,7 +26,24 @@ export interface SourceSummary {
   url: string | null;
   /** A certificate's credential link check (M12.3); null for other kinds. */
   link_status?: LinkStatus | null;
+  /** What the list says about a repo (M18.4); null for other kinds. */
+  repo?: RepoFacts | null;
   created_at: string;
+}
+
+export interface RepoFacts {
+  /** Added by name, not (only) through the import of the user's own repos. */
+  added_by_user: boolean;
+  owned: boolean;
+  /** A fork's code isn't read and never counts. */
+  is_fork: boolean;
+  /** Null: a fork, or GitHub can't say. */
+  commits: { by_user: number; total: number } | null;
+  /** Code files read; null when the repo was imported before SkillGraph read code. */
+  code_files: number | null;
+  code_files_by_user: number | null;
+  /** AI tools credited in the user's last commits. Information only (D-048). */
+  ai_credit: { commits_checked: number; commits_credited: number; tools: string[] } | null;
 }
 
 export type LinkStatus = "none" | "unchecked" | "checked" | "mismatch";
@@ -67,6 +84,11 @@ export function withdrawGitHubConsent(): Promise<void> {
 /** Imports the username's public repos; answers with one source per repo. */
 export function importGitHub(username: string): Promise<unknown[]> {
   return request<unknown[]>("POST", "/sources/github", { username });
+}
+
+/** Adds one repo by `owner/name` or its github.com address; again refreshes it (M18.4). */
+export function addGitHubRepo(repo: string): Promise<SourceSummary> {
+  return request<SourceSummary>("POST", "/sources/github/repo", { repo });
 }
 
 /**

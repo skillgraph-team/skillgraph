@@ -11,16 +11,17 @@ the GitHub import (M3.6) and returns findings in this order:
    `pyproject.toml`, `package.json`, `pom.xml`. Quote the line, location the file path
    and line. A file that can't be parsed gives nothing.
 3. **README** → `repo_readme`, one per sentence naming skills, matched like CV prose
-   (app/skills/matching.py). Markdown headings and code blocks are skipped, and links
+   (app/skills/matching.py). A sentence is quoted only as far as a password, a key or an
+   address with a login. Markdown headings and code blocks are skipped, and links
    are ignored when matching.
 4. **Topics** → one `repo_readme` finding listing the topics, location `field: topics`.
    There is no evidence type for topics; like the README they are the repo describing
    itself, so they are context only (T-148).
-
-No `repo_code` evidence: the import doesn't download code files (T-149).
+5. **Code files** → `repo_code`, the lines where a skill is used
+   (app/skills/code_finder.py, M18.3).
 
 Package and GitHub language names are matched in this order: the mapping files
-(`packages.csv`, `github_languages.csv` in app/skills/data/, for names that differ from
+(app/skills/skill_mappings.py, for names that differ from
 the skill, like `psycopg` → postgresql; a trailing `*` matches any ending), then the
 skill index. Scoped npm names (`@types/node`) only match through the mapping file.
 
@@ -29,21 +30,20 @@ more recently pushed repos where the user made more of the commits. The status r
 don't use it (they follow D-006 exactly); it orders and explains evidence (T-147).
 """
 
-import csv
 import json
 import re
 import tomllib
 from datetime import date
-from functools import cache
 from pathlib import PurePosixPath
 from typing import Any
 
 from app.ingestion.github_repos import RepoFile, RepoInfo
 from app.ingestion.language import detect_language
+from app.skills.code_finder import find_in_code
 from app.skills.findings import Finding
 from app.skills.index import SkillIndex
 from app.skills.matching import cut_quote, quote_language, sentences, skills_in
-from app.skills.taxonomy import DATA_DIR
+from app.skills.skill_mappings import language_skill, package_skill
 
 FULL_SIZE_BYTES = 50_000
 """A repo with this much code (all languages together) counts as full size."""
@@ -53,33 +53,21 @@ OLD_DAYS = 3 * 365
 _PACKAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _ARTIFACT = re.compile(r"<artifactId>\s*([^<\s]+)\s*</artifactId>")
 _LINK = re.compile(r"\]\([^)]*\)|https?://\S+")
-
-
-# --- mapping files ---------------------------------------------------------------------
-
-
-@cache
-def _mapping(file_name: str, key: str) -> dict[str, str]:
-    with (DATA_DIR / file_name).open(encoding="utf-8", newline="") as f:
-        return {row[key]: row["skill_id"] for row in csv.DictReader(f)}
-
-
-def package_skill(package: str, index: SkillIndex) -> str | None:
-    name = package.lower().replace("_", "-")
-    mapping = _mapping("packages.csv", "package")
-    if name in mapping:
-        return mapping[name]
-    prefixes = sorted((p for p in mapping if p.endswith("*")), key=len, reverse=True)
-    for prefix in prefixes:
-        if name.startswith(prefix[:-1]):
-            return mapping[prefix]
-    if name.startswith("@"):
-        return None
-    return index.resolve(name)
-
-
-def language_skill(language: str, index: SkillIndex) -> str | None:
-    return _mapping("github_languages.csv", "language").get(language) or index.resolve(language)
+_SECRET_NAME = (
+    r"(?:pass(?:word|wd|phrase|code)|mots?[ -]de[ -]passe|\bpwd|\bmdp|secret(?:[ _-]key)?"
+    r"|token|credential"
+    r"|(?:api|access|private|auth)[ _-]?key|cl[ée][ _-]api)"
+)
+_PRIVATE = re.compile(
+    # An address with a login or a key in it.
+    r"[\w+]{1,30}://(?:[^\s/@]{1,200}@|[^\s]{0,300}?(?:token|key|secret|password)=)"
+    # `password: x`, `the password for MySQL is x`, `| token | x`, password `x`, token a1b2
+    rf"|\w{{0,30}}{_SECRET_NAME}\w{{0,20}}[`\"'*]{{0,3}}"
+    r"(?:\s{0,3}[:=|]|(?:\s{1,3}\w{1,20}){0,3}\s{1,3}(?:is|est)\b|\s{1,3}[`\"'*(]"
+    r"|\s{1,3}(?=\S{0,60}[\d!@#$%^&*])\S)",
+    re.IGNORECASE,
+)
+"""Where a line of a README or a dependency file may hold a password or key (M18.3)."""
 
 
 # --- weight ------------------------------------------------------------------------------
@@ -108,6 +96,12 @@ def repo_weight(repo: RepoInfo, *, today: date) -> float:
     return round(authorship * recency * size, 2)
 
 
+def _before_private(text: str) -> str:
+    """The text as far as the first thing that may be private: what comes after may be too."""
+    private = _PRIVATE.search(text)
+    return text if private is None else text[: private.start()].rstrip()
+
+
 # --- the finder --------------------------------------------------------------------------
 
 
@@ -121,6 +115,7 @@ def find_in_repo(
         *_dependencies(repo, index, weight=weight),
         *_readme(repo, index, weight=weight),
         *_topics(repo, index, weight=weight),
+        *find_in_code(repo, index, owned=owned, weight=weight),
     ]
 
 
@@ -159,6 +154,8 @@ def _dependencies(repo: RepoInfo, index: SkillIndex, *, weight: float) -> list[F
             if skill_id is None or skill_id in seen:
                 continue
             seen.add(skill_id)
+            safe = _before_private(text)
+            text = safe if package in safe else package
             findings.append(
                 Finding(
                     type="repo_dependency",
@@ -190,7 +187,7 @@ def _readme(repo: RepoInfo, index: SkillIndex, *, weight: float) -> list[Finding
             continue
         if in_code_block or not line or line.startswith("#"):
             continue
-        for _, sentence in sentences(line):
+        for _, sentence in sentences(_before_private(line)):
             found = skills_in(_LINK.sub(" ", sentence), index, in_skills_list=False)
             if not found:
                 continue

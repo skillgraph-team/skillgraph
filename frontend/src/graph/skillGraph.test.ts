@@ -40,6 +40,8 @@ function skill(id: string, fields: Partial<Skill> = {}): Skill {
     produced_by: "rules",
     agent_run_id: null,
     agent_language: null,
+    code_check: null,
+    repos: "none",
     evidence: [evidence("cv")],
     ...fields,
   };

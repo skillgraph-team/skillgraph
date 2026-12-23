@@ -2,6 +2,7 @@
 
 GET    /sources       → 200 the user's sources, newest first (M3.7). A summary only: no
                         text or details, which can be large; `url` is a repo's GitHub page
+                        and `repo` its facts (M18.4), null for other kinds
 POST   /sources/cv    form field `file` (PDF or .docx) → 201 the new source, with its text
 DELETE /sources/{id}  → 204; a CV's file is deleted too (M3.7). 404 `not_found` for an id
                         that isn't the user's
@@ -23,10 +24,11 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
 
 from app.api.current_user import CurrentUser
 from app.config import Settings, get_settings
-from app.db.models import Source
+from app.db.models import Profile, Source
 from app.db.session import DbSession
 from app.ingestion.cv_text import CvFileError, UnsupportedFileTypeError
 from app.services import cv_uploads, usage
@@ -50,6 +52,37 @@ class SourceOut(BaseModel):
     created_at: datetime
 
 
+class AiCreditOut(BaseModel):
+    """AI tools credited in the user's latest commit messages. Information only (D-048)."""
+
+    commits_checked: int
+    commits_credited: int
+    tools: list[str]
+
+
+class CommitsOut(BaseModel):
+    by_user: int
+    total: int
+    """Without bots."""
+
+
+class RepoFacts(BaseModel):
+    """What the sources screen says about a repo. Never its files' text."""
+
+    added_by_user: bool
+    """Added by name (M18.4): it can be removed for good."""
+    owned: bool
+    is_fork: bool
+    """A fork's code isn't read and never counts."""
+    commits: CommitsOut | None
+    """Null: a fork, or GitHub can't say."""
+    code_files: int | None
+    """Code files read. Null: imported before we read code (M18.2), import again."""
+    code_files_by_user: int | None
+    """Those that count as the user's (evidence model 3.2b)."""
+    ai_credit: AiCreditOut | None
+
+
 class SourceSummary(BaseModel):
     id: uuid.UUID
     kind: str
@@ -59,10 +92,29 @@ class SourceSummary(BaseModel):
     """A repo's GitHub page, or a portfolio's address (M12.8)."""
     link_status: str | None = None
     """A certificate's credential link check (M12.3): none / unchecked / checked / mismatch."""
+    repo: RepoFacts | None = None
     created_at: datetime
 
 
-def _summary(source: Source) -> SourceSummary:
+def _repo_facts(details: dict[str, Any], github_username: str | None) -> RepoFacts:
+    username = (github_username or "").lower()
+    owned = username != "" and str(details.get("owner", "")).lower() == username
+    commits, files = details.get("commits"), details.get("code_files")
+    authored = [file.get("authored") for file in files or []]
+    return RepoFacts(
+        added_by_user=bool(details.get("added_by_user")),
+        owned=owned,
+        is_fork=bool(details.get("is_fork")),
+        commits=CommitsOut(**commits) if commits and commits["total"] else None,
+        code_files=None if files is None else len(files),
+        code_files_by_user=(
+            None if files is None else sum(a or (a is None and owned) for a in authored)
+        ),
+        ai_credit=AiCreditOut(**credit) if (credit := details.get("ai_credit")) else None,
+    )
+
+
+def source_summary(source: Source, github_username: str | None) -> SourceSummary:
     details = source.details or {}
     url = details.get("html_url") if source.kind == "github_repo" else details.get("url")
     status = details.get("link_status") if source.kind == "certificate" else None
@@ -73,6 +125,7 @@ def _summary(source: Source) -> SourceSummary:
         language=source.language,
         url=url if isinstance(url, str) else None,
         link_status=status if isinstance(status, str) else None,
+        repo=_repo_facts(details, github_username) if source.kind == "github_repo" else None,
         created_at=source.created_at,
     )
 
@@ -111,7 +164,8 @@ def upload_cv(
 
 @router.get("")
 def list_sources(user: CurrentUser, session: DbSession) -> list[SourceSummary]:
-    return [_summary(source) for source in source_service.list_sources(session, user)]
+    username = session.scalar(select(Profile.github_username).where(Profile.user_id == user.id))
+    return [source_summary(s, username) for s in source_service.list_sources(session, user)]
 
 
 @router.delete("/{source_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -123,7 +177,11 @@ def delete_source(
 ) -> None:
     try:
         delete_file = source_service.delete_source(
-            session, user, source_id, upload_dir=settings.upload_dir
+            session,
+            user,
+            source_id,
+            upload_dir=settings.upload_dir,
+            github_cache_dir=settings.github_cache_dir,
         )
     except source_service.SourceNotFoundError:
         raise _error(status.HTTP_404_NOT_FOUND, "not_found") from None

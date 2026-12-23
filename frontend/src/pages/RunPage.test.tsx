@@ -122,18 +122,18 @@ function skill(id: string, names: Skill["names"]): Skill {
     produced_by: "rules",
     agent_run_id: null,
     agent_language: null,
+    code_check: null,
+    repos: "none",
     evidence: [],
   };
 }
 
-const region = (name: string) => within(screen.getByRole("region", { name }));
-
 describe("the run screen", () => {
   it("shows the summary: status, why it ended, counters", async () => {
     await openRun(STOPPED);
-    await screen.findByRole("heading", { name: T.title });
-
-    const summary = region(T.summary.title);
+    const summary = within(
+      await screen.findByRole("region", { name: T.summary.title }),
+    );
     expect(summary.getByText(T.status.stopped)).toBeTruthy();
     expect(summary.getByText(en.errors.max_llm_calls)).toBeTruthy();
     expect(
@@ -190,6 +190,12 @@ describe("the run screen", () => {
     ]);
     expect(cells(6)?.[1]).toBe(T.agent.development);
     expect(cells(6)?.[7]).toBe(en.errors.max_llm_calls);
+  });
+
+  it("says why a run that succeeded has no result, and keeps its timeline (M18.4)", async () => {
+    await openRun({ ...STOPPED, status: "succeeded", stop_reason: null, error: null, result: null });
+    expect(await screen.findByText(T.no_result)).toBeTruthy();
+    expect(screen.getByRole("table", { name: T.timeline.title })).toBeTruthy();
   });
 
   it("lists the optional steps that couldn't be done", async () => {

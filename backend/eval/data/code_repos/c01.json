@@ -1,0 +1,143 @@
+{
+  "id": "c01",
+  "language": "en",
+  "about": "Library loans API: FastAPI, raw SQL with psycopg, pytest, Docker.",
+  "traps": [
+    "redis is imported in one file and never used",
+    "Kubernetes is only a plan in the README",
+    "matplotlib and MongoDB are only named in code comments"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c01",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c01/library-loans-api",
+        "owner": "skillgraph-fake-c01",
+        "html_url": "https://github.com/skillgraph-fake-c01/library-loans-api",
+        "description": "Backend for our school library",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [
+          "fastapi"
+        ],
+        "languages": {
+          "Python": 31200,
+          "Dockerfile": 610,
+          "Shell": 420
+        },
+        "commits": {
+          "by_user": 64,
+          "total": 64
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Library loans API\n\nSmall REST API for the loans of our school library.\n\nRun it: `uvicorn app.main:app --reload`\n\nNext steps: deploy it on Kubernetes.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "fastapi==0.115.0\nuvicorn[standard]\npsycopg[binary]==3.2.1\npydantic>=2\nredis==5.0.8\npytest\nhttpx\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "app/main.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import logging\nimport time\n\nfrom fastapi import FastAPI, Request\n\nfrom app.routers import books, loans\n\nlogging.basicConfig(level=logging.INFO)\nlog = logging.getLogger(\"library\")\n\napp = FastAPI(title=\"Library loans\", version=\"0.3\")\napp.include_router(books.router, prefix=\"/books\", tags=[\"books\"])\napp.include_router(loans.router, prefix=\"/loans\", tags=[\"loans\"])\n\n\n@app.middleware(\"http\")\nasync def timing(request: Request, call_next):\n    t0 = time.perf_counter()\n    response = await call_next(request)\n    ms = (time.perf_counter() - t0) * 1000\n    # print(ms)\n    log.info(\"%s %s -> %s (%.1f ms)\", request.method, request.url.path, response.status_code, ms)\n    return response\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"ok\": True}\n"
+          },
+          {
+            "path": "app/routers/loans.py",
+            "language": "Python",
+            "authored": true,
+            "content": "from datetime import date, timedelta\n\nimport redis\nfrom fastapi import APIRouter, Depends, HTTPException, status\n\nfrom app import db\nfrom app.schemas import LoanIn, LoanOut\nfrom app.security import current_member\n\nrouter = APIRouter()\nMAX_LOANS = 4\nLOAN_DAYS = 21\n\n# TODO: cache the \"late\" list, for now we just hit the db every time\n\n\n@router.get(\"/late\", response_model=list[LoanOut])\ndef late_loans(member=Depends(current_member)):\n    if not member[\"is_staff\"]:\n        raise HTTPException(status.HTTP_403_FORBIDDEN, \"staff only\")\n    return db.late_loans(date.today())\n\n\n@router.post(\"\", response_model=LoanOut, status_code=201)\ndef borrow(body: LoanIn, member=Depends(current_member)):\n    if db.count_open_loans(member[\"id\"]) >= MAX_LOANS:\n        raise HTTPException(409, \"too many loans\")\n    due = date.today() + timedelta(days=LOAN_DAYS)\n    loan = db.create_loan(member[\"id\"], body.book_id, due)\n    if loan is None:\n        raise HTTPException(409, \"book is already out\")\n    return loan\n\n\n@router.delete(\"/{loan_id}\", status_code=204)\ndef give_back(loan_id: int, member=Depends(current_member)):\n    if not db.close_loan(loan_id, member[\"id\"]):\n        raise HTTPException(404, \"no such loan\")\n"
+          },
+          {
+            "path": "app/db.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"All the queries live here. No ORM on purpose (course requirement).\"\"\"\nimport os\nfrom contextlib import contextmanager\n\nimport psycopg\nfrom psycopg.rows import dict_row\n\nDSN = os.environ.get(\"DATABASE_URL\", \"postgresql://localhost/library\")\n\n\n@contextmanager\ndef cursor():\n    with psycopg.connect(DSN, row_factory=dict_row) as conn:\n        with conn.cursor() as cur:\n            yield cur\n\n\ndef late_loans(today):\n    with cursor() as cur:\n        cur.execute(\n            \"\"\"\n            SELECT l.id, l.book_id, b.title, l.due_on, %s - l.due_on AS days_late\n            FROM loans l\n            JOIN books b ON b.id = l.book_id\n            WHERE l.returned_at IS NULL AND l.due_on < %s\n            ORDER BY l.due_on\n            \"\"\",\n            (today, today),\n        )\n        return cur.fetchall()\n\n\ndef count_open_loans(member_id):\n    with cursor() as cur:\n        cur.execute(\n            \"SELECT count(*) AS n FROM loans WHERE member_id = %s AND returned_at IS NULL\",\n            (member_id,),\n        )\n        return cur.fetchone()[\"n\"]\n\n\ndef create_loan(member_id, book_id, due):\n    # the partial unique index does the real check, see schema.sql\n    with cursor() as cur:\n        cur.execute(\n            \"\"\"\n            INSERT INTO loans (member_id, book_id, due_on) VALUES (%s, %s, %s)\n            ON CONFLICT DO NOTHING\n            RETURNING id, book_id, due_on\n            \"\"\",\n            (member_id, book_id, due),\n        )\n        return cur.fetchone()\n\n\ndef close_loan(loan_id, member_id):\n    with cursor() as cur:\n        cur.execute(\n            \"UPDATE loans SET returned_at = now() WHERE id = %s AND member_id = %s AND returned_at IS NULL\",\n            (loan_id, member_id),\n        )\n        return cur.rowcount == 1\n"
+          },
+          {
+            "path": "Dockerfile",
+            "language": null,
+            "authored": true,
+            "content": "FROM python:3.12-slim\n\nWORKDIR /srv\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app ./app\n\n# dont run as root\nRUN useradd -m api\nUSER api\nEXPOSE 8000\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n"
+          },
+          {
+            "path": "app/schemas.py",
+            "language": "Python",
+            "authored": true,
+            "content": "from datetime import date\n\nfrom pydantic import BaseModel, Field\n\n\nclass LoanIn(BaseModel):\n    book_id: int = Field(gt=0)\n\n\nclass LoanOut(BaseModel):\n    id: int\n    book_id: int\n    title: str | None = None\n    due_on: date\n    days_late: int = 0\n\n\nclass BookOut(BaseModel):\n    id: int\n    title: str\n    author: str\n    copies: int\n"
+          },
+          {
+            "path": "tests/test_loans.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import pytest\nfrom fastapi.testclient import TestClient\n\nfrom app import db\nfrom app.main import app\nfrom app.security import current_member\n\n\n@pytest.fixture\ndef client(monkeypatch):\n    app.dependency_overrides[current_member] = lambda: {\"id\": 7, \"is_staff\": False}\n    monkeypatch.setattr(db, \"count_open_loans\", lambda member_id: 0)\n    yield TestClient(app)\n    app.dependency_overrides.clear()\n\n\ndef test_cannot_borrow_more_than_four(client, monkeypatch):\n    monkeypatch.setattr(db, \"count_open_loans\", lambda member_id: 4)\n    assert client.post(\"/loans\", json={\"book_id\": 1}).status_code == 409\n\n\n@pytest.mark.parametrize(\"book_id\", [0, -3, \"abc\"])\ndef test_bad_book_id(client, book_id):\n    assert client.post(\"/loans\", json={\"book_id\": book_id}).status_code == 422\n\n\ndef test_late_list_is_for_staff(client):\n    r = client.get(\"/loans/late\")\n    assert r.status_code == 403\n"
+          },
+          {
+            "path": "app/security.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import hashlib\nimport hmac\nimport os\n\nfrom fastapi import Header, HTTPException\n\nSECRET = os.environ.get(\"SESSION_KEY\", \"dev\")\n# tried storing sessions in mongodb first, way too complicated for this\n# stats page with matplotlib -> maybe later\n\n\ndef sign(member_id: int) -> str:\n    mac = hmac.new(SECRET.encode(), str(member_id).encode(), hashlib.sha256).hexdigest()\n    return f\"{member_id}.{mac}\"\n\n\ndef current_member(x_session: str = Header()):\n    raw, _, mac = x_session.partition(\".\")\n    if not raw.isdigit() or not hmac.compare_digest(sign(int(raw)), x_session):\n        raise HTTPException(401, \"bad session\")\n    return {\"id\": int(raw), \"is_staff\": int(raw) < 3}\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "Python": 96.8,
+          "Dockerfile": 1.9,
+          "Shell": 1.3
+        }
+      }
+    ]
+  },
+  "expected": {
+    "python": {
+      "judgement": "supports",
+      "reason": "The repo is mostly Python, owned, not a fork; the files are the student's (3.2)."
+    },
+    "fastapi": {
+      "judgement": "supports",
+      "reason": "Defines routes, dependencies and a middleware (example 9.1)."
+    },
+    "postgresql": {
+      "judgement": "supports",
+      "reason": "Connects with psycopg and runs ON CONFLICT ... RETURNING queries (9.1)."
+    },
+    "sql": {
+      "judgement": "supports",
+      "reason": "Hand-written joins, inserts and updates (9.1)."
+    },
+    "rest-api": {
+      "judgement": "supports",
+      "reason": "GET/POST/DELETE handlers on resources with status codes (9.1)."
+    },
+    "pytest": {
+      "judgement": "supports",
+      "reason": "Fixture and parametrized tests."
+    },
+    "docker": {
+      "judgement": "supports",
+      "reason": "A working Dockerfile for this app: configures the tool."
+    },
+    "bash": {
+      "judgement": "weak",
+      "reason": "Shell is about 1 % of the repo and no script is among the files (language_share_low)."
+    },
+    "redis": {
+      "judgement": "weak",
+      "reason": "Imported and in requirements.txt, never used."
+    },
+    "kubernetes": {
+      "judgement": "weak",
+      "reason": "README only, as a next step."
+    }
+  },
+  "forbidden": {
+    "mongodb": "Only a comment saying it was dropped.",
+    "matplotlib": "Only a comment about a later idea."
+  }
+}

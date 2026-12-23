@@ -4,6 +4,7 @@ from the saved fake (tests/fixtures/github), and the agents' rebuild is a stand-
 
 import dataclasses
 import uuid
+from datetime import timedelta
 from pathlib import Path
 
 import httpx
@@ -14,7 +15,9 @@ from sqlalchemy.orm import Session
 from app.db.models import Profile, ProfileChange, Source, User, UserSkill
 from app.ingestion.safe_fetch import SafeFetcher
 from app.jobs.resync import ResyncDeps, run
+from app.services.github_consent import GITHUB_CONSENT_TEXT_DATE
 from app.services.github_imports import give_consent, import_github
+from app.services.repo_reading import repos_state
 from app.services.skill_profile import build_profile
 from app.services.source_fingerprint import sources_fingerprint
 from app.skills.taxonomy import load_taxonomy
@@ -176,6 +179,7 @@ def test_an_agent_built_profile_with_nothing_new_gets_no_agent_run(
     report = run(db_session, deps)
     assert started == []
     assert (report.resynced, report.unchanged) == ([user.id], [user.id])
+    assert repos_state(db_session, user.id) == "read"  # still what the build read
 
 
 def test_a_changed_repo_starts_the_agent_run_even_a_week_after_the_import(
@@ -188,6 +192,26 @@ def test_a_changed_repo_starts_the_agent_run_even_a_week_after_the_import(
     fake.responses[LANGUAGES] = {"status": 200, "headers": {}, "body": {"Python": 9000, "Go": 6000}}
 
     assert run(db_session, deps, max_agent_runs=0).waiting == [user.id]
+    assert repos_state(db_session, user.id) == "not_read"
     assert started == []
     assert run(db_session, deps).unchanged == []
     assert started == [user.id]
+
+
+def test_an_old_github_consent_is_skipped_quietly_and_the_portfolio_still_checked(
+    db_session: Session, fake: FakeGitHub, deps: ResyncDeps
+) -> None:
+    """M18.4: the consent text changed. The user is only eligible for their portfolio."""
+    user = student(db_session, fake, deps)
+    profile = db_session.scalars(select(Profile).where(Profile.user_id == user.id)).one()
+    profile.github_consent_at = GITHUB_CONSENT_TEXT_DATE - timedelta(seconds=1)
+    profile.portfolio_consent_at = GITHUB_CONSENT_TEXT_DATE
+    db_session.add(Source(user_id=user.id, kind="portfolio", title="site", details={}))
+    db_session.flush()
+    had, asked = skills_of(db_session, user), len(fake.requests)
+
+    summary = run(db_session, deps)
+
+    assert len(fake.requests) == asked
+    assert skills_of(db_session, user) == had
+    assert summary.failed == {}

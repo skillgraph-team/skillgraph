@@ -1,0 +1,130 @@
+{
+  "id": "c06",
+  "language": "fr",
+  "about": "DevOps repo: Terraform on AWS, GitHub Actions, Kubernetes, nginx, a backup script.",
+  "traps": [
+    "Jenkins only appears in a comment ('we left it')",
+    "Ansible is only a plan in the README"
+  ],
+  "github": {
+    "username": "skillgraph-fake-c06",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-c06/infra-asso",
+        "owner": "skillgraph-fake-c06",
+        "html_url": "https://github.com/skillgraph-fake-c06/infra-asso",
+        "description": "L'infra du site de l'asso",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T18:20:00Z",
+        "topics": [],
+        "languages": {
+          "HCL": 6200,
+          "Shell": 3900,
+          "Dockerfile": 900
+        },
+        "commits": {
+          "by_user": 72,
+          "total": 72
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Infra de l'asso\n\nTout ce qui fait tourner le site. À faire un jour : passer la config des postes sur Ansible.\n"
+        },
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "infra/main.tf",
+            "language": null,
+            "authored": true,
+            "content": "terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n  }\n  backend \"s3\" {\n    bucket = \"asso-tfstate\"\n    key    = \"prod.tfstate\"\n    region = \"eu-west-3\"\n  }\n}\n\nprovider \"aws\" {\n  region = var.region\n}\n\nresource \"aws_s3_bucket\" \"photos\" {\n  bucket = \"asso-photos-${var.env}\"\n}\n\nresource \"aws_s3_bucket_lifecycle_configuration\" \"photos\" {\n  bucket = aws_s3_bucket.photos.id\n  rule {\n    id     = \"vieilles-photos\"\n    status = \"Enabled\"\n    filter {}\n    transition {\n      days          = 90\n      storage_class = \"GLACIER\"\n    }\n  }\n}\n\n# une seule petite machine, le budget de l'asso est de 12 euros par mois\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.debian.id\n  instance_type          = \"t3.micro\"\n  vpc_security_group_ids = [aws_security_group.web.id]\n  user_data              = file(\"${path.module}/cloud-init.yml\")\n  tags = { Name = \"web-${var.env}\" }\n}\n\noutput \"ip\" {\n  value = aws_instance.web.public_ip\n}\n"
+          },
+          {
+            "path": "scripts/backup.sh",
+            "language": "Shell",
+            "authored": true,
+            "content": "#!/usr/bin/env bash\n# Sauvegarde des photos, lancée par cron toutes les nuits\nset -euo pipefail\n\nDOSSIER=/srv/site/uploads\nDEST=\"/var/backups/site\"\nGARDER=14\njour=$(date +%F)\n\nmkdir -p \"$DEST\"\nif [[ ! -d \"$DOSSIER\" ]]; then\n  echo \"dossier introuvable: $DOSSIER\" >&2\n  exit 1\nfi\n\ntar czf \"$DEST/$jour.tar.gz\" -C \"$DOSSIER\" .\n\n# on garde les 14 dernières\nls -1t \"$DEST\"/*.tar.gz | tail -n +$((GARDER + 1)) | while read -r vieux; do\n  echo \"suppression de $vieux\"\n  rm -- \"$vieux\"\ndone\n\ntaille=$(du -h \"$DEST/$jour.tar.gz\" | cut -f1)\necho \"ok $jour ($taille)\"\n"
+          },
+          {
+            "path": "site/Dockerfile",
+            "language": null,
+            "authored": true,
+            "content": "FROM node:20-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:1.27-alpine\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY --from=build /app/dist /usr/share/nginx/html\nHEALTHCHECK CMD wget -qO- http://localhost/ || exit 1\n"
+          },
+          {
+            "path": ".github/workflows/deploy.yml",
+            "language": null,
+            "authored": true,
+            "content": "name: deploiement\n# avant on avait un jenkins sur la machine du labo, plus jamais\non:\n  push:\n    branches: [main]\n    paths: [\"site/**\", \"k8s/**\"]\n\npermissions:\n  contents: read\n  packages: write\n\njobs:\n  image:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - uses: docker/build-push-action@v6\n        with:\n          context: site\n          push: true\n          tags: ghcr.io/${{ github.repository }}/site:${{ github.sha }}\n  deploy:\n    needs: image\n    runs-on: ubuntu-latest\n    environment: prod\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          echo \"${{ secrets.KUBECONFIG }}\" > kubeconfig\n          kubectl --kubeconfig kubeconfig -n asso set image deploy/site site=ghcr.io/${{ github.repository }}/site:${{ github.sha }}\n          kubectl --kubeconfig kubeconfig -n asso rollout status deploy/site --timeout=90s\n"
+          },
+          {
+            "path": "k8s/site.yaml",
+            "language": null,
+            "authored": true,
+            "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: site\n  namespace: asso\nspec:\n  replicas: 2\n  selector:\n    matchLabels: { app: site }\n  template:\n    metadata:\n      labels: { app: site }\n    spec:\n      containers:\n        - name: site\n          image: ghcr.io/asso/site:latest\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet: { path: /, port: 80 }\n          resources:\n            limits: { memory: 64Mi, cpu: 100m }\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: site\n  namespace: asso\nspec:\n  selector: { app: site }\n  ports:\n    - port: 80\n"
+          },
+          {
+            "path": "site/nginx.conf",
+            "language": null,
+            "authored": true,
+            "content": "server {\n    listen 80;\n    root /usr/share/nginx/html;\n\n    gzip on;\n    gzip_types text/css application/javascript image/svg+xml;\n\n    location /assets/ {\n        expires 30d;\n        add_header Cache-Control \"public, immutable\";\n    }\n\n    # appli monopage: tout renvoie vers index.html\n    location / {\n        try_files $uri /index.html;\n    }\n}\n"
+          }
+        ],
+        "added_by_user": false,
+        "language_shares": {
+          "HCL": 56.4,
+          "Shell": 35.5,
+          "Dockerfile": 8.2
+        }
+      }
+    ]
+  },
+  "expected": {
+    "terraform": {
+      "judgement": "supports",
+      "reason": "Provider, backend, bucket rules and an instance written in HCL."
+    },
+    "aws": {
+      "judgement": "supports",
+      "reason": "The Terraform code configures AWS resources."
+    },
+    "s3": {
+      "judgement": "supports",
+      "reason": "An S3 bucket with a lifecycle rule."
+    },
+    "ec2": {
+      "judgement": "supports",
+      "reason": "aws_instance is an EC2 machine."
+    },
+    "docker": {
+      "judgement": "supports",
+      "reason": "A multi-stage Dockerfile, and images built and pushed in CI."
+    },
+    "github-actions": {
+      "judgement": "supports",
+      "reason": "A two-job deployment workflow."
+    },
+    "kubernetes": {
+      "judgement": "supports",
+      "reason": "A Deployment and a Service with a probe and limits."
+    },
+    "nginx": {
+      "judgement": "supports",
+      "reason": "A server block with caching and a fallback route."
+    },
+    "bash": {
+      "judgement": "supports",
+      "reason": "35 % of the repo, and a backup script with rotation (9.6)."
+    },
+    "ansible": {
+      "judgement": "weak",
+      "reason": "README only, as a plan."
+    }
+  },
+  "forbidden": {
+    "jenkins": "Only a comment saying they left it.",
+    "gcp": "Nothing uses it.",
+    "helm": "Nothing uses it."
+  }
+}

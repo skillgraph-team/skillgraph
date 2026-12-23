@@ -41,6 +41,8 @@ function skill(id: string, name: string, fields: Partial<Skill>): Skill {
     produced_by: "rules",
     agent_run_id: null,
     agent_language: null,
+    code_check: null,
+    repos: "none",
     evidence: [],
     ...fields,
   };
@@ -162,6 +164,7 @@ const DONE: ReportView = {
           },
         ],
         advised_by: "agent",
+        cv_only: false,
       },
     ],
   },
@@ -180,6 +183,26 @@ function openReport(report: ReportView | null, language: "en" | "ar" = "en") {
   );
   return backend;
 }
+
+describe("a report whose GitHub data was removed (M18.4)", () => {
+  it("says its matches are gone, not that nothing could be compared", async () => {
+    openReport({ ...DONE, report: { ...DONE.report!, matches: [] } });
+    expect(await screen.findByText(T.matches.removed)).toBeTruthy();
+    expect(screen.queryByText(T.matches.empty)).toBeNull();
+    expect(screen.getByRole("button", { name: T.start_again })).toBeTruthy();
+  });
+
+  it("keeps the old sentence when there was no posting to compare", async () => {
+    openReport({ ...DONE, report: { ...DONE.report!, postings_considered: 0, matches: [] } });
+    expect(await screen.findByText(T.matches.empty)).toBeTruthy();
+  });
+
+  it("removed during the run: no report, so it says why and offers a new one", async () => {
+    openReport({ ...DONE, report: null });
+    expect(await screen.findByText(en.runs.no_result)).toBeTruthy();
+    expect(screen.getByRole("button", { name: T.start_again })).toBeTruthy();
+  });
+});
 
 describe("the report page", () => {
   it("offers to find internships when it was never run, and starts it", async () => {
@@ -273,6 +296,7 @@ describe("the report page", () => {
     expect(skills.getByText("Python and SQL")).toBeTruthy();
     expect(skills.getByText("Git")).toBeTruthy();
     expect(skills.queryByText(/PHP/)).toBeNull(); // hidden
+    expect(screen.queryByText(en.matches.cv_only)).toBeNull();
 
     const matches = within(
       screen.getByRole("region", { name: T.matches.title }),
@@ -313,6 +337,15 @@ describe("the report page", () => {
     openReport(DONE);
     fireEvent.click(await screen.findByRole("button", { name: T.print }));
     expect(print).toHaveBeenCalledOnce();
+  });
+
+  it("labels a match that rests on the CV only (M18.5)", async () => {
+    const report = DONE.report!;
+    openReport({
+      ...DONE,
+      report: { ...report, matches: report.matches.map((m) => ({ ...m, cv_only: true })) },
+    });
+    expect(await screen.findByText(en.matches.cv_only)).toBeTruthy();
   });
 
   it("says why the last run ended, and offers to try again", async () => {

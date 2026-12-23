@@ -53,6 +53,22 @@ def test_owned_repo_has_languages_topics_readme_dependencies_and_commits(
     assert (shop.commits.by_user, shop.commits.total) == (42, 50)
 
 
+def test_owned_repo_has_code_files_with_their_author(repos: dict[str, RepoInfo]) -> None:
+    shop = repos["test-student/shop-api"]  # shared with a classmate, who wrote the Dockerfile
+    library = repos["test-student/projet-bibliotheque"]
+
+    assert {(f.path, f.language, f.authored) for f in shop.code_files} == {
+        ("app/routes.py", "Python", True),
+        ("app/db.py", "Python", True),
+        ("Dockerfile", None, False),
+    }
+    assert [(f.path, f.language, f.authored) for f in library.code_files] == [
+        ("src/main/java/App.java", "Java", True)
+    ]
+    assert shop.ai_credit is not None and shop.ai_credit.tools == ["Claude"]
+    assert (shop.ai_credit.commits_checked, shop.ai_credit.commits_credited) == (3, 1)
+
+
 def test_commits_match_the_username_whatever_its_case(repos: dict[str, RepoInfo]) -> None:
     library = repos["test-student/projet-bibliotheque"]
 
@@ -66,6 +82,7 @@ def test_fork_only_gets_its_languages(tmp_path: Path) -> None:
 
     assert fork.language_shares == {"JavaScript": 80.0, "CSS": 20.0}
     assert fork.commits is None and fork.readme is None and fork.dependency_files == []
+    assert fork.code_files == [] and fork.ai_credit is None
     assert [key for key in fake.requests if "awesome-dashboard" in key] == [
         "/repos/test-student/awesome-dashboard/languages"
     ]
@@ -77,6 +94,7 @@ def test_empty_repo_has_nothing_but_does_not_fail(repos: dict[str, RepoInfo]) ->
     assert empty.languages == {} and empty.language_shares == {}
     assert empty.commits is not None and empty.commits.total == 0
     assert empty.readme is None and empty.dependency_files == []
+    assert empty.code_files == [] and empty.ai_credit is None
 
 
 def test_unknown_user(tmp_path: Path) -> None:

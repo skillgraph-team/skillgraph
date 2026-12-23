@@ -11,6 +11,8 @@
  * A confirmation by an organization (M11.12) reads "Assessed · confirmed by <organization> ·
  * <month year>" instead of a quote.
  *
+ * Code from a repository (M18.5) links to its lines on GitHub (components/CodeEvidence.tsx).
+ *
  * Quotes are shown exactly as stored, with `lang` set to their language and `dir="auto"`,
  * so a French quote stays French (and left to right) inside the Arabic interface.
  */
@@ -23,6 +25,7 @@ import { correctSkill, type Evidence, type Skill, type SkillCorrection } from ".
 import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
 import en from "../locales/en.json";
+import { CodeEvidence } from "./CodeEvidence";
 
 type ReasonCode = keyof typeof en.evidence.reason;
 
@@ -113,6 +116,8 @@ export function SkillCard({ skill, onChanged }: Props) {
                       ),
                     })}
                   </strong>
+                ) : item.type === "repo_code" ? (
+                  <CodeEvidence item={item} />
                 ) : (
                   <q
                     lang={item.language === "other" ? undefined : item.language}

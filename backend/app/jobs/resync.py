@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session
 from app.db.models import User
 from app.ingestion.github_client import GitHubClient
 from app.ingestion.safe_fetch import TIMEOUT_SECONDS, SafeFetcher
+from app.services.repo_reading import mark_repos_read
 from app.services.resync import (
     ResyncFailedError,
     Sources,
@@ -97,6 +98,8 @@ def run(
         if not agents:
             continue
         if not changed_since_agent_build(session, user_id):
+            mark_repos_read(session, user_id)  # the import removed the build's marks
+            session.commit()
             report.unchanged.append(user_id)
         elif agent_runs < max_agent_runs:
             agent_runs += 1

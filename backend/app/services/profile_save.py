@@ -10,7 +10,8 @@ A build has two parts, both plain values, so nothing is written until it's compl
 `save_profile(session, user, drafts, judged, run_id=...)`, in order:
 1. Note each skill's status and confidence before (for the changes).
 2. For each source the build read, replace its evidence records with the drafts found in
-   it (app/services/evidence_records.py). The old links go with the old records.
+   it (app/services/evidence_records.py). The old links go with the old records. A repo is
+   marked as read (app/services/repo_reading.py), unless it changed during an agents' run.
 3. Delete the skills no evidence names any more ("no skill without a source").
 4. For each judged skill: save the links with their judgement, reason code and the agents'
    explanation, and the status and confidence the rules compute from them
@@ -40,6 +41,8 @@ from app.db.models import Evidence, Source, User, UserSkill, UserSkillEvidence
 from app.db.values import ProfileChangeCause
 from app.services import profile_history
 from app.services.evidence_records import replace_source_evidence
+from app.services.repo_reading import mark_read
+from app.services.source_fingerprint import sources_fingerprint
 from app.skills.findings import Finding
 from app.skills.judge import judge
 from app.skills.status_rules import Link, compute
@@ -139,8 +142,11 @@ def save_profile(
     run_id: uuid.UUID | None = None,
     judged_by_rules: Iterable[str] = (),
     cause: ProfileChangeCause = "rebuild",
+    read_as: Mapping[uuid.UUID, str] | None = None,
 ) -> ProfileChanges:
-    """`run_id`: the agents' run that built it; None for a build by the rules."""
+    """`run_id`: the agents' run that built it; None for a build by the rules. `read_as`:
+    each source's fingerprint when a background run read it, to notice a repo imported
+    again meanwhile; None when the sources were read just now."""
     history_before = profile_history.snapshot(session, user)
     before = {
         row.skill_id: SkillState(status=row.status, confidence=row.confidence)
@@ -155,6 +161,10 @@ def save_profile(
         source = session.get(Source, source_id)
         if source is None or source.user_id != user.id:
             continue  # deleted during the run, or not theirs: nothing to save for it
+        if source.kind == "github_repo" and (
+            read_as is None or read_as.get(source_id) == sources_fingerprint([source])
+        ):
+            mark_read(source)
         in_source = by_source.get(source_id, [])
         rows = replace_source_evidence(session, source, [d.finding for d in in_source])
         saved.update((d.draft_id, row.evidence) for d, row in zip(in_source, rows, strict=True))

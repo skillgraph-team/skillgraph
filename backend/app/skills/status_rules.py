@@ -147,6 +147,29 @@ def language_link_ok(location: dict[str, Any]) -> bool:
     )
 
 
+def code_link_problem(location: dict[str, Any]) -> str | None:
+    """Section 3.2b: the reason a `repo_code` link can't support, or None if it can. Code
+    supports only outside a fork, when the person wrote in the file, or when GitHub can't
+    say who did (`authored` is null or missing) and the repo is theirs."""
+    if location.get("is_fork") is not False:
+        return "forked_repo"
+    if location.get("authored") is False:
+        return "not_author"
+    if location.get("authored") is not True and location.get("owned") is not True:
+        return "not_owned_repo"
+    return None
+
+
+def code_link_ok(location: dict[str, Any]) -> bool:
+    return code_link_problem(location) is None
+
+
+def untouched_template(location: dict[str, Any]) -> bool:
+    """A project tool's starter file with every line as the tool wrote it (M18.6): a fact
+    from comparing the lines, so it's never the person's work."""
+    return location.get("own_lines") == 0
+
+
 def validate(
     links: list[Link], status: Status, confidence: Confidence, *, allow_assessed: bool = False
 ) -> None:
@@ -159,6 +182,8 @@ def validate(
             raise RuleViolationError("supports_on_context_type", link.evidence_id)
         if _supports(link, frozenset({"repo_language"})) and not language_link_ok(link.location):
             raise RuleViolationError("repo_language_conditions", link.evidence_id)
+        if _supports(link, frozenset({"repo_code"})) and not code_link_ok(link.location):
+            raise RuleViolationError("repo_code_conditions", link.evidence_id)
     if status == "assessed" and not (
         allow_assessed or any(_supports(link, frozenset({ASSESSMENT_TYPE})) for link in links)
     ):

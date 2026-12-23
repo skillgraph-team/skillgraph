@@ -91,7 +91,7 @@ def test_deleting_a_cv_recomputes_the_rest(db_session: Session, tmp_path: Path) 
     cv = make_source(db_session, user, text="Skills: Django, Docker", language="en")
     manual_projects.add_project(db_session, user, PROJECT)
 
-    delete_source(db_session, user, cv.id, upload_dir=tmp_path)
+    delete_source(db_session, user, cv.id, upload_dir=tmp_path, github_cache_dir=tmp_path)
 
     assert statuses(db_session, user) == {
         "django": ("demonstrated", "medium"),
@@ -143,7 +143,7 @@ def test_another_users_skills_are_untouched(db_session: Session, tmp_path: Path)
 
     manual_projects.delete_project(db_session, me, mine.id)
     my_cv = make_source(db_session, me, text="Skills: Go", language="en")
-    delete_source(db_session, me, my_cv.id, upload_dir=tmp_path)
+    delete_source(db_session, me, my_cv.id, upload_dir=tmp_path, github_cache_dir=tmp_path)
 
     assert statuses(db_session, other) == {"rust": ("claimed", "medium")}
     assert db_session.get(Source, other_cv.id) is not None

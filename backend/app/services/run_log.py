@@ -28,6 +28,10 @@ How a `PlanResult` is saved:
 - A task's `context` is the same in all its copies, and can be long (a whole CV), so only
   the first copy's `envelope` holds it (T-454).
 
+- When the user removed their GitHub data during the run (app/services/run_privacy.py), its
+  row says `content_removed` as stop reason until it ends, and the messages saved from then
+  on have no content.
+
 Like the other services this flushes but never commits.
 
 Run-level codes (in `error.code`, translated by the frontend):
@@ -50,6 +54,30 @@ from app.db.models import AgentRun, User
 from app.db.values import Language, System
 
 _CLOSES_ATTEMPT = frozenset({"succeeded", "failed", "retrying"})
+
+
+CONTENT_REMOVED = "content_removed"
+
+
+def content_removed(session: Session, run_id: uuid.UUID) -> bool:
+    """Whether the user removed GitHub data while this run was going. Locks the run's row
+    until the commit: a removal either is seen here, or waits and sees what we save."""
+    reason = session.scalar(
+        select(AgentRun.stop_reason).where(AgentRun.id == run_id).with_for_update(key_share=True)
+    )
+    return reason == CONTENT_REMOVED
+
+
+def without_content(envelope: dict[str, Any]) -> dict[str, Any]:
+    """The same message without anything read or written by an agent. Still a valid
+    envelope: a succeeded message has a `result`, an empty one."""
+    out = dict(envelope)
+    for key in ("context", "result"):
+        if out.get(key) is not None:
+            out[key] = {}
+    if out.get("error") is not None:
+        out["error"] = {**out["error"], "detail": None}
+    return out
 
 
 class RunNotFoundError(Exception):
@@ -130,10 +158,11 @@ def record_step(session: Session, run: AgentRun, outcome: StepOutcome, usage: Ru
 
 def finish_run(session: Session, run: AgentRun, result: PlanResult) -> None:
     """Save how the run ended and every message copy not saved yet (see the list above)."""
+    # First: it looks at the stop reason, which the next line replaces.
+    _add_messages(session, run, result.steps, _saved_task_ids(session, run))
     run.status, run.stop_reason, run.error = _ending(result)
     _set_usage(run, result.usage)
     run.finished_at = datetime.now(UTC)
-    _add_messages(session, run, result.steps, _saved_task_ids(session, run))
     session.flush()
 
 
@@ -212,7 +241,7 @@ def get_run(session: Session, user: User, run_id: uuid.UUID) -> RunView:
         workflow=run.workflow,
         system=run.system,
         status=run.status,
-        stop_reason=run.stop_reason,
+        stop_reason=run.stop_reason if run.status != "running" else None,
         error=RunError.model_validate(run.error) if run.error else None,
         result=run.result,
         language=run.language,
@@ -244,6 +273,7 @@ def _add_messages(
 ) -> None:
     """Append the messages of the steps whose task isn't saved yet, numbered after the
     last saved row."""
+    removed = content_removed(session, run.id)
     last = session.scalar(
         select(func.max(AgentMessageRow.sequence)).where(AgentMessageRow.run_id == run.id)
     )
@@ -255,6 +285,8 @@ def _add_messages(
         for i, message in enumerate(outcome.messages):
             sequence += 1
             envelope = message.model_dump(mode="json", exclude={"context"} if i else None)
+            if removed:
+                envelope = without_content(envelope)
             session.add(_message_row(run.id, sequence, message, envelope, usage))
 
 

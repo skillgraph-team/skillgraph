@@ -3,7 +3,7 @@
  * user's profile (docs/design/match-explanations.md).
  *
  * - The category word and which system made the match, with a link to the AI agents'
- *   run when they made it.
+ *   run when they made it; a label when no code backs the matched skills (`cv_only`).
  * - The explanation: the agents' sentences (headline, explanation, next step), written
  *   in the language of their run; or, for the fixed rules, their explanation codes
  *   translated here (`matches.explanation.<code>`, T-263).
@@ -218,6 +218,12 @@ export function MatchPage() {
               total: match.required_total,
             })}
           </p>
+          {match.cv_only && (
+            <p>
+              <span className="badge">{t("matches.cv_only")}</span>{" "}
+              {t("matches.cv_only_why")}
+            </p>
+          )}
           {match.posting_closed && (
             <p className="alert alert-info">{t("matches.closed")}</p>
           )}

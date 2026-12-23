@@ -1,0 +1,50 @@
+Words that may be shown when they stand as a value (read by app/skills/code_shown.py): anything
+else in a string, a setting or a command becomes "…". Only names of technologies and their own
+keywords; never a word that someone could choose as a password, a person or a place.
+
+=== databases and services
+postgres postgresql pgx pgsql psycopg psycopg2 asyncpg pg mysql mysql2 pymysql mysqli mariadb sqlite sqlite3
+better-sqlite3 mssql sqlserver sqlsrv oracle oci jdbc mongodb mongo redis rediss neo4j cassandra elasticsearch
+rabbitmq kafka zookeeper memcached nginx httpd traefik prometheus grafana alertmanager supabase firebase
+localhost 127.0.0.1 0.0.0.0
+=== cloud
+aws gcp azure azurerm google hashicorp s3 ec2 ecs eks rds sqs sns iam lambda dynamodb cloudwatch bedrock bigquery
+snowflake databricks ActiveDirectory
+=== languages, runtimes and images
+python python3 node nodejs deno bun java openjdk jdk jre temurin golang php php-fpm ruby rust dart flutter dotnet
+perl alpine slim bullseye bookworm buster debian ubuntu busybox latest lts bash sh zsh pwsh
+ubuntu-latest windows-latest macos-latest
+=== frameworks and tools
+django flask fastapi uvicorn gunicorn celery pytest unittest mypy ruff black flake8 pylint tox coverage
+react vue svelte angular vite webpack vitest jest mocha cypress playwright eslint prettier tsc next nuxt
+express nestjs prisma sequelize typeorm spring spring-boot junit maven laravel symfony phpunit artisan rails
+rspec rake pandas numpy matplotlib seaborn sklearn torch tensorflow keras transformers spark pyspark
+spark-submit airflow dbt tailwindcss bootstrap jquery
+=== commands
+docker docker-compose compose kubectl helm terraform ansible ansible-playbook git gh npm npx yarn pnpm pip pip3
+uv poetry conda pipenv virtualenv venv composer bundle bundler gem cargo go mvn mvnw gradle gradlew dotnet make
+cmake gcc g++ apt apt-get apk yum dnf systemctl service curl wget tar gzip rsync scp ssh psql pg_dump mysqldump
+mongodump redis-cli gcloud az jq grep sed awk chmod chown mkdir cd cp mv rm ls cat echo export set exit sudo
+source mount crontab exec
+=== subcommands and actions
+build run push pull install ci test tests login logout up down apply init plan sync add update upgrade start stop
+restart reload deploy create delete get publish lint check format fmt dev migrate makemigrations collectstatic
+runserver migration restore package clean verify commit checkout clone fetch rollout image images validate serve
+=== shell words
+if then else elif fi for in do done while case esac function return local true false null none
+=== triggers and settings of CI, containers and playbooks
+push pull_request schedule workflow_dispatch release always on-failure unless-stopped never merge_request_event
+all present absent started stopped enabled disabled yes no on off
+=== kubernetes
+Deployment Service Secret ConfigMap Ingress StatefulSet DaemonSet Job CronJob Namespace Pod ServiceAccount
+HorizontalPodAutoscaler PersistentVolumeClaim ClusterIP NodePort LoadBalancer http https tcp udp TCP UDP
+=== docker and web server instructions
+FROM AS COPY ADD RUN CMD ENTRYPOINT WORKDIR EXPOSE ENV ARG USER VOLUME LABEL HEALTHCHECK
+server location listen upstream proxy_pass proxy_set_header server_name root index events worker_connections
+VirtualHost Directory Location IfModule DocumentRoot ServerName ProxyPass ProxyPassReverse ProxyPreserveHost
+RewriteEngine RewriteRule RewriteCond Redirect SSLEngine ErrorLog CustomLog Header AllowOverride Require
+=== http and file modes
+GET POST PUT PATCH DELETE HEAD OPTIONS r w a x rb wb ab r+ w+ rt wt utf-8 utf8 utf-8-sig latin-1 ascii
+application/json text/html text/plain
+=== dbt and spark
+table view incremental ephemeral append overwrite parquet csv json

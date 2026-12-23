@@ -5,7 +5,8 @@
  * sources with the rules (POST /skills/build); "Rebuild with the AI agents" starts the
  * agents' build in the background (POST /runs, M6.4) and opens its timeline (M6.5). The
  * page says which system built the skills, with a link to the agents' run, and links to
- * the skill graph (/skills/graph, M16.4).
+ * the skill graph (/skills/graph, M16.4). Above the groups, the CV compared with the code
+ * (components/CodeCheckSection.tsx, M18.5).
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +20,7 @@ import {
   type Skill,
   type Status,
 } from "../api/skills";
+import { CodeCheckSection } from "../components/CodeCheckSection";
 import { SkillCard } from "../components/SkillCard";
 
 const GROUPS: Status[] = ["assessed", "demonstrated", "claimed", "unverified"];
@@ -115,6 +117,20 @@ export function SkillsPage() {
         <p>
           <Link to="/skills/graph">{t("skill_graph.open")}</Link>
         </p>
+      )}
+      {skills && shown.length > 0 && (
+        <CodeCheckSection
+          skills={skills}
+          build={
+            skills.some((s) => s.produced_by === "multi_agent") // never replace the agents' profile by the rules'
+              ? {
+                  label: t("skills.rebuild_agents"),
+                  disabled: false,
+                  start: () => void buildWithAgents(),
+                }
+              : { label: t("skills.build"), disabled: building, start: build }
+          }
+        />
       )}
       {groups.map((g) => (
         <section

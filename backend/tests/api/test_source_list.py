@@ -77,7 +77,7 @@ def test_list_gives_a_summary_without_the_text(
     sources = {source["kind"]: source for source in client.get("/sources").json()}
 
     assert set(sources["cv"]) == {
-        "id", "kind", "title", "language", "url", "link_status", "created_at"
+        "id", "kind", "title", "language", "url", "link_status", "repo", "created_at"
     }  # fmt: skip
     assert sources["cv"]["title"] == "cv.pdf"
     assert sources["cv"]["language"] == "en"

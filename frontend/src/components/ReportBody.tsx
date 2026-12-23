@@ -100,6 +100,12 @@ function MatchBlock({
         <span className={`match-category match-${match.category}`}>
           {t(`matches.category.${match.category}`)}
         </span>
+        {match.cv_only && (
+          <>
+            {" "}
+            <span className="badge">{t("matches.cv_only")}</span>
+          </>
+        )}
       </p>
       {match.headline && (
         <p lang={language} dir="auto">
@@ -188,6 +194,10 @@ function MatchBlock({
 
 export function ReportBody({ report }: { report: Report }) {
   const { t } = useTranslation();
+  // Postings were compared, yet no match is left: they were cleared with the user's GitHub
+  // data (backend run_privacy.py), or the postings are gone. Not "nothing to compare".
+  const emptyKey =
+    report.postings_considered > 0 ? "report.matches.removed" : "report.matches.empty";
   return (
     <>
       <SkillsSection />
@@ -198,7 +208,7 @@ export function ReportBody({ report }: { report: Report }) {
             count: report.postings_considered,
           })}
         </p>
-        {report.matches.length === 0 && <p className="empty-state">{t("report.matches.empty")}</p>}
+        {report.matches.length === 0 && <p className="empty-state">{t(emptyKey)}</p>}
         {report.matches.map((match) => (
           <MatchBlock
             key={match.opportunity.id}
