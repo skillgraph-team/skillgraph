@@ -18,7 +18,7 @@ run by a plan in our own code (no agent framework). The demo shows it on real ru
 flowchart LR
     CV[CV, GitHub, projects] --> R1[Fixed rules<br>find skills]
     CV --> P[Profile Agent<br>finds skills the rules miss]
-    R1 --> E[Evidence Agent<br>judges each quote]
+    R1 --> E[Evidence Agent<br>judges what must be read]
     P --> E
     E --> PR[(Skill profile<br>status computed by rules)]
     PR --> O[Opportunity Agent<br>reads the best postings]
@@ -119,7 +119,7 @@ matches; their measured quality is in `backend/eval/results/` (M9.2).
 
 - **"Is it really multi-agent?"** Yes: specialized agents, an orchestrator, and logged messages between them; one agent works on another's result. The order of steps is fixed on purpose: runs are predictable, cheap, and harder to manipulate. It isn't a group of autonomous agents talking freely, and we don't claim that.
 - **"Why not one big prompt?"** Each agent gets short instructions and one answer shape, so its answer can be checked, retried or replaced by the rules on its own.
-- **"Can a student cheat?"** Yes, in part. Code can be written by an AI or by a teammate whose commits aren't linked to a GitHub account, and a CV sentence still counts as evidence. SkillGraph shows what each skill rests on; it doesn't prove the student understands it. Only a person from a verified organization can mark a skill *assessed*.
+- **"Can a student cheat?"** Yes, in part. Code can be written by an AI or by a teammate, if the student committed it, and a CV sentence still counts as evidence. SkillGraph shows what each skill rests on; it doesn't prove the student understands it. Only a person from a verified organization can mark a skill *assessed*.
 - **"Are these real internships?"** No. The 33 postings are made up, written to look like typical ones.
 - **"What goes to the AI?"** The CV's text and short code excerpts, only when the agents run. Lines that look like passwords are left out of the excerpts.
 - **"What if the AI invents a skill?"** A quote that isn't in the CV is dropped, and an id that isn't on the skill list is sent back. It can still read too much into a real sentence, and the user can hide or dispute any skill.

@@ -72,4 +72,4 @@ The user talks normally ("let's do M2.3", "this is done", "review PR 12"); follo
 - `.github/`, CLAUDE.md's workflow rules, `docs/SPEC.md` (propose changes in the report).
 
 ## Current status
-Milestones overlap, so no single one is current. All slices closed: M2, M5, M8, M12, M13. The rest of M0–M16 still have open slices (`gh issue list --state open`); M17 (optional) not started. Live task status is on the GitHub Project board. Updated only when a milestone closes; per-session handoff notes go in the PR description.
+Milestones overlap, so no single one is current. All slices closed: M2, M5, M8, M12, M13, M18. The rest of M0–M16 still have open slices (`gh issue list --state open`); M17 (optional) not started. Live task status is on the GitHub Project board. Updated only when a milestone closes; per-session handoff notes go in the PR description.

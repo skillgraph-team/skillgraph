@@ -13,6 +13,9 @@ evidence, and the free model limits how many calls a day we can make (T-447). A 
 model leaves out of its answer is left out of the result: the caller decides (the "build
 profile" workflow gives it the rules' judgement).
 
+The workflow sends only what has to be read: sentences, and code whose use is doubtful
+(M18.8, app/skills/who_decides.py). The checks below still cover every type.
+
 How it works, step by step:
 1. The instructions are the approved prompt, `docs/design/prompts/evidence_agent.prompt.txt`,
    loaded as is. The context is each skill's id and its evidence (id, source, type, quote,
@@ -64,6 +67,7 @@ from app.skills.status_rules import (
     untouched_template,
     validate,
 )
+from app.skills.who_decides import CHECKED_LINK
 
 PROMPT_FILE = (
     Path(__file__).resolve().parents[3]
@@ -132,12 +136,13 @@ class EvidenceItem(BaseModel):
 
 RULES_ONLY_TYPES = frozenset({"self_test", "assessment"})
 """Evidence types no agent ever judges (D-040): the result alone decides."""
-CHECKED_LINK = frozenset({"checked", "mismatch"})
 
 
 def rules_only(item: EvidenceItem) -> bool:
-    """Evidence no agent judges: self-tests and confirmations (D-040), and a certificate
-    whose credential link was checked or didn't match (D-043): a fact from the check."""
+    """Evidence no agent may ever judge: self-tests and confirmations (D-040), and a
+    certificate whose credential link was checked or didn't match (D-043): a fact from the
+    check. Matching leaves it out (app/services/matches.py), so don't widen this to save the
+    Evidence Agent work: that is `rules_decide` (app/skills/who_decides.py)."""
     if item.type in RULES_ONLY_TYPES:
         return True
     return item.type == "certificate" and item.location.get("link_status") in CHECKED_LINK

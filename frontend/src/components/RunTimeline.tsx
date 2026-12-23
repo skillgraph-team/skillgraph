@@ -14,9 +14,11 @@ import { TableScroll } from "./TableScroll";
 interface Props {
   entries: TimelineEntry[];
   language: Language;
+  /** The run ended well: with no steps, no agent was needed (M18.8). */
+  done?: boolean;
 }
 
-export function RunTimeline({ entries, language }: Props) {
+export function RunTimeline({ entries, language, done = false }: Props) {
   const { t } = useTranslation();
   const number = (value: number) => formatNumber(value, language);
   const seconds = (ms: number) =>
@@ -27,7 +29,13 @@ export function RunTimeline({ entries, language }: Props) {
       maximumFractionDigits: 1,
     });
 
-  if (entries.length === 0) return <p className="empty-state">{t("runs.timeline.empty")}</p>;
+  if (entries.length === 0) {
+    return (
+      <p className="empty-state">
+        {t(done ? "runs.timeline.not_needed" : "runs.timeline.empty")}
+      </p>
+    );
+  }
 
   return (
     <TableScroll label={t("runs.timeline.title")}>

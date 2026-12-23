@@ -173,7 +173,11 @@ export function RunPage() {
           )}
           <section className="card entry-section" aria-labelledby="section-timeline">
             <h2 id="section-timeline">{t("runs.timeline.title")}</h2>
-            <RunTimeline entries={run.timeline} language={language} />
+            <RunTimeline
+              entries={run.timeline}
+              language={language}
+              done={run.status === "succeeded" && run.result !== null}
+            />
           </section>
         </>
       )}

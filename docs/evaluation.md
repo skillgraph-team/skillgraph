@@ -220,8 +220,29 @@ The mistakes above were then used to improve the finder, so it needed new reposi
 
 - The same kind of AI wrote the system, these repositories and their expected answers. They show that the system follows its own rules on 22 small examples, not how often it is right about real students.
 - Code shows that a project uses a skill, **not that the student understands it**. Much code is now written with AI.
-- A teammate whose commits aren't linked to a GitHub account is invisible, so such a repository looks like the student's own. No case here measures that.
+- A file counts as the student's when they have a commit in it. Git can't say who wrote which line, and a teammate's work committed under the student's name looks like the student's. No case here measures that.
 - Only public repositories are read, and at most 12 files of each. How well those files are chosen isn't measured: the files are given.
+
+### After the split: rules for facts, the agent for language (M18.8)
+
+Since D-049 the Evidence Agent is asked only about sentences and doubtful code; the rules decide the rest. Both versions were run on 2026-12-23 with Gemini 3.5 Flash-Lite only, on the same 17 made-up profiles as section 2 and the same 22 made-up students as above.
+
+| | Before | After |
+|---|---|---|
+| **Code, 22 students (one run each):** calls | 37 | **14** |
+| Tokens read by the model | 173,266 | **36,933** |
+| Time without the pacing | 172 s | **29 s** |
+| Skills found, judged right, called demonstrated wrongly | | the same |
+| **CVs and projects, 17 profiles (one run before, two after):** calls | 65 | 58 and 64 |
+| Tokens read by the model | 218,574 | 180,545 and 192,913 |
+| Time without the pacing | 196 s | 199 s and 184 s |
+| Status right, of the skills found | 89.6 % | 92.1 % and 92.1 % |
+| French only | 91.3 % | 92.4 % and 92.5 % |
+
+- **It saves work on code, and little on CVs.** The 17 profiles contain no code, and their sentences still go to the agent.
+- **It didn't lose accuracy. Don't say that it gained any:** 2.5 points are about 6 skills of 240, and there is only one run from before. Two identical runs also differ by a few skills.
+- The scores on code are the same 100 % as before the split, on sets the finder has been corrected on: they show that nothing was lost, not how good it is. The numbers to quote stay those of the independent run.
+- One of the runs met Gemini's request limit after 12 profiles and was finished a few minutes later.
 
 ### Checking with real people
 

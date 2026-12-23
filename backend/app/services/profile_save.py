@@ -15,7 +15,8 @@ A build has two parts, both plain values, so nothing is written until it's compl
 3. Delete the skills no evidence names any more ("no skill without a source").
 4. For each judged skill: save the links with their judgement, reason code and the agents'
    explanation, and the status and confidence the rules compute from them
-   (app/skills/status_rules.py). `produced_by` is "multi_agent" with a run id, else "rules".
+   (app/skills/status_rules.py). `produced_by` is "multi_agent" for a run in which an agent
+   answered, else "rules" (a rules build, or a run that needed no agent, M18.8).
    Skill rows are updated in place, so their ids and the user's corrections (hidden,
    disputed, note) stay.
 5. Return the changes: skills added, removed, and those whose status or confidence moved,
@@ -141,11 +142,13 @@ def save_profile(
     drafts: list[EvidenceDraft],
     judged: Mapping[str, list[JudgedLink]],
     run_id: uuid.UUID | None = None,
+    agents_answered: bool = True,
     judged_by_rules: Iterable[str] = (),
     cause: ProfileChangeCause = "rebuild",
     read_as: Mapping[uuid.UUID, str] | None = None,
 ) -> ProfileChanges:
-    """`run_id`: the agents' run that built it; None for a build by the rules. `read_as`:
+    """`run_id`: the agents' run that built it; None for a build by the rules.
+    `agents_answered`: False for a run whose evidence the rules decided alone. `read_as`:
     each source's fingerprint when a background run read it, to notice a repo imported
     again meanwhile; None when the sources were read just now."""
     lock_user(session, user)  # a source being deleted is gone when we look for it below
@@ -183,13 +186,14 @@ def save_profile(
             session.delete(row)
     session.flush()
 
+    by_run = run_id if agents_answered else None
     after: dict[str, SkillState] = {}
     for skill_id in sorted(keep):
         pairs = [(saved[j.evidence_id], j) for j in judged[skill_id] if j.evidence_id in saved]
         result = compute([_link(evidence, link) for evidence, link in pairs])
         row = existing.get(skill_id) or UserSkill(user_id=user.id, skill_id=skill_id)
         row.status, row.confidence = result.status, result.confidence
-        row.produced_by, row.agent_run_id = "multi_agent" if run_id else "rules", run_id
+        row.produced_by, row.agent_run_id = "multi_agent" if by_run else "rules", by_run
         session.add(row)
         session.flush()
         session.add_all(

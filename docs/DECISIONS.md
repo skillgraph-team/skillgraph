@@ -53,6 +53,7 @@ Two kinds of entry:
 | D-047 | The interface's look: the "Workspace" direction (sidebar, slate and indigo, Inter + IBM Plex Sans Arabic) | Decided (Rasen) | — |
 | D-041 | No single-agent system: SkillGraph is a product, not a comparison (withdraws D-037) | Decided | — |
 | D-048 | Check the CV against the code: read code files, who wrote them, team repos (extends D-006, D-009) | Decided (contract; Claude Code, Rasen asked for the rework) | M18.1 |
+| D-049 | The rules decide facts, the Evidence Agent reads language and doubtful code (changes D-048 point 1) | Decided (Claude Code, at Rasen's request; Rasen may overturn) | M18.8 |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
 ---
@@ -431,11 +432,24 @@ Two kinds of entry:
   2. *(B) No stored history: compare "now" with "when each student linked"* using the dates already in the database. *For:* nothing new stored, unlinking stays instant everywhere. *Against:* not a real trend (profiles are rebuilt, statuses change without dates), weaker for the presentation.
 - **Recommendation:** A, with the consent text updated in all three languages.
 
+### D-049 · The rules decide facts, the Evidence Agent reads language
+- **Status:** Decided by Claude Code on 2026-12-23 at Rasen's request; Rasen may overturn it. Changes point 1 of D-048. The architecture, the five agents, the evidence types and the statuses don't change.
+- **Why it came up:** the Evidence Agent was asked about every piece, including those whose answer is already fixed (an education line is always weak, a language share is a number, a fork can't support). On code it scored the same as the rules; on CV sentences it is clearly better ([evaluation.md](evaluation.md) sections 2 and 6b).
+- **Choice:** each evidence type says who decides it, in one table (`DECIDED_BY_RULES`, `backend/app/skills/who_decides.py`):
+  1. **The rules:** `cv_education`, `repo_dependency`, `repo_readme`, `repo_language`, `user_added`, `self_test`, `assessment`, and a `certificate` whose link was checked.
+  2. **The agent:** CV lists, summaries, experience and projects, typed projects, portfolios, and the other certificates.
+  3. **`repo_code`, by its facts.** The rules decide code that fails a fact (section 3.2b of the evidence model, an unused import, almost no code, an untouched starter file) and code that is **clear**: used at least twice, in a file with at least 10 lines of code (a configuration file has no such count), that isn't a starter file. The rest is **doubtful** and goes to the agent.
+  4. A skill's status is computed over all its pieces, whoever judged them. A run that needs no agent succeeds, and its profile says "Built by the fixed rules".
+- **Rejected:** *The agent keeps judging everything*: calls and time spent on answers the rules or the guardrails overrule. *The rules decide all code*: a single use or a changed starter file needs reading. *Widening `rules_only`*: matching uses it to leave evidence out, so facts would disappear from the matches.
+- **Measured** (same day, before and after; evaluation.md section 6b): on code, 14 calls instead of 37 with the same scores; on 17 CV profiles, 58 and 64 calls instead of 65, with no accuracy lost.
+- **Limit to state openly:** nobody reads clear code any more, so code copied from a tutorial counts if the person's commits are in the file. The facts can't show it.
+- **Another field** adds its evidence types, one line each in the table (rules, agent, or a test on the location), and its rules in `judge`. The build, the agents and the statuses stay. A test fails if a type has no line.
+
 ### D-048 · Check the CV against the code (contract, extends D-006 and D-009)
 - **Status:** Decided by Claude Code on 2026-12-23, after Rasen asked for the rework ("rework the project how you see fit"). Rasen may overturn it. The main idea (a CV and GitHub repos in, skills out) and the architecture don't change.
 - **Why it came up:** `repo_code` was in the evidence model but nothing produced it (T-149), so a repo could only show a language, never a framework. 94 of the 115 "demonstrated" test labels rest only on CV sentences, and a made-up CV with one sentence naming a posting's skills was a `strong` match for all 33 postings. Team repos counted for nobody.
 - **Choice:**
-  1. The import reads up to 12 code files a repo and the rules find skills **used** in them (`repo_code`). The Evidence Agent judges each one, as for any evidence.
+  1. The import reads up to 12 code files a repo and the rules find skills **used** in them (`repo_code`). The rules decide the clear ones, and the Evidence Agent judges the doubtful ones (D-049; at first it judged each one).
   2. **Who wrote it counts.** In a repo with several contributors, code supports a skill only if the person has commits in that file. A **team repo** the person adds by name can therefore give `repo_code` evidence; its language shares still can't.
   3. AI tools credited in commit messages are **shown as information**; they never change a status.
   4. Each skill says how the CV and the code compare (`code_check`), and a match says when it rests on the CV only. Neither changes a status, a score or a label.

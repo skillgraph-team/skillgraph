@@ -340,7 +340,8 @@
       "attempt": "Attempt",
       "duration": "Time",
       "tokens": "Tokens (in / out)",
-      "error": "Error"
+      "error": "Error",
+      "not_needed": "No AI step was needed: the fixed rules could decide everything."
     },
     "status": {
       "running": "Running",
@@ -422,7 +423,7 @@
     "save_note": "Save note",
     "note_saved": "Note saved.",
     "rebuild_agents": "Rebuild with the AI agents",
-    "agents_intro": "The AI agents read your CV and projects, find skills the fixed rules miss, and judge each piece of evidence. They work in the background and can take a few minutes.",
+    "agents_intro": "The AI agents read your CV and projects, find skills the fixed rules miss, and judge what has to be read: sentences, and code whose use isn't clear. The fixed rules decide the facts. The agents work in the background and can take a few minutes.",
     "built_by": {
       "rules": "Built by the fixed rules",
       "multi_agent": "Built by the AI agents"

@@ -9,7 +9,7 @@ SkillGraph uses a small multi-agent system with a **custom agent loop (no framew
 | Agent | Job | Answer | Prompt and notes |
 |---|---|---|---|
 | **Profile** (`profile.py`) | Find the skills one CV or typed project names *or describes*, map each to the skill list, and quote the text it came from. | Skills with quotes | `design/prompts/profile_agent.*` |
-| **Evidence Evaluation** (`evidence.py`) | For a batch of skills, judge each piece of evidence (for code: the quoted line and the lines around it): `supports` or `weak`, a reason code, one sentence in the user's language. The status follows from the evidence model's rules. | Judgements per evidence | `evidence_agent.*` |
+| **Evidence Evaluation** (`evidence.py`) | For a batch of skills, judge each piece of evidence that has to be read (sentences, and doubtful code: the quoted line and the lines around it; the rules decide the facts, D-049): `supports` or `weak`, a reason code, one sentence in the user's language. The status follows from the evidence model's rules. | Judgements per evidence | `evidence_agent.*` |
 | **Opportunity** (`opportunity.py`) | Turn a posting's text into structured requirements: required and nice-to-have skills, "or" choices, level, studies. | `PostingRequirements` | `opportunity_agent.*` |
 | **Matching** (`matching.py`) | Compare one profile with one posting: a category (`strong` / `partial` / `weak`), each requirement as matched, to strengthen or missing, and a short explanation. | Category and explanation | `matching_agent.*`, [design/match-explanations.md](design/match-explanations.md) |
 | **Development** (`development.py`) | Turn a match's gaps into next steps: one concrete recommendation per gap (a small project that would prove the skill, a resource). | Next steps | `development_agent.*` |
@@ -43,7 +43,7 @@ Each agent module holds its `AgentDefinition`: instructions (from `docs/design/p
 
 | Workflow | Started by | Steps |
 |---|---|---|
-| **Build profile** (`services/build_profile_workflow.py`) | "Rebuild with the AI agents" | Rules find skills in every source → Profile Agent per CV or project (optional; a failure keeps the rules' findings) → Evidence Agent per batch of 8 skills (optional; a failed batch is judged by the rules; if *every* batch fails, the run fails) → save everything at once. |
+| **Build profile** (`services/build_profile_workflow.py`) | "Rebuild with the AI agents" | Rules find skills in every source → Profile Agent per CV or project (optional; a failure keeps the rules' findings) → the rules judge the facts (D-049) → Evidence Agent per batch of 8 skills with something left to read (none: no call; optional; a failed batch is judged by the rules; if *every* batch fails, the run fails) → save everything at once. |
 | **Find internships** (`services/find_internships_workflow.py`) | "Find internships" | Rules rank all postings → Opportunity Agent reads the 5 best (optional) → rank again, keep 3 → for each: Matching Agent explains → Development Agent suggests next steps → one combined report. |
 | **Match one posting** (`services/matching_workflow.py`) | "Ask the AI agents" on a match | Rules compare → Matching Agent explains (optional; a failure keeps the rules' explanation). |
 

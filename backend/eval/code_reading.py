@@ -18,7 +18,8 @@ Results that finished are never run again.
 `code-reading-heldout-<system>.*`: repos written and labelled by an author who hadn't seen
 the finder. Don't change the finder because of them, or they stop being a fair check.
 
-The agents judge every skill's evidence in the app's own workflow (`run_profile_agents`).
+The agents run in the app's own workflow (`run_profile_agents`): the rules decide the facts and
+the clear code, the Evidence Agent the doubtful code (D-049). Some students need no call.
 If the model's quota runs out, the run stops with exit code 2 and writes nothing
 (eval/quota.py). Not part of the main evaluation (eval/run.py).
 """

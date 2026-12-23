@@ -14,12 +14,12 @@ How it works, step by step:
    pairs the rules missed (a finding with the same quote and type gets the skill added).
    Repos come from the rules only (the Profile Agent reads text). Every piece gets a
    short draft id ("e1", "e2", ...) for the agents to cite.
-   Self-test results (M11.8, D-040) come from the rules too, and are never sent to an
-   agent: step 4 skips them and adds the rules' judgement (`rules_only`). So does a
-   certificate whose credential link was checked or didn't match (D-043, M12.9): the check
-   is a fact, not a reading.
-4. Plan 2, one optional step per batch of skills (`batches_of`): the Evidence Agent (M6.3)
-   judges the whole batch in one call. A skill it didn't judge falls back to the rules'
+4. The rules judge the evidence that is a fact, not a reading (`rules_decide`, M18.8,
+   D-049): language shares, packages, clear or failed code, self-tests... It never goes to
+   an agent, and has no explanation. A skill can have both kinds: all its links count.
+   Plan 2, one optional step per batch of skills (`batches_of`): the Evidence Agent (M6.3)
+   judges the rest, a whole batch in one call. With nothing left to judge there is no
+   Plan 2, and the run succeeds. A skill it didn't judge falls back to the rules'
    judgement (`judge`, as System A): its batch still failed after its retries (issue
    #138), the agent left it out of its answer, or there were too many batches for one
    plan. Those skills are listed in the run's result as `judged_by_rules`. If every batch
@@ -28,7 +28,8 @@ How it works, step by step:
 5. Only if both plans ended well (succeeded or partial): save everything in one go
    (app/services/profile_save.py) and keep the changes since the last build as the
    run's result (`GET /runs/{id}` → `result`). A failed or stopped run saves nothing,
-   so the previous profile stays as it was.
+   so the previous profile stays as it was. If no agent answered because none was needed
+   (repos only), the profile is saved as built by the rules, which is what happened.
 
 Both plans share one run budget (`LIMITS`) and the run's id, and every step is saved to
 the run log as it ends (M5.7).
@@ -41,7 +42,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel, JsonValue
 from sqlalchemy.orm import Session
 
-from app.agents.evidence import EvidenceItem, evidence_context, evidence_runner, rules_only
+from app.agents.evidence import EvidenceItem, evidence_context, evidence_runner
 from app.agents.profile import (
     ProfileFinding,
     SkillCatalogue,
@@ -81,6 +82,7 @@ from app.services.source_findings import source_findings, sources_of
 from app.services.source_fingerprint import sources_fingerprint
 from app.skills.findings import Finding
 from app.skills.matching import quote_language
+from app.skills.who_decides import rules_decide
 
 BATCH_SIZE = 8
 """Skills judged per Evidence Agent call (T-447): keeps the plan under its step limit (20)
@@ -143,6 +145,7 @@ def _run(ctx: WorkflowContext, provider: Provider) -> PlanResult:
                 drafts=run.drafts,
                 judged=run.links,
                 run_id=ctx.run_id,
+                agents_answered=bool(run.outcome.results),
                 judged_by_rules=run.judged_by_rules,
                 read_as=inputs.read_as,
             )
@@ -172,13 +175,14 @@ class AgentSource:
 @dataclass(frozen=True)
 class AgentProfileRun:
     """What `run_profile_agents` gives back: the run's outcome, every piece of evidence
-    found (with its draft id), and the Evidence Agent's judgements per skill."""
+    found (with its draft id), and the judgements per skill."""
 
     outcome: PlanResult
     drafts: list[EvidenceDraft]
     links: dict[str, list[JudgedLink]]
     judged_by_rules: tuple[str, ...] = ()
-    """Skills the Evidence Agent didn't judge (step 4), judged by the rules instead."""
+    """Skills the Evidence Agent was asked about and didn't judge (step 4): the rules did
+    instead. Not those whose evidence is all facts."""
 
 
 def run_profile_agents(
@@ -239,15 +243,14 @@ def run_profile_agents(
         }
     )
     all_evidence = evidence_by_skill(drafts)
-    # Self-test and assessment evidence, and checked certificate links, are judged from the
-    # facts alone, never by an agent (D-040, D-043): the rest goes to the Evidence Agent.
+    # The rules judge what is a fact; the rest goes to the Evidence Agent (D-049).
     for_agent = {
         skill_id: agent_items
         for skill_id, items in sorted(all_evidence.items())
-        if (agent_items := [i for i in items if not rules_only(i)])
+        if (agent_items := [i for i in items if not rules_decide(i.type, i.location)])
     }
 
-    # Plan 2: the Evidence Agent on every skill, in batches.
+    # Plan 2: the Evidence Agent on every skill with something to read, in batches.
     judged: PlanResult | None = None
     if for_agent:
         # Over MAX_PLAN_STEPS batches, the rest are judged by the rules (below).
@@ -289,7 +292,7 @@ def run_profile_agents(
         else:
             judged = _as_failed(judged)  # the agent judged nothing: nothing to add
     for skill_id, items in all_evidence.items():
-        fixed = [i for i in items if rules_only(i)]
+        fixed = [i for i in items if rules_decide(i.type, i.location)]
         if fixed:
             links[skill_id] = links.get(skill_id, []) + rules_judgements(fixed)
     return AgentProfileRun(

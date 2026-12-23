@@ -4,8 +4,9 @@ test profile without a database, for the M6 checkpoint (M6.6).
 It does what the "build profile" workflow does for a user (app/services/build_profile_workflow.py),
 with the same function, `run_profile_agents`: the rules' findings for the CV and each
 repo (the same finders as the baseline), the Profile Agent on the CV, the merge, and the
-Evidence Agent on every skill. Status and confidence then come from the app's rules
-(`compute`), as `save_profile` does. The run's language is the profile's (en / fr).
+Evidence Agent on what the rules don't decide (D-049). Status and confidence
+then come from the app's rules (`compute`), as `save_profile` does.
+The run's language is the profile's (en / fr).
 
 `AgentSystem(provider)` is called like the baseline (`system(profile, index)`), and keeps
 each profile's LLM calls, tokens, time, agent steps and ending in `runs` (a `JobRun`,

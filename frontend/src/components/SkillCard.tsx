@@ -4,7 +4,8 @@
  * the user's corrections: say it's wrong, hide it, or keep a note. A link opens the
  * skill's self-test (M11.5); the self-test page says when the skill has none yet.
  *
- * When an agent judged a piece (System C, M6.5), its explanation is shown under it, in its
+ * When an agent judged a piece (System C, M6.5), its explanation is shown under it (the
+ * pieces the rules decide, M18.8, have only their reason), in its
  * own direction (`dir="auto"`) and marked with the run's language (`lang`, #142): it's
  * written in the language of the run.
  *

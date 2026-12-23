@@ -306,6 +306,12 @@ describe("a build_profile run (M6.5)", () => {
     ).toBe("/skills");
   });
 
+  it("says that no agent was needed when the rules decided everything (M18.8)", async () => {
+    await openRun({ ...BUILT, timeline: [] });
+    expect(await screen.findByText(T.timeline.not_needed)).toBeTruthy();
+    expect(screen.queryByText(T.timeline.empty)).toBeNull();
+  });
+
   it("lists the skills the rules judged when the AI's check failed", async () => {
     await openRun({
       ...BUILT,

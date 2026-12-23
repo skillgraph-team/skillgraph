@@ -35,7 +35,7 @@ Design choices worth reporting:
 
 ## 3. The multi-agent design
 
-Five agents each do one narrow job: **Profile** (find skills in text), **Evidence Evaluation** (judge each piece of evidence), **Opportunity** (read a posting's requirements), **Matching** (categorise and explain a match) and **Development** (next steps for gaps). Two more serve other users: **Assessment** drafts quiz questions for human review, and **Training** suggests courses to institutions from cohort figures.
+Five agents each do one narrow job: **Profile** (find skills in text), **Evidence Evaluation** (judge the evidence that has to be read: sentences and doubtful code; fixed rules decide the facts), **Opportunity** (read a posting's requirements), **Matching** (categorise and explain a match) and **Development** (next steps for gaps). Two more serve other users: **Assessment** drafts quiz questions for human review, and **Training** suggests courses to institutions from cohort figures.
 
 - **The loop** runs one agent: a strict answer shape, at most 3 steps, and answers that may cite only the ids they were given. Untrusted text (CVs, postings) is passed in data blocks that are never treated as instructions.
 - **The orchestrator** runs a plan of steps, passes results along in a common message envelope, retries failures (3 attempts, growing waits), and replaces an optional step that still fails with the rules' result. Every run has a budget of calls, tokens and seconds.
@@ -76,7 +76,7 @@ These numbers show that SkillGraph follows its own evidence rules on small examp
 ## 5. Limitations
 
 - **Code isn't understanding.** Code shows that a project uses a skill, not that the student understands it. Much code is now written with AI, and SkillGraph only sees that when a commit message says so.
-- **Who wrote the code is GitHub's answer.** A teammate whose commits aren't linked to a GitHub account is invisible, so such a repository looks like the student's own. Giving a username doesn't prove the account is yours (D-009).
+- **Who wrote the code is GitHub's answer.** A file counts as the student's when they have a commit in it. Git can't say who wrote which line, and a teammate's work committed under the student's name looks like the student's. Giving a username doesn't prove the account is yours (D-009).
 - **Only public repositories, and at most 12 files of each.** "No code shows it" means "not in what we read".
 - **A CV sentence still counts.** A sentence describing concrete work gives *demonstrated* without any code: 94 of the 115 *demonstrated* test labels rest on CV sentences only (D-048). SkillGraph shows this ("Based on your CV only") rather than lowering the status.
 - **Small, made-up test data**, and one author, an AI (Claude Code), wrote the rules, the prompts, the labels, the test repositories and their expected answers; there was no second labeller.

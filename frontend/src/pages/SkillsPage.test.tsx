@@ -326,6 +326,21 @@ describe("the agents on the skills screen (M6.5)", () => {
     expect(ci.getByText(T.agent_says)).toBeTruthy();
   });
 
+  it("explains only the pieces the agent judged, with a reason for all (M18.8)", async () => {
+    open([
+      {
+        ...AGENT_SKILL,
+        evidence: [
+          ...AGENT_SKILL.evidence,
+          evidence("e10", { type: "repo_readme", judgement: "weak", reason_code: "readme_only" }),
+        ],
+      },
+    ]);
+    const ci = await openSkill("CI/CD");
+    expect(ci.getAllByText(T.agent_says)).toHaveLength(1);
+    expect(ci.getByText(en.evidence.reason.readme_only)).toBeTruthy();
+  });
+
   it("shows no agent text for skills the rules built", async () => {
     open(SKILLS);
     await screen.findByRole("heading", { name: T.title });

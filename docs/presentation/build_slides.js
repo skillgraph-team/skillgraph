@@ -260,11 +260,11 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   s.addText([
     { text: "12 made-up students. Their author hadn't seen the code finder, but is the same kind of AI that wrote the system.", options: { bullet: { indent: 15 }, breakLine: true } },
     { text: "Code shows that a project uses a skill, not that the student understands it. Much code is now written with AI.", options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: "A teammate whose commits aren't linked to a GitHub account is invisible: such a repository looks like the student's own.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "A file counts as the student's when they have a commit in it. Git can't say who wrote which line.", options: { bullet: { indent: 15 }, breakLine: true } },
     { text: "Public repositories only, and at most 12 files of each.", options: { bullet: { indent: 15 } } },
   ], { x: 0.5, y: 3.05, w: 8.7, h: 2.15, fontSize: 13, color: HEX.dk1, paraSpaceAfter: 5, valign: "top",
     isTextBox: true, objectName: "code reading limits" });
-  s.addNotes(notesFor("___", "From backend/eval/results/code-reading-heldout-rules.md and code-reading-heldout-agents.md: the first and only independent run. The rules and the agents both recognise 59 of 68 and find 90 %, so the agents are not better at this; their gain is on CV sentences. Of the 6, three contradict an expected answer (such as an untouched starter chart) and three have none. None of the 31 skills that must not be found was found; without code there is nothing for the agents to judge, so 'before' is the rules' result. This shows that the system follows our own evidence rules on twelve examples, not how often it is right about real students. We have a check sheet for real people (python -m eval.people); no results from it yet. Details: docs/evaluation.md."));
+  s.addNotes(notesFor("___", "From backend/eval/results/code-reading-heldout-rules.md and code-reading-heldout-agents.md: the first and only independent run. The rules and the agents both recognise 59 of 68 and find 90 %, so the agents are not better at this; their gain is on CV sentences. That is why the rules now decide clear code and the agent reads only the doubtful pieces: 14 AI calls instead of 37 on these made-up students, with the same scores (D-049). Of the 6, three contradict an expected answer (such as an untouched starter chart) and three have none. None of the 31 skills that must not be found was found; without code there is nothing for the agents to judge, so 'before' is the rules' result. This shows that the system follows our own evidence rules on twelve examples, not how often it is right about real students. We have a check sheet for real people (python -m eval.people); no results from it yet. Details: docs/evaluation.md."));
 }
 
 // 10. Competitors
@@ -325,7 +325,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   const s = pres.addSlide({ masterName: "DARK_TITLE" });
   s.addText("Questions", { placeholder: "title" });
   s.addText("SkillGraph checks your CV against your code", { placeholder: "body" });
-  s.addNotes(notesFor("everyone", "Likely questions: how is it different from LinkedIn (slide 10); can a student cheat (self-tests are practice, only a person confirms 'assessed'; code can be written by an AI or a teammate without a linked account, slide 9); what does it cost to run (free-tier models, rules as fallback); privacy (employers see no names without consent; short code excerpts go to the AI model when the agents run)."));
+  s.addNotes(notesFor("everyone", "Likely questions: how is it different from LinkedIn (slide 10); can a student cheat (self-tests are practice, only a person confirms 'assessed'; code can be written by an AI or a teammate, slide 9); what does it cost to run (free-tier models, rules as fallback); privacy (employers see no names without consent; short code excerpts go to the AI model when the agents run)."));
 }
 
 (async () => {

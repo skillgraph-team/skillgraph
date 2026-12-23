@@ -1,6 +1,6 @@
 # Evidence model
 
-**Contract** (D-006; extended by D-033, D-040, D-043, D-048). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
+**Contract** (D-006; extended by D-033, D-040, D-043, D-048, D-049). **Owner: Rasen.** Changing anything here needs a new D-entry approved by the owner.
 Used by: database schema (M2.4), hand labels (M1.6), skill finders (M4.2, M4.3), status rules (M4.4), Evidence Evaluation Agent (M6.3), matching, and the UI.
 
 This page defines what counts as evidence, how a skill's **status** and **confidence** follow from its evidence, and gives worked examples. If code, labels or prompts disagree with this page, this page wins and the other thing is a bug.
@@ -19,7 +19,7 @@ This page defines what counts as evidence, how a skill's **status** and **confid
 The flow is always the same, for the rules and the multi-agent system:
 
 1. Finders (or an agent) create evidence records and link them to skills.
-2. Rules (System A) or an agent (Systems B and C) mark each link `supports` or `weak`.
+2. Rules (System A), or rules and an agent (System C, section 3.5), mark each link `supports` or `weak`.
 3. **Fixed rules** (section 4 and 5) turn the links into status and confidence. No system picks the status freely; the systems only differ in how well they do step 2.
 
 ---
@@ -106,7 +106,7 @@ Each `repo_code` record's location has `owned`, `is_fork` and `authored`:
 | `false` | Others contribute to the repo and the person has no linked commit in this file. Commits linked to no account count as someone else's: they may be a teammate's |
 | `null` | GitHub can't say (no commits linked to any account) |
 
-A `repo_code` link can support only if `is_fork` is false **and** (`authored` is true, **or** `authored` is null and `owned` is true). Otherwise it's weak: `forked_repo`, then `not_author` (`authored` is false), then `not_owned_repo`. These are facts, so the validator enforces them on the agents too. Then comes the reading: real use (`code_uses_skill`) or not (`template_or_trivial_code`).
+A `repo_code` link can support only if `is_fork` is false **and** (`authored` is true, **or** `authored` is null and `owned` is true). Otherwise it's weak: `forked_repo`, then `not_author` (`authored` is false), then `not_owned_repo`. These are facts, so the validator enforces them on the agents too. Then comes the use: real (`code_uses_skill`) or not (`template_or_trivial_code`). The rules decide it when the facts are clear, and the agent reads the rest (section 3.5).
 
 - A **team repo** is one the person adds by name and has commits in, owned by someone else. Its `repo_language` links stay weak (`not_owned_repo`): the share is the whole team's.
 - **AI tools credited in commit messages** are stored on the repo source and shown to the person. They never change a judgement: code shows that a project uses a skill, not that the person understands it.
@@ -118,6 +118,21 @@ A skill that doesn't appear anywhere, but follows from others ("Python + REST AP
 Each link carries a short reason code so the UI can explain it in the user's language (the backend never returns sentences). The starting list; M4.4 and M6.3 may add codes but must not reuse one for a different meaning:
 
 `concrete_work`, `named_in_list`, `named_in_summary`, `vague_mention`, `wants_to_learn`, `certificate_match`, `certificate_loose`, `certificate_link_checked`, `certificate_link_mismatch` (D-043), `language_share_ok`, `language_share_low`, `not_owned_repo`, `forked_repo`, `not_author` (D-048), `code_uses_skill`, `template_or_trivial_code`, `dependency_only`, `readme_only`, `education_only`, `added_by_user`, `inferred_from_related`, `self_test_passed`, `self_test_not_passed`, `self_test_incomplete` (D-040), `assessment_confirmed` (M11.12). `assessment_passed` and `assessment_failed` were D-020's codes; nothing produces them since D-040.
+
+### 3.5 Who judges in an agents' build (D-049)
+
+A build by the rules judges everything with the rules. In a build by the agents, the rules still judge what is a fact, and the Evidence Agent judges what has to be read (`backend/app/skills/who_decides.py`):
+
+| Evidence | Judged by |
+|---|---|
+| `cv_education`, `repo_dependency`, `repo_readme`, `repo_language`, `user_added`, `self_test`, `assessment` | The rules |
+| `certificate` | The rules if its link is `checked` or a `mismatch`, else the agent |
+| `cv_skills_list`, `cv_summary`, `cv_experience`, `cv_project`, `manual_project`, `portfolio_project` | The agent |
+| `repo_code` that fails a fact: section 3.2b, `uses` is 0, fewer than 5 lines of code, `own_lines` is 0 | The rules: weak |
+| `repo_code` that is **clear**: `uses` ≥ 2, `code_lines` ≥ 10 (or none: a configuration file), no `own_lines` | The rules: supports |
+| Any other `repo_code`: **doubtful** | The agent |
+
+Pieces judged by the rules have a reason code and no explanation. Status and confidence are computed over all the links together.
 
 ---
 
@@ -322,7 +337,7 @@ A posting requires "Kubernetes"; the person has nothing linked to it. The rules 
 
 - **Labelers (M1.6):** for each skill, list its evidence, judge each link with section 3, then read status and confidence off sections 4 and 5. Don't judge the status "by feel".
 - **Rules (M4.4):** sections 3–5 are the specification. Every example in section 9 should become a test.
-- **Agents (M6.3):** the agent's job is section 3 (and the reason codes). Status and confidence are then computed or validated by section 7.
+- **Agents (M6.3):** the agent's job is section 3 (and the reason codes), for the pieces section 3.5 gives it. Status and confidence are then computed or validated by section 7.
 - **Schema (M2.4):** the allowed values for type, judgement, status, confidence and language are exactly the codes on this page.
 
 ---

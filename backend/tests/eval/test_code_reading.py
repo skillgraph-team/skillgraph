@@ -140,7 +140,7 @@ def test_the_held_out_repos_have_their_own_results_and_say_who_labelled_them(
 
 def test_the_agents_command_counts_calls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedLLM())
-    args = ["--system", "agents", "--only", "gemini", "--cases", "c01,c08", "--out", str(tmp_path)]
+    args = ["--system", "agents", "--only", "gemini", "--cases", "c01,c04", "--out", str(tmp_path)]
     assert main(args) == 0
     report = json.loads((tmp_path / "code-reading-agents-subset.json").read_text(encoding="utf-8"))
     assert report["llm_calls"] == sum(report["answered_by"].values()) > 1
@@ -151,7 +151,7 @@ def test_a_used_up_quota_stops_the_run_and_writes_nothing(
 ) -> None:
     monkeypatch.setattr("eval.run.make_provider", lambda only: RecordedLLM(judging_fails=True))
     monkeypatch.setattr("eval.code_reading.RETRY", RetryPolicy(max_attempts=1))
-    assert main(["--system", "agents", "--cases", "c08", "--out", str(tmp_path)]) == 2
+    assert main(["--system", "agents", "--cases", "c01", "--out", str(tmp_path)]) == 2
     assert list(tmp_path.iterdir()) == []
     assert "rate limited" in capsys.readouterr().err
 
@@ -166,13 +166,13 @@ def test_a_case_that_failed_can_be_run_again(
     assert main(run) == 0
     whole = json.loads(path.read_text(encoding="utf-8"))
     broken = json.loads(json.dumps(whole))
-    [c08] = [r for r in broken["cases"] if r["id"] == "c08"]
-    c08 |= {"ending": "failed", "found": [], "skills": {}}
+    [c01] = [r for r in broken["cases"] if r["id"] == "c01"]
+    c01 |= {"ending": "failed", "found": [], "skills": {}}
     path.write_text(json.dumps(broken), encoding="utf-8")
 
     assert main([*run, "--again"]) == 0
     fixed = json.loads(path.read_text(encoding="utf-8"))
-    assert fixed["run_again"] == ["c08"]
+    assert fixed["run_again"] == ["c01"]
     assert fixed["cases"] == whole["cases"] and fixed["after"] == whole["after"]
     assert fixed["llm_calls"] == whole["llm_calls"] + 1
-    assert "c08" in (tmp_path / "code-reading-agents.md").read_text(encoding="utf-8").split("|")[0]
+    assert "c01" in (tmp_path / "code-reading-agents.md").read_text(encoding="utf-8").split("|")[0]
