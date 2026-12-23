@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-23 (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; matches say when they rest on your CV only; skills that only your CV describes have their own label._
+_Last updated: 2026-12-23 (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -23,7 +23,7 @@ _Last updated: 2026-12-23 (M18): SkillGraph reads code files from GitHub and com
 
 **The menu** runs down the side of the screen once you're logged in (on a phone, across the top): the SkillGraph name (it takes you to your dashboard), a link with an icon for each page, **Log out**, and at the bottom the **Language** menu. Logged out, a slim bar at the top has the name and the language. Using the keyboard, the first **Tab** on a page shows a **Skip to content** link that jumps past the menu.
 
-**Before you log in**, the first page explains SkillGraph: the problem it solves, how evidence works (Claimed, Described on your CV, Demonstrated, Assessed) and how your data stays yours, with **Create your profile** and **I already have an account**.
+**Before you log in**, the first page explains SkillGraph: the problem it solves, how evidence works (Claimed, Described by you, Demonstrated, Assessed) and how your data stays yours, with **Create your profile** and **I already have an account**.
 
 **Right after signing up**, three steps get you to your first profile, with a progress bar: **Upload your CV**, **Connect GitHub (optional)**, **See your profile** (**Build my profile** opens your skills). Each step can be skipped (**Skip this step**), and **Skip the setup** goes straight to the dashboard. Everything the steps do is also on **Sources** and **Skills** later.
 
@@ -72,7 +72,7 @@ After **5 wrong passwords in 15 minutes** for one email (or 30 failed logins fro
 
 After logging in you land on the **Dashboard** (also **Home** in the menu). It has four parts:
 
-- **Skills**: how many skills you have and the strongest few, with a link to **All skills**. Hidden skills and skills you said are wrong aren't counted. The bar and the line under it say how many are backed by your own work (demonstrated or assessed); skills that only your CV describes don't count there.
+- **Skills**: how many skills you have and the strongest few, with a link to **All skills**. Hidden skills and skills you said are wrong aren't counted. The bar and the line under it say how many are backed by your own work (demonstrated or assessed); skills that only you describe don't count there.
 - **Opportunities**: your three best matches with their category, with a link to all of them. With no matches yet, a link takes you to **Opportunities** to make them.
 - **Gaps and next steps**: from your latest report (section 11), the first next steps for your best match, and **Open the report**. Before your first report, it invites you to make one.
 - **Recent activity**: the last five CVs and repositories you added, with a link to **All sources**. If you haven't added any yet, a link takes you to **Sources** (section 6).
@@ -97,7 +97,8 @@ Click **Profile** in the menu.
 
 Click **Privacy** in the menu.
 
-- **Sharing with employers** is **Off** at first: no employer sees you. Choose **Skills only** (your skills, their status and confidence, your field of study; never your name) or **Skills and evidence** (also what each skill rests on, for example "GitHub repository, 2026", never quoted). Tick the consent box, then click **Save**. It applies at once.
+- **Sharing with employers** is **Off** at first: no employer sees you. Choose **Skills only** (your skills, their status and confidence, whether only you describe a skill, your field of study; never your name) or **Skills and evidence** (also what each skill rests on, for example "GitHub repository, 2026", never quoted). Tick the consent box, then click **Save**. It applies at once.
+- **If the text changed since you agreed**, the page says so and what is new. Until you agree again, you keep sharing what you agreed to before, without the new detail. To agree, tick the box and click **Save**.
 - Choosing **Off** and saving hides you at once and cancels pending contact requests.
 - **Who viewed your profile** lists each employer that saw you in its search results or opened your profile in the last 12 months, how many times, and the last time. You see the employer, not which of its members looked.
 - **Contact requests** (from the link on the Privacy page, or **See the request** in Notifications): each employer's message, the posting it's about, and until when you can answer. To **Accept**, tick "Share my name and email with this employer" (and, if you want, "Also share my GitHub profile"). **Decline** shows the employer only that there was no answer. After accepting, **Stop sharing my details** hides them from that employer in SkillGraph; it can't recall what they already copied. Unanswered requests expire after 30 days.
@@ -162,7 +163,7 @@ GitHub limits how often it can be asked. If it says "GitHub is limiting requests
 
 **Deleting a source:** click **Delete** next to it, then **Yes, delete**. A CV's file is deleted too. A repository of your own can come back at the next import or weekly update; one you added by name doesn't. Deleting a repository also clears what the AI agents wrote (see GitHub above).
 
-**Profile updates.** The dashboard's **Recent profile updates** shows the last skills that changed: added (with their status and confidence), removed (no evidence left), or went up or down, with why (a new or changed source, the weekly update, a self-test, a removed source, a rebuild) and when. **See all updates** opens the full list, 20 per page. Updates don't record where the evidence came from, so "demonstrated" there can also mean a skill that only your CV describes; a sentence under the list says so.
+**Profile updates.** The dashboard's **Recent profile updates** shows the last skills that changed: added (with their status and confidence), removed (no evidence left), or went up or down, with why (a new or changed source, the weekly update, a self-test, a removed source, a rebuild) and when. **See all updates** opens the full list, 20 per page. Updates don't record where the evidence came from, so "demonstrated" there can also mean a skill that only you describe; a sentence under the list says so.
 
 ## 7. Checking that SkillGraph is working
 
@@ -180,8 +181,8 @@ Open **http://localhost:5173/health** to see whether SkillGraph's parts are runn
 Open **Skills** in the menu.
 
 - **Build my profile** reads all your sources (CV, GitHub repositories, projects) and lists the skills it finds. Press it again after adding or changing a source.
-- Skills are grouped by status, strongest first: **Demonstrated** (shown by work you did), **Described on your CV** (your CV describes concrete work with it, but nothing else shows it), **Claimed** (you say you have it), **Unverified** (only a hint). Each shows its **confidence** (low, medium or high).
-- **Described on your CV** isn't an accusation: work you can't share looks the same. The skill becomes **Demonstrated** as soon as something other than your CV supports it: a repository whose code uses it, a project or experience typed in your profile, a portfolio, an uploaded or checked certificate, or a passed self-test. It is only a label for you: your matches, scores and what employers see don't change.
+- Skills are grouped by status, strongest first: **Demonstrated** (shown by work you did), **Described by you** (your CV, or what you typed in SkillGraph, describes concrete work with it, but nothing else shows it), **Claimed** (you say you have it), **Unverified** (only a hint). Each shows its **confidence** (low, medium or high).
+- **Described by you** isn't an accusation: work you can't share looks the same. A repository whose code uses the skill can support it. A project, an experience or a skill you type in SkillGraph counts like your CV, so it doesn't change the label. Your matches and scores don't change. If you share your profile, employers read "described by the candidate", once you have agreed to the sharing text that says so (Privacy page).
 - Click a skill to see **Why** it has its status, and every piece of **Evidence**: the exact words from your CV or repository, where they come from (for example "CV project"), and whether they support the skill or are weak, with the reason. Quotes are shown exactly as written, in their own language, whatever language you use SkillGraph in.
 - Evidence from **code** shows the file, the line and the code itself; the file's name opens those lines on GitHub (a notebook opens without a line). An import that is never used, an almost empty source file, a starter file nobody changed, a teammate's file and a language only your teammates wrote are only weak hints.
 - You can't change a status: it follows from the evidence. But you can:
@@ -199,7 +200,7 @@ Open **Skills** in the menu.
 On the Skills page, **Your CV and your code** compares the two, in three lists:
 
 - **Backed by your code:** skills on your CV that your code uses. Keep them on your CV.
-- **Only on your CV:** skills on your CV that no code shows. Add a project that uses them, or be ready to explain them in an interview. Skills your repositories only mention (in a README, a package list or a teammate's file) are named apart: "Your repositories mention these, but no code shows you using them".
+- **Only on your CV:** skills on your CV that no code shows. Add a repository whose code uses them, or be ready to explain them in an interview. Skills your repositories only mention (in a README, a package list or a teammate's file) are named apart: "Your repositories mention these, but no code shows you using them".
 - **In your code but missing from your CV:** skills to add to your CV.
 
 Good to know:
@@ -214,7 +215,7 @@ Good to know:
 The skill graph shows your skills as a picture: what they belong to, and where their evidence comes from.
 
 - **Columns:** your sources on one side (CV, GitHub repositories, projects), your skills in the middle, and the wider groups they belong to on the other side, for example **PostgreSQL → SQL → Databases**. In Arabic the picture reads from right to left.
-- **Colour** shows a skill's status (the same colours as on the skills screen; a dotted edge means that only your CV describes the skill); **size** shows its confidence: the bigger, the more confident. Hidden skills aren't shown.
+- **Colour** shows a skill's status (the same colours as on the skills screen; a dotted edge means that only you describe the skill); **size** shows its confidence: the bigger, the more confident. Hidden skills aren't shown.
 - **Select** a skill, group or source (click it, or reach it with Tab and press Enter) to see its details beside the graph: for a skill, the groups it belongs to and its full evidence card, where you can correct it as usual; for a group, your skills in it; for a source, the skills it supports.
 - Use the **+** and **−** buttons, or the mouse wheel, to zoom; drag the background to move around; the square button shows the whole graph again.
 - **List** shows the same information as text, skill by skill (useful with a screen reader, or on a small screen). **Graph** goes back to the picture.
@@ -235,7 +236,7 @@ Open **Opportunities** in the menu.
 
 - **Match me with the postings** compares your profile with every internship in SkillGraph, using the fixed rules. (The 33 internships that come with SkillGraph are made up, written to look like typical ones.) It takes a moment. Press it again after your skills change.
 - Each internship shows its category: **Strong match**, **Partial match** or **Weak match** (never a percentage: the category helps you decide, it doesn't decide for you). Then **Required skills covered: 4 of 5** (or that the posting doesn't say which skills are required: then it's never a strong match), the skills **You have**, and the ones **To work on**. The strongest matches come first.
-- **Based on your CV only** next to a match means that nothing but your CV supports the required skills you have for it: no code, project typed in your profile, portfolio, certificate or self-test. It doesn't change the category. Opening the match says what you can do about it.
+- **Based only on what you describe** next to a match means that only your CV or what you typed in SkillGraph supports the required skills you have for it: no code, portfolio, uploaded certificate or self-test. It doesn't change the category. Opening the match says what you can do about it.
 - Hidden skills, and skills you said are wrong, aren't used. A skill can still be covered by a narrower one you have: a Django project covers a posting asking for Python.
 - Click an internship to open its match:
   - every skill the posting asks for, in four groups: **Matched**, **Covered by an alternative** (the posting accepts another skill you have, as in "Symfony, or Laravel"), **To strengthen** (you have it, but the evidence is weak) and **Missing**. Required skills come first; nice-to-have ones say so;
@@ -268,8 +269,8 @@ On **Opportunities**, **Search all postings** opens the search.
 
 - **Find internships** starts SkillGraph's AI agents. First the fixed rules compare your profile with every internship. Then the AI reads the five best postings more closely, and matches you with the three best. Finally it suggests next steps for what's missing. This runs in the background and can take a few minutes. The page shows which part it's in and updates by itself, and **See every step of the run** opens the step-by-step view (section 9). You can run one analysis at a time.
 - When it's done, the report shows:
-  - **Your skills**, grouped by status (demonstrated, described on your CV, claimed, unverified);
-  - **Your best matches**, strongest first: each internship's category (with **Based on your CV only** when that's the case) and a one-line summary;
+  - **Your skills**, grouped by status (demonstrated, described by you, claimed, unverified);
+  - **Your best matches**, strongest first: each internship's category (with **Based only on what you describe** when that's the case) and a one-line summary;
   - **Gaps**: each skill that's missing or needs strengthening, required ones first;
   - **Next steps** for the most important gaps: a small project that would show the skill, how to present it, and learning resources. Every link comes from SkillGraph's own checked list, never from the AI. When the AI couldn't write a next step, you still get the resources ("Suggested resources from SkillGraph's list").
 - The AI's sentences are written in the language your account had when you ran it. Change your language and press **Find internships again** to get them in another one.
@@ -323,11 +324,11 @@ Open **Organizations** in the menu.
 
 Only for a **Verified** employer: under your organization, open **Find candidates**.
 
-- Type a skill's name, pick it from the suggestions and click **Add** (up to 10). Optionally raise **Status at least** and **Confidence at least**, then **Search**. You see only students who chose to share their profile, each as a code such as `C-1A2B3C4D5E`, never a name: their studies and skills, with status and confidence.
+- Type a skill's name, pick it from the suggestions and click **Add** (up to 10). Optionally raise **Status at least** and **Confidence at least**, then **Search**. You see only students who chose to share their profile, each as a code such as `C-1A2B3C4D5E`, never a name: their studies and skills, with status and confidence. **Described by the candidate** instead of **demonstrated** means that only their CV or what they typed describes the work. The filter "demonstrated" includes these skills. A candidate who hasn't agreed to share this detail shows as demonstrated.
 - **Open the profile** shows the full card. If the student shares evidence too, each skill lists what backs it, for example "GitHub repository, March 2026: Code in the candidate's repository really uses it.", never quoted. **Back to the search** returns to the same results.
 - **Ask to get in touch**: write a message (up to 1000 characters), optionally pick the posting it's about, and **Send the request**. One request per candidate can wait at a time.
 - **Contact requests sent** lists your requests: **Waiting for an answer**, **Accepted** with the student's name and email (and GitHub if they chose to share it), or **No answer**. A decline, an expired request and a withdrawn contact all read **No answer**.
-- **Compare**: tick 2 to 5 candidates in the results, choose one of your published postings and click **Compare**. Each candidate is shown in the order you picked, never ranked: the match category, whether their level fits, the AI's explanation (or the rules' summary when the AI's text couldn't be used) and the skills matched or missing. It can take a minute.
+- **Compare**: tick 2 to 5 candidates in the results, choose one of your published postings and click **Compare**. Each candidate is shown in the order you picked, never ranked: the match category, whether their level fits, the AI's explanation (or the rules' summary when the AI's text couldn't be used) and the skills matched or missing, saying which ones only the candidate describes. It can take a minute.
 
 ## 15. For SkillGraph's team: moderation
 

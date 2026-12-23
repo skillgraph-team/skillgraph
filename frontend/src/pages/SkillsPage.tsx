@@ -137,8 +137,8 @@ export function SkillsPage() {
           aria-labelledby={`group-${g.key}`}
         >
           <h2 id={`group-${g.key}`}>{`${g.title} (${g.items.length})`}</h2>
-          {g.key === "described_on_cv" && (
-            <p className="hint">{t("skills.described_on_cv_why")}</p>
+          {g.key === "self_described" && (
+            <p className="hint">{t("skills.self_described_why")}</p>
           )}
           <ul className="entries">
             {g.items.map((s) => (

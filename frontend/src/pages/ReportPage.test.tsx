@@ -42,7 +42,7 @@ function skill(id: string, name: string, fields: Partial<Skill>): Skill {
     agent_run_id: null,
     agent_language: null,
     code_check: null,
-    supported_by_cv_only: false,
+    self_described: false,
     repos: "none",
     evidence: [],
     ...fields,
@@ -165,7 +165,7 @@ const DONE: ReportView = {
           },
         ],
         advised_by: "agent",
-        cv_only: false,
+        self_described_only: false,
       },
     ],
   },
@@ -297,7 +297,7 @@ describe("the report page", () => {
     expect(skills.getByText("Python and SQL")).toBeTruthy();
     expect(skills.getByText("Git")).toBeTruthy();
     expect(skills.queryByText(/PHP/)).toBeNull(); // hidden
-    expect(screen.queryByText(en.matches.cv_only)).toBeNull();
+    expect(screen.queryByText(en.matches.self_described_only)).toBeNull();
 
     const matches = within(
       screen.getByRole("region", { name: T.matches.title }),
@@ -332,14 +332,14 @@ describe("the report page", () => {
     expect(match.getByRole("link", { name: T.next_steps.self_test })).toBeTruthy();
   });
 
-  it("lists apart the skills only the CV describes (D-050)", async () => {
+  it("lists apart the skills only the student describes (D-050)", async () => {
     openReport(DONE, "en", [
       ...SKILLS,
-      skill("rust", "Rust", { status: "demonstrated", supported_by_cv_only: true }),
+      skill("rust", "Rust", { status: "demonstrated", self_described: true }),
     ]);
     const skills = within(await screen.findByRole("region", { name: T.skills.title }));
     expect(await skills.findByText("Demonstrated (2):", { exact: false })).toBeTruthy();
-    const line = skills.getByText("Described on your CV (1):", { exact: false }).closest("p");
+    const line = skills.getByText("Described by you (1):", { exact: false }).closest("p");
     expect(line?.textContent).toContain("Rust");
   });
 
@@ -351,13 +351,13 @@ describe("the report page", () => {
     expect(print).toHaveBeenCalledOnce();
   });
 
-  it("labels a match that rests on the CV only (M18.5)", async () => {
+  it("labels a match that rests only on what the student describes (M18.5)", async () => {
     const report = DONE.report!;
     openReport({
       ...DONE,
-      report: { ...report, matches: report.matches.map((m) => ({ ...m, cv_only: true })) },
+      report: { ...report, matches: report.matches.map((m) => ({ ...m, self_described_only: true })) },
     });
-    expect(await screen.findByText(en.matches.cv_only)).toBeTruthy();
+    expect(await screen.findByText(en.matches.self_described_only)).toBeTruthy();
   });
 
   it("says why the last run ended, and offers to try again", async () => {

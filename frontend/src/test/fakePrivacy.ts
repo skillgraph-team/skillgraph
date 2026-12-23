@@ -15,6 +15,8 @@ const json = (body: unknown, status = 200) =>
 const error = (status: number, code: string) => json({ detail: { code } }, status);
 const done = () => new Response(null, { status: 204 });
 
+const OFF: SharingSetting = { level: "hidden", consented_at: null, text_changed: false };
+
 export function fakePrivacy() {
   const sharing = new Map<string, SharingSetting>(); // user id → setting
   const views = new Map<string, ProfileViews[]>();
@@ -26,6 +28,7 @@ export function fakePrivacy() {
     const setting = {
       level,
       consented_at: level === "hidden" ? null : new Date().toISOString(),
+      text_changed: false,
     };
     sharing.set(user.id, setting);
     if (level === "hidden") {
@@ -58,7 +61,7 @@ export function fakePrivacy() {
     if (!user) return error(401, "not_authenticated");
     if (path === "/profile/sharing") {
       if (method === "PUT") return setSharing(user, body);
-      return json(sharing.get(user.id) ?? { level: "hidden", consented_at: null });
+      return json(sharing.get(user.id) ?? OFF);
     }
     if (path === "/profile/sharing/views") return json(views.get(user.id) ?? []);
     if (path === "/profile/contact-requests") return json(requests.get(user.id) ?? []);
@@ -75,6 +78,8 @@ export function fakePrivacy() {
     setViews: (user: User, items: ProfileViews[]) => views.set(user.id, items),
     setRequests: (user: User, items: ContactRequest[]) => requests.set(user.id, items),
     requestsOf: (user: User) => requests.get(user.id) ?? [],
-    sharingOf: (user: User) => sharing.get(user.id) ?? { level: "hidden", consented_at: null },
+    sharingOf: (user: User) => sharing.get(user.id) ?? OFF,
+    /** As if they had saved it earlier (e.g. having agreed to an older text). */
+    setSharingOf: (user: User, setting: SharingSetting) => sharing.set(user.id, setting),
   };
 }

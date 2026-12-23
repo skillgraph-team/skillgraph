@@ -1,7 +1,9 @@
 """Sharing your profile with verified employers (M14.2, D-025, docs/design/sharing.md).
 
-GET /profile/sharing → 200 {level, consented_at}. `level`: hidden (the default) /
-                       skills / skills_with_evidence
+GET /profile/sharing → 200 {level, consented_at, text_changed}. `level`: hidden (the
+                       default) / skills / skills_with_evidence. `text_changed`: they
+                       agreed to an older text; until they agree again (PUT), what the
+                       new one adds isn't shared (M18.11)
 PUT /profile/sharing → 200 the same. Body: `{"level", "consent"}`. A level above hidden
                        needs `"consent": true`, sent after the student read the consent
                        text (locale keys `sharing.*`); hidden withdraws the consent.

@@ -1,6 +1,7 @@
 /**
  * A candidate's skills as a recruiter sees them (M14.6, docs/design/sharing.md §2): name,
- * status badge and confidence; with `withEvidence`, each skill's evidence summaries
+ * status badge ("described by the candidate" when nothing else supports a demonstrated skill,
+ * D-051) and confidence; with `withEvidence`, each skill's evidence summaries
  * (kind, month, reason; worded about "the candidate"), present only when the candidate
  * shares `skills_with_evidence`. Never a quote.
  */
@@ -10,6 +11,7 @@ import type { CandidateSkill, EvidenceSummary } from "../api/recruiting";
 import { formatDate } from "../i18n/format";
 import { useInterfaceLanguage, useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
+import { shownStatus } from "../skills/shownStatus";
 
 type Kind = keyof typeof en.recruiting.kind;
 type Reason = keyof typeof en.evidence.reason;
@@ -41,6 +43,16 @@ function EvidenceLine({ item }: { item: EvidenceSummary }) {
   );
 }
 
+function StatusBadge({ skill }: { skill: CandidateSkill }) {
+  const { t } = useTranslation();
+  const status = shownStatus(skill);
+  return (
+    <span className={`badge badge-${status}`}>
+      {status === "self_described" ? t("recruiting.self_described") : t(`skills.status.${status}`)}
+    </span>
+  );
+}
+
 export function CandidateSkills({
   skills,
   withEvidence = false,
@@ -56,7 +68,7 @@ export function CandidateSkills({
         <li key={s.skill_id} className="entry">
           <strong>{name(s)}</strong>
           <span>
-            <span className={`badge badge-${s.status}`}>{t(`skills.status.${s.status}`)}</span>{" "}
+            <StatusBadge skill={s} />{" "}
             {t("recruiting.confidence", { level: t(`skills.confidence.${s.confidence}`) })}
           </span>
           {withEvidence && s.evidence.length > 0 && (

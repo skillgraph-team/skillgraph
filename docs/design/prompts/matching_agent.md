@@ -10,6 +10,7 @@ The rules compare first (`backend/app/skills/posting_match.py`, M7.3) (workflow:
 ## Input (the task's context)
 - `posting`: `{"title", "text"}`.
 - `requirements`: one item per skill the posting asks for: `skill_id`, `name`, `importance`, `raw_text` (the posting's words), `rules_group`, `status`, `confidence`, `via` (a narrower skill that covers it), and `evidence`: its 3 strongest pieces (`evidence_id`, `type`, `quote`), work before lists before context. Only these ids can be cited (`known_refs`, M5.2).
+- In an employer's comparison only, `only_candidate_describes: true` on a demonstrated skill that nothing but the candidate's own words supports, if their consent covers it (D-051). The prompt says how to word it, and `calls_it_shown` (`comparison_guardrails.py`) drops a text that calls it shown.
 - `experience_asked`, `qualifications_asked`: the posting's words about years and studies.
 - `background`: up to 8 of the CV's lines about studies, work and the summary, for the level.
 - The language: the user's (the test profile's in the evaluation).

@@ -216,6 +216,33 @@ def test_a_correct_answer_is_kept() -> None:
     assert '<data from="context">' in user  # posting and quotes are data, not orders
 
 
+@pytest.mark.parametrize(
+    ("status", "self_described", "marked"),
+    [
+        ("demonstrated", True, True),
+        ("demonstrated", False, False),
+        ("demonstrated", None, False),  # a student's own matching, or an older consent
+        ("claimed", True, False),  # "claimed" already says it
+    ],
+)
+def test_the_context_marks_a_demonstrated_skill_only_the_candidate_describes(
+    status: str, self_described: bool | None, marked: bool
+) -> None:
+    skill = SKILLS["python"].model_copy(update={"status": status, "self_described": self_described})
+    rules = match_posting(
+        [ProfileSkill(skill_id="python", status=skill.status, confidence="high")],
+        REQUIREMENTS,
+        parents={},
+    )
+    context = matching_context(
+        title="T", text=TEXT, rules=rules, requirements=REQUIREMENTS,
+        skills={"python": skill}, catalogue=CATALOGUE,
+    )  # fmt: skip
+    python, *others = context["requirements"]  # type: ignore[misc, union-attr]
+    assert python.get("only_candidate_describes") == (True if marked else None)  # type: ignore[union-attr]
+    assert all("only_candidate_describes" not in o for o in others)  # type: ignore[operator]
+
+
 def test_the_model_is_told_the_users_language() -> None:
     _, provider = run([answer()], language="fr")
     assert "French" in provider.requests[0][0].content

@@ -6024,6 +6024,17 @@
             ],
             "title": "Confidence"
           },
+          "self_described": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Described"
+          },
           "evidence": {
             "items": {
               "$ref": "#/components/schemas/EvidenceSummary"
@@ -6038,6 +6049,7 @@
           "names",
           "status",
           "confidence",
+          "self_described",
           "evidence"
         ],
         "title": "CandidateSkill"
@@ -6664,13 +6676,43 @@
           "importance": {
             "type": "string",
             "title": "Importance"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unverified",
+                  "claimed",
+                  "demonstrated",
+                  "assessed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "self_described": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Described"
           }
         },
         "type": "object",
         "required": [
           "skill_id",
           "names",
-          "importance"
+          "importance",
+          "status",
+          "self_described"
         ],
         "title": "ComparedSkill"
       },
@@ -7981,9 +8023,9 @@
             "type": "array",
             "title": "Top Gaps"
           },
-          "cv_only": {
+          "self_described_only": {
             "type": "boolean",
-            "title": "Cv Only"
+            "title": "Self Described Only"
           },
           "agent_run_id": {
             "anyOf": [
@@ -8090,7 +8132,7 @@
           "required_total",
           "top_matched",
           "top_gaps",
-          "cv_only",
+          "self_described_only",
           "agent_run_id",
           "language",
           "updated_at",
@@ -8169,9 +8211,9 @@
             "type": "array",
             "title": "Top Gaps"
           },
-          "cv_only": {
+          "self_described_only": {
             "type": "boolean",
-            "title": "Cv Only"
+            "title": "Self Described Only"
           },
           "agent_run_id": {
             "anyOf": [
@@ -8208,7 +8250,7 @@
           "required_total",
           "top_matched",
           "top_gaps",
-          "cv_only",
+          "self_described_only",
           "agent_run_id",
           "language",
           "updated_at"
@@ -9823,9 +9865,9 @@
             ],
             "title": "Advised By"
           },
-          "cv_only": {
+          "self_described_only": {
             "type": "boolean",
-            "title": "Cv Only"
+            "title": "Self Described Only"
           }
         },
         "type": "object",
@@ -9838,7 +9880,7 @@
           "gaps",
           "recommendations",
           "advised_by",
-          "cv_only"
+          "self_described_only"
         ],
         "title": "ReportMatch"
       },
@@ -10499,12 +10541,17 @@
               }
             ],
             "title": "Consented At"
+          },
+          "text_changed": {
+            "type": "boolean",
+            "title": "Text Changed"
           }
         },
         "type": "object",
         "required": [
           "level",
-          "consented_at"
+          "consented_at",
+          "text_changed"
         ],
         "title": "SharingView"
       },
@@ -10815,9 +10862,9 @@
             ],
             "title": "Code Check"
           },
-          "supported_by_cv_only": {
+          "self_described": {
             "type": "boolean",
-            "title": "Supported By Cv Only"
+            "title": "Self Described"
           },
           "repos": {
             "type": "string",
@@ -10852,7 +10899,7 @@
           "agent_run_id",
           "agent_language",
           "code_check",
-          "supported_by_cv_only",
+          "self_described",
           "repos",
           "evidence"
         ],

@@ -378,9 +378,9 @@ label.required::after {
   background: var(--status-demonstrated-soft);
 }
 
-/* A demonstrated skill only the CV describes (D-050): same colour, but no fill and a
+/* A demonstrated skill only the student describes (D-050): same colour, but no fill and a
    dotted edge, so it reads as weaker without relying on colour. */
-.badge-described_on_cv {
+.badge-self_described {
   color: var(--status-demonstrated);
   background: var(--color-surface);
   outline: 1px dotted var(--status-demonstrated);
@@ -599,7 +599,7 @@ label.required::after {
   border-color: var(--status-demonstrated);
 }
 
-.graph-node-described_on_cv {
+.graph-node-self_described {
   background: var(--color-surface);
   border: 2px dotted var(--status-demonstrated);
 }

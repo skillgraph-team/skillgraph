@@ -1,6 +1,6 @@
 # Sharing profiles with recruiters
 
-**Contract** (D-025, M14.1). **Owner: Rasen.** Every recruiter-side feature (M14.2–M14.8) is checked against this page. Roles and verification: `docs/design/roles.md` (D-023).
+**Contract** (D-025, M14.1; extended by D-051). **Owner: Rasen.** Every recruiter-side feature (M14.2–M14.8) is checked against this page. Roles and verification: `docs/design/roles.md` (D-023).
 
 ## 1. The rule in one line
 Nothing about a student reaches an organization unless the student turned sharing on, at a level they chose, and the organization is a **verified employer**. Turning it off works at once.
@@ -13,11 +13,12 @@ Stored per student (M14.2: `profiles.sharing_level`, `GET`/`PUT /profile/sharing
 | Level | Recruiters (members of a verified employer) see |
 |---|---|
 | `hidden` (default) | Nothing. The student never appears in search, comparison or any count. |
-| `skills` | A **pseudonymous candidate card**: skills with their status (claimed / demonstrated / assessed / unverified) and confidence; field of study and degree level. No city: profiles don't store one. |
+| `skills` | A **pseudonymous candidate card**: skills with their status (claimed / demonstrated / assessed / unverified) and confidence, and whether only the student describes the skill (on the CV or typed in the app; D-051); field of study and degree level. No city: profiles don't store one. |
 | `skills_with_evidence` | The card above, plus for each skill a short **evidence summary**: the kind of evidence (CV, GitHub repository, project, experience, self-test, assessment), its date, and the reason code that set the status. |
 
+- **An older consent (D-051, M18.11):** a consent covers the text the student saw. `SHARING_TEXT_DATE` (`backend/app/services/sharing.py`) is when the present text went live. A student who agreed before it keeps sharing at the same level what the old text said; whether only they describe a skill isn't sent (`self_described` is null, and the recruiter sees the status). The Privacy page tells them that the text changed (`text_changed`) and lets them agree again; nothing changes until they do. `agreed_to_present_text` is the only place that decides it, and `shown_skills` (`candidates.py`) the only way a skill reaches search, card and comparison. When the text changes again in what it allows, move the date.
 - **Built (M14.3):** `GET /organizations/{id}/candidates` and `/candidates/{code}` (`backend/app/services/candidates.py`). Cards show studies (degree and field) and skills; no city (the sharing text promised one until M10.8, now fixed). Evidence summaries are kind, month and reason code.
-- **Built (M14.4):** `POST /organizations/{id}/candidates/compare` compares 2–5 codes against one posting; the Matching Agent sees summaries, never quotes, and its text passes guardrails (no verdict, no personal trait, no quote) or the rules' codes are shown.
+- **Built (M14.4):** `POST /organizations/{id}/candidates/compare` compares 2–5 codes against one posting; the Matching Agent sees summaries, never quotes, and its text passes guardrails (no verdict, no personal trait, no quote, and no skill called shown when only the candidate describes it) or the rules' codes are shown.
 - **Built (M14.6):** recruiter screens under `/organizations/{id}/`: `candidates` (search; skills picked from `GET /skills/catalog`), `candidates/{code}` (card and contact form), `compare`, `contacts` (sent requests).
 - **Pseudonymous** means: no name, photo, email, phone, institution, GitHub username or links. Each organization sees a stable candidate code of its own (`C-4F2A`), different for every organization, so two organizations can't join what they saw.
 - **Evidence summaries never quote** the CV or repositories, and never link to them: quotes and repository names can identify a person.
@@ -82,9 +83,10 @@ In all three languages in `frontend/src/locales/{en,fr,ar}.json` under `sharing.
 | `sharing.title` | Sharing with employers |
 | `sharing.intro` | Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request. |
 | `sharing.level.hidden` | Off: no employer can see you |
-| `sharing.level.skills` | Skills only: your skills, their status and confidence, and your studies (field and degree level), without your name |
-| `sharing.level.skills_with_evidence` | Skills and evidence: as above, plus what each skill rests on (for example "GitHub repository, 2026"), never quoted |
+| `sharing.level.skills` | Skills only: your skills, their status and confidence, whether only you describe a skill (on your CV or here), and your studies (field and degree level), without your name |
+| `sharing.level.skills_with_evidence` | Skills and evidence: as above, including whether only you describe a skill, plus what each skill rests on (for example "GitHub repository, 2026"), never quoted |
 | `sharing.consent` | I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once. |
+| `sharing.text_changed` (only for an older consent) | This text has changed since you agreed to it. New: employers also see when only you describe a skill, on your CV or here. For now you keep sharing what you agreed to, without this detail. To share it too, tick the box and save. |
 | `sharing.views_kept` | Employers' views of your profile are listed for you and kept for 12 months. |
 | `sharing.contact_consent` | Share my name and email with this employer. They may keep what they've already seen, even if I withdraw later. |
 | `sharing.off_effect` | Turning this off hides you at once and cancels pending contact requests. |

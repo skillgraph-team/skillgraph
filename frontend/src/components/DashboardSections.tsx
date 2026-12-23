@@ -76,7 +76,7 @@ export function SkillsCard() {
   const { data, failure } = useLoad<Skill[]>(listSkills);
   const skills =
     data && data !== "none" ? data.filter((s) => !s.hidden && !s.disputed) : [];
-  // Not the skills only the CV describes (D-050).
+  // Not the skills only the student describes (D-050).
   const backed = skills.filter((s) =>
     ["demonstrated", "assessed"].includes(shownStatus(s)),
   ).length;

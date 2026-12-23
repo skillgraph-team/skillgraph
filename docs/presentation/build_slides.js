@@ -142,7 +142,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
     s.addText(meaning, { x: 7.3, y, w: 2.2, h: 0.7, fontSize: 13, italic: true, color: "525A65",
       valign: "middle", isTextBox: true, margin: 0, objectName: `${status} meaning` });
   });
-  s.addNotes(notesFor("___", "No skill without a source. Status comes from fixed rules over the judged evidence, never from the AI directly. Be open about it: a CV sentence that describes concrete work also gives 'demonstrated', which is why the Skills page compares the CV with the code, and a match says 'Based on your CV only' when nothing else backs it. A checked certificate link raises confidence but never makes a skill assessed: only a person can (D-040, D-043)."));
+  s.addNotes(notesFor("___", "No skill without a source. Status comes from fixed rules over the judged evidence, never from the AI directly. Be open about it: a CV sentence that describes concrete work also gives 'demonstrated', which is why the Skills page compares the CV with the code, and a match says 'Based only on what you describe' when nothing else backs it. A checked certificate link raises confidence but never makes a skill assessed: only a person can (D-040, D-043)."));
 }
 
 // 5. Demo

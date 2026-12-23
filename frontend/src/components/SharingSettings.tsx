@@ -2,6 +2,8 @@
  * The student's visibility setting (M14.7, docs/design/sharing.md §2 and §8): off, skills
  * only, or skills and evidence, each explained in plain words. Choosing a level above
  * off needs the consent box ticked before Save; choosing off says what it cancels.
+ * Someone who agreed to an older text is told it changed (M18.11); their level stays until
+ * they tick the box and save.
  * Saved with `PUT /profile/sharing`; it applies at once on the employer side.
  */
 import { useEffect, useId, useState } from "react";
@@ -60,6 +62,9 @@ export function SharingSettings() {
     <section className="card stack" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{t("sharing.title")}</h2>
       <p>{t("sharing.intro")}</p>
+      {setting?.text_changed && (
+        <p className="alert alert-info">{t("sharing.text_changed")}</p>
+      )}
       <fieldset className="stack" disabled={setting === null}>
         <legend>{t("sharing.level_legend")}</legend>
         {SHARING_LEVELS.map((value) => (

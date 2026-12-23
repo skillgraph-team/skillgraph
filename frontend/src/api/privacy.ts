@@ -13,6 +13,8 @@ export interface SharingSetting {
   level: SharingLevel;
   /** When the student agreed to the consent text; null while hidden. */
   consented_at: string | null;
+  /** They agreed to an older text: what the new one adds isn't shared until they agree again. */
+  text_changed: boolean;
 }
 
 /** One organization that saw the profile in the last 12 months (never which member). */

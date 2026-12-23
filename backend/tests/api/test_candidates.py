@@ -7,8 +7,10 @@ Skill list: postgresql → sql; python. Students (made with factories):
 - BOB shares `skills`: python claimed (CV list);
 - CAM is hidden: python demonstrated;
 - DIA shares `skills`, but disputed her python skill.
+They all agreed to the present sharing text (`agree`), whatever today's date is.
 """
 
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -16,9 +18,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import AuditEntry, Organization, Skill, SkillRelation, User
+from app.db.models import AuditEntry, Organization, Profile, Skill, SkillRelation, User
 from app.services import candidates
-from app.services.sharing import set_sharing
+from app.services.sharing import SHARING_TEXT_DATE, set_sharing
 from tests.api.test_profile import error_code, log_in, sign_up
 from tests.db.factories import make_evidence, make_link, make_skill, make_source, make_user_skill
 
@@ -43,6 +45,17 @@ def give(session: Session, student: User, skill_id: str, types: list[str], **fla
         make_link(session, us, evidence, reason_code=reason)
 
 
+def agree(session: Session, student: User, level: Any, *, at: datetime = SHARING_TEXT_DATE) -> None:
+    """Shares at `level`, having agreed at `at` (by default, to the present text)."""
+    set_sharing(session, student, level, consent=True)
+    profile = session.scalars(select(Profile).where(Profile.user_id == student.id)).one()
+    profile.sharing_consent_at = at
+    session.flush()
+
+
+OLD_TEXT = SHARING_TEXT_DATE - timedelta(seconds=1)
+
+
 @pytest.fixture
 def org(client: TestClient, db_session: Session) -> dict[str, Any]:
     for skill_id in ("python", "postgresql", "sql"):
@@ -63,9 +76,9 @@ def org(client: TestClient, db_session: Session) -> dict[str, Any]:
     give(db_session, bob, "python", ["cv_skills_list"])
     give(db_session, cam, "python", ["repo_code"], status="demonstrated")
     give(db_session, dia, "python", ["repo_code"], status="demonstrated", disputed=True)
-    set_sharing(db_session, ana, "skills_with_evidence", consent=True)
-    set_sharing(db_session, bob, "skills", consent=True)
-    set_sharing(db_session, dia, "skills", consent=True)
+    agree(db_session, ana, "skills_with_evidence")
+    agree(db_session, bob, "skills")
+    agree(db_session, dia, "skills")
     sign_up(client, EMPLOYER)
     body: dict[str, Any] = client.post(
         "/organizations", json={"name": "Acme", "kind": "employer"}
@@ -109,11 +122,60 @@ def test_cards_respect_the_level_and_never_identify_the_student(
         assert secret not in text
     python = next(s for s in ana["skills"] if s["skill_id"] == "python")
     assert {e["kind"] for e in python["evidence"]} == {"github_repo", "cv"}
-    # Not `code_check` (M18.5) or `supported_by_cv_only` (D-050): for the student only.
-    assert set(python) == {"skill_id", "names", "status", "confidence", "evidence"}
+    # Not `code_check` (M18.5): for the student only.
+    assert set(python) == {
+        "skill_id", "names", "status", "confidence", "self_described", "evidence"
+    }  # fmt: skip
     assert set(python["evidence"][0]) == {"kind", "month", "reason_code"}
     assert all(s["evidence"] == [] for s in bob["skills"])
     assert ana["code"].startswith("C-") and ana["code"] != bob["code"]
+
+
+def python_of(card: dict[str, Any]) -> tuple[str, bool | None]:
+    [python] = [s for s in card["skills"] if s["skill_id"] == "python"]
+    return python["status"], python["self_described"]
+
+
+def test_a_skill_only_the_candidate_describes_says_so(
+    client: TestClient, org: dict[str, Any], db_session: Session
+) -> None:
+    """D-051: in the search and on the card; the status and the filter don't change."""
+    cam = user(db_session, CAM)  # python from code
+    agree(db_session, cam, "skills")
+    sign_up(client, "eve@example.com")
+    eve = user(db_session, "eve@example.com")
+    give(db_session, eve, "python", ["cv_project", "manual_project"], status="demonstrated")
+    agree(db_session, eve, "skills")
+    log_in(client, EMPLOYER)
+
+    found = search(client, org, skill="python", min_status="demonstrated").json()
+    assert sorted(python_of(c) for c in found) == [
+        ("demonstrated", False), ("demonstrated", False), ("demonstrated", True)
+    ]  # fmt: skip
+    [described] = [c for c in found if python_of(c)[1]]
+    opened = client.get(f"/organizations/{org['id']}/candidates/{described['code']}").json()
+    assert python_of(opened) == ("demonstrated", True)
+
+
+@pytest.mark.parametrize("level", ["skills", "skills_with_evidence"])
+def test_an_older_consent_doesnt_share_who_describes_a_skill(
+    client: TestClient, org: dict[str, Any], db_session: Session, level: str
+) -> None:
+    """The student stays visible as before, with the status and no word about its basis."""
+    ana, bob = user(db_session, ANA), user(db_session, BOB)
+    agree(db_session, ana, level, at=OLD_TEXT)
+    agree(db_session, bob, level, at=OLD_TEXT)
+
+    found = search(client, org, skill="python").json()
+    assert [(c["level"], python_of(c)) for c in found] == [
+        (level, ("demonstrated", None)), (level, ("claimed", None))
+    ]  # fmt: skip
+    for listed in found:
+        opened = client.get(f"/organizations/{org['id']}/candidates/{listed['code']}").json()
+        assert {s["self_described"] for s in opened["skills"]} == {None}
+
+    agree(db_session, bob, level)  # agreeing again is enough
+    assert python_of(search(client, org, skill="python").json()[1]) == ("claimed", True)
 
 
 def test_minimum_status_confidence_and_the_skill_list_hierarchy(

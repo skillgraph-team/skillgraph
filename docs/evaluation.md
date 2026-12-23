@@ -275,7 +275,7 @@ Eighteen simulated students whose real skills were fixed **before** their CV was
 - **Nobody could tell an invented project from a private one** with only a CV and repositories. 33 of the 38 real but private skills are *demonstrated* too, on the same kind of evidence.
 - **Missed:** of the 35 real skills not recognised in code, 13 (rules) are broad skills that aren't checked against code; the others weren't found or weren't recognised in the file.
 - **Fixed because of this test:** a language that only teammates wrote no longer counts for the student, and a short configuration file now goes to the agent instead of counting as clear use. With the rules, 6 of 72 false claims are now confirmed by code instead of 8, and still 93 of 128 real skills. The agents haven't been run again on all 18 students since (the free quota ran out), and the exaggerated configuration files may still get through.
-- **What the student now reads (D-050):** "Described on your CV" instead of "Demonstrated" when nothing but the CV supports a skill. The status, and so the numbers above, don't change.
+- **What the student now reads (D-050, M18.11):** "Described by you" instead of "Demonstrated" when nothing but the student's own words (the CV, or what they typed in the app) supports a skill. Recruiters read "Described by the candidate", for students who agreed to share that. The status, and so the numbers above, don't change.
 - **Limits:** one run; AI authors of the same family as the one that wrote SkillGraph; the files are given, so choosing files on GitHub isn't tested. Any score after a fix made because of this test is no longer independent: **64 of 72 is the number to quote.**
 
 ## 7. Limitations: read before quoting a number

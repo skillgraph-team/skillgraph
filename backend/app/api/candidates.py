@@ -4,13 +4,16 @@ ranking are in app/services/candidates.py.
 GET /organizations/{id}/candidates?skill=python&skill=sql&min_status=claimed&min_confidence=low
     → 200 pseudonymous candidate cards, best first (at most 50): `code`, `level`,
       `studies` [{degree, field_of_study}], `skills` [{skill_id, names, status,
-      confidence, evidence [{kind, month, reason_code}]}]. `skill` at least once (≤ 10).
+      confidence, self_described, evidence [{kind, month, reason_code}]}]. `skill` at least
+      once (≤ 10). `self_described`: only the candidate's own words support the skill; null
+      when the candidate hasn't agreed to share that (D-051). It never filters or ranks.
 GET /organizations/{id}/candidates/{code} → 200 one card.
 POST /organizations/{id}/candidates/compare → 200 2–5 candidates against one posting
     (M14.4). Body: `{"posting_id", "codes": [...], "language"}`. Each candidate gets the
     Matching Agent's explanation (or the rules' codes when it failed or broke a guardrail:
-    `guardrails` says which) and a summary of matched, covered, to-strengthen and
-    missing skills. Never a verdict. Runs up to 5 LLM calls: can take a minute.
+    `guardrails` says which) and a summary of matched, covered, to-strengthen and missing skills,
+    each with its `status` and `self_described` (null when missing). Never a verdict. Runs up to 5
+    LLM calls: can take a minute.
 
 Only members of a verified employer. Every search, listed candidate and opened card is in
 the audit log. Errors (body `{"detail": {"code": ...}}`): 404 `not_found` (not a

@@ -1,5 +1,6 @@
 """The CV compared with the code, on saved skills and matches (M18.5, D-048): `code_check`
-on each skill and `cv_only` on each match and in the report, both worked out when read.
+on each skill, `self_described` on each skill, and `self_described_only` on each match and in
+the report, all worked out when read.
 Needs the test database; no network. All data is made up."""
 
 from datetime import UTC, datetime
@@ -88,22 +89,23 @@ def test_without_an_imported_repo_there_is_nothing_to_compare(
     assert checks(db_session, user) == {"react": "cv_only"}
 
 
-def test_a_skill_says_when_only_the_cv_supports_it(db_session: Session, user: User) -> None:
-    """D-050: whatever was imported and whatever the category; the status doesn't move."""
+def test_a_skill_says_when_only_the_student_describes_it(db_session: Session, user: User) -> None:
+    """D-050, D-051: on the CV or typed in the app, whatever was imported and whatever the
+    category; the status doesn't move."""
     give(db_session, user, "react", ["cv_project"])
     give(db_session, user, "teamwork", ["cv_experience"], category="soft")
     before = {s.skill_id: (s.status, s.confidence) for s in list_skills(db_session, user)}
-    only = {s.skill_id: s.supported_by_cv_only for s in list_skills(db_session, user)}
+    only = {s.skill_id: s.self_described for s in list_skills(db_session, user)}
     assert only == {"react": True, "teamwork": True}
 
     give(db_session, user, "fastapi", ["cv_project", "repo_code"])
     give(db_session, user, "docker", ["manual_project"])
     skills = {s.skill_id: s for s in list_skills(db_session, user)}
-    only = {id_: s.supported_by_cv_only for id_, s in skills.items()}
-    assert only == {"react": True, "teamwork": True, "fastapi": False, "docker": False}
+    only = {id_: s.self_described for id_, s in skills.items()}
+    assert only == {"react": True, "teamwork": True, "fastapi": False, "docker": True}
     assert before == {id_: (skills[id_].status, skills[id_].confidence) for id_ in before}
     react = update_skill(db_session, user, skills["react"].id, note="mine")
-    assert react.supported_by_cv_only is True
+    assert react.self_described is True
 
 
 REPO = {
@@ -164,33 +166,50 @@ def test_a_repo_imported_again_during_a_run_stays_unread(db_session: Session, us
     [
         ("repo_code", {}),
         ("repo_language", {}),
-        ("manual_project", {}),
-        ("cv_experience", {"typed": True}),
         ("portfolio_project", {}),
         ("certificate", {"field": "title", "line": 1, "link_status": "none"}),  # uploaded
         ("certificate", {"field": "title", "line": 1, "link_status": "checked"}),
         ("self_test", {}),
         ("assessment", {"confirmed": True}),
-        ("user_added", {}),
     ],
 )
 @pytest.mark.parametrize("via", [None, "postgresql"])
-def test_any_support_besides_the_cv_means_not_cv_only(
+def test_any_support_besides_the_students_words_ends_the_label(
     db_session: Session, user: User, type_: str, location: dict[str, Any], via: str | None
 ) -> None:
     [listed] = give(db_session, user, "postgresql", ["cv_skills_list"])
     asked = "databases" if via else "postgresql"
     posting = make_match(db_session, user, [asked], via=via)
-    assert get_match(db_session, user, posting.id).cv_only is True
+    assert get_match(db_session, user, posting.id).self_described_only is True
 
     source = f.make_source(db_session, user)
     evidence = f.make_evidence(db_session, user, source, type=type_, location=location)
     row = db_session.get_one(UserSkill, listed.user_skill_id)
     link = f.make_link(db_session, row, evidence)
-    assert get_match(db_session, user, posting.id).cv_only is False
+    assert get_match(db_session, user, posting.id).self_described_only is False
     link.judgement = "weak"  # a weak hint isn't support
     db_session.flush()
-    assert get_match(db_session, user, posting.id).cv_only is True
+    assert get_match(db_session, user, posting.id).self_described_only is True
+
+
+@pytest.mark.parametrize(
+    ("type_", "location"),
+    [("manual_project", {}), ("cv_experience", {"typed": True}), ("user_added", {})],
+)
+def test_typing_it_in_the_app_doesnt_end_the_label(
+    db_session: Session, user: User, type_: str, location: dict[str, Any]
+) -> None:
+    """D-051: the skill's label and the match's follow the same rule."""
+    [listed] = give(db_session, user, "postgresql", ["cv_skills_list"])
+    posting = make_match(db_session, user, ["postgresql"])
+    evidence = f.make_evidence(
+        db_session, user, f.make_source(db_session, user), type=type_, location=location
+    )
+    f.make_link(db_session, db_session.get_one(UserSkill, listed.user_skill_id), evidence)
+    [skill] = list_skills(db_session, user)
+    assert skill.self_described is True
+    match = get_match(db_session, user, posting.id)
+    assert (match.self_described_only, match.category, match.score) == (True, "strong", 0.9)
 
 
 @pytest.mark.parametrize("kind", ["cv", "linkedin_pdf"])
@@ -205,7 +224,7 @@ def test_a_certification_line_on_the_cv_is_still_the_cv(
     [python] = [s for s in list_skills(db_session, user) if s.skill_id == "python"]
     assert [e.type for e in python.evidence] == ["certificate"]
     posting = make_match(db_session, user, ["python"])
-    assert get_match(db_session, user, posting.id).cv_only is True
+    assert get_match(db_session, user, posting.id).self_described_only is True
 
     f.make_source(
         db_session,
@@ -215,10 +234,10 @@ def test_a_certification_line_on_the_cv_is_still_the_cv(
         details={"link_status": "none"},
     )
     build_profile(db_session, user)
-    assert get_match(db_session, user, posting.id).cv_only is False
+    assert get_match(db_session, user, posting.id).self_described_only is False
 
 
-def test_a_match_is_cv_only_until_code_backs_a_skill_it_matches(
+def test_a_match_is_self_described_only_until_code_backs_a_skill_it_matches(
     db_session: Session, user: User
 ) -> None:
     [_, code] = give(db_session, user, "fastapi", ["cv_skills_list", "repo_code"])
@@ -226,15 +245,15 @@ def test_a_match_is_cv_only_until_code_backs_a_skill_it_matches(
     backed = make_match(db_session, user, ["fastapi", "react"])
     listed = make_match(db_session, user, ["react"])
 
-    found = {m.opportunity.id: m.cv_only for m in list_matches(db_session, user)}
+    found = {m.opportunity.id: m.self_described_only for m in list_matches(db_session, user)}
     assert found == {backed.id: False, listed.id: True}
-    assert get_match(db_session, user, listed.id).cv_only is True
+    assert get_match(db_session, user, listed.id).self_described_only is True
 
     # Worked out from today's evidence: the same saved match changes, its score doesn't.
     code.judgement = "weak"
     db_session.flush()
     now = get_match(db_session, user, backed.id)
-    assert (now.cv_only, now.category, now.score) == (True, "strong", 0.9)
+    assert (now.self_described_only, now.category, now.score) == (True, "strong", 0.9)
 
 
 def test_someone_elses_code_never_backs_a_match(db_session: Session, user: User) -> None:
@@ -244,10 +263,12 @@ def test_someone_elses_code_never_backs_a_match(db_session: Session, user: User)
     evidence = f.make_evidence(db_session, user, f.make_source(db_session, user))
     f.make_link(db_session, f.make_user_skill(db_session, user, skill), evidence)
     posting = make_match(db_session, user, ["fastapi"])
-    assert get_match(db_session, user, posting.id).cv_only is True
+    assert get_match(db_session, user, posting.id).self_described_only is True
 
 
-def test_the_report_says_which_matches_rest_on_the_cv_only(db_session: Session, user: User) -> None:
+def test_the_report_says_which_matches_rest_on_the_students_words_only(
+    db_session: Session, user: User
+) -> None:
     give(db_session, user, "fastapi", ["repo_code"])
     give(db_session, user, "react", ["cv_skills_list"])
     backed = make_match(db_session, user, ["fastapi"])
@@ -283,7 +304,7 @@ def test_the_report_says_which_matches_rest_on_the_cv_only(db_session: Session, 
     )
     report = latest_report(db_session, user).report
     assert report is not None
-    assert [m.cv_only for m in report.matches] == [False, True, False]
+    assert [m.self_described_only for m in report.matches] == [False, True, False]
 
 
 def test_more_skills_and_matches_need_no_more_queries(db_session: Session, user: User) -> None:

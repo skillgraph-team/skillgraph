@@ -60,7 +60,7 @@
   border-inline-start-color: var(--status-demonstrated);
 }
 
-.skill-group-described_on_cv h2 {
+.skill-group-self_described h2 {
   border-inline-start: 4px dotted var(--status-demonstrated);
 }
 

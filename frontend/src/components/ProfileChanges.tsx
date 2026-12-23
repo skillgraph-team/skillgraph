@@ -3,7 +3,7 @@
  * happened (added as / removed / moved from → to), why (a new source, the weekly update,
  * an assessment, a correction, a rebuild) and when. Used by the dashboard's "Recent profile
  * updates" and by the history page. A change keeps only the status of that moment, so it can't
- * say "described on your CV" (D-050): a sentence under the list says so.
+ * say "described by you" (D-050): a sentence under the list says so.
  */
 import { useTranslation } from "react-i18next";
 

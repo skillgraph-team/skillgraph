@@ -3,7 +3,8 @@
  * verified employer; M14.6, docs/design/sharing.md §2): 2–5 candidates against one
  * posting, side by side in the order picked, never ranked. Each shows the rules' match
  * category, whether the level fits, the Matching Agent's text in the interface language
- * (or, when it failed a guardrail, the rules' summary), and the skills by group. Up to 5
+ * (or, when it failed a guardrail, the rules' summary), and the skills by group, saying which ones only the
+ * candidate describes (D-051). Up to 5
  * AI calls: it can take a minute, so the page says so while it waits.
  */
 import { useEffect, useState } from "react";
@@ -11,10 +12,16 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
-import type { Group, SkillName } from "../api/matches";
-import { type ComparedCandidate, type Comparison, compareCandidates } from "../api/recruiting";
+import type { Group } from "../api/matches";
+import {
+  type ComparedCandidate,
+  type ComparedSkill,
+  type Comparison,
+  compareCandidates,
+} from "../api/recruiting";
 import { useInterfaceLanguage, useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
+import { shownStatus } from "../skills/shownStatus";
 
 const GROUPS: Group[] = ["matched", "covered_by_alternative", "to_strengthen", "missing"];
 type Summary = "summary_strong" | "summary_partial" | "summary_weak" | "summary_no_required";
@@ -68,7 +75,11 @@ export function ComparePage() {
 
 function Compared({ orgId, candidate: c }: { orgId: string; candidate: ComparedCandidate }) {
   const { t } = useTranslation();
-  const { list } = useSkillNames();
+  const { name, join } = useSkillNames();
+  const label = (s: ComparedSkill) =>
+    s.status && shownStatus({ status: s.status, self_described: s.self_described }) === "self_described"
+      ? t("recruiting.skill_self_described", { skill: name(s) })
+      : name(s);
   const summary = c.rules_explanation.find((item) =>
     Object.hasOwn(en.matches.explanation, item.code) && item.code.startsWith("summary_"));
   return (
@@ -102,7 +113,7 @@ function Compared({ orgId, candidate: c }: { orgId: string; candidate: ComparedC
         {GROUPS.filter((g) => c[g].length > 0).map((g) => (
           <div key={g}>
             <dt>{t(`matches.group.${g}`)}</dt>
-            <dd>{list(c[g] as SkillName[])}</dd>
+            <dd>{join(c[g].map(label))}</dd>
           </div>
         ))}
       </dl>

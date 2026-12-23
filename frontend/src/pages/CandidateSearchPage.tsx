@@ -125,12 +125,14 @@ export function CandidateSearchPage() {
           <select
             id={`${id}-status`}
             value={minStatus}
+            aria-describedby={`${id}-status-hint`}
             onChange={(event) => setMinStatus(event.target.value as Status)}
           >
             {STATUSES.map((s) => (
               <option key={s} value={s}>{t(`skills.status.${s}`)}</option>
             ))}
           </select>
+          <p id={`${id}-status-hint`} className="hint">{t("recruiting.min_status_hint")}</p>
         </div>
         <div className="field">
           <label htmlFor={`${id}-confidence`}>{t("recruiting.min_confidence")}</label>

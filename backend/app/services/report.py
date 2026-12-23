@@ -13,8 +13,8 @@ How it works:
    each skill's names in en / fr / ar (gaps, next steps), and each posting's
    details (organization, location, link), and each next step's self-test, when the
    skill has one the user can take and hasn't passed (M11.10), and whether each match
-   rests on the CV only (`cv_only`, M18.5), from the saved match and today's evidence. A
-   posting deleted since the run is left out.
+   rests only on what the student describes (`self_described_only`, M18.5), from the saved match
+   and today's evidence. A posting deleted since the run is left out.
    Sentences stay as the agents wrote them, in the run's language.
 
 Read-only: nothing here changes the database.
@@ -93,8 +93,9 @@ class ReportMatch(BaseModel):
     gaps: list[ReportGap]
     recommendations: list[ReportRecommendation]
     advised_by: str | None
-    cv_only: bool
-    """As on the match itself (`MatchSummary.cv_only`); false if it isn't saved any more."""
+    self_described_only: bool
+    """As on the match itself (`MatchSummary.self_described_only`); false if it isn't
+    saved any more."""
 
 
 class ReportBody(BaseModel):
@@ -166,12 +167,12 @@ def _body(
         for o in session.scalars(select(Opportunity).where(Opportunity.id.in_(ids), visible()))
     }
     basis = match_basis(session, user)
-    cv_only = {
+    described_only = {
         match.opportunity_id
         for match in session.scalars(
             select(Match).where(Match.user_id == user.id, Match.opportunity_id.in_(ids))
         )
-        if basis.cv_only(match)
+        if basis.self_described_only(match)
     }
 
     def named(skill_id: str, **fields: Any) -> dict[str, Any]:
@@ -214,7 +215,7 @@ def _body(
                     for r in m.recommendations
                 ],
                 advised_by=m.advised_by,
-                cv_only=posting.id in cv_only,
+                self_described_only=posting.id in described_only,
             )
         )
     return ReportBody(

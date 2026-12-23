@@ -26,7 +26,13 @@ organization and student ids with the server secret: stable for one organization
 different for every other, not reversible), the sharing level, studies (degree and field,
 no institution or dates), and the shown skills with status and confidence. At
 `skills_with_evidence` each skill adds evidence summaries: kind, month and reason code;
-never a quote, title or link. Flushes but never commits.
+never a quote, title or link.
+
+**`shown_skills` is the one place where a student's skills leave for a recruiter feature**
+(search, card, comparison). It gives a `ShownSkill`, never the student's own `SkillView`, and
+sets `self_described` (D-051: only the candidate's own words support the skill) only if the
+student agreed to the sharing text that names it; otherwise it is None. The status, the
+filters and the ranking are the same either way. Flushes but never commits.
 """
 
 import hashlib
@@ -51,8 +57,8 @@ from app.db.models import (
 )
 from app.db.values import AuditAction, Confidence, SharingLevel, Status
 from app.services import audit
-from app.services.sharing import shared_students, sharing_level_of
-from app.services.skill_profile import SkillView, list_skills
+from app.services.sharing import agreed_to_present_text, shared_students, sharing_level_of
+from app.services.skill_profile import EvidenceView, list_skills
 from app.skills.status_rules import CONFIDENCE_ORDER, STATUS_ORDER
 
 SEARCHES_PER_HOUR = 30
@@ -74,6 +80,18 @@ class CandidateQuery(BaseModel):
     min_confidence: Confidence = "low"
 
 
+class ShownSkill(BaseModel):
+    """A skill as recruiter features may use it; see `shown_skills`."""
+
+    skill_id: str
+    names: dict[str, str]
+    status: Status
+    confidence: Confidence
+    self_described: bool | None
+    evidence: list[EvidenceView]
+    """For the summaries: its quotes never leave the services."""
+
+
 class EvidenceSummary(BaseModel):
     kind: str
     """cv, github_repo, project, certificate, self_test, assessment or user_added."""
@@ -87,6 +105,9 @@ class CandidateSkill(BaseModel):
     names: dict[str, str]
     status: Status
     confidence: Confidence
+    self_described: bool | None
+    """Only the candidate's own words support it (D-051). None: the candidate hasn't agreed
+    to the sharing text that says so."""
     evidence: list[EvidenceSummary]
     """Empty unless the student shares `skills_with_evidence`."""
 
@@ -205,17 +226,31 @@ def skills_below(session: Session) -> dict[str, set[str]]:
     return {parent: below(parent) for parent in list(children)}
 
 
-def shown_skills(session: Session, student_id: uuid.UUID) -> list[SkillView]:
+def shown_skills(session: Session, student_id: uuid.UUID) -> list[ShownSkill]:
+    """The student's skills for a recruiter: no hidden or disputed one, and
+    `self_described` only with a consent that covers it."""
     student = session.get_one(User, student_id)
-    return [s for s in list_skills(session, student) if not s.hidden and not s.disputed]
+    agreed = agreed_to_present_text(session, student_id)
+    return [
+        ShownSkill(
+            skill_id=s.skill_id,
+            names=s.names,
+            status=s.status,
+            confidence=s.confidence,
+            self_described=s.self_described if agreed else None,
+            evidence=s.evidence,
+        )
+        for s in list_skills(session, student)
+        if not s.hidden and not s.disputed
+    ]
 
 
-def _supporting(skill: SkillView) -> int:
+def _supporting(skill: ShownSkill) -> int:
     return sum(1 for e in skill.evidence if e.judgement == "supports")
 
 
 def _score(
-    shown: list[SkillView], query: CandidateQuery, below: dict[str, set[str]]
+    shown: list[ShownSkill], query: CandidateQuery, below: dict[str, set[str]]
 ) -> tuple[int, int, int] | None:
     status_min = STATUS_ORDER[query.min_status]
     confidence_min = CONFIDENCE_ORDER[query.min_confidence]
@@ -264,6 +299,7 @@ def _card(session: Session, student_id: uuid.UUID, code: str) -> CandidateCard:
                 names=s.names,
                 status=s.status,
                 confidence=s.confidence,
+                self_described=s.self_described,
                 evidence=[
                     EvidenceSummary(
                         kind=evidence_kind(e.type), month=months[e.id], reason_code=e.reason_code

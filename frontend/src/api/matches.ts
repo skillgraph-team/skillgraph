@@ -45,8 +45,9 @@ export interface MatchSummary {
   top_matched: SkillName[];
   /** Required skills missing or to strengthen. */
   top_gaps: SkillName[];
-  /** The required skills it matches rest on the CV alone (M18.5); changes no category. */
-  cv_only: boolean;
+  /** The required skills it matches rest only on what the student describes (D-051);
+   * changes no category. */
+  self_described_only: boolean;
   agent_run_id: string | null;
   language: "en" | "fr" | "ar";
   updated_at: string;

@@ -47,7 +47,7 @@ const TEXT: [string, string][] = [
   ["color-nav-active", "color-nav-bg"],
   ["status-assessed", "status-assessed-soft"],
   ["status-demonstrated", "status-demonstrated-soft"],
-  ["status-demonstrated", "color-surface"], // "described on your CV" (D-050)
+  ["status-demonstrated", "color-surface"], // "described by you" (D-050)
   ["status-claimed", "status-claimed-soft"],
   ["status-unverified", "status-unverified-soft"],
   ["match-strong", "color-surface"],

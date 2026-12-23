@@ -32,7 +32,8 @@ function inArabicText(name: string) {
 }
 
 /**
- * `name(skill)`: one name; `list(skills)`: several, joined; `plain(skill)`: the name
+ * `name(skill)`: one name; `list(skills)`: several, joined; `join(texts)`: the
+ * same for ready texts; `plain(skill)`: the name
  * without direction marks, to compare with what the user types.
  */
 export function useSkillNames() {
@@ -40,11 +41,10 @@ export function useSkillNames() {
   const plain = (skill: Named) => skill.names[language] || skill.names.en;
   const name = (skill: Named) =>
     language === "ar" ? inArabicText(plain(skill)) : plain(skill);
-  const list = (skills: Named[]) =>
-    new Intl.ListFormat(language, { type: "conjunction" }).format(
-      skills.map(name),
-    );
-  return { name, list, plain };
+  const join = (texts: string[]) =>
+    new Intl.ListFormat(language, { type: "conjunction" }).format(texts);
+  const list = (skills: Named[]) => join(skills.map(name));
+  return { name, list, join, plain };
 }
 
 export function useSkillList() {

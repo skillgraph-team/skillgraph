@@ -399,14 +399,14 @@
       "unverified": "Unverified",
       "assessed": "Assessed",
       "hidden": "Hidden skills",
-      "described_on_cv": "Described on your CV"
+      "self_described": "Described by you"
     },
     "status": {
       "demonstrated": "demonstrated",
       "claimed": "claimed",
       "unverified": "unverified",
       "assessed": "assessed",
-      "described_on_cv": "described on your CV"
+      "self_described": "described by you"
     },
     "confidence": {
       "low": "low",
@@ -443,7 +443,7 @@
       },
       "cv": {
         "title": "Only on your CV",
-        "advice": "Add a project that uses them, or be ready to explain them in an interview.",
+        "advice": "Add a repository whose code uses them, or be ready to explain them in an interview.",
         "trace": "Your repositories mention these, but no code shows you using them: {{skills}}"
       },
       "code": {
@@ -452,7 +452,7 @@
       },
       "not_read": "Your GitHub repositories haven't been read since they were imported. Build your profile again to compare them with your CV."
     },
-    "described_on_cv_why": "Your CV describes concrete work with these skills, but nothing else SkillGraph has read shows it. That's normal for work you can't share. A repository whose code uses them can support them."
+    "self_described_why": "Your CV, or what you typed here, describes concrete work with these skills. Nothing else SkillGraph has read shows it. That's normal for work you can't share. A repository whose code uses them can support them."
   },
   "evidence": {
     "judgement": {
@@ -597,8 +597,8 @@
       "qualification_asked": "Studies asked for:"
     },
     "closed": "Closed: this posting no longer takes applications.",
-    "cv_only": "Based on your CV only",
-    "cv_only_why": "The required skills you have for this posting rest on your CV alone. Add a project that uses them, or be ready to explain them in an interview."
+    "self_described_only": "Based only on what you describe",
+    "self_described_only_why": "The required skills you have for this posting rest only on your CV or on what you typed here. A repository whose code uses them can support them. Be ready to explain them in an interview."
   },
   "report": {
     "title": "Report",
@@ -635,7 +635,7 @@
         "demonstrated": "Demonstrated ({{count}}):",
         "claimed": "Claimed ({{count}}):",
         "unverified": "Unverified ({{count}}):",
-        "described_on_cv": "Described on your CV ({{count}}):"
+        "self_described": "Described by you ({{count}}):"
       }
     },
     "matches": {
@@ -772,8 +772,8 @@
     "intro": "Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request.",
     "level": {
       "hidden": "Off: no employer can see you",
-      "skills": "Skills only: your skills, their status and confidence, and your studies (field and degree level), without your name",
-      "skills_with_evidence": "Skills and evidence: as above, plus what each skill rests on (for example \"GitHub repository, 2026\"), never quoted"
+      "skills": "Skills only: your skills, their status and confidence, whether only you describe a skill (on your CV or here), and your studies (field and degree level), without your name",
+      "skills_with_evidence": "Skills and evidence: as above, including whether only you describe a skill, plus what each skill rests on (for example \"GitHub repository, 2026\"), never quoted"
     },
     "consent": "I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once.",
     "views_kept": "Employers' views of your profile are listed for you and kept for 12 months.",
@@ -790,7 +790,8 @@
     "views_employer": "Employer",
     "views_listed": "Times in search results",
     "views_viewed": "Times profile opened",
-    "views_last": "Last time"
+    "views_last": "Last time",
+    "text_changed": "This text has changed since you agreed to it. New: employers also see when only you describe a skill, on your CV or here. For now you keep sharing what you agreed to, without this detail. To share it too, tick the box and save."
   },
   "skill_graph": {
     "title": "Skill graph",
@@ -801,7 +802,7 @@
     "view_graph": "Graph",
     "view_list": "List",
     "graph_label": "Graph of your skills",
-    "legend": "Colour shows the status, and a dotted edge a skill only your CV describes; size shows the confidence.",
+    "legend": "Colour shows the status, and a dotted edge a skill that only you describe; size shows the confidence.",
     "empty": "No skills to show yet. Build your profile on the skills page first.",
     "group": "Group",
     "part_of": "Part of: {{groups}}",
@@ -961,12 +962,12 @@
     "problem": "A list of skills on a CV says little: anyone can write \"Python\". Students can't show what they really did, and recruiters can't tell claims from work.",
     "evidence_title": "How evidence works",
     "claimed": "you say you have it (your CV's skills list, a self-test).",
-    "demonstrated": "shown by work you did (a repository's code, a project you add).",
+    "demonstrated": "shown by work you did (a repository's code, a project on your portfolio website).",
     "assessed": "a person from a verified organization checked it.",
     "evidence_note": "Every skill shows the exact words it rests on, so you can check, correct or hide it.",
     "privacy_title": "Your data stays yours",
     "privacy": "Nothing is shared with employers or institutions unless you turn it on, and you can turn it off at any time. Delete your account and everything goes.",
-    "described_on_cv": "your CV describes concrete work with it, but nothing else shows it yet."
+    "self_described": "you describe concrete work with it, on your CV or here, but nothing else shows it yet."
   },
   "welcome": {
     "title": "Let's build your profile",
@@ -1166,7 +1167,10 @@
       "code_uses_skill": "Code in the candidate's repository really uses it.",
       "added_by_user": "Added by the candidate.",
       "not_author": "Other people wrote this code: none of the candidate's commits are in it."
-    }
+    },
+    "self_described": "described by the candidate",
+    "skill_self_described": "{{skill}} (described by the candidate)",
+    "min_status_hint": "\"Demonstrated\" includes skills that only the candidate describes. The results mark them when the candidate shares this detail."
   },
   "plan": {
     "title": "Plan and usage",
@@ -1219,6 +1223,6 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {{page}} of {{pages}}",
-    "status_note": "Updates don't record where the evidence came from, so \"demonstrated\" here can also mean a skill that only your CV describes."
+    "status_note": "Updates don't record where the evidence came from, so \"demonstrated\" here can also mean a skill that only you describe."
   }
 }

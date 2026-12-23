@@ -7,6 +7,8 @@ claimed). The posting asks for Python (required) and SQL (nice to have).
 - The agent sees evidence summaries, never quotes, sources or the student's email.
 - A clean answer is shown; one with a hiring verdict or a personal trait is dropped for
   the rules' explanation, saying which guardrail.
+- A demonstrated skill only the candidate describes is marked for the agent and on the row,
+  and a text that calls it shown is dropped; with an older consent, none of this is known.
 - Each compared candidate is audited as viewed; bad requests are refused.
 """
 
@@ -22,8 +24,17 @@ from app.api.candidates import get_comparison_provider
 from app.db.models import AuditEntry, Opportunity
 from app.main import app
 from app.services import candidate_comparison
-from tests.api.test_candidates import org, search  # noqa: F401, F811 (fixture)
-from tests.api.test_profile import error_code
+from tests.api.test_candidates import (  # noqa: F401 (org: fixture)
+    CAM,
+    EMPLOYER,
+    OLD_TEXT,
+    agree,
+    give,
+    org,
+    search,
+    user,
+)
+from tests.api.test_profile import error_code, log_in, sign_up
 from tests.db.factories import make_opportunity, make_requirement
 from tests.llm.fakes import ScriptedProvider
 
@@ -187,3 +198,79 @@ def test_comparing_counts_every_candidate_against_the_daily_views(
     monkeypatch.setattr(candidate_comparison, "VIEWS_PER_DAY", 1)
     response, _ = compare(client, org, posting, [CLEAN, CLEAN])
     assert response.status_code == 429 and error_code(response) == "rate_limited"
+
+
+# --- a skill only the candidate describes (D-051) ---------------------------------------------
+
+EVE = "eve@example.com"
+MARK = "only_candidate_describes"
+SAYS_SO = answer(
+    "The candidate covers the main requirement.",
+    "Matched: Python, described by the candidate. To strengthen: SQL, only a hint.",
+    "Ask the candidate to explain a project that uses Python.",
+)
+
+
+@pytest.fixture
+def described(client: TestClient, org: Org, db_session: Session) -> Org:  # noqa: F811
+    """EVE: python demonstrated by a CV project alone, sharing `skills`. Only she and ANA
+    (python from code) have it demonstrated."""
+    sign_up(client, EVE)
+    eve = user(db_session, EVE)
+    give(db_session, eve, "python", ["cv_project"], status="demonstrated")
+    agree(db_session, eve, "skills")
+    log_in(client, EMPLOYER)
+    return org
+
+
+def compare_two(
+    client: TestClient, org: Org, posting: Opportunity, script: list[str]  # noqa: F811
+):  # type: ignore[no-untyped-def]  # fmt: skip
+    """ANA, then EVE."""
+    cards = search(client, org, skill="python", min_status="demonstrated").json()
+    codes = [c["code"] for c in sorted(cards, key=lambda c: c["level"] == "skills")]
+    response, provider = compare(client, org, posting, script, codes=codes)
+    assert response.status_code == 200, response.text
+    return response.json()["candidates"], provider
+
+
+def test_the_agent_and_the_row_know_what_only_the_candidate_describes(
+    client: TestClient, described: Org, posting: Opportunity
+) -> None:
+    (ana, eve), provider = compare_two(client, described, posting, [CLEAN, SAYS_SO])
+    first, second = (request[1].content for request in provider.requests)
+    assert MARK not in first and MARK in second
+    assert eve["explained_by"] == "agent" and eve["guardrails"] == []
+    for row, expected in ((ana, False), (eve, True)):
+        [python] = row["matched"]
+        assert (python["status"], python["self_described"]) == ("demonstrated", expected)
+
+
+def test_a_text_that_calls_it_shown_is_dropped(
+    client: TestClient, described: Org, posting: Opportunity
+) -> None:
+    (ana, eve), _ = compare_two(client, described, posting, [CLEAN, CLEAN])
+    assert ana["explained_by"] == "agent"  # the same text is true of ANA
+    assert eve["explained_by"] == "rules" and eve["guardrails"] == ["self_described"]
+    assert eve["headline"] is None and eve["matched"][0]["self_described"] is True
+
+
+def test_with_an_older_consent_the_comparison_says_nothing_about_it(
+    client: TestClient, described: Org, posting: Opportunity, db_session: Session
+) -> None:
+    agree(db_session, user(db_session, EVE), "skills", at=OLD_TEXT)
+    (_, eve), provider = compare_two(client, described, posting, [CLEAN, CLEAN])
+    assert all(MARK not in request[1].content for request in provider.requests)
+    assert eve["explained_by"] == "agent" and eve["guardrails"] == []
+    [python] = eve["matched"]
+    assert (python["status"], python["self_described"]) == ("demonstrated", None)
+
+
+def test_a_missing_skill_has_no_status_and_no_mark(
+    client: TestClient, org: Org, posting: Opportunity, db_session: Session  # noqa: F811
+) -> None:  # fmt: skip
+    agree(db_session, user(db_session, CAM), "skills")
+    codes = [c["code"] for c in search(client, org, skill="python").json()]
+    response, _ = compare(client, org, posting, [CLEAN] * 3, codes=codes)
+    missing = [s for c in response.json()["candidates"] for s in c["missing"]]
+    assert missing and all((s["status"], s["self_described"]) == (None, None) for s in missing)

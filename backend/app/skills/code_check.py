@@ -3,17 +3,21 @@ section 11. Computed when read and stored nowhere; never a status, a score or a 
 
 - `code_check(links, category, repos_read)`: one skill's value, from its judged links:
   `backed_by_code`, `trace_only`, `cv_only`, `code_only`, `not_checkable` or None.
-- `supported_by_cv_only(links)`: whether nothing but the CV supports a skill (D-050); the
-  student then reads "Described on your CV" instead of "Demonstrated".
-- `is_cv_only(skills, on_cv, backed, not_checkable)`: whether a saved match rests on the CV
-  only: it matches at least one required skill that code could show, and nothing but the CV
-  supports the required skills it matches.
+- `self_described(links)`: whether only the student's own words support a skill (D-050,
+  D-051); the student then reads "Described by you" instead of "Demonstrated".
+- `is_self_described_only(skills, described, backed, not_checkable)`: whether a saved match
+  rests on the student's own words only: it matches at least one required skill that code
+  could show, and nothing else supports the required skills it matches.
 
 "On the CV" is any `cv_*` link (a LinkedIn export uses these types too) except education,
 "wants to learn", inferred links and experience typed in the app; and a certification that
 is only a line on the CV (an uploaded certificate, or a checked link, isn't the CV).
 An inferred link to a
 repo isn't a mention either: the repo doesn't name the skill.
+
+"The student's own words" (`is_self_described`) are what is on the CV, and what the student
+typed in the app: a project, an experience, a skill added by hand. `code_check` compares the
+code with the CV only, so it doesn't use this.
 """
 
 from collections.abc import Collection, Mapping, Sequence
@@ -29,6 +33,8 @@ REPO_TYPES: frozenset[str] = CODE_TYPES | {"repo_dependency", "repo_readme"}
 ON_CV_TYPES: frozenset[str] = frozenset(
     {"cv_skills_list", "cv_summary", "cv_experience", "cv_project"}
 )
+TYPED_TYPES: frozenset[str] = frozenset({"manual_project", "user_added"})
+"""Typed in the app; typed experience is `cv_experience` with `location.typed`."""
 NOT_CHECKABLE_CATEGORIES: frozenset[str] = frozenset(
     {"soft", "spoken_language", "practice", "area"}
 )
@@ -65,23 +71,30 @@ def is_on_cv(link: Link) -> bool:
     )
 
 
-def supported_by_cv_only(links: Sequence[Link]) -> bool:
-    """At least one link supports the skill, and every one that does is on the CV. Unlike
-    `code_check`, it needs no imported repo and is the same for every category."""
+def is_self_described(link: Link) -> bool:
+    """The student's own words: on the CV, or typed in the app. Not a portfolio, an uploaded
+    or checked certificate, a self-test or a confirmation."""
+    typed_experience = link.type == "cv_experience" and link.location.get("typed") is True
+    return link.type in TYPED_TYPES or typed_experience or is_on_cv(link)
+
+
+def self_described(links: Sequence[Link]) -> bool:
+    """At least one link supports the skill, and every one that does is the student's own
+    words. Unlike `code_check`, it needs no imported repo and is the same for every category."""
     supporting = [link for link in links if link.judgement == "supports"]
-    return bool(supporting) and all(is_on_cv(link) for link in supporting)
+    return bool(supporting) and all(is_self_described(link) for link in supporting)
 
 
-def is_cv_only(
+def is_self_described_only(
     skills: Sequence[Mapping[str, Any]],
     *,
-    on_cv: Collection[str],
+    described: Collection[str],
     backed: Collection[str],
     not_checkable: Collection[str],
 ) -> bool:
-    """`skills`: a saved match's `details["skills"]`. `on_cv`: the skills the CV
-    supports now. `backed`: those anything else supports (code, a project or experience
-    typed in the app, a portfolio, a certificate, a self-test, a confirmation...).
+    """`skills`: a saved match's `details["skills"]`. `described`: the skills the
+    student's own words support now. `backed`: those anything else supports (code, a
+    portfolio, an uploaded certificate, a self-test, a confirmation...).
     `not_checkable`: the skills code can't show.
 
     Each matched requirement stands for the skill asked for and, when a narrower one covers
@@ -101,7 +114,7 @@ def is_cv_only(
             return False
         if all(s in not_checkable for s in covering):
             continue
-        if not any(s in on_cv for s in covering):
+        if not any(s in described for s in covering):
             return False  # its evidence is gone since the match was saved
         could_show = True
     return could_show

@@ -9,8 +9,10 @@ docs/design/sharing.md, docs/design/match-explanations.md).
 2. For each candidate, in the order given (no ranking: the employer compares):
    a. Their shown skills (hidden and disputed left out). **The agent never sees a
       quote**: each piece of evidence becomes a summary ("github_repo, 2026-05") at
-      `skills_with_evidence`, and a `skills` candidate's skills come with no evidence at
-      all. Background is their studies only (degree, field), never CV lines.
+      `skills_with_evidence`, and a `skills` candidate's skills come with no evidence at all. A
+      demonstrated skill that only the candidate describes is marked as such, if their consent
+      covers it (`shown_skills`, D-051). Background is their studies only (degree, field), never
+      CV lines.
    b. The rules match first (`match_posting`), then the Matching Agent (M7.5) explains,
       told `"audience": "employer"` (its prompt then writes about "the candidate",
       without verdicts or personal traits). A failed agent step falls back to the
@@ -18,9 +20,10 @@ docs/design/sharing.md, docs/design/match-explanations.md).
    c. **Guardrails** (`comparison_problems`): if the headline, explanation or next step
       gives a hiring verdict, mentions a personal trait or quotes anything, the agent's
       text is dropped and the rules' explanation is shown (`explained_by: "rules"`, the
-      problem codes in `guardrails`).
+      problem codes in `guardrails`). The same when it calls a marked skill shown without
+      saying that the candidate describes it (`calls_it_shown`, code `self_described`).
    d. A summary row: matched, covered by an alternative, to strengthen, missing, by
-      skill name; no evidence ids.
+      skill name, with the status and `self_described`; no evidence ids.
 3. Audit: one `profile_viewed` per candidate (details: code, posting).
 
 Agents never touch the database; this service reads, runs them and writes the audit.
@@ -35,14 +38,14 @@ from pydantic import BaseModel, JsonValue
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.comparison_guardrails import comparison_problems
+from app.agents.comparison_guardrails import calls_it_shown, comparison_problems
 from app.agents.evidence import EvidenceItem
 from app.agents.matching import MatchSkill, matching_context, matching_runner, rules_result
 from app.agents.profile import load_catalogue
 from app.agents.runtime.limits import RunBudget
 from app.agents.runtime.orchestrator import Plan, PlanStep, run_plan
 from app.db.models import Education, Evidence, Opportunity, Profile, User
-from app.db.values import Language, SharingLevel
+from app.db.values import Language, SharingLevel, Status
 from app.llm.types import Provider
 from app.services import audit
 from app.services.candidates import (
@@ -70,6 +73,11 @@ class ComparedSkill(BaseModel):
     skill_id: str
     names: dict[str, str]
     importance: str
+    status: Status | None
+    """The candidate's status for it (or for the narrower skill that covers it); None when
+    it's missing."""
+    self_described: bool | None
+    """As on the card (`CandidateSkill.self_described`); None also when it's missing."""
 
 
 class ComparedCandidate(BaseModel):
@@ -88,7 +96,8 @@ class ComparedCandidate(BaseModel):
     to_strengthen: list[ComparedSkill]
     missing: list[ComparedSkill]
     guardrails: list[str]
-    """Why the agent's text was dropped (`verdict`, `personal_trait`, `quote`), if it was."""
+    """Why the agent's text was dropped (`verdict`, `personal_trait`, `quote`,
+    `self_described`), if it was."""
 
 
 class PostingRef(BaseModel):
@@ -147,9 +156,11 @@ def compare(
         problems = sorted(
             {p for f in TEXT_FIELDS if result.get(f) for p in comparison_problems(str(result[f]))}
         )
+        if _calls_described_skills_shown(result, context, names):
+            problems.append("self_described")
         if problems:
             result = rules_result(rules, context)
-        compared.append(_row(code, level, result, problems, names))
+        compared.append(_row(code, level, result, problems, names, skills))
         details = {"code": code, "posting_id": str(posting_id)}
         audit.record(
             session, "profile_viewed", actor=user.id, organization=org_id, target=student_id,
@@ -179,6 +190,7 @@ def _agent_skills(
             skill_id=s.skill_id,
             status=s.status,
             confidence=s.confidence,
+            self_described=s.self_described,
             evidence=[
                 EvidenceItem(
                     evidence_id=str(e.id),
@@ -240,12 +252,33 @@ def _explain(
     return explained.results.get("explain")
 
 
+def _calls_described_skills_shown(
+    result: dict[str, JsonValue], context: dict[str, JsonValue], names: SkillCatalogueNames
+) -> bool:
+    """Whether the agent's text calls a skill the context marks (`only_candidate_describes`)
+    shown. A skill goes by its own names and those of the narrower one that covers it."""
+    described: set[str] = set()
+    others: set[str] = set()
+    requirements = context["requirements"]
+    for item in requirements if isinstance(requirements, list) else []:
+        if isinstance(item, dict):
+            ids = [str(item[key]) for key in ("skill_id", "via") if item.get(key)]
+            called = {name for i in ids for name in names.get(i, {"en": i}).values()}
+            (described if item.get("only_candidate_describes") else others).update(called)
+    return any(
+        calls_it_shown(str(result[f]), described=described, others=others)
+        for f in TEXT_FIELDS
+        if result.get(f)
+    )
+
+
 def _row(
     code: str,
     level: SharingLevel,
     result: dict[str, JsonValue],
     problems: list[str],
     names: SkillCatalogueNames,
+    profile: dict[str, MatchSkill],
 ) -> ComparedCandidate:
     groups: dict[str, list[ComparedSkill]] = {
         "matched": [], "covered_by_alternative": [], "to_strengthen": [], "missing": []
@@ -255,11 +288,14 @@ def _row(
         if not isinstance(skill, dict):
             continue
         skill_id = str(skill["skill_id"])
+        covering = profile.get(str(skill.get("via") or skill_id))
         groups[str(skill["group"])].append(
             ComparedSkill(
                 skill_id=skill_id,
                 names=names.get(skill_id, {"en": skill_id, "fr": skill_id, "ar": skill_id}),
                 importance=str(skill.get("importance", "required")),
+                status=covering.status if covering else None,
+                self_described=covering.self_described if covering else None,
             )
         )
     agent = result.get("explained_by") == "agent"

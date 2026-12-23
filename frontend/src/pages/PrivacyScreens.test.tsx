@@ -1,6 +1,6 @@
 /**
  * Student privacy screens (M14.7) with the pretend backend: the visibility setting (consent
- * before sharing, "off" cancels requests), who viewed the profile (employer, counts, last
+ * before sharing, a changed text, "off" cancels requests), who viewed the profile (employer, counts, last
  * time), and the contact requests inbox (accept with consent and optional GitHub, decline,
  * stop sharing, an already-answered request); French and Arabic too.
  */
@@ -9,7 +9,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../App";
-import type { ContactRequest, ProfileViews } from "../api/privacy";
+import type { ContactRequest, ProfileViews, SharingSetting } from "../api/privacy";
 import ar from "../locales/ar.json";
 import en from "../locales/en.json";
 import fr from "../locales/fr.json";
@@ -37,13 +37,14 @@ const ACCEPTED: ContactRequest = { ...PENDING, id: "r2", organization: "Beta", p
 
 function open(
   path: string,
-  setUp: { views?: ProfileViews[]; requests?: ContactRequest[] } = {},
+  setUp: { views?: ProfileViews[]; requests?: ContactRequest[]; sharing?: SharingSetting } = {},
   language: "en" | "fr" | "ar" = "en",
 ) {
   const backend = fakeBackend();
   const user = backend.addUser(EMAIL, "a long enough password", language);
   backend.logIn(EMAIL);
   backend.privacy.setViews(user, setUp.views ?? []);
+  if (setUp.sharing) backend.privacy.setSharingOf(user, setUp.sharing);
   backend.privacy.setRequests(user, structuredClone(setUp.requests ?? []));
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -90,6 +91,40 @@ describe("the privacy page", () => {
       "cancelled",
       "withdrawn",
     ]);
+  });
+
+  it.each([
+    ["en", en],
+    ["fr", fr],
+    ["ar", ar],
+  ] as const)("says the text changed and lets them agree again (%s)", async (language, text) => {
+    const older = {
+      level: "skills_with_evidence", consented_at: "2026-12-01T09:00:00Z", text_changed: true,
+    } as const;
+    const { backend, user } = open("/privacy", { sharing: older }, language);
+    const plain = (s: string) => s.replace(/\s+/g, " "); // French has narrow spaces
+    const news = plain(text.sharing.text_changed);
+    expect(await screen.findByText(news)).toBeTruthy();
+    // Nothing changes until they agree: the level is kept, and Save waits for the box.
+    const kept = screen.getAllByRole<HTMLInputElement>("radio").filter((r) => r.checked);
+    expect(kept.map((r) => r.value)).toEqual(["skills_with_evidence"]);
+    const save = screen.getByRole("button", { name: text.sharing.save });
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+    expect(backend.privacy.sharingOf(user)).toEqual(older);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: plain(text.sharing.consent) }));
+    fireEvent.click(save);
+    expect(await screen.findByText(plain(text.sharing.saved))).toBeTruthy();
+    expect(backend.bodies.at(-1)).toEqual({ level: "skills_with_evidence", consent: true });
+    expect(screen.queryByText(news)).toBeNull();
+  });
+
+  it("says nothing about a changed text to someone who agreed to the present one", async () => {
+    open("/privacy", {
+      sharing: { level: "skills", consented_at: "2026-12-25T09:00:00Z", text_changed: false },
+    });
+    expect(await screen.findByText(/You agreed on/)).toBeTruthy();
+    expect(screen.queryByText(S.text_changed)).toBeNull();
   });
 
   it("lists who viewed the profile, with counts and the last time", async () => {

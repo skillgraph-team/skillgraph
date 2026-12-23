@@ -8,6 +8,11 @@
   a query of the ids of students sharing at `minimum` or more, and
   `sharing_level_of(user_id)` one student's level, read fresh on every request. A
   student without a profile row is `hidden`; a deleted account has no row at all.
+- **The sharing text (M18.11, D-051):** a consent covers the text the student saw. When the
+  text changes in what it allows, set `SHARING_TEXT_DATE` to the time the new one goes live.
+  An older consent stays valid for what it covered: the level doesn't move, but what the new
+  text adds isn't sent. `agreed_to_present_text(user_id)` is the only place that decides
+  this, and `SharingView.text_changed` tells the student.
 - `profile_views(user)` (M14.7, sharing.md §4): which organizations listed the student in
   a search (`profile_listed`) or opened or compared their card (`profile_viewed`) in the
   last `VIEWS_KEPT_DAYS`, with counts and the latest time; never which member.
@@ -33,6 +38,11 @@ VIEWS_KEPT_DAYS = 365
 """How far back the student's list goes (sharing.md §4: views are kept 12 months)."""
 
 
+SHARING_TEXT_DATE = datetime(2026, 12, 24, 0, 30, tzinfo=UTC)
+"""M18.11: whether only the student describes a skill (`self_described`). When the text goes
+live: whoever agreed before it saw the old one."""
+
+
 class SharingConsentRequiredError(Exception):
     code = "sharing_consent_required"
 
@@ -40,12 +50,14 @@ class SharingConsentRequiredError(Exception):
 class SharingView(BaseModel):
     level: SharingLevel
     consented_at: datetime | None
+    text_changed: bool
+    """They share, but agreed to an older text: they can read the new one and agree again."""
 
 
 def get_sharing(session: Session, user: User) -> SharingView:
     profile = session.scalar(select(Profile).where(Profile.user_id == user.id))
     if profile is None:
-        return SharingView(level="hidden", consented_at=None)
+        return SharingView(level="hidden", consented_at=None, text_changed=False)
     return _view(profile)
 
 
@@ -124,8 +136,27 @@ def sharing_level_of(session: Session, user_id: uuid.UUID) -> SharingLevel:
     return _level(level or "hidden")
 
 
+def agreed_to_present_text(session: Session, user_id: uuid.UUID) -> bool:
+    """Whether a student who shares agreed to the text as it is now."""
+    profile = session.scalar(select(Profile).where(Profile.user_id == user_id))
+    return (
+        profile is not None
+        and _level(profile.sharing_level) != "hidden"
+        and _covers_present_text(profile.sharing_consent_at)
+    )
+
+
+def _covers_present_text(consented_at: datetime | None) -> bool:
+    return consented_at is not None and consented_at >= SHARING_TEXT_DATE
+
+
 def _view(profile: Profile) -> SharingView:
-    return SharingView(level=_level(profile.sharing_level), consented_at=profile.sharing_consent_at)
+    level, given = _level(profile.sharing_level), profile.sharing_consent_at
+    return SharingView(
+        level=level,
+        consented_at=given,
+        text_changed=level != "hidden" and not _covers_present_text(given),
+    )
 
 
 def _level(value: str) -> SharingLevel:

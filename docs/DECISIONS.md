@@ -55,6 +55,7 @@ Two kinds of entry:
 | D-048 | Check the CV against the code: read code files, who wrote them, team repos (extends D-006, D-009) | Decided (contract; Claude Code, Rasen asked for the rework) | M18.1 |
 | D-049 | The rules decide facts, the Evidence Agent reads language and doubtful code (changes D-048 point 1) | Decided (Claude Code, at Rasen's request; Rasen may overturn) | M18.8 |
 | D-050 | A skill only the CV supports is shown to the student as "Described on your CV", not "Demonstrated" (display only) | Decided (Rasen) | — |
+| D-051 | What the student types counts like the CV ("Described by you"), and recruiters see it too, with a consent that says so (extends D-050, D-025) | Decided (Rasen) | M18.11 |
 | D-040 | Self-service assessments are practice; only a person from an organization can make a skill `assessed` (amends D-020) | Decided (contract) | M11.8 |
 
 ---
@@ -433,12 +434,21 @@ Two kinds of entry:
   2. *(B) No stored history: compare "now" with "when each student linked"* using the dates already in the database. *For:* nothing new stored, unlinking stays instant everywhere. *Against:* not a real trend (profiles are rebuilt, statuses change without dates), weaker for the presentation.
 - **Recommendation:** A, with the consent text updated in all three languages.
 
+### D-051 · The student's own words count alike, and recruiters see it
+- **Status:** Decided (Rasen, 2026-12-23). Extends D-050 and the sharing contract (D-025). Statuses, scores, ranking and `code_check` don't change; no migration.
+- **Decision:** a skill or a match that rests only on the CV or on what the student typed in the app (a project, an experience, a skill added by hand) reads "Described by you", and a recruiter reads "Described by the candidate", because nobody but the student says it.
+- **Consent:** the sharing text now says it at both levels. Whoever agreed before `SHARING_TEXT_DATE` keeps sharing exactly what they agreed to; the new fact is null for recruiters until the student agrees again on the Privacy page.
+- **Rejected:** *sending the fact for old consents without asking*: it says what a status rests on, which the old text didn't promise. *Pausing their sharing until they agree*: they would vanish from searches over a detail, though their consent still covers the rest.
+- **The comparison:** the Matching Agent is told which demonstrated skills only the candidate describes. A text that calls one shown without saying so is dropped for the rules' summary.
+- **Limits to state openly:** the status filter still finds these skills under "demonstrated" (a hint says so). A portfolio, an uploaded certificate or a passed self-test still brings "Demonstrated" back next to a CV sentence, though the student controls them too.
+- **Where:** [evidence-model.md](design/evidence-model.md) section 11, [sharing.md](design/sharing.md) sections 2 and 8, `is_self_described` in `backend/app/skills/code_check.py`, `shown_skills` in `backend/app/services/candidates.py`, `agreed_to_present_text` in `backend/app/services/sharing.py`.
+
 ### D-050 · A skill only the CV supports reads "Described on your CV"
 - **Status:** Decided (Rasen, 2026-12-23). Adds to D-048; the statuses (D-006) don't change.
 - **Why it came up:** with the simulated students, 69 of 72 false claims written as real work on a CV got `demonstrated` ([evaluation.md](evaluation.md) section 6c). The rules read the sentence correctly; nothing checks that it is true.
 - **Decision:** when nothing but the CV supports a `demonstrated` skill, the student's screens say "Described on your CV". Reason: the label then says what was really checked. Statuses, confidence, stored data, matching, scores and what the agents are told stay as they are.
 - **Rejected:** *a CV sentence gives at most `claimed`*: students whose real work is private would lose the status, and every hand label and measured score would have to be redone.
-- **Not covered:** recruiter and university screens still show the status, and their API doesn't return the new field. What employers may see is a separate consent decision (D-025). Evidence the student types in the app (a project, an experience) or a passed self-test still restores "Demonstrated", though nobody checked it either.
+- **Not covered here:** what recruiters see, and what the student types in the app: decided in D-051. University screens show the status. A passed self-test still restores "Demonstrated".
 - **Where:** [evidence-model.md](design/evidence-model.md) section 11, `supported_by_cv_only` in `backend/app/skills/code_check.py`, `frontend/src/skills/shownStatus.ts`.
 
 ### D-049 · The rules decide facts, the Evidence Agent reads language

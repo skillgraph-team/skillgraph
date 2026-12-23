@@ -1,13 +1,13 @@
 """Tests for comparing the CV with the code (M18.5): every row of the table in
 docs/design/evidence-model.md section 11, and what counts as "on the CV"; then when a
-match rests on the CV only. Pure functions, no database."""
+match rests on what the student describes only. Pure functions, no database."""
 
 from typing import Any
 
 import pytest
 
 from app.db.values import EvidenceType, Judgement
-from app.skills.code_check import code_check, is_cv_only, supported_by_cv_only
+from app.skills.code_check import code_check, is_self_described_only, self_described
 from app.skills.status_rules import Link
 
 
@@ -106,10 +106,12 @@ def test_an_inferred_repo_link_is_not_a_mention() -> None:
     assert code_check([CV, inferred], "area", repos_read=True) == "not_checkable"
 
 
-# --- a skill nothing but the CV supports (D-050) ---------------------------------------------
+# --- a skill only the student describes (D-050, D-051) --------------------------------------
 
 DESCRIBED = link("cv_project", reason="concrete_work")
 TYPED_PROJECT = link("manual_project", reason="concrete_work")
+TYPED_EXPERIENCE = link("cv_experience", reason="concrete_work", typed=True)
+ADDED = link("user_added", reason="added_by_user")
 SELF_TEST = link("self_test", reason="self_test_passed")
 
 
@@ -123,20 +125,30 @@ SELF_TEST = link("self_test", reason="self_test_passed")
         ([DESCRIBED, link("cv_education", "weak", "education_only")], True),
         ([DESCRIBED, CODE], False),
         ([DESCRIBED, SHARE], False),
-        ([DESCRIBED, TYPED_PROJECT], False),
+        # what the student types counts like the CV (D-051)
+        ([DESCRIBED, TYPED_PROJECT], True),
+        ([DESCRIBED, TYPED_EXPERIENCE], True),
+        ([DESCRIBED, ADDED], True),
+        ([TYPED_PROJECT], True),
+        ([TYPED_EXPERIENCE], True),
+        ([ADDED], True),
+        ([TYPED_PROJECT, TYPED_EXPERIENCE, ADDED, CODE], False),
+        ([DESCRIBED, link("portfolio_project", reason="concrete_work")], False),
+        ([DESCRIBED, link("certificate", reason="certificate_match", field="title")], False),
+        ([DESCRIBED, link("certificate", reason="certificate_link_checked", section="c")], False),
         ([DESCRIBED, SELF_TEST], False),
-        ([DESCRIBED, link("cv_experience", reason="concrete_work", typed=True)], False),
         ([DESCRIBED, link("assessment", reason="assessment_confirmed")], False),
         ([CODE], False),
         ([link("cv_project", "weak", "vague_mention")], False),  # nothing supports it
+        ([link("manual_project", "weak", "vague_mention")], False),
         ([], False),
     ],
 )
-def test_supported_by_the_cv_only(links: list[Link], expected: bool) -> None:
-    assert supported_by_cv_only(links) is expected
+def test_supported_by_the_students_own_words_only(links: list[Link], expected: bool) -> None:
+    assert self_described(links) is expected
 
 
-# --- a match that rests on the CV only ------------------------------------------------------
+# --- a match that rests on what the student describes only -----------------------------------
 
 
 def asked(skill_id: str, group: str = "matched", **fields: Any) -> dict[str, Any]:
@@ -144,7 +156,7 @@ def asked(skill_id: str, group: str = "matched", **fields: Any) -> dict[str, Any
 
 
 NICE = {"importance": "nice_to_have"}
-ON_CV = {"python", "docker", "git", "postgresql", "java", "teamwork", "databases"}
+DESCRIBED_SKILLS = {"python", "docker", "git", "postgresql", "java", "teamwork", "databases"}
 OR_PYTHON = [
     asked("java", "covered_by_alternative", alternative_id="python"),
     asked("python", **NICE),
@@ -175,8 +187,13 @@ OR_PYTHON = [
         (OR_PYTHON, {"python"}, False),
     ],
 )
-def test_when_a_match_rests_on_the_cv_only(
+def test_when_a_match_rests_on_the_students_words_only(
     skills: list[dict[str, Any]], backed: set[str], expected: bool
 ) -> None:
-    result = is_cv_only(skills, on_cv=ON_CV, backed=backed, not_checkable={"teamwork", "databases"})
+    result = is_self_described_only(
+        skills,
+        described=DESCRIBED_SKILLS,
+        backed=backed,
+        not_checkable={"teamwork", "databases"},
+    )
     assert result is expected

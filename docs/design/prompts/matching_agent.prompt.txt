@@ -64,6 +64,7 @@ WHEN AN EMPLOYER READS IT
 If the context has "audience": "employer", an employer is comparing candidates (M14.4). Then:
 - Write about "the candidate" in the third person, never "you".
 - The evidence pieces are summaries (kind and month), not quotes: name them ("a GitHub repository, 2026-05"); never put anything in quotation marks.
+- If a requirement has "only_candidate_describes": true, nothing but the candidate's own words (their CV, or what they typed) supports that skill, whatever its status. Never write that it is shown, demonstrated or proven. If you say what it rests on, use these words in the same sentence, without quotation marks: described by the candidate (in French: décrite par le candidat; in Arabic: يصفها المرشح). Never write the field's name.
 - Never say whether to hire, reject, choose or rank the candidate, or that one is the best: describe the fit, skill by skill. The employer decides.
 - Never mention age, gender, origin, nationality, religion, family or any other personal trait.
 - next_step: what the employer could ask the candidate to show or explain (for example "Ask about the database work in the repository").

@@ -413,9 +413,10 @@ class MatchSummary(BaseModel):
     top_matched: list[SkillName]
     top_gaps: list[SkillName]
     """Required skills missing or to strengthen, at most `TOP`."""
-    cv_only: bool
-    """The required skills it matches rest on the CV alone, though code could show at least
-    one (M18.5, D-048). From the evidence as it is now; never changes the score or category."""
+    self_described_only: bool
+    """The required skills it matches rest only on what the student describes (the CV, or typed in
+    the app), though code could show at least one (M18.5, D-048, D-051). From the evidence as it
+    is now; never changes the score or category."""
     agent_run_id: uuid.UUID | None
     language: str
     updated_at: datetime
@@ -557,7 +558,7 @@ def _summary(
             :TOP
         ],
         top_gaps=[_name(s["skill_id"], names) for s in required if s["group"] not in covered][:TOP],
-        cv_only=basis.cv_only(match),
+        self_described_only=basis.self_described_only(match),
         agent_run_id=match.agent_run_id,
         language=match.language,
         updated_at=match.updated_at,

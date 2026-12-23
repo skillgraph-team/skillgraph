@@ -20,11 +20,11 @@ describe("StyleGuidePage", () => {
     const field = screen.getByLabelText(t("style_guide.example_field")) as HTMLInputElement;
     expect(field.getAttribute("aria-describedby")).toBeTruthy();
     expect(screen.getByText(t("style_guide.example_error")).className).toContain("form-error");
-    // the four evidence statuses, and "described on your CV" (D-050), as badges, each with its own class
+    // the four evidence statuses, and "described by you" (D-050), as badges, each with its own class
     for (const status of [
       "assessed",
       "demonstrated",
-      "described_on_cv",
+      "self_described",
       "claimed",
       "unverified",
     ] as const) {

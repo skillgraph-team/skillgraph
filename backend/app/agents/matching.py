@@ -16,7 +16,9 @@ How it works, step by step:
 2. `matching_context` gives the agent the posting, each requirement with the rules'
    group, status and its 3 strongest pieces of evidence (`EVIDENCE_PER_SKILL`, ordered by
    `TYPE_STRENGTH`), and the CV's education and experience lines (`background`) for the
-   level. The instructions are `docs/design/prompts/matching_agent.prompt.txt`, as is.
+   level. In an employer's comparison, a demonstrated skill that only the candidate's own
+   words support is marked `only_candidate_describes` (D-051); a student's own matching
+   never has the mark. The instructions are `docs/design/prompts/matching_agent.prompt.txt`, as is.
 3. The agent loop (M5.1) runs it. The answer model checks the wording: no word from the
    guidelines' "avoid" list, no percentage, no evidence id or field name, length limits
    (`wording_problems`). Text in
@@ -140,6 +142,7 @@ QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»|`[^`]*`")
 _PERCENT = re.compile(r"\d\s*%")
 _INTERNAL = re.compile(
     r"\be\d+\b|evidence_id|rules_group|skill_id|to_strengthen|covered_by_alternative"
+    r"|only_candidate_describes"
 )
 """Evidence ids ("e12") and field names: internal words the user must never see."""
 
@@ -194,6 +197,9 @@ class MatchSkill(BaseModel):
     status: Status
     confidence: Confidence
     evidence: list[EvidenceItem]
+    self_described: bool | None = None
+    """Only the person's own words support it (D-051). Set for an employer's comparison, when
+    the candidate agreed to share it; None otherwise, and the agent isn't told."""
 
 
 class FinalSkill(BaseModel):
@@ -255,6 +261,10 @@ def matching_context(
         covering = skills.get(m.via or m.skill_id)
         evidence = strongest_first(covering.evidence)[:EVIDENCE_PER_SKILL] if covering else []
         skill = catalogue.skills.get(m.skill_id)
+        described = covering is not None and covering.self_described is True
+        mark: dict[str, JsonValue] = (
+            {"only_candidate_describes": True} if described and m.status == "demonstrated" else {}
+        )
         items.append(
             {
                 "skill_id": m.skill_id,
@@ -266,6 +276,7 @@ def matching_context(
                 "confidence": m.confidence,
                 "via": m.via,
                 "evidence": [_piece(e) for e in evidence],
+                **mark,
             }
         )
     return {

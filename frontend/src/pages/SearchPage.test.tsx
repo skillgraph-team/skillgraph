@@ -59,7 +59,7 @@ const PYTHON: Skill = {
   agent_run_id: null,
   agent_language: null,
   code_check: null,
-  supported_by_cv_only: false,
+  self_described: false,
   repos: "none",
   evidence: [],
 };

@@ -51,7 +51,7 @@ One rule holds it together: **only `app/services` writes to the database, and ag
 
 - Every agent run has explicit limits: steps per agent (`max_steps`), and per run a budget of LLM calls, tokens and seconds (`runtime/limits.py`; for example 150 calls, 600,000 tokens, 15 minutes to build a profile).
 - Agents' context goes in **data blocks** that the instructions say are never instructions (`runtime/data_blocks.py`), and an answer citing an id it wasn't given is sent back (`runtime/refs.py`).
-- Agent text an employer reads goes through guardrails (`agents/comparison_guardrails.py`): no hiring verdicts, no personal traits, no quotes from a CV; if one is found, the employer sees the rules' explanation instead.
+- Agent text an employer reads goes through guardrails (`agents/comparison_guardrails.py`): no hiring verdicts, no personal traits, no quotes from a CV, no skill called shown when only the candidate describes it; if one is found, the employer sees the rules' explanation instead.
 - Secrets only in `.env` (never committed); see `.env.example` for every setting.
 
 ## Where to go next

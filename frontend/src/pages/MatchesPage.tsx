@@ -5,8 +5,8 @@
  * AI agents' headline when they explained it, the top matched skills and the top gaps,
  * and opens the detail (/matches/:opportunityId). "Match me with the postings" matches
  * the user against every posting with the fixed rules (POST /matches). A link opens the
- * search (/opportunities/search, M13.7). A label says when a match rests on the CV only
- * (`cv_only`, M18.5).
+ * search (/opportunities/search, M13.7). A label says when a match rests only on what
+ * the student describes (`self_described_only`, M18.5).
  *
  * The headline is written in the language of its run, so it gets `lang` and `dir="auto"`.
  */
@@ -40,7 +40,7 @@ function MatchCard({ match }: { match: MatchSummary }) {
       <span className={`match-category match-${match.category}`}>
         {t(`matches.category.${match.category}`)}
       </span>
-      {match.cv_only && <span className="badge">{t("matches.cv_only")}</span>}
+      {match.self_described_only && <span className="badge">{t("matches.self_described_only")}</span>}
       {match.posting_closed && <span className="badge">{t("matches.closed")}</span>}
       <RequiredSkills match={match} />
       {match.headline && (

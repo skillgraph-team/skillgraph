@@ -94,10 +94,10 @@ function MatchBlock({
         <span className={`match-category match-${match.category}`}>
           {t(`matches.category.${match.category}`)}
         </span>
-        {match.cv_only && (
+        {match.self_described_only && (
           <>
             {" "}
-            <span className="badge">{t("matches.cv_only")}</span>
+            <span className="badge">{t("matches.self_described_only")}</span>
           </>
         )}
       </p>

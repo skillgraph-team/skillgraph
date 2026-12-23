@@ -65,7 +65,7 @@ const BACKEND: MatchDetail = {
   required_total: 3,
   top_matched: [{ skill_id: "python", names: names("Python") }],
   top_gaps: [{ skill_id: "git", names: names("Git") }],
-  cv_only: false,
+  self_described_only: false,
   agent_run_id: null,
   language: "en",
   updated_at: "2026-12-01T10:00:00Z",
@@ -222,12 +222,12 @@ describe("the opportunities list", () => {
     expect(await screen.findByText(en.matches.closed)).toBeTruthy();
   });
 
-  it("labels only the matches that rest on the CV only (M18.5)", async () => {
-    open("/matches", [{ ...BACKEND, cv_only: true }, WEB]);
+  it("labels only the matches that rest on what the student describes (M18.5)", async () => {
+    open("/matches", [{ ...BACKEND, self_described_only: true }, WEB]);
     const list = within(await screen.findByRole("list", { name: T.title }));
     const [first, second] = list.getAllByRole("listitem") as [HTMLElement, HTMLElement];
-    expect(within(first).getByText(T.cv_only)).toBeTruthy();
-    expect(within(second).queryByText(T.cv_only)).toBeNull();
+    expect(within(first).getByText(T.self_described_only)).toBeTruthy();
+    expect(within(second).queryByText(T.self_described_only)).toBeNull();
   });
 
   it("is linked from the menu", async () => {
@@ -290,10 +290,10 @@ describe("one match", () => {
     expect(section(`${T.group.to_strengthen} (1)`).getByText("PHP")).toBeTruthy();
   });
 
-  it("explains when it rests on the CV only, and says nothing otherwise (M18.5)", async () => {
-    open("/matches/o1", [{ ...BACKEND, cv_only: true }]);
-    expect(await screen.findByText(T.cv_only)).toBeTruthy();
-    expect(screen.getByText(T.cv_only_why, { exact: false })).toBeTruthy();
+  it("explains when it rests only on what the student describes, and says nothing otherwise (M18.5)", async () => {
+    open("/matches/o1", [{ ...BACKEND, self_described_only: true }]);
+    expect(await screen.findByText(T.self_described_only)).toBeTruthy();
+    expect(screen.getByText(T.self_described_only_why, { exact: false })).toBeTruthy();
     expect(screen.getByText(T.category.strong)).toBeTruthy(); // the category stays
   });
 

@@ -1,20 +1,24 @@
-/** Tests for the label a skill gets on the student's screens (D-050). */
+/** Tests for the label a skill gets (D-050, D-051). */
 import { describe, expect, it } from "vitest";
 
 import { shownStatus } from "./shownStatus";
 
 describe("shownStatus", () => {
-  it("says described on the CV only for a demonstrated skill nothing else supports", () => {
-    expect(shownStatus({ status: "demonstrated", supported_by_cv_only: true })).toBe(
-      "described_on_cv",
+  it("says self-described only for a demonstrated skill nothing else supports", () => {
+    expect(shownStatus({ status: "demonstrated", self_described: true })).toBe(
+      "self_described",
     );
-    expect(shownStatus({ status: "demonstrated", supported_by_cv_only: false })).toBe(
+    expect(shownStatus({ status: "demonstrated", self_described: false })).toBe(
       "demonstrated",
     );
   });
 
+  it("keeps the status when a candidate hasn't agreed to share it", () => {
+    expect(shownStatus({ status: "demonstrated", self_described: null })).toBe("demonstrated");
+  });
+
   it.each(["assessed", "claimed", "unverified"] as const)("never changes %s", (status) => {
-    for (const supported_by_cv_only of [true, false])
-      expect(shownStatus({ status, supported_by_cv_only })).toBe(status);
+    for (const self_described of [true, false, null])
+      expect(shownStatus({ status, self_described })).toBe(status);
   });
 });

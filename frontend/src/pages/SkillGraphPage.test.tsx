@@ -45,7 +45,7 @@ function skill(id: string, name: string, fields: Partial<Skill> = {}): Skill {
     agent_run_id: null,
     agent_language: null,
     code_check: null,
-    supported_by_cv_only: false,
+    self_described: false,
     repos: "none",
     evidence: [
       {
@@ -157,20 +157,20 @@ describe("SkillGraphPage", () => {
     expect(within(python).getByText(T.no_group)).toBeTruthy();
   });
 
-  it("never says demonstrated for a skill only the CV describes (D-050)", async () => {
-    open([skill("postgresql", "PostgreSQL", { supported_by_cv_only: true })]);
-    const label = en.skills.status.described_on_cv;
+  it("never says demonstrated for a skill only the student describes (D-050)", async () => {
+    open([skill("postgresql", "PostgreSQL", { self_described: true })]);
+    const label = en.skills.status.self_described;
     const drawn = await node(/^PostgreSQL/);
     expect(drawn.textContent).toContain(label);
-    expect(drawn.className).toContain("graph-node-described_on_cv");
+    expect(drawn.className).toContain("graph-node-self_described");
     expect(drawn.className).not.toContain("graph-node-demonstrated");
 
     fireEvent.click(await node(/^Databases/));
     const panel = within(screen.getByRole("complementary"));
-    expect(panel.getByText(label).className).toBe("badge badge-described_on_cv");
+    expect(panel.getByText(label).className).toBe("badge badge-self_described");
 
     fireEvent.click(screen.getByRole("button", { name: T.view_list }));
-    expect(screen.getByText(label).className).toBe("badge badge-described_on_cv");
+    expect(screen.getByText(label).className).toBe("badge badge-self_described");
     expect(screen.queryByText(en.skills.status.demonstrated)).toBeNull();
   });
 

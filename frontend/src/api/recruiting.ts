@@ -26,6 +26,8 @@ export interface EvidenceSummary {
 export interface CandidateSkill extends SkillName {
   status: Status;
   confidence: Confidence;
+  /** Only the candidate's own words support it; null: they haven't agreed to share that. */
+  self_described: boolean | null;
   evidence: EvidenceSummary[];
 }
 
@@ -42,6 +44,12 @@ export interface CandidateQuery {
   minConfidence: Confidence;
 }
 
+/** `status` and `self_described` as on the card; both null for a missing skill. */
+export interface ComparedSkill extends SkillName {
+  status: Status | null;
+  self_described: boolean | null;
+}
+
 export interface ComparedCandidate {
   code: string;
   level: SharingLevel;
@@ -53,10 +61,10 @@ export interface ComparedCandidate {
   explanation: string | null;
   next_step: string | null;
   rules_explanation: RulesExplanationItem[];
-  matched: SkillName[];
-  covered_by_alternative: SkillName[];
-  to_strengthen: SkillName[];
-  missing: SkillName[];
+  matched: ComparedSkill[];
+  covered_by_alternative: ComparedSkill[];
+  to_strengthen: ComparedSkill[];
+  missing: ComparedSkill[];
 }
 
 export interface Comparison {

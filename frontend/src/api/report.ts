@@ -60,7 +60,7 @@ export interface ReportMatch {
   recommendations: ReportRecommendation[];
   advised_by: "agent" | "rules" | null;
   /** As on the match itself (M18.5). */
-  cv_only: boolean;
+  self_described_only: boolean;
 }
 
 export interface Report {

@@ -4,7 +4,8 @@
  * sends a contact request, sees it waiting and then accepted with the contact details,
  * and compares two candidates against a posting (in the order picked; the agent's text
  * or the rules' summary). Also: links only for verified employers, an unknown skill, a
- * code that no longer resolves, a second request refused, and Arabic.
+ * code that no longer resolves, a second request refused, and Arabic. A demonstrated skill
+ * only the candidate describes says so everywhere, unless they haven't agreed to share it.
  */
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -15,6 +16,7 @@ import type { Posting } from "../api/organizations";
 import type { CandidateCard, Comparison } from "../api/recruiting";
 import ar from "../locales/ar.json";
 import en from "../locales/en.json";
+import fr from "../locales/fr.json";
 import { fakeBackend } from "../test/fakeBackend";
 
 const R = en.recruiting;
@@ -31,13 +33,19 @@ const ANA: CandidateCard = {
   code: "C-AAAA111111",
   level: "skills_with_evidence",
   studies: [{ degree: "Licence", field_of_study: "Computer science" }],
-  skills: [{ ...PYTHON, status: "demonstrated", confidence: "high",
+  skills: [{ ...PYTHON, status: "demonstrated", confidence: "high", self_described: false,
     evidence: [{ kind: "github_repo", month: "2026-03", reason_code: "code_uses_skill" }] }],
 };
 const BOB: CandidateCard = {
   code: "C-BBBB222222", level: "skills", studies: [],
-  skills: [{ ...PYTHON, status: "claimed", confidence: "low", evidence: [] }],
+  skills: [{ ...PYTHON, status: "claimed", confidence: "low", self_described: true, evidence: [] }],
 };
+
+/** The same skills in a comparison: shown by code, only described, claimed, missing. */
+const CODED = { status: "demonstrated", self_described: false } as const;
+const DESCRIBED = { status: "demonstrated", self_described: true } as const;
+const CLAIMED = { status: "claimed", self_described: true } as const;
+const MISSING = { status: null, self_described: null } as const;
 
 const COMPARISON: Comparison = {
   posting: { id: "p1", title: "Backend intern", organization: "Acme" },
@@ -46,16 +54,17 @@ const COMPARISON: Comparison = {
       explained_by: "rules", headline: null, explanation: null, next_step: null,
       rules_explanation: [{ code: "summary_partial",
         data: { required_matched: 1, required_total: 2, nice_matched: 0, nice_total: 1 } }],
-      matched: [PYTHON], covered_by_alternative: [], to_strengthen: [], missing: [SQL] },
+      matched: [{ ...PYTHON, ...CLAIMED }], covered_by_alternative: [], to_strengthen: [],
+      missing: [{ ...SQL, ...MISSING }] },
     { code: ANA.code, level: "skills_with_evidence", category: "strong", level_fits: "yes",
       explained_by: "agent", headline: "Solid Python backed by code",
       explanation: "The candidate's repositories use Python for a web API.",
       next_step: "Ask about SQL in an interview.", rules_explanation: [],
-      matched: [PYTHON, SQL], covered_by_alternative: [], to_strengthen: [], missing: [] },
+      matched: [{ ...PYTHON, ...CODED }, { ...SQL, ...CODED }], covered_by_alternative: [], to_strengthen: [], missing: [] },
   ],
 };
 
-function setUp(language: "en" | "ar" = "en", verified = true) {
+function setUp(language: "en" | "fr" | "ar" = "en", verified = true) {
   const backend = fakeBackend();
   const user = backend.addUser(EMAIL, "a long enough password", language);
   backend.logIn(EMAIL);
@@ -205,6 +214,48 @@ describe("recruiter screens", () => {
     expect(screen.getByText("Suggested next step: Ask about SQL in an interview.")).toBeTruthy();
     expect(screen.getByText(R.level_fits.yes)).toBeTruthy();
     expect(screen.getByText("Python and SQL")).toBeTruthy();
+  });
+
+  it.each([
+    ["en", en],
+    ["fr", fr],
+    ["ar", ar],
+  ] as const)("marks a skill only the candidate describes, from search to comparison (%s)", async (language, text) => {
+    const { backend, orgId } = setUp(language);
+    const label = text.recruiting.self_described;
+    const described = { ...ANA, skills: ANA.skills.map((s) => ({ ...s, ...DESCRIBED })) };
+    backend.recruiting.setCandidates([described]);
+    visit(`/organizations/${orgId}/candidates?skill=python`);
+    const badge = await screen.findByText(label);
+    expect(badge.className).toBe("badge badge-self_described");
+    const filter = screen.getByLabelText(text.recruiting.min_status);
+    const hint = document.getElementById(filter.getAttribute("aria-describedby") ?? "");
+    expect(hint?.textContent).toBe(text.recruiting.min_status_hint);
+
+    visit(`/organizations/${orgId}/candidates/${ANA.code}`);
+    expect((await screen.findByText(label)).className).toBe("badge badge-self_described");
+    expect(screen.queryByText(text.skills.status.demonstrated)).toBeNull();
+
+    const [first] = COMPARISON.candidates;
+    if (!first) throw new Error("nobody to compare");
+    backend.recruiting.setComparison({
+      ...COMPARISON,
+      candidates: [{ ...first, matched: [{ ...PYTHON, ...DESCRIBED }, { ...SQL, ...CODED }] }],
+    });
+    visit(`/organizations/${orgId}/compare?posting=p1&codes=${BOB.code}`);
+    const python = text.recruiting.skill_self_described.replace("{{skill}}", PYTHON.names[language]);
+    const matched = await screen.findByText(python, { exact: false });
+    expect(matched.textContent).toContain(SQL.names[language]);
+    expect(matched.textContent?.split(label)).toHaveLength(2); // Python only, not SQL
+  });
+
+  it("shows the status when the candidate hasn't agreed to share who describes it", async () => {
+    const { backend, orgId } = setUp();
+    const older = ANA.skills.map((s) => ({ ...s, self_described: null }));
+    backend.recruiting.setCandidates([{ ...ANA, skills: older }]);
+    visit(`/organizations/${orgId}/candidates/${ANA.code}`);
+    expect(await screen.findByText(en.skills.status.demonstrated)).toBeTruthy();
+    expect(screen.queryByText(R.self_described)).toBeNull();
   });
 
   it("works in Arabic", async () => {
