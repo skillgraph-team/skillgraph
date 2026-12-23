@@ -1,0 +1,152 @@
+{
+  "id": "ch05",
+  "language": "fr",
+  "about": "Plain PHP shop with PDO, Bootstrap and jQuery; an untouched Symfony skeleton.",
+  "traps": [
+    "an untouched generated Symfony project",
+    "WordPress named in a comment",
+    "jQuery and Bootstrap come from a CDN, there is no package.json"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h5",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h5/boutique-asso",
+        "owner": "skillgraph-fake-h5",
+        "html_url": "https://github.com/skillgraph-fake-h5/boutique-asso",
+        "description": "Boutique de l'association",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-08T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "PHP": 8600,
+          "JavaScript": 2300
+        },
+        "commits": {
+          "by_user": 29,
+          "total": 29
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "inc/bdd.php",
+            "language": "PHP",
+            "authored": true,
+            "content": "<?php\n// Connexion à la base (voir config.php pour les identifiants)\nrequire_once __DIR__ . '/../config.php';\n\nfunction bdd(): PDO\n{\n    static $pdo = null;\n    if ($pdo === null) {\n        $pdo = new PDO(\n            'mysql:host=' . DB_HOTE . ';dbname=boutique;charset=utf8mb4',\n            DB_UTILISATEUR,\n            DB_MOT_DE_PASSE,\n            [\n                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n            ]\n        );\n    }\n    return $pdo;\n}\n\nfunction produits_disponibles(?string $recherche = null): array\n{\n    $sql = 'SELECT p.id, p.nom, p.prix, c.nom AS categorie, p.stock\n            FROM produits p\n            JOIN categories c ON c.id = p.categorie_id\n            WHERE p.stock > 0';\n    $params = [];\n    if ($recherche) {\n        $sql .= ' AND p.nom LIKE :q';\n        $params['q'] = '%' . $recherche . '%';\n    }\n    $req = bdd()->prepare($sql . ' ORDER BY c.nom, p.nom LIMIT 50');\n    $req->execute($params);\n    return $req->fetchAll();\n}\n\n// coupe un texte, comme fait WordPress avec les extraits\nfunction extrait(string $texte, int $mots = 20): string\n{\n    $liste = preg_split('/\\s+/', strip_tags($texte));\n    return implode(' ', array_slice($liste, 0, $mots)) . (count($liste) > $mots ? '…' : '');\n}\n"
+          },
+          {
+            "path": "index.php",
+            "language": "PHP",
+            "authored": true,
+            "content": "<?php\nsession_start();\nrequire 'inc/bdd.php';\n$produits = produits_disponibles($_GET['q'] ?? null);\n$nb = array_sum($_SESSION['panier'] ?? []);\n?>\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Boutique de l'asso</title>\n  <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\">\n</head>\n<body>\n<nav class=\"navbar navbar-expand-lg bg-body-tertiary mb-4\">\n  <div class=\"container\">\n    <a class=\"navbar-brand\" href=\"index.php\">Boutique</a>\n    <span class=\"badge text-bg-primary\" id=\"nb-panier\"><?= $nb ?></span>\n  </div>\n</nav>\n<div class=\"container\">\n  <form class=\"input-group mb-3\">\n    <input class=\"form-control\" name=\"q\" value=\"<?= htmlspecialchars($_GET['q'] ?? '') ?>\">\n    <button class=\"btn btn-outline-secondary\">Chercher</button>\n  </form>\n  <div class=\"row row-cols-1 row-cols-md-3 g-4\">\n    <?php foreach ($produits as $p): ?>\n      <div class=\"col\">\n        <div class=\"card h-100\">\n          <div class=\"card-body\">\n            <h5 class=\"card-title\"><?= htmlspecialchars($p['nom']) ?></h5>\n            <p class=\"card-text\"><?= number_format($p['prix'], 2, ',', ' ') ?> €</p>\n            <button class=\"btn btn-primary ajouter\" data-id=\"<?= $p['id'] ?>\">Ajouter</button>\n          </div>\n        </div>\n      </div>\n    <?php endforeach; ?>\n  </div>\n</div>\n<script src=\"https://code.jquery.com/jquery-3.7.1.min.js\"></script>\n<script src=\"js/panier.js\"></script>\n</body>\n</html>\n"
+          },
+          {
+            "path": "panier.php",
+            "language": "PHP",
+            "authored": true,
+            "content": "<?php\n// Appelé en ajax par js/panier.js\nsession_start();\nrequire 'inc/bdd.php';\nheader('Content-Type: application/json');\n\n$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);\nif (!$id) {\n    http_response_code(400);\n    exit(json_encode(['erreur' => 'produit inconnu']));\n}\n\n$req = bdd()->prepare('SELECT stock FROM produits WHERE id = ?');\n$req->execute([$id]);\n$stock = (int) $req->fetchColumn();\n\n$panier = $_SESSION['panier'] ?? [];\nif (($panier[$id] ?? 0) >= $stock) {\n    http_response_code(409);\n    exit(json_encode(['erreur' => 'plus de stock']));\n}\n$panier[$id] = ($panier[$id] ?? 0) + 1;\n$_SESSION['panier'] = $panier;\n\n// TODO: vider le panier après la commande\necho json_encode(['nb' => array_sum($panier)]);\n"
+          },
+          {
+            "path": "js/panier.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "$(function () {\n  const $compteur = $('#nb-panier');\n\n  $('.ajouter').on('click', function () {\n    const $bouton = $(this);\n    $bouton.prop('disabled', true);\n\n    $.post('panier.php', { id: $bouton.data('id') })\n      .done(function (rep) {\n        $compteur.text(rep.nb).fadeOut(100).fadeIn(100);\n      })\n      .fail(function (xhr) {\n        const message = xhr.responseJSON ? xhr.responseJSON.erreur : 'erreur';\n        $('<div class=\"alert alert-warning\">').text(message).prependTo('.container:last');\n      })\n      .always(function () {\n        $bouton.prop('disabled', false);\n      });\n  });\n\n  // ferme les alertes au clic\n  $(document).on('click', '.alert', function () {\n    $(this).slideUp(200, function () { $(this).remove(); });\n  });\n});\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "PHP": 78.9,
+          "JavaScript": 21.1
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h5/test-symfony",
+        "owner": "skillgraph-fake-h5",
+        "html_url": "https://github.com/skillgraph-fake-h5/test-symfony",
+        "description": null,
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-08T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "PHP": 1500
+        },
+        "commits": {
+          "by_user": 1,
+          "total": 1
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "src/Kernel.php",
+            "language": "PHP",
+            "authored": true,
+            "content": "<?php\n\nnamespace App;\n\nuse Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait;\nuse Symfony\\Component\\HttpKernel\\Kernel as BaseKernel;\n\nclass Kernel extends BaseKernel\n{\n    use MicroKernelTrait;\n}\n"
+          },
+          {
+            "path": "public/index.php",
+            "language": "PHP",
+            "authored": true,
+            "content": "<?php\n\nuse App\\Kernel;\n\nrequire_once dirname(__DIR__).'/vendor/autoload_runtime.php';\n\nreturn function (array $context) {\n    return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);\n};\n"
+          },
+          {
+            "path": "config/services.yaml",
+            "language": null,
+            "authored": true,
+            "content": "# This file is the entry point to configure your own services.\n# Files in the packages/ subdirectory configure your dependencies.\n\n# Put parameters here that don't need to change on each machine where the app is deployed\n# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration\nparameters:\n\nservices:\n    # default configuration for services in *this* file\n    _defaults:\n        autowire: true      # Automatically injects dependencies in your services.\n        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.\n\n    # makes classes in src/ available to be used as services\n    # this creates a service per class whose id is the fully-qualified class name\n    App\\:\n        resource: '../src/'\n        exclude:\n            - '../src/DependencyInjection/'\n            - '../src/Entity/'\n            - '../src/Kernel.php'\n\n    # add more service definitions when explicit configuration is needed\n    # please note that last definitions always *replace* previous ones\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "PHP": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "php": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 79 % of an owned repo that is not a fork."
+    },
+    "javascript": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 21 % of an owned repo that is not a fork."
+    },
+    "mysql": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: connects with a mysql DSN and queries the database."
+    },
+    "sql": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code and 9.1: a SELECT with a join and prepared parameters."
+    },
+    "jquery": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: events, an ajax POST and effects."
+    },
+    "bootstrap": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: the page is built with its grid, navbar, cards and forms."
+    },
+    "symfony": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: generated project only."
+    },
+    "wordpress": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only named in passing, in a comment."
+    }
+  },
+  "forbidden": {
+    "laravel": "The framework project is Symfony; Laravel is nowhere.",
+    "java": "JavaScript isn't Java.",
+    "react": "The page uses jQuery."
+  }
+}

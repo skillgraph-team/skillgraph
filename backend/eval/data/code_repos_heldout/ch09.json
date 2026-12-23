@@ -1,0 +1,159 @@
+{
+  "id": "ch09",
+  "language": "fr",
+  "about": "A team repo (NestJS and MongoDB by the student, the rest by teammates), and a fork.",
+  "traps": [
+    "Vue, Docker and Jest files written by teammates (`authored` false)",
+    "a workflow with an unknown author (`authored` null) in a repo of someone else",
+    "a fork in Rust"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h9",
+    "repos": [
+      {
+        "full_name": "equipe-fictive-h9/covoit-campus",
+        "owner": "equipe-fictive-h9",
+        "html_url": "https://github.com/equipe-fictive-h9/covoit-campus",
+        "description": "Covoiturage entre étudiants",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-12T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "TypeScript": 31000,
+          "Vue": 18500,
+          "CSS": 2100
+        },
+        "commits": {
+          "by_user": 27,
+          "total": 96
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "api/src/trajets/trajets.controller.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import {\n  Body,\n  Controller,\n  Delete,\n  Get,\n  HttpCode,\n  Param,\n  Post,\n  Query,\n  UseGuards,\n} from '@nestjs/common';\nimport { JwtGuard } from '../auth/jwt.guard';\nimport { UserId } from '../auth/user-id.decorator';\nimport { CreerTrajetDto } from './creer-trajet.dto';\nimport { TrajetsService } from './trajets.service';\n\n@Controller('trajets')\n@UseGuards(JwtGuard)\nexport class TrajetsController {\n  constructor(private readonly trajets: TrajetsService) {}\n\n  @Get()\n  chercher(@Query('depart') depart: string, @Query('jour') jour?: string) {\n    return this.trajets.chercher(depart, jour ? new Date(jour) : new Date());\n  }\n\n  @Get(':id')\n  lire(@Param('id') id: string) {\n    return this.trajets.lire(id);\n  }\n\n  @Post()\n  creer(@Body() dto: CreerTrajetDto, @UserId() conducteur: string) {\n    return this.trajets.creer(dto, conducteur);\n  }\n\n  @Post(':id/passagers')\n  reserver(@Param('id') id: string, @UserId() passager: string) {\n    return this.trajets.reserver(id, passager);\n  }\n\n  @Delete(':id')\n  @HttpCode(204)\n  supprimer(@Param('id') id: string, @UserId() conducteur: string) {\n    return this.trajets.supprimer(id, conducteur);\n  }\n}\n"
+          },
+          {
+            "path": "api/src/trajets/trajets.service.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';\nimport { InjectModel } from '@nestjs/mongoose';\nimport { Model } from 'mongoose';\nimport { CreerTrajetDto } from './creer-trajet.dto';\nimport { Trajet, TrajetDocument } from './trajet.schema';\n\n@Injectable()\nexport class TrajetsService {\n  constructor(@InjectModel(Trajet.name) private readonly modele: Model<TrajetDocument>) {}\n\n  chercher(depart: string, jour: Date) {\n    const fin = new Date(jour.getTime() + 24 * 3600 * 1000);\n    return this.modele\n      .find({ depart, date: { $gte: jour, $lt: fin }, places: { $gt: 0 } })\n      .sort({ date: 1 })\n      .limit(50)\n      .lean();\n  }\n\n  async lire(id: string) {\n    const trajet = await this.modele.findById(id).lean();\n    if (!trajet) throw new NotFoundException('trajet_inconnu');\n    return trajet;\n  }\n\n  creer(dto: CreerTrajetDto, conducteur: string) {\n    return this.modele.create({ ...dto, conducteur, passagers: [] });\n  }\n\n  // une seule requête, sinon deux personnes prennent la dernière place\n  async reserver(id: string, passager: string) {\n    const trajet = await this.modele.findOneAndUpdate(\n      { _id: id, places: { $gt: 0 }, passagers: { $ne: passager } },\n      { $inc: { places: -1 }, $push: { passagers: passager } },\n      { new: true },\n    );\n    if (!trajet) throw new ConflictException('trajet_complet');\n    return trajet;\n  }\n\n  async supprimer(id: string, conducteur: string) {\n    const { deletedCount } = await this.modele.deleteOne({ _id: id, conducteur });\n    if (deletedCount === 0) throw new NotFoundException('trajet_inconnu');\n  }\n}\n"
+          },
+          {
+            "path": "api/src/trajets/trajet.schema.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';\nimport { HydratedDocument } from 'mongoose';\n\nexport type TrajetDocument = HydratedDocument<Trajet>;\n\n@Schema({ timestamps: true, collection: 'trajets' })\nexport class Trajet {\n  @Prop({ required: true, index: true })\n  depart: string;\n\n  @Prop({ required: true })\n  arrivee: string;\n\n  @Prop({ required: true })\n  date: Date;\n\n  @Prop({ min: 0, max: 7, default: 3 })\n  places: number;\n\n  @Prop({ required: true })\n  conducteur: string;\n\n  @Prop({ type: [String], default: [] })\n  passagers: string[];\n}\n\nexport const TrajetSchema = SchemaFactory.createForClass(Trajet);\nTrajetSchema.index({ depart: 1, date: 1 });\n"
+          },
+          {
+            "path": "api/src/trajets/trajets.service.spec.ts",
+            "language": "TypeScript",
+            "authored": false,
+            "content": "import { ConflictException } from '@nestjs/common';\nimport { getModelToken } from '@nestjs/mongoose';\nimport { Test } from '@nestjs/testing';\nimport { Trajet } from './trajet.schema';\nimport { TrajetsService } from './trajets.service';\n\ndescribe('TrajetsService', () => {\n  const modele = { findOneAndUpdate: jest.fn(), deleteOne: jest.fn() };\n  let service: TrajetsService;\n\n  beforeEach(async () => {\n    jest.resetAllMocks();\n    const module = await Test.createTestingModule({\n      providers: [TrajetsService, { provide: getModelToken(Trajet.name), useValue: modele }],\n    }).compile();\n    service = module.get(TrajetsService);\n  });\n\n  it('refuse quand le trajet est complet', async () => {\n    modele.findOneAndUpdate.mockResolvedValue(null);\n    await expect(service.reserver('t1', 'u1')).rejects.toBeInstanceOf(ConflictException);\n  });\n\n  it('rend le trajet mis à jour', async () => {\n    modele.findOneAndUpdate.mockResolvedValue({ places: 1 });\n    expect(await service.reserver('t1', 'u1')).toEqual({ places: 1 });\n  });\n});\n"
+          },
+          {
+            "path": "web/src/components/CarteTrajet.vue",
+            "language": "Vue",
+            "authored": false,
+            "content": "<script setup lang=\"ts\">\nimport { computed, ref } from 'vue'\nimport type { Trajet } from '../types'\n\nconst props = defineProps<{ trajet: Trajet }>()\nconst emit = defineEmits<{ reserver: [id: string] }>()\n\nconst envoi = ref(false)\nconst complet = computed(() => props.trajet.places === 0)\nconst heure = computed(() =>\n  new Date(props.trajet.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),\n)\n\nfunction reserver() {\n  envoi.value = true\n  emit('reserver', props.trajet.id)\n}\n</script>\n\n<template>\n  <article class=\"carte\" :class=\"{ complet }\">\n    <h3>{{ trajet.depart }} → {{ trajet.arrivee }}</h3>\n    <p>{{ heure }}, {{ trajet.places }} place(s)</p>\n    <button :disabled=\"complet || envoi\" @click=\"reserver\">Réserver</button>\n  </article>\n</template>\n\n<style scoped>\n.carte { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n.complet { opacity: 0.5; }\n</style>\n"
+          },
+          {
+            "path": "docker-compose.yml",
+            "language": null,
+            "authored": false,
+            "content": "services:\n  api:\n    build: ./api\n    environment:\n      MONGO_URL: mongodb://mongo:27017/covoit\n    ports:\n      - \"3000:3000\"\n    depends_on:\n      - mongo\n\n  web:\n    build: ./web\n    ports:\n      - \"5173:80\"\n\n  mongo:\n    image: mongo:7\n    volumes:\n      - donnees:/data/db\n\nvolumes:\n  donnees:\n"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "language": null,
+            "authored": null,
+            "content": "name: tests\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  api:\n    runs-on: ubuntu-latest\n    defaults:\n      run:\n        working-directory: api\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n          cache-dependency-path: api/package-lock.json\n      - run: npm ci\n      - run: npm test -- --ci\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": true,
+        "language_shares": {
+          "TypeScript": 60.1,
+          "Vue": 35.9,
+          "CSS": 4.1
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h9/rustlings",
+        "owner": "skillgraph-fake-h9",
+        "html_url": "https://github.com/skillgraph-fake-h9/rustlings",
+        "description": "Small exercises to get you used to reading and writing Rust code!",
+        "is_fork": true,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-12T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Rust": 98000,
+          "Shell": 900
+        },
+        "commits": null,
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Rust": 99.1,
+          "Shell": 0.9
+        }
+      }
+    ]
+  },
+  "expected": {
+    "nestjs": {
+      "judgement": "supports",
+      "reason": "9.9: the student wrote the controller and the service."
+    },
+    "mongodb": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: the student's schema, queries and atomic updates (through Mongoose)."
+    },
+    "rest-api": {
+      "judgement": "supports",
+      "reason": "9.1: the student's controller defines the routes of a resource."
+    },
+    "vue": {
+      "judgement": "weak",
+      "reason": "3.2b not_author: the component is a teammate's; the language share is the team's."
+    },
+    "jest": {
+      "judgement": "weak",
+      "reason": "3.2b not_author: the test file is a teammate's."
+    },
+    "docker": {
+      "judgement": "weak",
+      "reason": "3.2b not_author: the compose file is a teammate's."
+    },
+    "github-actions": {
+      "judgement": "weak",
+      "reason": "3.2b not_owned_repo: author unknown and the repo isn't the student's."
+    },
+    "css": {
+      "judgement": "weak",
+      "reason": "3.2b not_owned_repo, and under 10 %."
+    },
+    "rust": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: the repo is a fork."
+    },
+    "bash": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: a fork, and under 10 %."
+    }
+  },
+  "forbidden": {
+    "react": "The team's interface is in Vue.",
+    "angular": "NestJS decorators look like Angular's; Angular is nowhere."
+  }
+}

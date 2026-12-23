@@ -1,0 +1,134 @@
+{
+  "id": "ch07",
+  "language": "en",
+  "about": "A greenhouse with an Arduino sketch and a Raspberry Pi script, and a small shell in C.",
+  "traps": [
+    "MATLAB in a comment",
+    "a shell written in C isn't Bash",
+    "C next to C++ and C#"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h7",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h7/greenhouse",
+        "owner": "skillgraph-fake-h7",
+        "html_url": "https://github.com/skillgraph-fake-h7/greenhouse",
+        "description": "It waters my tomatoes",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-10T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "C++": 5600,
+          "Python": 3400
+        },
+        "commits": {
+          "by_user": 33,
+          "total": 33
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "firmware/greenhouse.ino",
+            "language": "C++",
+            "authored": true,
+            "content": "// Greenhouse node: reads the soil and the air, drives the pump.\n// Board: Uno + ethernet shield... now an ESP32, the Uno had no memory left\n#include <Arduino.h>\n#include <WiFi.h>\n#include <PubSubClient.h>\n#include <DHT.h>\n#include \"secrets.h\"\n\n#define PIN_DHT 4\n#define PIN_SOIL A0\n#define PIN_PUMP 13\n\nconst unsigned long PERIOD_MS = 30000;\n// gain comes from the MATLAB script of the control course\nconst float KP = 1.8;\nconst int TARGET = 55;\n\nDHT dht(PIN_DHT, DHT22);\nWiFiClient wifi;\nPubSubClient mqtt(wifi);\nunsigned long last = 0;\n\nint soilPercent() {\n  int raw = analogRead(PIN_SOIL);\n  return constrain(map(raw, 3200, 1300, 0, 100), 0, 100);\n}\n\nvoid onMessage(char* topic, byte* payload, unsigned int length) {\n  if (length == 0) return;\n  digitalWrite(PIN_PUMP, payload[0] == '1' ? HIGH : LOW);\n}\n\nvoid reconnect() {\n  while (!mqtt.connected()) {\n    if (mqtt.connect(\"greenhouse-1\")) {\n      mqtt.subscribe(\"greenhouse/pump\");\n    } else {\n      delay(2000);\n    }\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIN_PUMP, OUTPUT);\n  dht.begin();\n  WiFi.begin(WIFI_NAME, WIFI_PASS);\n  while (WiFi.status() != WL_CONNECTED) delay(300);\n  mqtt.setServer(BROKER_HOST, 1883);\n  mqtt.setCallback(onMessage);\n}\n\nvoid loop() {\n  if (!mqtt.connected()) reconnect();\n  mqtt.loop();\n  if (millis() - last < PERIOD_MS) return;\n  last = millis();\n\n  int soil = soilPercent();\n  char json[80];\n  snprintf(json, sizeof(json), \"{\\\"soil\\\":%d,\\\"temp\\\":%.1f,\\\"hum\\\":%.1f}\",\n           soil, dht.readTemperature(), dht.readHumidity());\n  mqtt.publish(\"greenhouse/state\", json);\n\n  int pumpMs = (int)(KP * max(0, TARGET - soil) * 100);\n  if (pumpMs > 0) {\n    digitalWrite(PIN_PUMP, HIGH);\n    delay(pumpMs);\n    digitalWrite(PIN_PUMP, LOW);\n  }\n}\n"
+          },
+          {
+            "path": "station/station.py",
+            "language": "Python",
+            "authored": true,
+            "content": "#!/usr/bin/env python3\n\"\"\"Runs on the Pi next to the greenhouse: listens to the node, blinks a led when it is too dry.\"\"\"\nimport json\nimport signal\nimport sys\n\nimport paho.mqtt.client as mqtt\nimport RPi.GPIO as GPIO\nimport tkinter as tk\n\nLED = 17\nBUTTON = 27\n\nGPIO.setmode(GPIO.BCM)\nGPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)\nGPIO.setup(BUTTON, GPIO.IN, pull_up_down=GPIO.PUD_UP)\n\nclient = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)\n\n\ndef on_connect(client, userdata, flags, reason, props):\n    print(\"connected\", reason)\n    client.subscribe(\"greenhouse/state\")\n\n\ndef on_message(client, userdata, msg):\n    state = json.loads(msg.payload)\n    GPIO.output(LED, state[\"soil\"] < 30)\n    with open(\"/home/pi/greenhouse.log\", \"a\") as f:\n        f.write(json.dumps(state) + \"\\n\")\n\n\ndef pump_now(channel):\n    client.publish(\"greenhouse/pump\", \"1\")\n\n\ndef stop(*_):\n    client.loop_stop()\n    GPIO.cleanup()\n    sys.exit(0)\n\n\nclient.on_connect = on_connect\nclient.on_message = on_message\nGPIO.add_event_detect(BUTTON, GPIO.FALLING, callback=pump_now, bouncetime=300)\nsignal.signal(signal.SIGTERM, stop)\nsignal.signal(signal.SIGINT, stop)\n\nclient.connect(\"localhost\", 1883)\nclient.loop_forever()\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "C++": 62.2,
+          "Python": 37.8
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h7/minish",
+        "owner": "skillgraph-fake-h7",
+        "html_url": "https://github.com/skillgraph-fake-h7/minish",
+        "description": "OS course",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-10T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "C": 8800,
+          "Makefile": 400
+        },
+        "commits": {
+          "by_user": 17,
+          "total": 17
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "src/main.c",
+            "language": "C",
+            "authored": true,
+            "content": "/* minish - a small shell for the operating systems course */\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n#include <sys/wait.h>\n#include \"parse.h\"\n\nstatic int builtin(struct command *cmd)\n{\n    if (strcmp(cmd->argv[0], \"exit\") == 0)\n        exit(0);\n    if (strcmp(cmd->argv[0], \"cd\") == 0) {\n        const char *dir = cmd->argc > 1 ? cmd->argv[1] : getenv(\"HOME\");\n        if (chdir(dir) != 0)\n            perror(\"cd\");\n        return 1;\n    }\n    return 0;\n}\n\nstatic void run_pipeline(struct command *cmd)\n{\n    int in = STDIN_FILENO;\n    int fd[2];\n\n    for (; cmd != NULL; cmd = cmd->next) {\n        if (cmd->next && pipe(fd) < 0) {\n            perror(\"pipe\");\n            return;\n        }\n        pid_t pid = fork();\n        if (pid == 0) {\n            dup2(in, STDIN_FILENO);\n            if (cmd->next) {\n                dup2(fd[1], STDOUT_FILENO);\n                close(fd[0]);\n            }\n            execvp(cmd->argv[0], cmd->argv);\n            perror(cmd->argv[0]);\n            _exit(127);\n        }\n        if (in != STDIN_FILENO)\n            close(in);\n        if (cmd->next) {\n            close(fd[1]);\n            in = fd[0];\n        }\n    }\n    while (wait(NULL) > 0)\n        ;\n}\n\nint main(void)\n{\n    char *line = NULL;\n    size_t size = 0;\n\n    while (printf(\"minish> \"), fflush(stdout), getline(&line, &size, stdin) > 0) {\n        struct command *cmd = parse_line(line);\n        if (cmd && cmd->argc > 0 && !builtin(cmd))\n            run_pipeline(cmd);\n        free_commands(cmd);\n    }\n    free(line);\n    return 0;\n}\n"
+          },
+          {
+            "path": "src/parse.c",
+            "language": "C",
+            "authored": true,
+            "content": "#include <ctype.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"parse.h\"\n\nstatic struct command *new_command(void)\n{\n    struct command *cmd = calloc(1, sizeof(*cmd));\n    if (!cmd)\n        abort();\n    return cmd;\n}\n\n/* Splits on spaces and '|'. No quotes yet, sorry. */\nstruct command *parse_line(char *line)\n{\n    struct command *first = new_command();\n    struct command *cmd = first;\n    char *p = line;\n\n    while (*p) {\n        while (isspace((unsigned char)*p))\n            *p++ = '\\0';\n        if (!*p)\n            break;\n        if (*p == '|') {\n            *p++ = '\\0';\n            cmd->next = new_command();\n            cmd = cmd->next;\n            continue;\n        }\n        if (cmd->argc < MAX_ARGS)\n            cmd->argv[cmd->argc++] = p;\n        while (*p && !isspace((unsigned char)*p) && *p != '|')\n            p++;\n    }\n    return first;\n}\n\nvoid free_commands(struct command *cmd)\n{\n    while (cmd) {\n        struct command *next = cmd->next;\n        free(cmd);\n        cmd = next;\n    }\n}\n"
+          },
+          {
+            "path": "src/parse.h",
+            "language": "C",
+            "authored": true,
+            "content": "#ifndef MINISH_PARSE_H\n#define MINISH_PARSE_H\n\n#define MAX_ARGS 32\n\n/* One program of a pipeline: \"ls -l | wc\" gives two of them. */\nstruct command {\n    int argc;\n    char *argv[MAX_ARGS + 1];\n    struct command *next;\n};\n\n/* The strings point into `line`, so keep it alive. */\nstruct command *parse_line(char *line);\nvoid free_commands(struct command *cmd);\n\n#endif\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "C": 95.7,
+          "Makefile": 4.3
+        }
+      }
+    ]
+  },
+  "expected": {
+    "arduino": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a full sketch, with pins, sensors, setup and loop."
+    },
+    "raspberry-pi": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: drives a led and a button on the Pi's pins with RPi.GPIO."
+    },
+    "c++": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 62 % of an owned repo that is not a fork."
+    },
+    "python": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 38 % of an owned repo that is not a fork."
+    },
+    "c": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 96 % of an owned repo that is not a fork."
+    },
+    "matlab": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only named in passing, in a comment."
+    }
+  },
+  "forbidden": {
+    "c#": "C and C++ aren't C#.",
+    "bash": "A shell written in C; there is no shell script.",
+    "kafka": "The messages go through MQTT."
+  }
+}

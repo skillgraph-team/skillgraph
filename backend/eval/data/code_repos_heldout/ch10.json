@@ -1,0 +1,175 @@
+{
+  "id": "ch10",
+  "language": "en",
+  "about": "Home servers: Ansible, Apache, GitLab CI, Prometheus and a Bash backup; an untouched Helm chart.",
+  "traps": [
+    "the untouched output of `helm create`, with its default nginx image",
+    "a Terraform file that is all comments",
+    "Jenkins in a comment",
+    "`Go Template` isn't Go"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h10",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h10/homelab",
+        "owner": "skillgraph-fake-h10",
+        "html_url": "https://github.com/skillgraph-fake-h10/homelab",
+        "description": "My two old laptops",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-13T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Shell": 4200,
+          "Jinja": 2600,
+          "HCL": 700
+        },
+        "commits": {
+          "by_user": 61,
+          "total": 61
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "site.yml",
+            "language": null,
+            "authored": true,
+            "content": "# ansible-playbook -i inventory.ini site.yml --ask-vault-pass\n- name: Base setup\n  hosts: all\n  become: true\n  roles:\n    - common\n\n- name: Web server\n  hosts: web\n  become: true\n  vars:\n    sites:\n      - { name: wiki, port: 8081 }\n      - { name: photos, port: 8082 }\n  tasks:\n    - name: Install apache\n      ansible.builtin.apt:\n        name: apache2\n        state: present\n        update_cache: true\n\n    - name: Enable the proxy modules\n      community.general.apache2_module:\n        name: \"{{ item }}\"\n        state: present\n      loop: [proxy, proxy_http, headers, ssl]\n      notify: restart apache\n\n    - name: One virtual host per site\n      ansible.builtin.template:\n        src: templates/vhost.conf.j2\n        dest: \"/etc/apache2/sites-available/{{ item.name }}.conf\"\n        mode: \"0644\"\n      loop: \"{{ sites }}\"\n      notify: restart apache\n\n    - name: Enable the sites\n      ansible.builtin.command: \"a2ensite {{ item.name }}\"\n      args:\n        creates: \"/etc/apache2/sites-enabled/{{ item.name }}.conf\"\n      loop: \"{{ sites }}\"\n      notify: restart apache\n\n  handlers:\n    - name: restart apache\n      ansible.builtin.service:\n        name: apache2\n        state: restarted\n"
+          },
+          {
+            "path": "templates/vhost.conf.j2",
+            "language": "Jinja",
+            "authored": true,
+            "content": "# {{ ansible_managed }}\n<VirtualHost *:80>\n    ServerName {{ item.name }}.home.example\n    Redirect permanent / https://{{ item.name }}.home.example/\n</VirtualHost>\n\n<VirtualHost *:443>\n    ServerName {{ item.name }}.home.example\n\n    SSLEngine on\n    SSLCertificateFile    /etc/ssl/home/{{ item.name }}.crt\n    SSLCertificateKeyFile /etc/ssl/home/{{ item.name }}.key\n\n    ProxyPreserveHost On\n    ProxyPass        / http://127.0.0.1:{{ item.port }}/\n    ProxyPassReverse / http://127.0.0.1:{{ item.port }}/\n\n    Header always set Strict-Transport-Security \"max-age=31536000\"\n\n    ErrorLog  ${APACHE_LOG_DIR}/{{ item.name }}-error.log\n    CustomLog ${APACHE_LOG_DIR}/{{ item.name }}-access.log combined\n</VirtualHost>\n"
+          },
+          {
+            "path": ".gitlab-ci.yml",
+            "language": null,
+            "authored": true,
+            "content": "stages: [lint, check, deploy]\n\ndefault:\n  image: python:3.12-slim\n  before_script:\n    - pip install --quiet ansible ansible-lint\n\n# we had jenkins at my internship, this is much less clicking\n\nlint:\n  stage: lint\n  script:\n    - ansible-lint site.yml\n\nshellcheck:\n  stage: lint\n  image: koalaman/shellcheck-alpine:stable\n  before_script: []\n  script:\n    - shellcheck scripts/*.sh\n\ndry-run:\n  stage: check\n  script:\n    - ansible-playbook -i inventory.ini site.yml --check --diff\n  rules:\n    - if: $CI_PIPELINE_SOURCE == \"merge_request_event\"\n\ndeploy:\n  stage: deploy\n  script:\n    - ansible-playbook -i inventory.ini site.yml\n  environment: home\n  rules:\n    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH\n      when: manual\n"
+          },
+          {
+            "path": "monitoring/prometheus.yml",
+            "language": null,
+            "authored": true,
+            "content": "global:\n  scrape_interval: 30s\n  evaluation_interval: 30s\n\nrule_files:\n  - alerts.yml\n\nalerting:\n  alertmanagers:\n    - static_configs:\n        - targets: [\"127.0.0.1:9093\"]\n\nscrape_configs:\n  - job_name: node\n    static_configs:\n      - targets: [\"web.home.example:9100\", \"nas.home.example:9100\"]\n    relabel_configs:\n      - source_labels: [__address__]\n        regex: \"([^.]+).*\"\n        target_label: host\n\n  - job_name: apache\n    metrics_path: /metrics\n    static_configs:\n      - targets: [\"web.home.example:9117\"]\n"
+          },
+          {
+            "path": "scripts/backup.sh",
+            "language": "Shell",
+            "authored": true,
+            "content": "#!/usr/bin/env bash\n# Nightly backup of the sites, keeps 14 days.\nset -euo pipefail\n\nSRC=(/srv/wiki /srv/photos)\nDEST=/mnt/nas/backups\nKEEP=14\nSTAMP=$(date +%F)\n\nlog() { printf '%s %s\\n' \"$(date +%T)\" \"$*\"; }\n\nif ! mountpoint -q /mnt/nas; then\n  log \"nas not mounted, giving up\" >&2\n  exit 1\nfi\n\nmkdir -p \"$DEST/$STAMP\"\nfor dir in \"${SRC[@]}\"; do\n  name=$(basename \"$dir\")\n  log \"saving $name\"\n  tar --exclude='*.tmp' -czf \"$DEST/$STAMP/$name.tar.gz\" -C \"$(dirname \"$dir\")\" \"$name\"\n  sha256sum \"$DEST/$STAMP/$name.tar.gz\" >> \"$DEST/$STAMP/SHA256SUMS\"\ndone\n\nfind \"$DEST\" -mindepth 1 -maxdepth 1 -type d -mtime +\"$KEEP\" -print0 |\n  while IFS= read -r -d '' old; do\n    log \"removing $old\"\n    rm -r -- \"$old\"\n  done\n"
+          },
+          {
+            "path": "cloud/main.tf",
+            "language": "HCL",
+            "authored": true,
+            "content": "# Not used anymore, everything runs at home now. Kept for later.\n#\n# terraform {\n#   required_providers {\n#     hcloud = {\n#       source  = \"hetznercloud/hcloud\"\n#       version = \"~> 1.48\"\n#     }\n#   }\n# }\n#\n# resource \"hcloud_server\" \"web\" {\n#   name        = \"web\"\n#   image       = \"debian-12\"\n#   server_type = \"cx22\"\n#   location    = \"nbg1\"\n# }\n#\n# output \"ip\" {\n#   value = hcloud_server.web.ipv4_address\n# }\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Shell": 56.0,
+          "Jinja": 34.7,
+          "HCL": 9.3
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h10/first-chart",
+        "owner": "skillgraph-fake-h10",
+        "html_url": "https://github.com/skillgraph-fake-h10/first-chart",
+        "description": null,
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-13T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Go Template": 1802
+        },
+        "commits": {
+          "by_user": 1,
+          "total": 1
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "mychart/Chart.yaml",
+            "language": null,
+            "authored": true,
+            "content": "apiVersion: v2\nname: mychart\ndescription: A Helm chart for Kubernetes\n\n# A chart can be either an 'application' or a 'library' chart.\n#\n# Application charts are a collection of templates that can be packaged into versioned archives\n# to be deployed.\n#\n# Library charts provide useful utilities or functions for the chart developer. They're included as\n# a dependency of application charts to inject those utilities and functions into the rendering\n# pipeline. Library charts do not define any templates and therefore cannot be deployed.\ntype: application\n\n# This is the chart version. This version number should be incremented each time you make changes\n# to the chart and its templates, including the app version.\n# Versions are expected to follow Semantic Versioning (https://semver.org/)\nversion: 0.1.0\n\n# This is the version number of the application being deployed. This version number should be\n# incremented each time you make changes to the application. Versions are not expected to\n# follow Semantic Versioning. They should reflect the version the application is using.\n# It is recommended to use it with quotes.\nappVersion: \"1.16.0\"\n"
+          },
+          {
+            "path": "mychart/templates/service.yaml",
+            "language": null,
+            "authored": true,
+            "content": "apiVersion: v1\nkind: Service\nmetadata:\n  name: {{ include \"mychart.fullname\" . }}\n  labels:\n    {{- include \"mychart.labels\" . | nindent 4 }}\nspec:\n  type: {{ .Values.service.type }}\n  ports:\n    - port: {{ .Values.service.port }}\n      targetPort: http\n      protocol: TCP\n      name: http\n  selector:\n    {{- include \"mychart.selectorLabels\" . | nindent 4 }}\n"
+          },
+          {
+            "path": "mychart/values.yaml",
+            "language": null,
+            "authored": true,
+            "content": "# Default values for mychart.\n# This is a YAML-formatted file.\n# Declare variables to be passed into your templates.\n\nreplicaCount: 1\n\nimage:\n  repository: nginx\n  pullPolicy: IfNotPresent\n  # Overrides the image tag whose default is the chart appVersion.\n  tag: \"\"\n\nimagePullSecrets: []\nnameOverride: \"\"\nfullnameOverride: \"\"\n\nserviceAccount:\n  # Specifies whether a service account should be created\n  create: true\n  # Automatically mount a ServiceAccount's API credentials?\n  automount: true\n  # Annotations to add to the service account\n  annotations: {}\n  name: \"\"\n\nservice:\n  type: ClusterIP\n  port: 80\n\ningress:\n  enabled: false\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Go Template": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "ansible": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a playbook with modules, loops, a template and handlers."
+    },
+    "apache-http-server": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: configures virtual hosts, TLS and a reverse proxy."
+    },
+    "gitlab-ci": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a pipeline of the student's own, with stages and rules."
+    },
+    "prometheus": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: configures scraping, relabelling and alerting."
+    },
+    "bash": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 56 % of an owned repo that is not a fork."
+    },
+    "helm": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: generated chart only."
+    },
+    "kubernetes": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: only the generated chart's manifest."
+    },
+    "nginx": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only the default image of the generated chart; nothing configures nginx."
+    },
+    "terraform": {
+      "judgement": "at_most_weak",
+      "reason": "3.1 and 3.2: only commented-out code, and under 10 % of the repo."
+    },
+    "jenkins": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only named in passing, in a comment."
+    }
+  },
+  "forbidden": {
+    "go": "`Go Template` is the chart's template language, not Go.",
+    "github-actions": "The pipeline is GitLab's.",
+    "aws": "The commented-out cloud server is at another provider."
+  }
+}

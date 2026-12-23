@@ -1,0 +1,131 @@
+{
+  "id": "ch02",
+  "language": "en",
+  "about": "SvelteKit flashcards app with Supabase, Tailwind and Playwright tests.",
+  "traps": [
+    "Firebase only in commented-out code",
+    "React named in a comment",
+    "prisma in package.json, never used",
+    "Playwright's test/expect look like Jest"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h2",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h2/flashcards",
+        "owner": "skillgraph-fake-h2",
+        "html_url": "https://github.com/skillgraph-fake-h2/flashcards",
+        "description": "Flashcards with friends",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-05T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Svelte": 9100,
+          "TypeScript": 6200,
+          "HTML": 380,
+          "CSS": 150
+        },
+        "commits": {
+          "by_user": 44,
+          "total": 44
+        },
+        "readme": null,
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"flashcards\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite dev\",\n    \"build\": \"vite build\",\n    \"e2e\": \"playwright test\"\n  },\n  \"devDependencies\": {\n    \"@playwright/test\": \"^1.47.0\",\n    \"@sveltejs/adapter-auto\": \"^3.2.0\",\n    \"@sveltejs/kit\": \"^2.5.0\",\n    \"autoprefixer\": \"^10.4.20\",\n    \"prisma\": \"^5.19.0\",\n    \"svelte\": \"^4.2.0\",\n    \"tailwindcss\": \"^3.4.10\",\n    \"typescript\": \"^5.5.0\",\n    \"vite\": \"^5.4.0\"\n  },\n  \"dependencies\": {\n    \"@supabase/supabase-js\": \"^2.45.0\"\n  }\n}\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "src/routes/decks/+page.svelte",
+            "language": "Svelte",
+            "authored": true,
+            "content": "<script lang=\"ts\">\n  import { enhance } from '$app/forms';\n  import { flip } from 'svelte/animate';\n  import DeckCard from '$lib/DeckCard.svelte';\n  import type { PageData, ActionData } from './$types';\n\n  export let data: PageData;\n  export let form: ActionData;\n\n  let search = '';\n  // way nicer than useMemo in react lol\n  $: visible = data.decks.filter((d) =>\n    d.title.toLowerCase().includes(search.toLowerCase())\n  );\n</script>\n\n<svelte:head><title>My decks</title></svelte:head>\n\n<main class=\"mx-auto max-w-3xl p-6\">\n  <h1 class=\"mb-4 text-2xl font-bold\">My decks</h1>\n\n  <input\n    bind:value={search}\n    placeholder=\"Search\"\n    class=\"w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2\"\n  />\n\n  <form method=\"POST\" action=\"?/create\" use:enhance class=\"mt-4 flex gap-2\">\n    <input name=\"title\" required class=\"flex-1 rounded border px-3 py-2\" />\n    <button class=\"rounded bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700\">\n      Add deck\n    </button>\n  </form>\n  {#if form?.message}\n    <p class=\"mt-2 text-sm text-red-600\">{form.message}</p>\n  {/if}\n\n  <ul class=\"mt-6 grid gap-3 sm:grid-cols-2\">\n    {#each visible as deck (deck.id)}\n      <li animate:flip={{ duration: 200 }}><DeckCard {deck} /></li>\n    {:else}\n      <li class=\"text-slate-500\">Nothing here yet.</li>\n    {/each}\n  </ul>\n</main>\n"
+          },
+          {
+            "path": "src/lib/DeckCard.svelte",
+            "language": "Svelte",
+            "authored": true,
+            "content": "<script lang=\"ts\">\n  import { createEventDispatcher } from 'svelte';\n  import type { Deck } from './types';\n\n  export let deck: Deck;\n  const dispatch = createEventDispatcher<{ open: string }>();\n\n  $: progress = deck.total === 0 ? 0 : Math.round((100 * deck.known) / deck.total);\n</script>\n\n<button\n  type=\"button\"\n  class=\"w-full rounded-xl border p-4 text-left shadow-sm hover:shadow-md\"\n  on:click={() => dispatch('open', deck.id)}\n>\n  <span class=\"block font-semibold\">{deck.title}</span>\n  <span class=\"text-sm text-slate-500\">{deck.known} / {deck.total} cards</span>\n  <span class=\"mt-2 block h-2 rounded bg-slate-200\">\n    <span class=\"block h-2 rounded bg-emerald-500\" style:width=\"{progress}%\"></span>\n  </span>\n</button>\n"
+          },
+          {
+            "path": "src/routes/decks/+page.server.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { fail, redirect } from '@sveltejs/kit';\nimport type { Actions, PageServerLoad } from './$types';\nimport { clientFor } from '$lib/server/db';\nimport type { Deck } from '$lib/types';\n\nexport const load: PageServerLoad = async ({ cookies }) => {\n  const token = cookies.get('session');\n  if (!token) throw redirect(303, '/login');\n\n  const { data, error } = await clientFor(token)\n    .from('decks')\n    .select('id, title, cards(id, known)')\n    .order('created_at', { ascending: false });\n  if (error) throw error;\n\n  const decks: Deck[] = data.map((row) => ({\n    id: row.id,\n    title: row.title,\n    total: row.cards.length,\n    known: row.cards.filter((c) => c.known).length\n  }));\n  return { decks };\n};\n\nexport const actions: Actions = {\n  create: async ({ request, cookies }) => {\n    const title = String((await request.formData()).get('title') ?? '').trim();\n    if (title.length < 3) return fail(400, { message: 'Title is too short' });\n\n    const db = clientFor(cookies.get('session') ?? '');\n    const { error } = await db.from('decks').insert({ title });\n    if (error) return fail(500, { message: error.message });\n    return { created: true };\n  }\n};\n"
+          },
+          {
+            "path": "src/lib/server/db.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { createClient, type SupabaseClient } from '@supabase/supabase-js';\nimport { SUPABASE_URL, SUPABASE_ANON_KEY } from '$env/static/private';\n\n// tried this first, gave up on the security rules\n// import { initializeApp } from 'firebase/app';\n// import { getFirestore, collection, getDocs } from 'firebase/firestore';\n// const app = initializeApp({ projectId: 'flashcards-demo' });\n// export const store = getFirestore(app);\n\nexport function clientFor(accessToken: string): SupabaseClient {\n  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {\n    auth: { persistSession: false },\n    global: { headers: { Authorization: `Bearer ${accessToken}` } }\n  });\n}\n\nexport async function signIn(email: string, password: string) {\n  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);\n  const { data, error } = await client.auth.signInWithPassword({ email, password });\n  if (error) return null;\n  return data.session.access_token;\n}\n"
+          },
+          {
+            "path": "e2e/decks.spec.ts",
+            "language": "TypeScript",
+            "authored": true,
+            "content": "import { expect, test } from '@playwright/test';\n\ntest.beforeEach(async ({ page }) => {\n  await page.goto('/login');\n  await page.getByLabel('Email').fill('demo@example.org');\n  await page.getByLabel('Password').fill('not-a-real-password');\n  await page.getByRole('button', { name: 'Log in' }).click();\n  await expect(page).toHaveURL(/decks/);\n});\n\ntest('creates a deck', async ({ page }) => {\n  const title = `Biology ${Date.now()}`;\n  await page.locator('input[name=title]').fill(title);\n  await page.getByRole('button', { name: 'Add deck' }).click();\n  await expect(page.getByText(title)).toBeVisible();\n});\n\ntest('refuses a short title', async ({ page }) => {\n  await page.locator('input[name=title]').fill('ab');\n  await page.getByRole('button', { name: 'Add deck' }).click();\n  await expect(page.getByText('Title is too short')).toBeVisible();\n});\n\ntest.skip('import from csv', async () => {\n  // TODO\n});\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Svelte": 57.5,
+          "TypeScript": 39.2,
+          "HTML": 2.4,
+          "CSS": 0.9
+        }
+      }
+    ]
+  },
+  "expected": {
+    "svelte": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: components with props, reactive statements, events and form actions."
+    },
+    "typescript": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 39 % of an owned repo that is not a fork."
+    },
+    "tailwind-css": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: the pages are styled with Tailwind utility classes."
+    },
+    "supabase": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: creates the client, signs in, selects and inserts rows."
+    },
+    "playwright": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: has end-to-end tests written with it."
+    },
+    "html": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: under 10 % of the code."
+    },
+    "css": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: under 10 % of the code."
+    },
+    "prisma": {
+      "judgement": "weak",
+      "reason": "2 and 3.2: only listed in a dependency file, never used (repo_dependency is always weak)."
+    },
+    "firebase": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only commented-out code."
+    },
+    "react": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only named in passing, in a comment."
+    }
+  },
+  "forbidden": {
+    "jest": "The tests are Playwright's; Jest is nowhere.",
+    "vue": "The components are Svelte, not Vue.",
+    "java": "The repo is TypeScript and Svelte."
+  }
+}

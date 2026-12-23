@@ -1,0 +1,161 @@
+{
+  "id": "ch03",
+  "language": "en",
+  "about": "Two mobile apps: Kotlin with Jetpack Compose, and Flutter with sqflite.",
+  "traps": [
+    "Android Studio's ExampleUnitTest is the only test",
+    "Kotlin files in a folder named java",
+    "`swift` is a bank code",
+    "FirebaseMessaging imported and never used"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h3",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h3/PocketBudget",
+        "owner": "skillgraph-fake-h3",
+        "html_url": "https://github.com/skillgraph-fake-h3/PocketBudget",
+        "description": "Student budget app",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-06T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Kotlin": 14200
+        },
+        "commits": {
+          "by_user": 26,
+          "total": 26
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "app/src/main/java/com/fake/budget/MainActivity.kt",
+            "language": "Kotlin",
+            "authored": true,
+            "content": "package com.fake.budget\n\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.activity.viewModels\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Surface\nimport com.google.firebase.messaging.FirebaseMessaging\nimport com.fake.budget.ui.BudgetScreen\n\nclass MainActivity : ComponentActivity() {\n\n    private val viewModel: BudgetViewModel by viewModels()\n\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme {\n                Surface {\n                    BudgetScreen(viewModel)\n                }\n            }\n        }\n    }\n\n    override fun onResume() {\n        super.onResume()\n        viewModel.refresh()\n        // TODO notifications when over budget\n    }\n}\n"
+          },
+          {
+            "path": "app/src/main/java/com/fake/budget/ui/BudgetScreen.kt",
+            "language": "Kotlin",
+            "authored": true,
+            "content": "package com.fake.budget.ui\n\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport com.fake.budget.BudgetViewModel\nimport com.fake.budget.Expense\n\n@Composable\nfun BudgetScreen(viewModel: BudgetViewModel) {\n    val state by viewModel.state.collectAsState()\n    var label by remember { mutableStateOf(\"\") }\n    var amount by remember { mutableStateOf(\"\") }\n\n    Column(Modifier.fillMaxSize().padding(16.dp)) {\n        Text(\"Left: ${state.left} €\", style = MaterialTheme.typography.headlineMedium)\n        LinearProgressIndicator(progress = { state.ratio }, Modifier.fillMaxWidth())\n\n        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n            OutlinedTextField(label, { label = it }, Modifier.weight(2f))\n            OutlinedTextField(amount, { amount = it }, Modifier.weight(1f))\n            Button(\n                enabled = label.isNotBlank() && amount.toDoubleOrNull() != null,\n                onClick = {\n                    viewModel.add(label, amount.toDouble())\n                    label = \"\"\n                    amount = \"\"\n                }\n            ) { Text(\"Add\") }\n        }\n\n        LazyColumn {\n            items(state.expenses, key = { it.id }) { ExpenseRow(it) }\n        }\n    }\n}\n\n@Composable\nprivate fun ExpenseRow(expense: Expense) {\n    ListItem(\n        headlineContent = { Text(expense.label) },\n        trailingContent = { Text(\"%.2f\".format(expense.amount)) }\n    )\n}\n"
+          },
+          {
+            "path": "app/src/main/java/com/fake/budget/BudgetViewModel.kt",
+            "language": "Kotlin",
+            "authored": true,
+            "content": "package com.fake.budget\n\nimport android.app.Application\nimport android.content.Context\nimport androidx.lifecycle.AndroidViewModel\nimport androidx.lifecycle.viewModelScope\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.asStateFlow\nimport kotlinx.coroutines.flow.update\nimport kotlinx.coroutines.launch\n\ndata class Expense(val id: Long, val label: String, val amount: Double)\n\n/** swift = the bank's SWIFT/BIC code, shown on the transfer page */\ndata class Account(val iban: String, val swift: String)\n\ndata class BudgetState(val limit: Double = 500.0, val expenses: List<Expense> = emptyList()) {\n    val spent get() = expenses.sumOf { it.amount }\n    val left get() = limit - spent\n    val ratio get() = (spent / limit).coerceIn(0.0, 1.0).toFloat()\n}\n\nclass BudgetViewModel(app: Application) : AndroidViewModel(app) {\n    private val prefs = app.getSharedPreferences(\"budget\", Context.MODE_PRIVATE)\n    private val _state = MutableStateFlow(BudgetState())\n    val state = _state.asStateFlow()\n\n    fun refresh() = viewModelScope.launch(Dispatchers.IO) {\n        val limit = prefs.getFloat(\"limit\", 500f).toDouble()\n        _state.update { it.copy(limit = limit) }\n    }\n\n    fun add(label: String, amount: Double) {\n        val expense = Expense(System.currentTimeMillis(), label.trim(), amount)\n        _state.update { it.copy(expenses = listOf(expense) + it.expenses) }\n    }\n}\n"
+          },
+          {
+            "path": "app/src/test/java/com/fake/budget/ExampleUnitTest.kt",
+            "language": "Kotlin",
+            "authored": true,
+            "content": "package com.fake.budget\n\nimport org.junit.Test\n\nimport org.junit.Assert.*\n\n/**\n * Example local unit test, which will execute on the development machine (host).\n *\n * See [testing documentation](http://d.android.com/tools/testing).\n */\nclass ExampleUnitTest {\n    @Test\n    fun addition_isCorrect() {\n        assertEquals(4, 2 + 2)\n    }\n}\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Kotlin": 100.0
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h3/plant_diary",
+        "owner": "skillgraph-fake-h3",
+        "html_url": "https://github.com/skillgraph-fake-h3/plant_diary",
+        "description": "When did I water it?",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-06T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Dart": 9800,
+          "Ruby": 310,
+          "HTML": 420
+        },
+        "commits": {
+          "by_user": 12,
+          "total": 12
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "lib/main.dart",
+            "language": "Dart",
+            "authored": true,
+            "content": "import 'package:flutter/material.dart';\n\nimport 'plant_store.dart' as store;\n\nvoid main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  await store.open();\n  runApp(const PlantApp());\n}\n\nclass PlantApp extends StatelessWidget {\n  const PlantApp({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: 'Plant diary',\n      theme: ThemeData(colorSchemeSeed: Colors.green),\n      home: const PlantList(),\n    );\n  }\n}\n\nclass PlantList extends StatefulWidget {\n  const PlantList({super.key});\n\n  @override\n  State<PlantList> createState() => _PlantListState();\n}\n\nclass _PlantListState extends State<PlantList> {\n  late Future<List<store.Plant>> plants = store.all();\n\n  Future<void> _water(store.Plant p) async {\n    await store.water(p.id);\n    setState(() => plants = store.all());\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      appBar: AppBar(title: const Text('Plants')),\n      body: FutureBuilder<List<store.Plant>>(\n        future: plants,\n        builder: (context, snap) {\n          if (!snap.hasData) {\n            return const Center(child: CircularProgressIndicator());\n          }\n          return ListView(\n            children: [\n              for (final p in snap.data!)\n                ListTile(\n                  title: Text(p.name),\n                  subtitle: Text('last watered: ${p.lastWatered ?? \"never\"}'),\n                  trailing: IconButton(\n                    icon: const Icon(Icons.water_drop),\n                    onPressed: () => _water(p),\n                  ),\n                ),\n            ],\n          );\n        },\n      ),\n    );\n  }\n}\n"
+          },
+          {
+            "path": "lib/plant_store.dart",
+            "language": "Dart",
+            "authored": true,
+            "content": "import 'package:path/path.dart';\nimport 'package:sqflite/sqflite.dart';\n\nlate Database _db;\n\nclass Plant {\n  Plant(this.id, this.name, this.lastWatered);\n\n  final int id;\n  final String name;\n  final String? lastWatered;\n\n  factory Plant.fromRow(Map<String, Object?> row) =>\n      Plant(row['id'] as int, row['name'] as String, row['last_watered'] as String?);\n}\n\nFuture<void> open() async {\n  _db = await openDatabase(\n    join(await getDatabasesPath(), 'plants.db'),\n    version: 1,\n    onCreate: (db, _) => db.execute(\n      'CREATE TABLE plants (id INTEGER PRIMARY KEY, name TEXT NOT NULL, last_watered TEXT)',\n    ),\n  );\n}\n\nFuture<List<Plant>> all() async {\n  final rows = await _db.rawQuery(\n    'SELECT id, name, last_watered FROM plants ORDER BY last_watered IS NOT NULL, last_watered',\n  );\n  return rows.map(Plant.fromRow).toList();\n}\n\nFuture<void> water(int id) => _db.update(\n      'plants',\n      {'last_watered': DateTime.now().toIso8601String()},\n      where: 'id = ?',\n      whereArgs: [id],\n    );\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Dart": 93.1,
+          "Ruby": 2.9,
+          "HTML": 4.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "kotlin": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 100 % of an owned repo that is not a fork."
+    },
+    "android": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: an Activity, a ViewModel and SharedPreferences."
+    },
+    "jetpack-compose": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: composable screens with state."
+    },
+    "dart": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 93 % of an owned repo that is not a fork."
+    },
+    "flutter": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: the student's own stateful widgets."
+    },
+    "sqlite": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: opens, queries and updates an SQLite file through sqflite."
+    },
+    "sql": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code and 9.1: writes the CREATE TABLE and a SELECT with ordering."
+    },
+    "junit": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: only the example test that Android Studio generates."
+    },
+    "firebase": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: a one-line import, never used."
+    },
+    "ruby": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: under 10 % of the code. (The generated Podfile.)"
+    },
+    "html": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: under 10 % of the code. (Flutter's generated web page.)"
+    }
+  },
+  "forbidden": {
+    "swift": "`swift` is a bank's SWIFT code, not the language.",
+    "java": "Only a folder name; the files in it are Kotlin.",
+    "javascript": "Nothing in the repos is JavaScript."
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "ch01",
+  "language": "fr",
+  "about": "Scraper d'annonces, SQLite, pandas and matplotlib; French comments.",
+  "traps": [
+    "selenium only in commented-out code",
+    "the repo's own redis.py (a dict in memory)",
+    "scipy imported and never used",
+    "plotly in requirements.txt, never imported"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h1",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h1/veille-loyers",
+        "owner": "skillgraph-fake-h1",
+        "html_url": "https://github.com/skillgraph-fake-h1/veille-loyers",
+        "description": "Suivi des loyers au m²",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-04T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 7400
+        },
+        "commits": {
+          "by_user": 31,
+          "total": 31
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Veille loyers\n\nPetit projet perso : je récupère des annonces et je compare les prix au m².\n\n    pip install -r requirements.txt\n    python scraper.py && python graphiques.py\n\nÀ faire : un tableau de bord avec Streamlit, un jour.\n"
+        },
+        "dependency_files": [
+          {
+            "path": "requirements.txt",
+            "content": "requests==2.32.3\nbeautifulsoup4==4.12.3\npandas\nmatplotlib\nscipy\nplotly>=5.0\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "scraper.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"Récupère les annonces de location et les range dans la base.\n\nTODO: gérer la pagination quand il y a plus de 20 pages\n\"\"\"\nimport re\nimport time\nimport logging\n\nimport requests\nfrom bs4 import BeautifulSoup as Soupe\nimport scipy.stats as st\n\n# from selenium import webdriver\n# from selenium.webdriver.common.by import By\n\nfrom redis import MiniCache\nfrom stockage import ouvrir, enregistrer\n\nBASE = \"https://annonces.example.org/location\"\nENTETES = {\"User-Agent\": \"projet-etudiant/0.1\"}\n\nlog = logging.getLogger(\"scraper\")\ncache = MiniCache(duree=3600)\n\n\ndef telecharger(url):\n    deja = cache.lire(url)\n    if deja:\n        return deja\n    rep = requests.get(url, headers=ENTETES, timeout=10)\n    rep.raise_for_status()\n    cache.ecrire(url, rep.text)\n    time.sleep(1)  # on reste poli avec le site\n    return rep.text\n\n\ndef nombre(texte):\n    chiffres = re.sub(r\"[^\\d,]\", \"\", texte or \"\")\n    return float(chiffres.replace(\",\", \".\")) if chiffres else None\n\n\ndef lire_page(html):\n    soupe = Soupe(html, \"html.parser\")\n    for carte in soupe.select(\"article.annonce\"):\n        prix = nombre(carte.select_one(\".prix\").get_text())\n        surface = nombre(carte.select_one(\".surface\").get_text())\n        if not prix or not surface:\n            log.warning(\"annonce incomplete: %s\", carte.get(\"data-id\"))\n            continue\n        yield {\n            \"ref\": carte[\"data-id\"],\n            \"ville\": carte.select_one(\".ville\").get_text(strip=True),\n            \"prix\": prix,\n            \"surface\": surface,\n        }\n\n\n# ancienne version, le site marchait pas sans javascript\n# def telecharger_js(url):\n#     navigateur = webdriver.Firefox()\n#     navigateur.get(url)\n#     html = navigateur.find_element(By.TAG_NAME, \"body\").get_attribute(\"innerHTML\")\n#     navigateur.quit()\n#     return html\n\n\ndef main():\n    logging.basicConfig(level=logging.INFO)\n    con = ouvrir()\n    for page in range(1, 21):\n        annonces = list(lire_page(telecharger(f\"{BASE}?page={page}\")))\n        if not annonces:\n            break\n        enregistrer(con, annonces)\n        log.info(\"page %d : %d annonces\", page, len(annonces))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+          },
+          {
+            "path": "redis.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"Un tout petit cache en mémoire.\n\nJe l'ai appelé comme ça pour rire, ça n'a rien à voir avec le vrai serveur.\n\"\"\"\nimport time\n\n\nclass MiniCache:\n    def __init__(self, duree=600):\n        self.duree = duree\n        self._valeurs = {}\n\n    def lire(self, cle):\n        if cle not in self._valeurs:\n            return None\n        valeur, date = self._valeurs[cle]\n        if time.time() - date > self.duree:\n            del self._valeurs[cle]\n            return None\n        return valeur\n\n    def ecrire(self, cle, valeur):\n        self._valeurs[cle] = (valeur, time.time())\n\n    def vider(self):\n        self._valeurs.clear()\n"
+          },
+          {
+            "path": "stockage.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import sqlite3\nfrom pathlib import Path\n\nFICHIER = Path(__file__).parent / \"loyers.db\"\n\nSCHEMA = \"\"\"\nCREATE TABLE IF NOT EXISTS annonces (\n    ref     TEXT PRIMARY KEY,\n    ville   TEXT NOT NULL,\n    prix    REAL NOT NULL,\n    surface REAL NOT NULL,\n    vue_le  TEXT DEFAULT CURRENT_TIMESTAMP\n);\nCREATE INDEX IF NOT EXISTS idx_ville ON annonces (ville);\n\"\"\"\n\n\ndef ouvrir(chemin=FICHIER):\n    con = sqlite3.connect(chemin)\n    con.row_factory = sqlite3.Row\n    con.executescript(SCHEMA)\n    return con\n\n\ndef enregistrer(con, annonces):\n    with con:\n        con.executemany(\n            \"\"\"INSERT INTO annonces (ref, ville, prix, surface)\n               VALUES (:ref, :ville, :prix, :surface)\n               ON CONFLICT (ref) DO UPDATE SET prix = excluded.prix\"\"\",\n            annonces,\n        )\n\n\ndef prix_au_m2(con, minimum=5):\n    requete = \"\"\"\n        SELECT ville, COUNT(*) AS nb, AVG(prix / surface) AS prix_m2\n        FROM annonces\n        GROUP BY ville\n        HAVING COUNT(*) >= ?\n        ORDER BY prix_m2 DESC\n    \"\"\"\n    return con.execute(requete, (minimum,)).fetchall()\n"
+          },
+          {
+            "path": "graphiques.py",
+            "language": "Python",
+            "authored": true,
+            "content": "# Les graphiques du rapport\nimport matplotlib\n\nmatplotlib.use(\"Agg\")\n\nfrom matplotlib import pyplot as plt\nfrom pandas import DataFrame, cut, read_sql_query\n\nfrom stockage import ouvrir, prix_au_m2\n\n\ndef charger(con) -> DataFrame:\n    df = read_sql_query(\"SELECT * FROM annonces\", con)\n    df[\"prix_m2\"] = df[\"prix\"] / df[\"surface\"]\n    # on enlève les valeurs bizarres (parkings...)\n    return df[(df[\"surface\"] > 8) & (df[\"prix_m2\"] < 80)]\n\n\ndef par_ville(con, sortie=\"villes.png\"):\n    lignes = prix_au_m2(con)\n    fig, ax = plt.subplots(figsize=(8, 5))\n    ax.barh([l[\"ville\"] for l in lignes], [l[\"prix_m2\"] for l in lignes])\n    ax.set_xlabel(\"euros / m²\")\n    ax.invert_yaxis()\n    fig.tight_layout()\n    fig.savefig(sortie)\n\n\ndef par_surface(df, sortie=\"surfaces.png\"):\n    df = df.assign(tranche=cut(df[\"surface\"], [0, 20, 40, 60, 100, 300]))\n    moyenne = df.groupby(\"tranche\", observed=True)[\"prix_m2\"].agg([\"median\", \"count\"])\n    print(moyenne)\n    fig, ax = plt.subplots()\n    ax.plot(moyenne.index.astype(str), moyenne[\"median\"], marker=\"o\")\n    ax.set_title(\"Prix médian selon la surface\")\n    fig.savefig(sortie)\n\n\nif __name__ == \"__main__\":\n    base = ouvrir()\n    par_ville(base)\n    par_surface(charger(base))\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Python": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "python": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 100 % of an owned repo that is not a fork."
+    },
+    "web-scraping": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: downloads pages and extracts the listings with BeautifulSoup selectors."
+    },
+    "sqlite": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: opens an SQLite database, creates the table, writes and queries it."
+    },
+    "sql": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code and 9.1: CREATE, upsert and GROUP BY queries."
+    },
+    "pandas": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: loads a DataFrame, filters, bins and groups it."
+    },
+    "matplotlib": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: draws and saves two charts (imported as `from matplotlib import pyplot`)."
+    },
+    "scipy": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: a one-line import, never used."
+    },
+    "plotly": {
+      "judgement": "weak",
+      "reason": "2 and 3.2: only listed in a dependency file, never used (repo_dependency is always weak)."
+    },
+    "selenium": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only commented-out code, nothing runs it."
+    }
+  },
+  "forbidden": {
+    "redis": "`redis` is the repo's own redis.py, a dict in memory; the Redis server is never used."
+  }
+}

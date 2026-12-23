@@ -1,0 +1,161 @@
+{
+  "id": "ch12",
+  "language": "en",
+  "about": "A GraphQL server on Express and Neo4j (CommonJS), and a Preact widget with Sass.",
+  "traps": [
+    "Preact isn't React",
+    "Vitest isn't Jest",
+    "mysql2 required and never used",
+    "cypress in package.json, never used"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h12",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h12/recipe-graph",
+        "owner": "skillgraph-fake-h12",
+        "html_url": "https://github.com/skillgraph-fake-h12/recipe-graph",
+        "description": "What can I cook with this?",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-15T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "JavaScript": 7600
+        },
+        "commits": {
+          "by_user": 24,
+          "total": 24
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "server/index.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "'use strict';\n\nconst express = require('express');\nconst { ApolloServer } = require('@apollo/server');\nconst { expressMiddleware } = require('@apollo/server/express4');\nconst mysql = require('mysql2/promise');\n\nconst typeDefs = require('./schema');\nconst resolvers = require('./resolvers');\nconst { driver } = require('./graph');\n\nconst app = express();\napp.use(express.json());\n\napp.use((req, res, next) => {\n  const start = Date.now();\n  res.on('finish', () => console.log(req.method, req.url, res.statusCode, Date.now() - start, 'ms'));\n  next();\n});\n\napp.get('/health', async (req, res) => {\n  try {\n    await driver.verifyConnectivity();\n    res.json({ ok: true });\n  } catch (err) {\n    res.status(503).json({ ok: false });\n  }\n});\n\nasync function start() {\n  const apollo = new ApolloServer({ typeDefs, resolvers });\n  await apollo.start();\n  app.use('/graphql', expressMiddleware(apollo));\n\n  const port = process.env.PORT || 4000;\n  app.listen(port, () => console.log(`listening on ${port}`));\n}\n\nstart().catch((err) => {\n  console.error(err);\n  process.exit(1);\n});\n"
+          },
+          {
+            "path": "server/schema.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "module.exports = `#graphql\n  type Ingredient {\n    name: String!\n    usedIn: [Recipe!]!\n  }\n\n  type Recipe {\n    id: ID!\n    title: String!\n    minutes: Int\n    ingredients: [Ingredient!]!\n    \"Recipes that share the most ingredients\"\n    similar(limit: Int = 5): [Recipe!]!\n  }\n\n  type Query {\n    recipe(id: ID!): Recipe\n    recipesWith(ingredients: [String!]!): [Recipe!]!\n  }\n\n  type Mutation {\n    addRecipe(title: String!, minutes: Int, ingredients: [String!]!): Recipe!\n  }\n`;\n"
+          },
+          {
+            "path": "server/resolvers.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "const { randomUUID } = require('crypto');\nconst { run } = require('./graph');\n\nconst recipes = (rows) => rows.map((r) => r.get('r').properties);\n\nmodule.exports = {\n  Query: {\n    recipe: async (_, { id }) =>\n      recipes(await run('MATCH (r:Recipe {id: $id}) RETURN r', { id }))[0] || null,\n\n    recipesWith: async (_, { ingredients }) =>\n      recipes(\n        await run(\n          `MATCH (r:Recipe)-[:USES]->(i:Ingredient)\n           WHERE i.name IN $ingredients\n           WITH r, count(i) AS found\n           WHERE found = size($ingredients)\n           RETURN r ORDER BY r.title`,\n          { ingredients }\n        )\n      ),\n  },\n\n  Mutation: {\n    addRecipe: async (_, args) =>\n      recipes(\n        await run(\n          `CREATE (r:Recipe {id: $id, title: $title, minutes: $minutes})\n           WITH r UNWIND $ingredients AS name\n           MERGE (i:Ingredient {name: toLower(name)})\n           MERGE (r)-[:USES]->(i)\n           RETURN DISTINCT r`,\n          { id: randomUUID(), minutes: null, ...args }\n        )\n      )[0],\n  },\n\n  Recipe: {\n    ingredients: async ({ id }) => {\n      const rows = await run('MATCH (:Recipe {id: $id})-[:USES]->(i) RETURN i', { id });\n      return rows.map((r) => r.get('i').properties);\n    },\n    similar: async ({ id }, { limit }) =>\n      recipes(\n        await run(\n          `MATCH (:Recipe {id: $id})-[:USES]->(i)<-[:USES]-(r:Recipe)\n           RETURN r, count(i) AS shared ORDER BY shared DESC LIMIT toInteger($limit)`,\n          { id, limit }\n        )\n      ),\n  },\n  // TODO Ingredient.usedIn\n};\n"
+          },
+          {
+            "path": "server/graph.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "const neo4j = require('neo4j-driver');\n\nconst driver = neo4j.driver(\n  process.env.NEO4J_URI || 'bolt://localhost:7687',\n  neo4j.auth.basic(process.env.NEO4J_USER || 'neo4j', process.env.NEO4J_PASSWORD || ''),\n  { disableLosslessIntegers: true }\n);\n\nasync function run(cypher, params = {}) {\n  const session = driver.session();\n  try {\n    const result = await session.run(cypher, params);\n    return result.records;\n  } finally {\n    await session.close();\n  }\n}\n\nprocess.on('SIGINT', async () => {\n  await driver.close();\n  process.exit(0);\n});\n\nmodule.exports = { driver, run };\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "JavaScript": 100.0
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h12/recipe-widget",
+        "owner": "skillgraph-fake-h12",
+        "html_url": "https://github.com/skillgraph-fake-h12/recipe-widget",
+        "description": "Embeddable kitchen timer",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-15T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "JavaScript": 4100,
+          "SCSS": 1300,
+          "HTML": 350
+        },
+        "commits": {
+          "by_user": 15,
+          "total": 15
+        },
+        "readme": null,
+        "dependency_files": [
+          {
+            "path": "package.json",
+            "content": "{\n  \"name\": \"recipe-widget\",\n  \"version\": \"0.2.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\",\n    \"test\": \"vitest run\"\n  },\n  \"dependencies\": {\n    \"preact\": \"^10.23.0\"\n  },\n  \"devDependencies\": {\n    \"@preact/preset-vite\": \"^2.9.0\",\n    \"cypress\": \"^13.13.0\",\n    \"sass\": \"^1.77.0\",\n    \"vite\": \"^5.4.0\",\n    \"vitest\": \"^2.0.0\"\n  }\n}\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "src/Timer.jsx",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "import { render } from 'preact';\nimport { useEffect, useState } from 'preact/hooks';\nimport { format } from './format';\nimport './timer.scss';\n\nexport function Timer({ minutes, label }) {\n  const [left, setLeft] = useState(minutes * 60);\n  const [running, setRunning] = useState(false);\n\n  useEffect(() => {\n    if (!running || left === 0) return;\n    const id = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);\n    return () => clearInterval(id);\n  }, [running, left === 0]);\n\n  return (\n    <div class={`timer ${left === 0 ? 'timer--done' : ''}`}>\n      <span class=\"timer__label\">{label}</span>\n      <strong>{format(left)}</strong>\n      <button onClick={() => setRunning(!running)}>{running ? 'Pause' : 'Start'}</button>\n      <button onClick={() => { setRunning(false); setLeft(minutes * 60); }}>Reset</button>\n    </div>\n  );\n}\n\n// <div data-timer=\"12\" data-label=\"Pasta\"></div>\ndocument.querySelectorAll('[data-timer]').forEach((el) => {\n  render(<Timer minutes={Number(el.dataset.timer)} label={el.dataset.label} />, el);\n});\n"
+          },
+          {
+            "path": "src/timer.scss",
+            "language": "SCSS",
+            "authored": true,
+            "content": "$accent: #d9480f;\n$gap: 0.5rem;\n\n@mixin pill($color) {\n  border: 1px solid $color;\n  border-radius: 999px;\n  color: $color;\n  padding: $gap ($gap * 2);\n}\n\n.timer {\n  display: inline-flex;\n  align-items: center;\n  gap: $gap;\n  @include pill($accent);\n\n  &__label {\n    font-size: 0.85rem;\n    opacity: 0.8;\n  }\n\n  &--done {\n    @include pill(darken($accent, 15%));\n    animation: blink 1s infinite;\n  }\n\n  button:hover {\n    background: rgba($accent, 0.1);\n  }\n}\n\n@keyframes blink {\n  50% { opacity: 0.4; }\n}\n"
+          },
+          {
+            "path": "src/format.test.js",
+            "language": "JavaScript",
+            "authored": true,
+            "content": "import { describe, expect, it, vi } from 'vitest';\nimport { format, tick } from './format';\n\ndescribe('format', () => {\n  it('pads the seconds', () => {\n    expect(format(65)).toBe('1:05');\n  });\n\n  it('shows hours only when needed', () => {\n    expect(format(3600)).toBe('1:00:00');\n    expect(format(3599)).toBe('59:59');\n  });\n\n  it('never goes below zero', () => {\n    expect(format(-3)).toBe('0:00');\n  });\n});\n\ndescribe('tick', () => {\n  it('calls back every second', () => {\n    vi.useFakeTimers();\n    const spy = vi.fn();\n    const stop = tick(spy);\n    vi.advanceTimersByTime(3000);\n    stop();\n    expect(spy).toHaveBeenCalledTimes(3);\n    vi.useRealTimers();\n  });\n});\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "JavaScript": 71.3,
+          "SCSS": 22.6,
+          "HTML": 6.1
+        }
+      }
+    ]
+  },
+  "expected": {
+    "javascript": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 100 % and 71 % of an owned repo that is not a fork."
+    },
+    "express": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: an app with middleware, a route and the GraphQL endpoint."
+    },
+    "graphql": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: the student's schema and resolvers."
+    },
+    "neo4j": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a driver, sessions and Cypher queries."
+    },
+    "sass": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: variables, a mixin and nesting."
+    },
+    "mysql": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: a one-line import, never used."
+    },
+    "cypress": {
+      "judgement": "weak",
+      "reason": "2 and 3.2: only listed in a dependency file, never used (repo_dependency is always weak)."
+    },
+    "html": {
+      "judgement": "weak",
+      "reason": "3.2 repo_language: under 10 % of the code."
+    }
+  },
+  "forbidden": {
+    "react": "The widget uses Preact, without React.",
+    "jest": "The tests are Vitest's.",
+    "java": "JavaScript isn't Java.",
+    "react-native": "The widget is a Preact page element."
+  }
+}

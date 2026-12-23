@@ -1,0 +1,160 @@
+{
+  "id": "ch06",
+  "language": "en",
+  "about": "A Unity 2D game in C#, and a Java course project with Hibernate and Oracle.",
+  "traps": [
+    "Unreal Engine in a comment",
+    "Spring's @Repository imported and never used",
+    "junit in pom.xml without any test",
+    "C# next to C and C++, Java next to JavaScript"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h6",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h6/CaveRunner",
+        "owner": "skillgraph-fake-h6",
+        "html_url": "https://github.com/skillgraph-fake-h6/CaveRunner",
+        "description": "Endless runner",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-09T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "C#": 21000,
+          "ShaderLab": 1600
+        },
+        "commits": {
+          "by_user": 52,
+          "total": 52
+        },
+        "readme": null,
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "Assets/Scripts/PlayerController.cs",
+            "language": "C#",
+            "authored": true,
+            "content": "using System.Collections;\nusing UnityEngine;\nusing UnityEngine.SceneManagement;\n\n[RequireComponent(typeof(Rigidbody2D))]\npublic class PlayerController : MonoBehaviour\n{\n    [SerializeField] private float speed = 6f;\n    [SerializeField] private float jumpForce = 11f;\n    [SerializeField] private Transform feet;\n    [SerializeField] private LayerMask ground;\n\n    private Rigidbody2D body;\n    private Animator animator;\n    private float move;\n    private bool wantsJump;\n    private bool dead;\n\n    private void Awake()\n    {\n        body = GetComponent<Rigidbody2D>();\n        animator = GetComponentInChildren<Animator>();\n    }\n\n    private void Update()\n    {\n        if (dead) return;\n        move = Input.GetAxisRaw(\"Horizontal\");\n        if (Input.GetButtonDown(\"Jump\") && IsGrounded()) wantsJump = true;\n        animator.SetFloat(\"Speed\", Mathf.Abs(move));\n    }\n\n    private void FixedUpdate()\n    {\n        body.velocity = new Vector2(move * speed, body.velocity.y);\n        if (!wantsJump) return;\n        body.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);\n        wantsJump = false;\n    }\n\n    private bool IsGrounded() => Physics2D.OverlapCircle(feet.position, 0.1f, ground);\n\n    private void OnCollisionEnter2D(Collision2D other)\n    {\n        if (other.gameObject.CompareTag(\"Spikes\") && !dead) StartCoroutine(Die());\n    }\n\n    private IEnumerator Die()\n    {\n        dead = true;\n        animator.SetTrigger(\"Die\");\n        yield return new WaitForSeconds(1.2f);\n        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);\n    }\n}\n"
+          },
+          {
+            "path": "Assets/Scripts/LevelGenerator.cs",
+            "language": "C#",
+            "authored": true,
+            "content": "using System.Collections.Generic;\nusing UnityEngine;\n\n/// Spawns cave chunks in front of the player and recycles the old ones.\n/// The guys in the other team did theirs in Unreal Engine, way heavier.\npublic class LevelGenerator : MonoBehaviour\n{\n    public Transform player;\n    public GameObject[] chunkPrefabs;\n    public float chunkWidth = 20f;\n    public int ahead = 3;\n\n    private readonly Queue<GameObject> chunks = new Queue<GameObject>();\n    private float nextX;\n\n    void Start()\n    {\n        for (int i = 0; i < ahead; i++) Spawn();\n    }\n\n    void Update()\n    {\n        if (player.position.x + ahead * chunkWidth > nextX) Spawn();\n\n        while (chunks.Count > 0 && chunks.Peek().transform.position.x < player.position.x - 2 * chunkWidth)\n            Destroy(chunks.Dequeue());\n    }\n\n    void Spawn()\n    {\n        var prefab = chunkPrefabs[Random.Range(0, chunkPrefabs.Length)];\n        var chunk = Instantiate(prefab, new Vector3(nextX, 0f, 0f), Quaternion.identity, transform);\n        chunks.Enqueue(chunk);\n        nextX += chunkWidth;\n    }\n}\n"
+          },
+          {
+            "path": "Assets/Scripts/ScoreBoard.cs",
+            "language": "C#",
+            "authored": true,
+            "content": "using UnityEngine;\nusing UnityEngine.UI;\n\npublic class ScoreBoard : MonoBehaviour\n{\n    public Text scoreText;\n    public Text bestText;\n    public Transform player;\n\n    int best;\n\n    void Start()\n    {\n        best = PlayerPrefs.GetInt(\"best\", 0);\n        bestText.text = \"Best: \" + best;\n    }\n\n    void Update()\n    {\n        int score = Mathf.Max(0, Mathf.FloorToInt(player.position.x));\n        scoreText.text = score.ToString();\n        if (score > best)\n        {\n            best = score;\n            PlayerPrefs.SetInt(\"best\", best);\n        }\n    }\n}\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "C#": 92.9,
+          "ShaderLab": 7.1
+        }
+      },
+      {
+        "full_name": "skillgraph-fake-h6/library-manager",
+        "owner": "skillgraph-fake-h6",
+        "html_url": "https://github.com/skillgraph-fake-h6/library-manager",
+        "description": "Databases course project",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-10-09T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Java": 7900
+        },
+        "commits": {
+          "by_user": 14,
+          "total": 14
+        },
+        "readme": null,
+        "dependency_files": [
+          {
+            "path": "pom.xml",
+            "content": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>fake</groupId>\n  <artifactId>library-manager</artifactId>\n  <version>1.0</version>\n  <dependencies>\n    <dependency>\n      <groupId>org.hibernate.orm</groupId>\n      <artifactId>hibernate-core</artifactId>\n      <version>6.6.0.Final</version>\n    </dependency>\n    <dependency>\n      <groupId>com.oracle.database.jdbc</groupId>\n      <artifactId>ojdbc11</artifactId>\n      <version>23.5.0.24.07</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-context</artifactId>\n      <version>6.1.12</version>\n    </dependency>\n    <dependency>\n      <groupId>org.junit.jupiter</groupId>\n      <artifactId>junit-jupiter</artifactId>\n      <version>5.11.0</version>\n      <scope>test</scope>\n    </dependency>\n  </dependencies>\n</project>\n"
+          }
+        ],
+        "code_files": [
+          {
+            "path": "src/main/java/fake/library/Loan.java",
+            "language": "Java",
+            "authored": true,
+            "content": "package fake.library;\n\nimport jakarta.persistence.*;\nimport java.time.LocalDate;\n\n@Entity\n@Table(name = \"LOANS\")\npublic class Loan {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"loan_seq\")\n    @SequenceGenerator(name = \"loan_seq\", sequenceName = \"LOAN_SEQ\", allocationSize = 1)\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY, optional = false)\n    @JoinColumn(name = \"BOOK_ID\")\n    private Book book;\n\n    @Column(nullable = false, length = 80)\n    private String reader;\n\n    private LocalDate dueOn;\n    private LocalDate returnedOn;\n\n    protected Loan() {\n    }\n\n    public Loan(Book book, String reader) {\n        this.book = book;\n        this.reader = reader;\n        this.dueOn = LocalDate.now().plusWeeks(3);\n    }\n\n    public boolean isLate() {\n        return returnedOn == null && LocalDate.now().isAfter(dueOn);\n    }\n\n    public void giveBack() {\n        this.returnedOn = LocalDate.now();\n    }\n\n    public Book getBook() {\n        return book;\n    }\n\n    public String getReader() {\n        return reader;\n    }\n}\n"
+          },
+          {
+            "path": "src/main/java/fake/library/LoanDao.java",
+            "language": "Java",
+            "authored": true,
+            "content": "package fake.library;\n\nimport java.util.List;\nimport org.hibernate.Session;\nimport org.hibernate.SessionFactory;\nimport org.hibernate.Transaction;\nimport org.hibernate.cfg.Configuration;\nimport org.springframework.stereotype.Repository;\n\n// the professor wanted the DAO pattern\npublic class LoanDao {\n\n    private static final SessionFactory FACTORY =\n            new Configuration().configure(\"hibernate.cfg.xml\").buildSessionFactory();\n\n    public void save(Loan loan) {\n        Transaction tx = null;\n        try (Session session = FACTORY.openSession()) {\n            tx = session.beginTransaction();\n            session.persist(loan);\n            tx.commit();\n        } catch (RuntimeException e) {\n            if (tx != null && tx.isActive()) {\n                tx.rollback();\n            }\n            throw e;\n        }\n    }\n\n    public List<Loan> lateLoans() {\n        try (Session session = FACTORY.openSession()) {\n            return session\n                    .createQuery(\"select l from Loan l join fetch l.book \"\n                            + \"where l.returnedOn is null and l.dueOn < current_date\", Loan.class)\n                    .getResultList();\n        }\n    }\n}\n"
+          },
+          {
+            "path": "src/main/resources/hibernate.cfg.xml",
+            "language": null,
+            "authored": true,
+            "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE hibernate-configuration PUBLIC\n        \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\"\n        \"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\">\n<hibernate-configuration>\n  <session-factory>\n    <property name=\"hibernate.connection.driver_class\">oracle.jdbc.OracleDriver</property>\n    <property name=\"hibernate.connection.url\">jdbc:oracle:thin:@//localhost:1521/XEPDB1</property>\n    <property name=\"hibernate.connection.username\">library</property>\n    <!-- password comes from -Dhibernate.connection.password -->\n    <property name=\"hibernate.dialect\">org.hibernate.dialect.OracleDialect</property>\n    <property name=\"hibernate.hbm2ddl.auto\">validate</property>\n    <property name=\"hibernate.default_schema\">LIBRARY</property>\n    <property name=\"hibernate.show_sql\">true</property>\n\n    <mapping class=\"fake.library.Book\"/>\n    <mapping class=\"fake.library.Loan\"/>\n  </session-factory>\n</hibernate-configuration>\n"
+          },
+          {
+            "path": "src/main/java/fake/library/Main.java",
+            "language": "Java",
+            "authored": true,
+            "content": "package fake.library;\n\nimport java.util.Scanner;\n\npublic class Main {\n\n    private static final LoanDao LOANS = new LoanDao();\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        while (true) {\n            System.out.println(\"1) late loans  2) quit\");\n            switch (in.nextLine().trim()) {\n                case \"1\" -> printLate();\n                case \"2\" -> {\n                    return;\n                }\n                default -> System.out.println(\"?\");\n            }\n        }\n    }\n\n    private static void printLate() {\n        for (Loan loan : LOANS.lateLoans()) {\n            System.out.printf(\"%-40s %s%n\", loan.getBook().getTitle(), loan.getReader());\n        }\n        // TODO: send them an email\n    }\n}\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Java": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "c#": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 93 % of an owned repo that is not a fork."
+    },
+    "unity": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: MonoBehaviour scripts for the player, the level and the score."
+    },
+    "java": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 100 % of an owned repo that is not a fork."
+    },
+    "hibernate": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: mapped entity, session factory, transactions and an HQL query."
+    },
+    "oracle-database": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: configures the connection, dialect and schema, and maps a sequence."
+    },
+    "spring": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: a one-line import, never used, and a line in pom.xml."
+    },
+    "junit": {
+      "judgement": "weak",
+      "reason": "2 and 3.2: only listed in a dependency file, never used (repo_dependency is always weak)."
+    },
+    "unreal-engine": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only named in passing, in a comment about another team."
+    }
+  },
+  "forbidden": {
+    "c": "C# isn't C.",
+    "c++": "C# isn't C++.",
+    "javascript": "Java isn't JavaScript.",
+    "asp.net": "The C# is a Unity game.",
+    "spring-boot": "Only spring-context is listed; Spring Boot is nowhere."
+  }
+}

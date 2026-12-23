@@ -1,0 +1,123 @@
+{
+  "id": "ch11",
+  "language": "en",
+  "about": "Data pipeline: Airflow, PySpark, BigQuery and dbt, with a pytest test.",
+  "traps": [
+    "a snowflake *schema* in a comment, not Snowflake",
+    "KafkaProducer imported and never used",
+    "Looker only planned in the README"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h11",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h11/bike-pipeline",
+        "owner": "skillgraph-fake-h11",
+        "html_url": "https://github.com/skillgraph-fake-h11/bike-pipeline",
+        "description": "Data engineering side project",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-14T17:05:00Z",
+        "topics": [],
+        "languages": {
+          "Python": 8700
+        },
+        "commits": {
+          "by_user": 35,
+          "total": 35
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# Bike pipeline\n\nDaily trips of a (made-up) bike sharing company, from the CSV to a small star schema.\n\nNext step: a dashboard in Looker.\n"
+        },
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "dags/bike_trips.py",
+            "language": "Python",
+            "authored": true,
+            "content": "\"\"\"Daily: raw trips -> spark -> bigquery -> dbt.\"\"\"\nfrom __future__ import annotations\n\nimport pendulum\nfrom airflow.decorators import dag, task\nfrom airflow.operators.bash import BashOperator\nfrom airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator\nfrom kafka import KafkaProducer\n\nRAW = \"/data/raw/{{ ds }}/trips.csv\"\nCLEAN = \"/data/clean/{{ ds }}\"\n\n\n@dag(\n    schedule=\"0 4 * * *\",\n    start_date=pendulum.datetime(2026, 3, 1, tz=\"UTC\"),\n    catchup=False,\n    default_args={\"retries\": 2, \"retry_delay\": pendulum.duration(minutes=5)},\n    tags=[\"bikes\"],\n)\ndef bike_trips():\n    fetch = BashOperator(\n        task_id=\"fetch\",\n        bash_command=f\"mkdir -p $(dirname {RAW}) && curl -fsS -o {RAW} https://bikes.example.org/{{{{ ds }}}}.csv\",\n    )\n\n    clean = SparkSubmitOperator(\n        task_id=\"clean\",\n        application=\"/opt/jobs/clean_trips.py\",\n        application_args=[RAW, CLEAN],\n    )\n\n    @task\n    def load(folder: str) -> int:\n        from jobs.load import load_folder\n\n        return load_folder(folder)\n\n    transform = BashOperator(\n        task_id=\"transform\", bash_command=\"cd /opt/dbt/bikes && dbt build --target prod\"\n    )\n\n    fetch >> clean >> load(CLEAN) >> transform\n\n\nbike_trips()\n"
+          },
+          {
+            "path": "jobs/clean_trips.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import sys\n\nfrom pyspark.sql import SparkSession, Window\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.types import DoubleType, StringType, StructField, StructType, TimestampType\n\nSCHEMA = StructType([\n    StructField(\"trip_id\", StringType(), False),\n    StructField(\"bike_id\", StringType()),\n    StructField(\"station_from\", StringType()),\n    StructField(\"station_to\", StringType()),\n    StructField(\"started_at\", TimestampType()),\n    StructField(\"ended_at\", TimestampType()),\n    StructField(\"km\", DoubleType()),\n])\n\n\ndef main(source, target):\n    spark = SparkSession.builder.appName(\"clean-trips\").getOrCreate()\n    trips = spark.read.csv(source, header=True, schema=SCHEMA)\n\n    # the api sometimes sends the same trip twice, keep the last one\n    newest = Window.partitionBy(\"trip_id\").orderBy(F.col(\"ended_at\").desc())\n    trips = (\n        trips.withColumn(\"n\", F.row_number().over(newest))\n        .where(\"n = 1\")\n        .drop(\"n\")\n        .withColumn(\"minutes\", (F.unix_timestamp(\"ended_at\") - F.unix_timestamp(\"started_at\")) / 60)\n        .where((F.col(\"minutes\") > 1) & (F.col(\"minutes\") < 24 * 60))\n        .withColumn(\"day\", F.to_date(\"started_at\"))\n    )\n    trips.write.mode(\"overwrite\").partitionBy(\"day\").parquet(target)\n    spark.stop()\n\n\nif __name__ == \"__main__\":\n    main(*sys.argv[1:3])\n"
+          },
+          {
+            "path": "jobs/load.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import glob\nimport os\n\nfrom google.cloud import bigquery\n\nTABLE = os.environ.get(\"BQ_TABLE\", \"bikes-demo.raw.trips\")\n\n\ndef load_folder(folder: str) -> int:\n    client = bigquery.Client()\n    config = bigquery.LoadJobConfig(\n        source_format=bigquery.SourceFormat.PARQUET,\n        write_disposition=bigquery.WriteDisposition.WRITE_APPEND,\n    )\n    rows = 0\n    for path in glob.glob(f\"{folder}/**/*.parquet\", recursive=True):\n        with open(path, \"rb\") as f:\n            job = client.load_table_from_file(f, TABLE, job_config=config)\n        job.result()\n        rows += job.output_rows\n    return rows\n\n\ndef last_day():\n    query = f\"SELECT MAX(DATE(started_at)) AS day FROM `{TABLE}`\"\n    return next(iter(bigquery.Client().query(query).result())).day\n"
+          },
+          {
+            "path": "dbt/bikes/models/marts/fct_station_day.sql",
+            "language": "SQL",
+            "authored": true,
+            "content": "{{ config(materialized='incremental', unique_key='station_day_id') }}\n\n-- star or snowflake? kept a star, the stations are small enough\nwith trips as (\n\n    select * from {{ ref('stg_trips') }}\n    {% if is_incremental() %}\n    where trip_day >= (select max(trip_day) from {{ this }})\n    {% endif %}\n\n),\n\ndepartures as (\n\n    select\n        station_from as station_id,\n        trip_day,\n        count(*) as departures,\n        avg(minutes) as avg_minutes\n    from trips\n    group by 1, 2\n\n),\n\narrivals as (\n\n    select station_to as station_id, trip_day, count(*) as arrivals\n    from trips\n    group by 1, 2\n\n)\n\nselect\n    {{ dbt_utils.generate_surrogate_key(['d.station_id', 'd.trip_day']) }} as station_day_id,\n    d.station_id,\n    d.trip_day,\n    d.departures,\n    coalesce(a.arrivals, 0) as arrivals,\n    d.avg_minutes\nfrom departures d\nleft join arrivals a using (station_id, trip_day)\n"
+          },
+          {
+            "path": "dbt/bikes/dbt_project.yml",
+            "language": null,
+            "authored": true,
+            "content": "name: bikes\nversion: \"1.0.0\"\nconfig-version: 2\n\nprofile: bikes\n\nmodel-paths: [\"models\"]\ntest-paths: [\"tests\"]\nmacro-paths: [\"macros\"]\n\ntarget-path: target\nclean-targets:\n  - target\n  - dbt_packages\n\nvars:\n  first_day: \"2026-03-01\"\n\nmodels:\n  bikes:\n    staging:\n      +materialized: view\n    marts:\n      +materialized: table\n      +schema: marts\n"
+          },
+          {
+            "path": "tests/test_clean.py",
+            "language": "Python",
+            "authored": true,
+            "content": "import pytest\nfrom pyspark.sql import SparkSession\n\nfrom jobs.clean_trips import main\n\nHEADER = \"trip_id,bike_id,station_from,station_to,started_at,ended_at,km\\n\"\n\n\n@pytest.fixture(scope=\"session\")\ndef spark():\n    return SparkSession.builder.master(\"local[1]\").getOrCreate()\n\n\ndef write(tmp_path, *rows):\n    file = tmp_path / \"trips.csv\"\n    file.write_text(HEADER + \"\\n\".join(rows))\n    return str(file)\n\n\n@pytest.mark.parametrize(\"end\", [\"2026-03-01 10:00:20\", \"2026-03-03 10:00:00\"])\ndef test_drops_impossible_trips(tmp_path, spark, end):\n    source = write(tmp_path, f\"t1,b1,s1,s2,2026-03-01 10:00:00,{end},1.0\")\n    main(source, str(tmp_path / \"out\"))\n    # main() stops the session, so read with a new one\n    again = SparkSession.builder.master(\"local[1]\").getOrCreate()\n    assert again.read.schema(\"trip_id string\").parquet(str(tmp_path / \"out\")).count() == 0\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Python": 100.0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "python": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 100 % of an owned repo that is not a fork."
+    },
+    "airflow": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a scheduled DAG with operators, a task and dependencies."
+    },
+    "apache-spark": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a PySpark job with a schema, a window and partitioned output."
+    },
+    "bigquery": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: load jobs and a query with its client."
+    },
+    "dbt": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: an incremental model with refs, and the project's configuration."
+    },
+    "sql": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code and 9.1: a model with CTEs, aggregates and a join."
+    },
+    "pytest": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: has a parametrized test with a fixture."
+    },
+    "kafka": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: a one-line import, never used."
+    },
+    "looker": {
+      "judgement": "weak",
+      "reason": "2 and 3.2: only a plan in the README (repo_readme is always weak)."
+    }
+  },
+  "forbidden": {
+    "snowflake": "The comment is about a snowflake schema (a table layout), not the product.",
+    "scala": "The Spark job is in Python."
+  }
+}

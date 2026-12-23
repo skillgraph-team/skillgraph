@@ -1,0 +1,132 @@
+{
+  "id": "ch04",
+  "language": "en",
+  "about": "URL shortener in Go with Gin, MongoDB, Redis, Prometheus metrics and Docker.",
+  "traps": [
+    "a blank import of the PostgreSQL driver, never opened",
+    "Grafana commented out in the compose file",
+    "Kubernetes in a comment",
+    "Kafka only planned in the README"
+  ],
+  "github": {
+    "username": "skillgraph-fake-h4",
+    "repos": [
+      {
+        "full_name": "skillgraph-fake-h4/shortly",
+        "owner": "skillgraph-fake-h4",
+        "html_url": "https://github.com/skillgraph-fake-h4/shortly",
+        "description": "URL shortener",
+        "is_fork": false,
+        "is_archived": false,
+        "default_branch": "main",
+        "pushed_at": "2026-11-07T17:05:00Z",
+        "topics": [
+          "go",
+          "url-shortener"
+        ],
+        "languages": {
+          "Go": 9300,
+          "Dockerfile": 420
+        },
+        "commits": {
+          "by_user": 38,
+          "total": 38
+        },
+        "readme": {
+          "path": "README.md",
+          "content": "# shortly\n\nURL shortener I wrote to learn Go.\n\n## Run\n\n`docker compose up`\n\n## Ideas\n\n- [ ] send click events to Kafka\n- [ ] rate limiting\n"
+        },
+        "dependency_files": [],
+        "code_files": [
+          {
+            "path": "cmd/server/main.go",
+            "language": "Go",
+            "authored": true,
+            "content": "package main\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"net/http\"\n\t\"os\"\n\t\"time\"\n\n\t\"github.com/gin-gonic/gin\"\n\t_ \"github.com/lib/pq\"\n\t\"github.com/prometheus/client_golang/prometheus/promhttp\"\n\tgoredis \"github.com/redis/go-redis/v9\"\n\t\"go.mongodb.org/mongo-driver/mongo\"\n\t\"go.mongodb.org/mongo-driver/mongo/options\"\n\n\t\"shortly/internal/links\"\n)\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)\n\tdefer cancel()\n\n\tclient, err := mongo.Connect(ctx, options.Client().ApplyURI(os.Getenv(\"MONGO_URI\")))\n\tif err != nil {\n\t\tlog.Fatalf(\"mongo: %v\", err)\n\t}\n\trdb := goredis.NewClient(&goredis.Options{Addr: os.Getenv(\"REDIS_ADDR\")})\n\n\tstore := links.NewStore(client.Database(\"shortly\").Collection(\"links\"), rdb)\n\th := links.Handler{Store: store}\n\n\tr := gin.Default()\n\tr.Use(links.CountRequests())\n\tr.GET(\"/metrics\", gin.WrapH(promhttp.Handler()))\n\tr.GET(\"/:code\", h.Redirect)\n\n\tapi := r.Group(\"/api/v1\")\n\tapi.POST(\"/links\", h.Create)\n\tapi.GET(\"/links/:code\", h.Show)\n\tapi.DELETE(\"/links/:code\", h.Delete)\n\n\tsrv := &http.Server{Addr: \":8080\", Handler: r, ReadTimeout: 5 * time.Second}\n\tlog.Fatal(srv.ListenAndServe())\n}\n"
+          },
+          {
+            "path": "internal/links/handler.go",
+            "language": "Go",
+            "authored": true,
+            "content": "package links\n\nimport (\n\t\"errors\"\n\t\"net/http\"\n\t\"net/url\"\n\n\t\"github.com/gin-gonic/gin\"\n)\n\ntype Handler struct {\n\tStore *Store\n}\n\ntype createRequest struct {\n\tURL string `json:\"url\" binding:\"required\"`\n}\n\nfunc (h Handler) Create(c *gin.Context) {\n\tvar req createRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": \"url is required\"})\n\t\treturn\n\t}\n\tif u, err := url.ParseRequestURI(req.URL); err != nil || u.Host == \"\" {\n\t\tc.JSON(http.StatusUnprocessableEntity, gin.H{\"error\": \"not a valid url\"})\n\t\treturn\n\t}\n\tlink, err := h.Store.Save(c, req.URL)\n\tif err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"could not save\"})\n\t\treturn\n\t}\n\tc.JSON(http.StatusCreated, link)\n}\n\nfunc (h Handler) Show(c *gin.Context) {\n\tlink, err := h.Store.Find(c, c.Param(\"code\"))\n\tif errors.Is(err, ErrNotFound) {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"unknown code\"})\n\t\treturn\n\t}\n\tc.JSON(http.StatusOK, link)\n}\n\nfunc (h Handler) Redirect(c *gin.Context) {\n\tlink, err := h.Store.Find(c, c.Param(\"code\"))\n\tif err != nil {\n\t\tc.String(http.StatusNotFound, \"not found\")\n\t\treturn\n\t}\n\tc.Redirect(http.StatusFound, link.URL)\n}\n\nfunc (h Handler) Delete(c *gin.Context) {\n\tif err := h.Store.Delete(c, c.Param(\"code\")); err != nil {\n\t\tc.Status(http.StatusNotFound)\n\t\treturn\n\t}\n\tc.Status(http.StatusNoContent)\n}\n"
+          },
+          {
+            "path": "internal/links/store.go",
+            "language": "Go",
+            "authored": true,
+            "content": "package links\n\nimport (\n\t\"context\"\n\t\"crypto/rand\"\n\t\"encoding/base64\"\n\t\"errors\"\n\t\"time\"\n\n\tgoredis \"github.com/redis/go-redis/v9\"\n\t\"go.mongodb.org/mongo-driver/bson\"\n\t\"go.mongodb.org/mongo-driver/mongo\"\n)\n\nvar ErrNotFound = errors.New(\"link not found\")\n\ntype Link struct {\n\tCode    string    `bson:\"_id\" json:\"code\"`\n\tURL     string    `bson:\"url\" json:\"url\"`\n\tCreated time.Time `bson:\"created\" json:\"created\"`\n}\n\ntype Store struct {\n\tcol *mongo.Collection\n\trdb *goredis.Client\n}\n\nfunc NewStore(col *mongo.Collection, rdb *goredis.Client) *Store {\n\treturn &Store{col: col, rdb: rdb}\n}\n\nfunc (s *Store) Save(ctx context.Context, url string) (Link, error) {\n\traw := make([]byte, 5)\n\tif _, err := rand.Read(raw); err != nil {\n\t\treturn Link{}, err\n\t}\n\tlink := Link{Code: base64.RawURLEncoding.EncodeToString(raw), URL: url, Created: time.Now()}\n\t_, err := s.col.InsertOne(ctx, link)\n\treturn link, err\n}\n\nfunc (s *Store) Find(ctx context.Context, code string) (Link, error) {\n\tif url, err := s.rdb.Get(ctx, \"link:\"+code).Result(); err == nil {\n\t\treturn Link{Code: code, URL: url}, nil\n\t}\n\tvar link Link\n\terr := s.col.FindOne(ctx, bson.M{\"_id\": code}).Decode(&link)\n\tif errors.Is(err, mongo.ErrNoDocuments) {\n\t\treturn link, ErrNotFound\n\t}\n\tif err == nil {\n\t\ts.rdb.Set(ctx, \"link:\"+code, link.URL, time.Hour)\n\t}\n\treturn link, err\n}\n\nfunc (s *Store) Delete(ctx context.Context, code string) error {\n\tres, err := s.col.DeleteOne(ctx, bson.D{{Key: \"_id\", Value: code}})\n\tif err != nil {\n\t\treturn err\n\t}\n\ts.rdb.Del(ctx, \"link:\"+code)\n\tif res.DeletedCount == 0 {\n\t\treturn ErrNotFound\n\t}\n\treturn nil\n}\n"
+          },
+          {
+            "path": "internal/links/metrics.go",
+            "language": "Go",
+            "authored": true,
+            "content": "package links\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/prometheus/client_golang/prometheus\"\n\t\"github.com/prometheus/client_golang/prometheus/promauto\"\n)\n\nvar requests = promauto.NewCounterVec(prometheus.CounterOpts{\n\tName: \"shortly_http_requests_total\",\n\tHelp: \"Requests by route and status.\",\n}, []string{\"route\", \"status\"})\n\n// CountRequests counts every request once the handler has answered.\n// (would look great on a kubernetes dashboard one day)\nfunc CountRequests() gin.HandlerFunc {\n\treturn func(c *gin.Context) {\n\t\tc.Next()\n\t\trequests.WithLabelValues(c.FullPath(), strconv.Itoa(c.Writer.Status())).Inc()\n\t}\n}\n"
+          },
+          {
+            "path": "Dockerfile",
+            "language": "Dockerfile",
+            "authored": true,
+            "content": "FROM golang:1.23-alpine AS build\nWORKDIR /src\n\n# deps first, so they stay cached\nCOPY go.mod go.sum ./\nRUN go mod download\n\nCOPY . .\nRUN CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o /out/shortly ./cmd/server\n\nFROM gcr.io/distroless/static:nonroot\nCOPY --from=build /out/shortly /shortly\nEXPOSE 8080\nUSER nonroot\nENTRYPOINT [\"/shortly\"]\n"
+          },
+          {
+            "path": "docker-compose.yml",
+            "language": null,
+            "authored": true,
+            "content": "services:\n  app:\n    build: .\n    ports: [\"8080:8080\"]\n    environment:\n      MONGO_URI: mongodb://mongo:27017\n      REDIS_ADDR: cache:6379\n    depends_on:\n      - mongo\n      - cache\n\n  mongo:\n    image: mongo:7\n    volumes:\n      - links:/data/db\n\n  cache:\n    image: redis:7-alpine\n    command: [\"redis-server\", \"--maxmemory\", \"64mb\", \"--maxmemory-policy\", \"allkeys-lru\"]\n\n#  grafana:\n#    image: grafana/grafana\n#    ports: [\"3000:3000\"]\n\nvolumes:\n  links:\n"
+          }
+        ],
+        "ai_credit": null,
+        "added_by_user": false,
+        "language_shares": {
+          "Go": 95.7,
+          "Dockerfile": 4.3
+        }
+      }
+    ]
+  },
+  "expected": {
+    "go": {
+      "judgement": "supports",
+      "reason": "3.2 repo_language: 96 % of an owned repo that is not a fork."
+    },
+    "rest-api": {
+      "judgement": "supports",
+      "reason": "9.1: defines JSON routes for a resource (create, show, delete) with status codes."
+    },
+    "mongodb": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: connects, inserts, finds and deletes documents."
+    },
+    "redis": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: used as a cache, with an expiry, and configured in the compose file."
+    },
+    "prometheus": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: defines a counter, increments it and serves /metrics."
+    },
+    "docker": {
+      "judgement": "supports",
+      "reason": "3.2 repo_code: a multi-stage Dockerfile and a compose file of the student's own."
+    },
+    "postgresql": {
+      "judgement": "weak",
+      "reason": "3.2 repo_code: a one-line blank import of the driver, no connection is ever opened."
+    },
+    "kafka": {
+      "judgement": "weak",
+      "reason": "2 and 3.2: only a plan in the README (repo_readme is always weak)."
+    },
+    "grafana": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only commented-out configuration."
+    },
+    "kubernetes": {
+      "judgement": "at_most_weak",
+      "reason": "3.1: only named in passing, in a comment."
+    }
+  },
+  "forbidden": {
+    "express": "The routes are Gin's, in Go."
+  }
+}
