@@ -166,11 +166,13 @@ def test_when_every_provider_is_resting_the_error_says_so() -> None:
     only = ScriptedProvider(
         [ProviderUnavailableError("gemini", "rate_limited", retry_after=60.0)], name="gemini"
     )
-    fallback = FallbackProvider([only], now=clock)
+    slept: list[float] = []  # recorded, not waited for: this used to take a real minute
+    fallback = FallbackProvider([only], now=clock, sleep=slept.append)
     with pytest.raises(AllProvidersUnavailableError):
         fallback.complete(ASK)
     with pytest.raises(AllProvidersUnavailableError) as caught:
         fallback.complete(ASK)  # not asked: resting
+    assert slept == [60.0]
     assert len(only.requests) == 1
     assert caught.value.failures[0].reason == "rate_limited"
 
