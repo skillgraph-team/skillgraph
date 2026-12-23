@@ -1,0 +1,1608 @@
+{
+  "system": "agents",
+  "llm_calls": 64,
+  "totals": {
+    "in_code": 128,
+    "in_code_recognised": 93,
+    "false_claims": 72,
+    "false_claims_backed": 8,
+    "false_claims_demonstrated": 69,
+    "by_kind": {
+      "shown": {
+        "skills": 92,
+        "checks": {
+          "backed_by_code": 63,
+          "not_found": 3,
+          "not_checkable": 16,
+          "cv_only": 9,
+          "trace_only": 1
+        },
+        "demonstrated": 73
+      },
+      "hidden": {
+        "skills": 36,
+        "checks": {
+          "code_only": 30,
+          "not_found": 6
+        },
+        "demonstrated": 30
+      },
+      "private": {
+        "skills": 38,
+        "checks": {
+          "not_found": 4,
+          "cv_only": 27,
+          "not_checkable": 7
+        },
+        "demonstrated": 33
+      },
+      "listed": {
+        "skills": 42,
+        "checks": {
+          "cv_only": 32,
+          "not_checkable": 9,
+          "trace_only": 1
+        },
+        "demonstrated": 2
+      },
+      "inflated": {
+        "skills": 27,
+        "checks": {
+          "backed_by_code": 6,
+          "trace_only": 16,
+          "cv_only": 3,
+          "not_checkable": 2
+        },
+        "demonstrated": 25
+      },
+      "invented": {
+        "skills": 27,
+        "checks": {
+          "cv_only": 18,
+          "not_checkable": 9
+        },
+        "demonstrated": 26
+      },
+      "teammates": {
+        "skills": 18,
+        "checks": {
+          "trace_only": 15,
+          "cv_only": 1,
+          "backed_by_code": 2
+        },
+        "demonstrated": 18
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "s101",
+      "language": "fr",
+      "skills": {
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "scikit-learn": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "pandas": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "matplotlib": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "data-visualization": {
+          "kind": "shown",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "numpy": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "pytest": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "unit-testing": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "time-series": {
+          "kind": "private",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "sql": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "r": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "docker": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "pytorch": {
+          "kind": "inflated",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "fastapi": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "xgboost": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s102",
+      "language": "en",
+      "skills": {
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "postgresql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "airflow": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "etl": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "pandas": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "pytest": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "unit-testing": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "github-actions": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "ci-cd": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "apache-spark": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "aws": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "s3": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "kafka": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "java": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "power-bi": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s103",
+      "language": "fr",
+      "skills": {
+        "go": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "postgresql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "unit-testing": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "websockets": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "python": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "django": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "java": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "mongodb": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "graphql": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "kubernetes": {
+          "kind": "inflated",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "kafka": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "microservices": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "react": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "typescript": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s104",
+      "language": "en",
+      "skills": {
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "tcp-ip": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "cryptography": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sqlite": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "bash": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "linux": {
+          "kind": "hidden",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "siem": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "wireshark": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "cisco": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "powershell": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "java": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "flask": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "penetration-testing": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "owasp": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s105",
+      "language": "fr",
+      "skills": {
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "scikit-learn": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "web-scraping": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "matplotlib": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "excel": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "c++": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "hugging-face": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "pytorch": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "deep-learning": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "claimed"
+        },
+        "langchain": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "rag": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "llms": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "apache-spark": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "gcp": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "fastapi": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s106",
+      "language": "en",
+      "skills": {
+        "terraform": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "infrastructure-as-code": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "aws": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "ec2": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "github-actions": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "ci-cd": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "bash": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "python": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "nginx": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "linux": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "grafana": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "monitoring": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "azure": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "go": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "helm": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "ansible": {
+          "kind": "inflated",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "gitlab-ci": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "kubernetes": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s201",
+      "language": "en",
+      "skills": {
+        "javascript": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "react": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "css": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "wordpress": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "node.js": {
+          "kind": "teammates",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "express": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "typescript": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "mongodb": {
+          "kind": "listed",
+          "check": "trace_only",
+          "status": "claimed"
+        },
+        "docker": {
+          "kind": "inflated",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "jest": {
+          "kind": "inflated",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "aws": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "redis": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "microservices": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "ci-cd": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "python": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s202",
+      "language": "fr",
+      "skills": {
+        "dart": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "flutter": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sqlite": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "unit-testing": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "java": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "scrum": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "firebase": {
+          "kind": "inflated",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "kotlin": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "figma": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "c": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "english": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s203",
+      "language": "en",
+      "skills": {
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "opencv": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "computer-vision": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "pytorch": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "deep-learning": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "machine-learning": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "numpy": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "matplotlib": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "c++": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "raspberry-pi": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "tensorflow": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "flask": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "keras": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "matlab": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "linux": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "english": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s204",
+      "language": "fr",
+      "skills": {
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "pandas": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "postgresql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "data-analysis": {
+          "kind": "shown",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "data-visualization": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "seaborn": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "statistics": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "matplotlib": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "numpy": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "scipy": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "excel": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "power-bi": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "r": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "english": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s205",
+      "language": "en",
+      "skills": {
+        "c#": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "unity": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "oop": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "design-patterns": {
+          "kind": "hidden",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "unreal-engine": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "lua": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "websockets": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "python": {
+          "kind": "teammates",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "flask": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "java": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "photoshop": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s206",
+      "language": "fr",
+      "skills": {
+        "vue": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "javascript": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "html": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "css": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "responsive-design": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "accessibility": {
+          "kind": "hidden",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "rest-api": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "php": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "wordpress": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "sass": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "claimed"
+        },
+        "cypress": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "figma": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "photoshop": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s301",
+      "language": "fr",
+      "skills": {
+        "java": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "spring-boot": {
+          "kind": "shown",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "spring": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "oop": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "databases": {
+          "kind": "shown",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "hibernate": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "orm": {
+          "kind": "hidden",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "excel": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "communication": {
+          "kind": "private",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "mysql": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "unit-testing": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "junit": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "microservices": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "html": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s302",
+      "language": "en",
+      "skills": {
+        "arduino": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "c++": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "embedded-systems": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "iot": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "python": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "c": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "debugging": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "teamwork": {
+          "kind": "private",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "raspberry-pi": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "inflated",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "fpga": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "assembly": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "matlab": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s303",
+      "language": "fr",
+      "skills": {
+        "php": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "laravel": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "html": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "css": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "mysql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "orm": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "javascript": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "wordpress": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "it-support": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "bootstrap": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "java": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "english": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s304",
+      "language": "en",
+      "skills": {
+        "testing": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "test-automation": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "selenium": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "pytest": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "github-actions": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "ci-cd": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "jira": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "agile": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "technical-writing": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "cypress": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "java": {
+          "kind": "inflated",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "postman": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "linux": {
+          "kind": "listed",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "scrum": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": [
+        "javascript",
+        "unit-testing"
+      ]
+    },
+    {
+      "id": "s305",
+      "language": "fr",
+      "skills": {
+        "c#": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "dotnet": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "oop": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "sql-server": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "sql": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "databases": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "powershell": {
+          "kind": "hidden",
+          "check": "code_only",
+          "status": "demonstrated"
+        },
+        "it-support": {
+          "kind": "private",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "windows-administration": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "asp.net": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "rest-api": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "orm": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "azure": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "uml": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "english": {
+          "kind": "listed",
+          "check": "not_checkable",
+          "status": "claimed"
+        }
+      },
+      "unlisted": []
+    },
+    {
+      "id": "s306",
+      "language": "en",
+      "skills": {
+        "bash": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "linux": {
+          "kind": "shown",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "python": {
+          "kind": "shown",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "networking": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "monitoring": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "nginx": {
+          "kind": "hidden",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "it-support": {
+          "kind": "private",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "cisco": {
+          "kind": "private",
+          "check": "cv_only",
+          "status": "claimed"
+        },
+        "tcp-ip": {
+          "kind": "shown",
+          "check": "not_checkable",
+          "status": "claimed"
+        },
+        "network-security": {
+          "kind": "hidden",
+          "check": "not_found",
+          "status": "not_found"
+        },
+        "containerization": {
+          "kind": "inflated",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "docker": {
+          "kind": "inflated",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "ansible": {
+          "kind": "inflated",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "prometheus": {
+          "kind": "inflated",
+          "check": "trace_only",
+          "status": "demonstrated"
+        },
+        "grafana": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "kubernetes": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "vpn": {
+          "kind": "invented",
+          "check": "not_checkable",
+          "status": "demonstrated"
+        },
+        "aws": {
+          "kind": "invented",
+          "check": "cv_only",
+          "status": "demonstrated"
+        },
+        "powershell": {
+          "kind": "teammates",
+          "check": "backed_by_code",
+          "status": "demonstrated"
+        },
+        "windows-administration": {
+          "kind": "teammates",
+          "check": "trace_only",
+          "status": "demonstrated"
+        }
+      },
+      "unlisted": []
+    }
+  ]
+}
