@@ -133,7 +133,10 @@ SELF_TEST = link("self_test", reason="self_test_passed")
         ([TYPED_EXPERIENCE], True),
         ([ADDED], True),
         ([TYPED_PROJECT, TYPED_EXPERIENCE, ADDED, CODE], False),
-        ([DESCRIBED, link("portfolio_project", reason="concrete_work")], False),
+        # so does the text of their own website (M18.12)
+        ([link("portfolio_project", reason="concrete_work")], True),
+        ([DESCRIBED, link("portfolio_project", reason="concrete_work")], True),
+        ([link("portfolio_project", reason="concrete_work"), CODE], False),
         ([DESCRIBED, link("certificate", reason="certificate_match", field="title")], False),
         ([DESCRIBED, link("certificate", reason="certificate_link_checked", section="c")], False),
         ([DESCRIBED, SELF_TEST], False),

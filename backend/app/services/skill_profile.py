@@ -113,7 +113,7 @@ class SkillView(BaseModel):
     """How the CV and the code compare for it (evidence model §11, D-048), worked out when
     read; None unless `repos` is `read`. For the user only: employers never see it."""
     self_described: bool
-    """Only the student's own words support it: the CV, or what they typed in the app
+    """Only the student's own words support it: the CV, their website, what they typed
     (evidence model §11, D-050, D-051), worked out when read. The student's screens then say
     "Described by you" for `demonstrated`; the status itself doesn't change. Employers get it
     only through `shown_skills` (app/services/candidates.py), which checks the consent."""

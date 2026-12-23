@@ -161,12 +161,20 @@ def test_a_repo_imported_again_during_a_run_stays_unread(db_session: Session, us
     assert repos_state(db_session, user.id) == "read"
 
 
+def test_the_students_own_website_doesnt_end_the_label(db_session: Session, user: User) -> None:
+    [listed] = give(db_session, user, "postgresql", ["cv_skills_list"])
+    posting = make_match(db_session, user, ["postgresql"])
+    source = f.make_source(db_session, user)
+    evidence = f.make_evidence(db_session, user, source, type="portfolio_project")
+    f.make_link(db_session, db_session.get_one(UserSkill, listed.user_skill_id), evidence)
+    assert get_match(db_session, user, posting.id).self_described_only is True
+
+
 @pytest.mark.parametrize(
     ("type_", "location"),
     [
         ("repo_code", {}),
         ("repo_language", {}),
-        ("portfolio_project", {}),
         ("certificate", {"field": "title", "line": 1, "link_status": "none"}),  # uploaded
         ("certificate", {"field": "title", "line": 1, "link_status": "checked"}),
         ("self_test", {}),

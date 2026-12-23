@@ -83,10 +83,10 @@ In all three languages in `frontend/src/locales/{en,fr,ar}.json` under `sharing.
 | `sharing.title` | Sharing with employers |
 | `sharing.intro` | Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request. |
 | `sharing.level.hidden` | Off: no employer can see you |
-| `sharing.level.skills` | Skills only: your skills, their status and confidence, whether only you describe a skill (on your CV or here), and your studies (field and degree level), without your name |
+| `sharing.level.skills` | Skills only: your skills, their status and confidence, whether only you describe a skill (on your CV, your website or here), and your studies (field and degree level), without your name |
 | `sharing.level.skills_with_evidence` | Skills and evidence: as above, including whether only you describe a skill, plus what each skill rests on (for example "GitHub repository, 2026"), never quoted |
 | `sharing.consent` | I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once. |
-| `sharing.text_changed` (only for an older consent) | This text has changed since you agreed to it. New: employers also see when only you describe a skill, on your CV or here. For now you keep sharing what you agreed to, without this detail. To share it too, tick the box and save. |
+| `sharing.text_changed` (only for an older consent) | This text has changed since you agreed to it. New: employers also see when only you describe a skill, on your CV, your website or here. For now you keep sharing what you agreed to, without this detail. To share it too, tick the box and save. |
 | `sharing.views_kept` | Employers' views of your profile are listed for you and kept for 12 months. |
 | `sharing.contact_consent` | Share my name and email with this employer. They may keep what they've already seen, even if I withdraw later. |
 | `sharing.off_effect` | Turning this off hides you at once and cancels pending contact requests. |

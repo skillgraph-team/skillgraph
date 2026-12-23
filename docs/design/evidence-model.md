@@ -363,9 +363,10 @@ Shown next to each skill; computed from its links, stored nowhere, and never a s
 **Described by the student only (D-050, D-051).** A `demonstrated` skill is shown as **"Described by you"** when at least one link supports it and every supporting link is the student's own words (`self_described`, computed when read). The student's own words are:
 
 - everything "on the CV", as defined above;
-- what the student typed in the app: `manual_project`, typed experience (`location.typed`) and `user_added`.
+- what the student typed in the app: `manual_project`, typed experience (`location.typed`) and `user_added`;
+- the text of the student's own website: `portfolio_project` (M18.12).
 
-Not a repository's code, a portfolio, an uploaded or checked certificate, a self-test or a confirmation. Unlike `code_check`, this needs no imported repo and is the same for every category; weak links don't count. A match whose required skills rest only on such words is labelled the same way (`self_described_only`). It is a display rule only:
+Not a repository's code, an uploaded or checked certificate, a self-test or a confirmation. Unlike `code_check`, this needs no imported repo and is the same for every category; weak links don't count. A match whose required skills rest only on such words is labelled the same way (`self_described_only`). It is a display rule only:
 
 - The status stays `demonstrated`. Section 4, confidence, stored data, matching, scores and what the agents are told about the student's own matches don't change. Other statuses keep their label.
 - Recruiters read "Described by the candidate", only for students whose consent covers it ([sharing.md](sharing.md) section 2). The Matching Agent is told when it compares candidates. Universities still see the status.

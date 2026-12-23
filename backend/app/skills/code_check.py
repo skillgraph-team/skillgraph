@@ -16,7 +16,8 @@ An inferred link to a
 repo isn't a mention either: the repo doesn't name the skill.
 
 "The student's own words" (`is_self_described`) are what is on the CV, and what the student
-typed in the app: a project, an experience, a skill added by hand. `code_check` compares the
+typed in the app (a project, an experience, a skill added by hand) or wrote on their own
+website (D-051, M18.12). `code_check` compares the
 code with the CV only, so it doesn't use this.
 """
 
@@ -33,8 +34,9 @@ REPO_TYPES: frozenset[str] = CODE_TYPES | {"repo_dependency", "repo_readme"}
 ON_CV_TYPES: frozenset[str] = frozenset(
     {"cv_skills_list", "cv_summary", "cv_experience", "cv_project"}
 )
-TYPED_TYPES: frozenset[str] = frozenset({"manual_project", "user_added"})
-"""Typed in the app; typed experience is `cv_experience` with `location.typed`."""
+OWN_WORDS_TYPES: frozenset[str] = frozenset({"manual_project", "user_added", "portfolio_project"})
+"""Typed in the app, or the text of the student's own website; typed experience is
+`cv_experience` with `location.typed`."""
 NOT_CHECKABLE_CATEGORIES: frozenset[str] = frozenset(
     {"soft", "spoken_language", "practice", "area"}
 )
@@ -72,10 +74,10 @@ def is_on_cv(link: Link) -> bool:
 
 
 def is_self_described(link: Link) -> bool:
-    """The student's own words: on the CV, or typed in the app. Not a portfolio, an uploaded
-    or checked certificate, a self-test or a confirmation."""
+    """The student's own words: on the CV, typed in the app or on their own website. Not an
+    uploaded or checked certificate, a self-test or a confirmation."""
     typed_experience = link.type == "cv_experience" and link.location.get("typed") is True
-    return link.type in TYPED_TYPES or typed_experience or is_on_cv(link)
+    return link.type in OWN_WORDS_TYPES or typed_experience or is_on_cv(link)
 
 
 def self_described(links: Sequence[Link]) -> bool:
@@ -93,8 +95,8 @@ def is_self_described_only(
     not_checkable: Collection[str],
 ) -> bool:
     """`skills`: a saved match's `details["skills"]`. `described`: the skills the
-    student's own words support now. `backed`: those anything else supports (code, a
-    portfolio, an uploaded certificate, a self-test, a confirmation...).
+    student's own words support now. `backed`: those anything else supports (code, an
+    uploaded certificate, a self-test, a confirmation...).
     `not_checkable`: the skills code can't show.
 
     Each matched requirement stands for the skill asked for and, when a narrower one covers

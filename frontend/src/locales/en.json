@@ -452,7 +452,7 @@
       },
       "not_read": "Your GitHub repositories haven't been read since they were imported. Build your profile again to compare them with your CV."
     },
-    "self_described_why": "Your CV, or what you typed here, describes concrete work with these skills. Nothing else SkillGraph has read shows it. That's normal for work you can't share. A repository whose code uses them can support them."
+    "self_described_why": "Your CV, your website or what you typed here describes concrete work with these skills. Nothing else SkillGraph has read shows it. That's normal for work you can't share. A repository whose code uses them can support them."
   },
   "evidence": {
     "judgement": {
@@ -598,7 +598,7 @@
     },
     "closed": "Closed: this posting no longer takes applications.",
     "self_described_only": "Based only on what you describe",
-    "self_described_only_why": "The required skills you have for this posting rest only on your CV or on what you typed here. A repository whose code uses them can support them. Be ready to explain them in an interview."
+    "self_described_only_why": "The required skills you have for this posting rest only on your CV, your website or what you typed here. A repository whose code uses them can support them. Be ready to explain them in an interview."
   },
   "report": {
     "title": "Report",
@@ -772,7 +772,7 @@
     "intro": "Verified employers can find you by your skills, only if you turn this on. They never see your CV, your name or your contact details unless you accept their request.",
     "level": {
       "hidden": "Off: no employer can see you",
-      "skills": "Skills only: your skills, their status and confidence, whether only you describe a skill (on your CV or here), and your studies (field and degree level), without your name",
+      "skills": "Skills only: your skills, their status and confidence, whether only you describe a skill (on your CV, your website or here), and your studies (field and degree level), without your name",
       "skills_with_evidence": "Skills and evidence: as above, including whether only you describe a skill, plus what each skill rests on (for example \"GitHub repository, 2026\"), never quoted"
     },
     "consent": "I agree that verified employers on SkillGraph may see the information above, at the level I chose, to consider me for internships and jobs. I can change this or turn it off at any time, and it takes effect at once.",
@@ -791,7 +791,7 @@
     "views_listed": "Times in search results",
     "views_viewed": "Times profile opened",
     "views_last": "Last time",
-    "text_changed": "This text has changed since you agreed to it. New: employers also see when only you describe a skill, on your CV or here. For now you keep sharing what you agreed to, without this detail. To share it too, tick the box and save."
+    "text_changed": "This text has changed since you agreed to it. New: employers also see when only you describe a skill, on your CV, your website or here. For now you keep sharing what you agreed to, without this detail. To share it too, tick the box and save."
   },
   "skill_graph": {
     "title": "Skill graph",
@@ -962,12 +962,12 @@
     "problem": "A list of skills on a CV says little: anyone can write \"Python\". Students can't show what they really did, and recruiters can't tell claims from work.",
     "evidence_title": "How evidence works",
     "claimed": "you say you have it (your CV's skills list, a self-test).",
-    "demonstrated": "shown by work you did (a repository's code, a project on your portfolio website).",
+    "demonstrated": "shown by work you did (a repository's code, for example).",
     "assessed": "a person from a verified organization checked it.",
     "evidence_note": "Every skill shows the exact words it rests on, so you can check, correct or hide it.",
     "privacy_title": "Your data stays yours",
     "privacy": "Nothing is shared with employers or institutions unless you turn it on, and you can turn it off at any time. Delete your account and everything goes.",
-    "self_described": "you describe concrete work with it, on your CV or here, but nothing else shows it yet."
+    "self_described": "you describe concrete work with it, on your CV, your website or here, but nothing else shows it yet."
   },
   "welcome": {
     "title": "Let's build your profile",

@@ -437,10 +437,11 @@ Two kinds of entry:
 ### D-051 · The student's own words count alike, and recruiters see it
 - **Status:** Decided (Rasen, 2026-12-23). Extends D-050 and the sharing contract (D-025). Statuses, scores, ranking and `code_check` don't change; no migration.
 - **Decision:** a skill or a match that rests only on the CV or on what the student typed in the app (a project, an experience, a skill added by hand) reads "Described by you", and a recruiter reads "Described by the candidate", because nobody but the student says it.
+- **Extended (Rasen, 2026-12-23, M18.12):** the text of the student's own website counts the same way, because the student writes it too. A repository linked from the site still counts as code when it's imported.
 - **Consent:** the sharing text now says it at both levels. Whoever agreed before `SHARING_TEXT_DATE` keeps sharing exactly what they agreed to; the new fact is null for recruiters until the student agrees again on the Privacy page.
 - **Rejected:** *sending the fact for old consents without asking*: it says what a status rests on, which the old text didn't promise. *Pausing their sharing until they agree*: they would vanish from searches over a detail, though their consent still covers the rest.
 - **The comparison:** the Matching Agent is told which demonstrated skills only the candidate describes. A text that calls one shown without saying so is dropped for the rules' summary.
-- **Limits to state openly:** the status filter still finds these skills under "demonstrated" (a hint says so). A portfolio, an uploaded certificate or a passed self-test still brings "Demonstrated" back next to a CV sentence, though the student controls them too.
+- **Limits to state openly:** the status filter still finds these skills under "demonstrated" (a hint says so). An uploaded certificate or a passed self-test still brings "Demonstrated" back next to a CV sentence.
 - **Where:** [evidence-model.md](design/evidence-model.md) section 11, [sharing.md](design/sharing.md) sections 2 and 8, `is_self_described` in `backend/app/skills/code_check.py`, `shown_skills` in `backend/app/services/candidates.py`, `agreed_to_present_text` in `backend/app/services/sharing.py`.
 
 ### D-050 · A skill only the CV supports reads "Described on your CV"

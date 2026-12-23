@@ -452,7 +452,7 @@
       },
       "not_read": "Vos dépôts GitHub n'ont pas été lus depuis leur importation. Reconstruisez votre profil pour les comparer à votre CV."
     },
-    "self_described_why": "Votre CV, ou ce que vous avez saisi ici, décrit un travail concret avec ces compétences. Rien d'autre de ce que SkillGraph a lu ne le montre. C'est normal pour un travail que vous ne pouvez pas partager. Un dépôt dont le code les utilise peut les appuyer."
+    "self_described_why": "Votre CV, votre site ou ce que vous avez saisi ici décrit un travail concret avec ces compétences. Rien d'autre de ce que SkillGraph a lu ne le montre. C'est normal pour un travail que vous ne pouvez pas partager. Un dépôt dont le code les utilise peut les appuyer."
   },
   "evidence": {
     "judgement": {
@@ -598,7 +598,7 @@
     },
     "closed": "Clôturée : cette offre n'accepte plus de candidatures.",
     "self_described_only": "D'après ce que vous décrivez seulement",
-    "self_described_only_why": "Les compétences requises que vous avez pour cette offre ne reposent que sur votre CV ou sur ce que vous avez saisi ici. Un dépôt dont le code les utilise peut les appuyer. Préparez-vous à les expliquer en entretien."
+    "self_described_only_why": "Les compétences requises que vous avez pour cette offre ne reposent que sur votre CV, votre site ou ce que vous avez saisi ici. Un dépôt dont le code les utilise peut les appuyer. Préparez-vous à les expliquer en entretien."
   },
   "report": {
     "title": "Rapport",
@@ -772,7 +772,7 @@
     "intro": "Les employeurs vérifiés peuvent vous trouver grâce à vos compétences, seulement si vous activez ce partage. Ils ne voient jamais votre CV, votre nom ni vos coordonnées, sauf si vous acceptez leur demande.",
     "level": {
       "hidden": "Désactivé : aucun employeur ne peut vous voir",
-      "skills": "Compétences seulement : vos compétences, leur statut et leur niveau de confiance, l'indication qu'une compétence n'est décrite que par vous (sur votre CV ou ici), et vos études (domaine et niveau de diplôme), sans votre nom",
+      "skills": "Compétences seulement : vos compétences, leur statut et leur niveau de confiance, l'indication qu'une compétence n'est décrite que par vous (sur votre CV, votre site ou ici), et vos études (domaine et niveau de diplôme), sans votre nom",
       "skills_with_evidence": "Compétences et preuves : comme ci-dessus, y compris l'indication qu'une compétence n'est décrite que par vous, avec ce sur quoi repose chaque compétence (par exemple « dépôt GitHub, 2026 »), jamais cité mot pour mot"
     },
     "consent": "J'accepte que les employeurs vérifiés sur SkillGraph voient les informations ci-dessus, au niveau que j'ai choisi, pour envisager ma candidature à des stages et des emplois. Je peux modifier ou désactiver ce partage à tout moment, avec effet immédiat.",
@@ -791,7 +791,7 @@
     "views_listed": "Fois dans les résultats de recherche",
     "views_viewed": "Fois où le profil a été ouvert",
     "views_last": "Dernière fois",
-    "text_changed": "Ce texte a changé depuis que vous l'avez accepté. Nouveau : les employeurs voient aussi quand une compétence n'est décrite que par vous, sur votre CV ou ici. Pour l'instant, vous continuez à partager ce que vous avez accepté, sans cette information. Pour la partager aussi, cochez la case et enregistrez."
+    "text_changed": "Ce texte a changé depuis que vous l'avez accepté. Nouveau : les employeurs voient aussi quand une compétence n'est décrite que par vous, sur votre CV, votre site ou ici. Pour l'instant, vous continuez à partager ce que vous avez accepté, sans cette information. Pour la partager aussi, cochez la case et enregistrez."
   },
   "skill_graph": {
     "title": "Graphe des compétences",
@@ -962,12 +962,12 @@
     "problem": "Une liste de compétences sur un CV dit peu de choses : tout le monde peut écrire « Python ». Les étudiants ne peuvent pas montrer ce qu'ils ont vraiment fait, et les recruteurs ne distinguent pas une affirmation d'un travail réel.",
     "evidence_title": "Comment fonctionnent les preuves",
     "claimed": "vous dites l'avoir (la liste de compétences de votre CV, un auto-test).",
-    "demonstrated": "prouvée par un travail réalisé (le code d'un dépôt, un projet sur votre site portfolio).",
+    "demonstrated": "prouvée par un travail réalisé (le code d'un dépôt, par exemple).",
     "assessed": "une personne d'une organisation vérifiée l'a contrôlée.",
     "evidence_note": "Chaque compétence montre les mots exacts sur lesquels elle repose : vous pouvez la vérifier, la corriger ou la masquer.",
     "privacy_title": "Vos données restent les vôtres",
     "privacy": "Rien n'est partagé avec des employeurs ou des établissements sans votre accord, et vous pouvez l'arrêter à tout moment. Supprimez votre compte et tout disparaît.",
-    "self_described": "vous décrivez un travail concret avec elle, sur votre CV ou ici, mais rien d'autre ne le montre encore."
+    "self_described": "vous décrivez un travail concret avec elle, sur votre CV, votre site ou ici, mais rien d'autre ne le montre encore."
   },
   "welcome": {
     "title": "Construisons votre profil",

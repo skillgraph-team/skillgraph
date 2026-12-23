@@ -24,7 +24,7 @@ Plain-language meanings of the terms used in this repo. Add a term whenever some
 - **Authored**: whether the person has commits in a code file. `true`: they have, or they're the repo's only contributor. `false`: only others have. Unknown: GitHub links no commit to any account.
 - **Team repo**: a repository the student adds by its name (`owner/repo`) because someone else owns it. Only the files they have commits in can support a skill; its language shares can't.
 - **Code check** (`code_check`): how the CV and the code compare for one skill: backed by the code, only mentioned in the repos, only on the CV, only in the code, or not something code can show. Never a status or a score.
-- **The student's own words** (`self_described`): the CV, and what the student typed in the app (a project, an experience, a skill added by hand). Not code, a portfolio, an uploaded certificate, a self-test or a confirmation.
+- **The student's own words** (`self_described`): the CV, and what the student typed in the app (a project, an experience, a skill added by hand) or wrote on their own website. Not code, an uploaded certificate, a self-test or a confirmation.
 - **"Based only on what you describe"**: the label on a match when only the student's own words support the required skills it matches.
 - **AI credit**: the AI tools named in the student's own commit messages (such as a `Co-Authored-By` line). Shown as information; it never changes a skill.
 - **Taxonomy**: our list of skills, with their other names and which skill belongs under which.
