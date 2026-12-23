@@ -9,7 +9,7 @@ SkillGraph uses a small multi-agent system with a **custom agent loop (no framew
 | Agent | Job | Answer | Prompt and notes |
 |---|---|---|---|
 | **Profile** (`profile.py`) | Find the skills one CV or typed project names *or describes*, map each to the skill list, and quote the text it came from. | Skills with quotes | `design/prompts/profile_agent.*` |
-| **Evidence Evaluation** (`evidence.py`) | For one skill, judge each piece of evidence: `supports` or `weak`, a reason code, one sentence in the user's language. The status follows from the evidence model's rules. | Judgements per evidence | `evidence_agent.*` |
+| **Evidence Evaluation** (`evidence.py`) | For a batch of skills, judge each piece of evidence (for code: the quoted line and the lines around it): `supports` or `weak`, a reason code, one sentence in the user's language. The status follows from the evidence model's rules. | Judgements per evidence | `evidence_agent.*` |
 | **Opportunity** (`opportunity.py`) | Turn a posting's text into structured requirements: required and nice-to-have skills, "or" choices, level, studies. | `PostingRequirements` | `opportunity_agent.*` |
 | **Matching** (`matching.py`) | Compare one profile with one posting: a category (`strong` / `partial` / `weak`), each requirement as matched, to strengthen or missing, and a short explanation. | Category and explanation | `matching_agent.*`, [design/match-explanations.md](design/match-explanations.md) |
 | **Development** (`development.py`) | Turn a match's gaps into next steps: one concrete recommendation per gap (a small project that would prove the skill, a resource). | Next steps | `development_agent.*` |
@@ -52,9 +52,9 @@ All run in the background (`services/background_runs.py`), one run per user at a
 ## Why this design
 
 - **Narrow agents are checkable.** Each answer has a strict shape, cites only ids it was given, and is saved with the evidence it relied on, so a student can see *why* a skill is "demonstrated".
-- **The rules make it safe.** A student always has a profile (from the rules, at upload), and an agent failure loses at most that step's extra judgement.
+- **The rules make it safe.** A student can always build a profile with the rules, in seconds, and an agent failure loses at most that step's extra judgement.
 - **Model-agnostic.** All calls go through `app/llm`; Gemini today, a local model as fallback, and tests replay recorded answers (cassettes), never the network.
-- **The cost is time:** about 4 minutes per profile for both analyses, because steps wait for each other. That's why the agents run in the background ([evaluation.md](evaluation.md) §4).
+- **The cost is time:** about 4 minutes per profile for both analyses in the saved evaluation runs, which were made before the Evidence Agent judged skills in batches (T-447). That's why the agents run in the background ([evaluation.md](evaluation.md) §4).
 
 ## Changing an agent
 

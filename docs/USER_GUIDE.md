@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-22: the new look (D-047), with the menu in a sidebar; certificate skills come from the title only._
+_Last updated: 2026-12-23 (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; matches say when they rest on your CV only._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -53,8 +53,6 @@ Everything except the status page (section 7) needs an account. If you aren't lo
 After **5 wrong passwords in 15 minutes** for one email (or 30 failed logins from one connection), SkillGraph says "Too many failed attempts. Wait 15 minutes, then try again." and refuses logins for that email until then, even with the right password. This slows down anyone trying to guess passwords.
 
 **Logging out:** click **Log out** at the bottom of the menu.
-
-There's no "forgot my password" email yet. If you lose your password, ask whoever runs your SkillGraph.
 
 | Message (English) | What it means |
 |---|---|
@@ -118,10 +116,34 @@ Click **Sources** in the menu.
 If the CV can't be used, the message says why: the file is too large, it isn't a PDF or Word file, it can't be opened (damaged or password-protected), or it has no text (a scanned paper CV). Every upload is kept; delete the ones you don't want.
 
 **GitHub**
-1. Under **GitHub**, read what SkillGraph will read: the public repositories of a username, their languages, README and dependency files, and how many commits are by that user. Only public data; SkillGraph never asks for your GitHub password.
+1. Under **GitHub**, read what SkillGraph will read: the public repositories of a username. Only public data; SkillGraph never asks for your GitHub password. What it reads is listed below.
 2. Click **Allow GitHub import**.
-3. Enter the GitHub username and click **Import repositories**. Each repository appears in the list, linked to its GitHub page. Importing again updates them.
-4. **Withdraw consent** (then **Yes, withdraw**) deletes everything imported from GitHub. Your CV stays.
+3. Enter the GitHub username and click **Import repositories**. Your 10 most recently updated repositories appear in the list, linked to their GitHub pages. Importing again updates them. Importing **another username** replaces the first one: SkillGraph asks first, then deletes the earlier repositories, including the team repositories you added.
+4. **Withdraw consent** (then **Yes, withdraw**) deletes everything imported from GitHub: the repositories, the copies of their files and the evidence found in them. Your CV stays. It also clears what the AI agents wrote (see *What is cleared* below).
+5. Then build your profile again (section 8): importing alone doesn't read the skills.
+
+*If the consent text changes*, SkillGraph asks you again: it says what's new and shows the text with **Allow GitHub import** and **Withdraw consent**. Until you choose, what you imported stays, nothing new is read from GitHub, and the weekly update of GitHub is paused.
+
+*What is cleared.* Deleting a repository, withdrawing consent or importing another username also clears what the AI agents wrote since you allowed GitHub, because it may quote your repositories: the explanations of your evidence, the matches in your report, and the content of the runs' steps. The matches the agents explained are recalculated by the fixed rules. The list of runs stays, with each step's status and times, and so do your skills, unless what you deleted was their only evidence; a skill that loses some of its evidence can change status. SkillGraph says this before you confirm. Run the AI analysis again afterwards (**Rebuild with the AI agents**, then **Find internships again**).
+
+*What is read in each repository:*
+- its languages, topics, README and dependency files (such as `requirements.txt`);
+- **up to 12 code files**, chosen by SkillGraph: source code, notebooks, and configuration files such as a Dockerfile. Installed, generated and very large files are left out. In a repository with several contributors it can be fewer;
+- **who wrote them:** how many commits are yours, and whether you have commits in each of those files;
+- the messages of your last 100 commits, only to see whether they credit an **AI tool** (for example "Co-Authored-By: Claude"). Your sources keep only the counts and the tools' names. SkillGraph also keeps a copy of GitHub's answers, messages included, so that it asks GitHub less often; withdrawing consent or deleting your account deletes it.
+
+A **fork** never counts, and its files aren't read.
+
+*Team repositories.* If your team's repository is on someone else's account, add it by its name (`owner/repo`) or its github.com address, after importing your own username. You can add up to 5.
+- It must be public, not a fork, and have commits linked to your GitHub account. Otherwise the message says which of these is missing.
+- **Only the files you have commits in count for you.** A teammate's file never shows a skill of yours, and the repository's languages don't either: they're the whole team's.
+- Importing again and the weekly update refresh it. To remove it, delete it from the list; it doesn't come back by itself.
+
+*For each repository* the list shows whether it's yours or a team repository you added, how many of the commits are yours, how many code files were read and how many of them count as yours, and which AI tools your commit messages credit, if any. A fork is marked as one. "Import again to read its code" means the repository was imported before SkillGraph read code. The AI credit is **information only**: it never changes a skill.
+
+*What SkillGraph can't see:* private repositories; code beyond the files it read; and teammates whose commits aren't linked to a GitHub account. If GitHub knows only you in a repository, SkillGraph treats all of it as yours.
+
+*What is stored and sent to the AI.* SkillGraph stores a copy of the files it read (long ones are cut). The fixed rules read them without any AI. When you use **Rebuild with the AI agents**, SkillGraph sends the AI model short excerpts of the code: the line that shows a skill and a few lines around it, with the file's name, never the whole repository. Lines that look like a password or a key are left out of quotes and excerpts. It sends short excerpts of the README and dependency files too, and quotes of the evidence when the agents compare you with internships. SkillGraph doesn't show employers your code or your repositories' names, unless you choose to share your GitHub profile (when you accept a contact request) or your practical tasks (**Self-test answers** on **Profile**).
 
 GitHub limits how often it can be asked. If it says "GitHub is limiting requests for now", try again later.
 
@@ -137,7 +159,7 @@ GitHub limits how often it can be asked. If it says "GitHub is limiting requests
 
 **Weekly update.** Under **Weekly update**, the box **Read my GitHub and portfolio again each week and update my profile** is on by default. Untick it to stop; it's saved at once.
 
-**Deleting a source:** click **Delete** next to it, then **Yes, delete**. A CV's file is deleted too. A deleted repository comes back if you import GitHub again.
+**Deleting a source:** click **Delete** next to it, then **Yes, delete**. A CV's file is deleted too. A repository of your own can come back at the next import or weekly update; one you added by name doesn't. Deleting a repository also clears what the AI agents wrote (see GitHub above).
 
 **Profile updates.** The dashboard's **Recent profile updates** shows the last skills that changed: added (with their status and confidence), removed (no evidence left), or went up or down, with why (a new or changed source, the weekly update, a self-test, a removed source, a rebuild) and when. **See all updates** opens the full list, 20 per page.
 
@@ -159,6 +181,7 @@ Open **Skills** in the menu.
 - **Build my profile** reads all your sources (CV, GitHub repositories, projects) and lists the skills it finds. Press it again after adding or changing a source.
 - Skills are grouped by status, strongest first: **Demonstrated** (shown by work you did), **Claimed** (you say you have it), **Unverified** (only a hint). Each shows its **confidence** (low, medium or high).
 - Click a skill to see **Why** it has its status, and every piece of **Evidence**: the exact words from your CV or repository, where they come from (for example "CV project"), and whether they support the skill or are weak, with the reason. Quotes are shown exactly as written, in their own language, whatever language you use SkillGraph in.
+- Evidence from **code** shows the file, the line and the code itself; the file's name opens those lines on GitHub (a notebook opens without a line). An import that is never used, an almost empty file, a starter file nobody changed and a teammate's file are only weak hints.
 - You can't change a status: it follows from the evidence. But you can:
   - **This is wrong**: mark the skill as disputed (the screen then says "You said this is wrong"). Press **It's right after all** to take it back.
   - **Hide**: the skill moves to **Hidden skills** and isn't used. **Show again** brings it back.
@@ -168,6 +191,21 @@ Open **Skills** in the menu.
 - The skills screen says who built your skills (**Built by the fixed rules** or **Built by the AI agents**), with **See how the agents worked** to open the run. Under each piece of evidence the agents judged, **AI agent:** gives their one-sentence explanation.
 
 - **See them as a graph** opens the skill graph (next part).
+
+### Your CV and your code
+
+On the Skills page, **Your CV and your code** compares the two, in three lists:
+
+- **Backed by your code:** skills on your CV that your code uses. Keep them on your CV.
+- **Only on your CV:** skills on your CV that no code shows. Add a project that uses them, or be ready to explain them in an interview. Skills your repositories only mention (in a README, a package list or a teammate's file) are named apart: "Your repositories mention these, but no code shows you using them".
+- **In your code but missing from your CV:** skills to add to your CV.
+
+Good to know:
+- **Code shows that a project uses a skill, not that you understand it.** An interviewer may ask.
+- "Only on your CV" isn't a reproach: your code may be private, or in a file SkillGraph didn't read. It never changes a skill's status or a match.
+- Skills code can't show (languages you speak, communication, wide fields) aren't listed, and neither are hidden skills and those you said are wrong.
+- With no repository imported, the section invites you to connect GitHub. After an import, it asks you to build your profile again first.
+- Only you see this comparison; employers don't.
 
 ### Your skill graph
 
@@ -193,8 +231,9 @@ When SkillGraph's AI agents analyse something for you, each analysis is a **run*
 
 Open **Opportunities** in the menu.
 
-- **Match me with the postings** compares your profile with every internship in SkillGraph, using the fixed rules. It takes a moment. Press it again after your skills change.
+- **Match me with the postings** compares your profile with every internship in SkillGraph, using the fixed rules. (The 33 internships that come with SkillGraph are made up, written to look like typical ones.) It takes a moment. Press it again after your skills change.
 - Each internship shows its category: **Strong match**, **Partial match** or **Weak match** (never a percentage: the category helps you decide, it doesn't decide for you). Then **Required skills covered: 4 of 5**, the skills **You have**, and the ones **To work on**. The strongest matches come first.
+- **Based on your CV only** next to a match means that nothing but your CV supports the required skills you have for it: no code, project typed in your profile, portfolio, certificate or self-test. It doesn't change the category. Opening the match says what you can do about it.
 - Hidden skills, and skills you said are wrong, aren't used. A skill can still be covered by a narrower one you have: a Django project covers a posting asking for Python.
 - Click an internship to open its match:
   - every skill the posting asks for, in four groups: **Matched**, **Covered by an alternative** (the posting accepts another skill you have, as in "Symfony, or Laravel"), **To strengthen** (you have it, but the evidence is weak) and **Missing**. Required skills come first; nice-to-have ones say so;
@@ -228,11 +267,12 @@ On **Opportunities**, **Search all postings** opens the search.
 - **Find internships** starts SkillGraph's AI agents. First the fixed rules compare your profile with every internship. Then the AI reads the five best postings more closely, and matches you with the three best. Finally it suggests next steps for what's missing. This runs in the background and can take a few minutes. The page shows which part it's in and updates by itself, and **See every step of the run** opens the step-by-step view (section 9). You can run one analysis at a time.
 - When it's done, the report shows:
   - **Your skills**, grouped by status (demonstrated, claimed, unverified);
-  - **Your best matches**, strongest first: each internship's category and a one-line summary;
+  - **Your best matches**, strongest first: each internship's category (with **Based on your CV only** when that's the case) and a one-line summary;
   - **Gaps**: each skill that's missing or needs strengthening, required ones first;
-  - **Next steps** for the most important gaps: a small project that would prove the skill, how to show it, and learning resources. Every link comes from SkillGraph's own checked list, never from the AI. When the AI couldn't write a next step, you still get the resources ("Suggested resources from SkillGraph's list").
+  - **Next steps** for the most important gaps: a small project that would show the skill, how to present it, and learning resources. Every link comes from SkillGraph's own checked list, never from the AI. When the AI couldn't write a next step, you still get the resources ("Suggested resources from SkillGraph's list").
 - The AI's sentences are written in the language your account had when you ran it. Change your language and press **Find internships again** to get them in another one.
 - **Print** prints the report without the menu and buttons, with each link's address written out, in any of the three languages (Arabic prints right to left).
+- If you delete GitHub data after making a report, its matches are cleared and the page says so: press **Find internships again**. If you delete it while the run is going, the run's results aren't kept.
 - If a run doesn't finish, the page says why and lets you try again. Your previous matches stay as they were.
 - The matches it made also appear in **Opportunities**, marked **Matched by the AI agents**.
 

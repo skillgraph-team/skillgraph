@@ -314,6 +314,7 @@ Two kinds of entry:
 - **Status:** Decided (Rasen, 2026-11-26)
 - **Choice:** the primary, first version of SkillGraph (M0–M16) is for software engineering: its skill list, test profiles, postings, assessments and evaluation all cover software engineering. Mathematics, biology and other fields come in M17, an optional milestone after the core project.
 - **Why:** one field done well gives a working product and a clean evaluation; a structure designed in M17.1 then lets other fields join one at a time.
+- **Made precise by Rasen on 2026-12-23:** version 1 is for computer science and AI students and graduates. **Reading code against the CV (D-048) is version 1's way of checking a CV, not the product's limit:** the lasting idea is to check a CV against the person's own work, whatever form that work takes in their field. What counts as work in mathematics or biology is decided in M17, before anything is built for them.
 
 ### D-033 · Typed education and experience as evidence (contract)
 - **Status:** Decided (Rasen, 2026-11-27). Extends the evidence model (D-006). **Contract owner: Rasen.** Raised by M4.10.
@@ -440,6 +441,7 @@ Two kinds of entry:
   4. Each skill says how the CV and the code compare (`code_check`), and a match says when it rests on the CV only. Neither changes a status, a score or a label.
 - **Rejected:** *CV sentences no longer give `demonstrated`*: more honest, but it rewrites the hand labels and every measured number, and punishes students whose code is private; showing the basis tells the reader the same thing. *GitHub login (OAuth)*: proves the account, but needs a secret and private-data handling (D-009 stands).
 - **Limit to state openly:** code shows that a project uses a skill, not that the student understands it.
+- **Scope:** version 1, computer science and AI (D-032). Another field adds its own evidence types and rules beside `repo_code`; the statuses, the agents and the comparison with the CV stay.
 - **No migration:** repo data lives in `sources.details`, and the types already exist.
 
 ### D-041 · No single-agent system: SkillGraph is a product, not a comparison

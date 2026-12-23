@@ -84,44 +84,38 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
 {
   const s = pres.addSlide({ masterName: "DARK_TITLE" });
   s.addText("SkillGraph", { placeholder: "title" });
-  s.addText("Evidence for every skill: from a student's CV and code to the internships that fit, and what to learn next", { placeholder: "body" });
-  s.addNotes(notesFor("___", "One sentence: SkillGraph turns what a student has actually done into a skills profile an employer can trust, and tells the student which internships fit and what's missing. English, French and Arabic."));
+  s.addText("Checks a student's CV against their code, matches them with internship postings, and says what to work on next", { placeholder: "body" });
+  s.addNotes(notesFor("___", "One sentence: SkillGraph checks your CV against your code: which skills your code backs up, which nothing backs up, and which ones your CV forgot. Then it shows which internship postings fit and what's missing. The postings in it today are made up. English, French and Arabic."));
 }
 
 // 2. The problem
 {
   const s = content("A CV lists skills nobody checks");
   card(s, { x: 0.5, y: 1.45, w: 2.85, h: 2.4, bodySize: 15, fill: HEX.lt2, name: "student",
-    head: "Students", body: "Don't know which of their skills count for an internship, or what to learn next. Many look for jobs on their phone first." });
+    head: "Students", body: "Don't know which of their skills count for an internship, or what to learn next." });
   card(s, { x: 3.575, y: 1.45, w: 2.85, h: 2.4, bodySize: 15, fill: HEX.lt2, name: "employer",
     head: "Employers", body: "Read \"Python, Docker, SQL\" on every CV and can't tell a course from a project. Keyword filters reward the best-worded CV." });
   card(s, { x: 6.65, y: 1.45, w: 2.85, h: 2.4, bodySize: 15, fill: HEX.lt2, name: "university",
-    head: "Universities", body: "Have no picture of their students' real skills against what local employers ask for." });
+    head: "Universities", body: "Have no easy way to compare their students' skills with what employers ask for." });
   s.addNotes(notesFor("___", "Who has the problem and why it hurts. Keep to one example: two CVs both say Docker; one student took a video course, the other deployed a project. Today nothing shows the difference."));
 }
 
-// 3. What SkillGraph does
+// 3. The centre of the product: the CV against the code
 {
-  const s = content("What SkillGraph does");
-  const steps = [
-    ["1", "Read", "CV or LinkedIn export, public GitHub code, certificates, a portfolio site"],
-    ["2", "Link", "Each skill to the exact evidence, with a status and a confidence"],
-    ["3", "Match", "Against curated internships: strong, partial or weak, explained"],
-    ["4", "Guide", "One next step per gap: a small project or a course"],
-  ];
-  steps.forEach(([n, head, body], i) => {
-    const x = 0.5 + i * 2.3;
-    s.addShape(pres.shapes.OVAL, { x: x + 0.7, y: 1.35, w: 0.7, h: 0.7, fill: { color: HEX.accent1 },
-      line: { color: HEX.accent1 }, objectName: `step ${n} circle` });
-    s.addText(n, { x: x + 0.7, y: 1.35, w: 0.7, h: 0.7, align: "center", valign: "middle",
-      fontSize: 22, bold: true, color: "FFFFFF", isTextBox: true, margin: 0, objectName: `step ${n} number` });
-    s.addText([
-      { text: head, options: { bold: true, fontSize: 18, color: HEX.dk2, breakLine: true } },
-      { text: body, options: { fontSize: 14, color: HEX.dk1 } },
-    ], { x, y: 2.25, w: 2.1, h: 2.4, align: "center", valign: "top", isTextBox: true, margin: 0,
-      paraSpaceAfter: 6, objectName: `step ${n} text` });
-  });
-  s.addNotes(notesFor("___", "The four steps. The rules give a profile instantly; the AI agents improve it in the background. Everything works in English, French and Arabic."));
+  const s = content("SkillGraph checks your CV against your code");
+  card(s, { x: 0.5, y: 1.25, w: 2.85, h: 1.95, bodySize: 14, fill: STATUS.demonstrated.bg, name: "backed",
+    head: "Backed by your code", body: "FastAPI: on the CV, and used in a file you have commits in. With a link to the lines." });
+  card(s, { x: 3.575, y: 1.25, w: 2.85, h: 1.95, bodySize: 14, fill: STATUS.claimed.bg, name: "only on the CV",
+    head: "Only on your CV", body: "Django: no code shows it. Add a project, or be ready to explain it." });
+  card(s, { x: 6.65, y: 1.25, w: 2.85, h: 1.95, bodySize: 14, fill: STATUS.assessed.bg, name: "missing from the CV",
+    head: "Missing from your CV", body: "Docker: your code uses it, your CV forgot it. Add it." });
+  s.addText([
+    { text: "Reads up to 12 code files a repository, and checks who has commits in each. Team repositories count too: only the files the student worked on.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Then it matches internships, with gaps and next steps. Version 1 is for computer science and AI students.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Code shows that a project uses a skill, not that the student understands it.", options: { bullet: { indent: 15 }, bold: true } },
+  ], { x: 0.5, y: 3.4, w: 8.7, h: 1.7, fontSize: 14, color: HEX.dk1, paraSpaceAfter: 6, valign: "top",
+    isTextBox: true, objectName: "code check points" });
+  s.addNotes(notesFor("___", "The centre of the product: three lists on the Skills page. Reading code is how version 1 checks a CV, for computer science and AI students; the wider idea is to check a CV against the person's own work, so another field would bring its own kind of evidence. Every skill keeps its evidence. The student gives a CV and a GitHub username; SkillGraph reads the CV and some of the code in their public repositories, and compares the two. It also reads a LinkedIn export, certificates and a portfolio site. The rules give a profile in seconds, in one click; the AI agents judge the evidence more closely in the background. AI tools credited in commit messages are shown as information and change nothing. The interface is in English, French and Arabic; CVs are read in English and French."));
 }
 
 // 4. Evidence statuses
@@ -129,7 +123,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   const s = content("Every skill shows why");
   const rows = [
     ["claimed", "Docker", "\"Docker\" in the CV's skills list", "Only listed: a claim"],
-    ["demonstrated", "Terraform", "Code in the student's own repository uses it", "Work behind it"],
+    ["demonstrated", "Terraform", "Used in a code file the student committed to", "Work shown or described"],
     ["assessed", "SQL", "Confirmed by a person from a verified organization", "Checked by someone"],
     ["unverified", "Data analysis", "Certificate whose issuer page shows another name", "Evidence too weak"],
   ];
@@ -148,15 +142,15 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
     s.addText(meaning, { x: 7.3, y, w: 2.2, h: 0.7, fontSize: 13, italic: true, color: "525A65",
       valign: "middle", isTextBox: true, margin: 0, objectName: `${status} meaning` });
   });
-  s.addNotes(notesFor("___", "The heart of the product. No skill without a source. Status comes from fixed rules over the judged evidence, never from the AI directly. A checked certificate link raises confidence but never makes a skill assessed: only a person can (D-040, D-043)."));
+  s.addNotes(notesFor("___", "No skill without a source. Status comes from fixed rules over the judged evidence, never from the AI directly. Be open about it: a CV sentence that describes concrete work also gives 'demonstrated', which is why the Skills page compares the CV with the code, and a match says 'Based on your CV only' when nothing else backs it. A checked certificate link raises confidence but never makes a skill assessed: only a person can (D-040, D-043)."));
 }
 
 // 5. Demo
 {
   const s = pres.addSlide({ masterName: "DARK_TITLE" });
   s.addText("Live demo", { placeholder: "title" });
-  s.addText("Three made-up students: a cloud student with strong matches, a French web developer shown in Arabic, and a mobile student whose gaps are the story", { placeholder: "body" });
-  s.addNotes(notesFor("___", "Follow docs/demo/script.md (about 9 minutes). If anything fails live, log into the prepared accounts: their runs are already finished."));
+  s.addText("Four made-up students: one whose CV and code disagree, a cloud student with strong matches, a French web developer shown in Arabic, and a mobile student whose gaps are the story", { placeholder: "body" });
+  s.addNotes(notesFor("___", "Follow docs/demo/script.md (about 10 minutes). If anything fails live, log into the prepared accounts: their runs are already finished."));
 }
 
 // 6. Architecture
@@ -178,10 +172,10 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   s.addText([
     { text: "One LLM client for every model call: Gemini hosted, a local model as fallback; tests replay recorded answers.", options: { bullet: { indent: 15 }, breakLine: true } },
     { text: "Agents never write to the database or call outside services; a service saves their checked result.", options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: "Privacy by design: employers see no names or quotes unless the student accepts.", options: { bullet: { indent: 15 } } },
+    { text: "Privacy by design: employers get no quotes or code from us, and a name only if the student accepts.", options: { bullet: { indent: 15 } } },
   ], { x: 0.5, y: 3.45, w: 9, h: 1.6, fontSize: 14, color: HEX.dk1, paraSpaceAfter: 6,
     isTextBox: true, objectName: "architecture points" });
-  s.addNotes(notesFor("___", "Rules first, agents second: a student has a profile the moment the CV is uploaded. Model-agnostic: any provider works because the answer shape is stated in the prompt and checked on return. Details: docs/architecture.md."));
+  s.addNotes(notesFor("___", "Rules first, agents second: a student has a profile seconds after uploading a CV, in one click. Model-agnostic: any provider works because the answer shape is stated in the prompt and checked on return. Details: docs/architecture.md."));
 }
 
 // 7. Multi-agent design
@@ -208,12 +202,12 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   });
   s.addText([
     { text: "Strict answer shape, at most 3 steps, may cite only the ids it was given.", options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: "Retries with growing waits; a step that still fails is replaced by the rules' result.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Retries with growing waits, then the rules take over. With 10 % of calls failing on purpose, 12 of 12 jobs finished; at 30 %, 11 of 12.", options: { bullet: { indent: 15 }, breakLine: true } },
     { text: "Every run has a budget of calls, tokens and seconds, and a step-by-step log the user can open.", options: { bullet: { indent: 15 }, breakLine: true } },
     { text: "CV and posting text is data, never instructions (prompt-injection tests).", options: { bullet: { indent: 15 } } },
   ], { x: 0.5, y: 3.15, w: 9, h: 2.0, fontSize: 14, color: HEX.dk1, paraSpaceAfter: 6,
     isTextBox: true, objectName: "orchestrator points" });
-  s.addNotes(notesFor("___", "A custom loop and orchestrator, no framework. Show the run page from the demo if there's time. Details: docs/agents.md."));
+  s.addNotes(notesFor("___", "A custom loop and orchestrator, no framework. Failures were injected on purpose, one run per rate, on 6 profiles. If every Evidence batch fails, the run fails and saves nothing, so the student keeps the profile they had: that is the one lost job at 30 %. Show the run page from the demo if there's time. Details: docs/agents.md."));
 }
 
 // 8. Results chart
@@ -238,33 +232,39 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
     { text: "+30 pts", options: { fontSize: 40, bold: true, color: HEX.accent1, breakLine: true } },
     { text: "right evidence status on French CVs", options: { fontSize: 14, color: HEX.dk1, breakLine: true } },
     { text: " ", options: { fontSize: 10, breakLine: true } },
-    { text: "17 made-up profiles, 243 labelled skills, 3 runs each", options: { fontSize: 12, italic: true, color: "525A65" } },
+    { text: "17 made-up profiles, 243 labelled skills, 3 runs. No code in them: this is mostly about reading CVs.", options: { fontSize: 12, italic: true, color: "525A65", breakLine: true } },
+    { text: " ", options: { fontSize: 8, breakLine: true } },
+    { text: "Price: about 4 min a profile in these runs (the rules: instant). Many calls were answered by a smaller local model.", options: { fontSize: 12, italic: true, color: "525A65" } },
   ], { x: 7.0, y: 1.6, w: 2.5, h: 3.0, valign: "top", isTextBox: true, margin: 0, objectName: "results callout" });
-  s.addNotes(notesFor("___", "The rules already find skills and rank postings well. The agents' value is in judging evidence, especially in French, and in explaining matches. Full numbers and limits: docs/evaluation.md."));
+  s.addNotes(notesFor("___", "The rules already find skills and rank postings well (57 labelled profile and posting pairs, all made up). The 4 minutes cover both analyses and were measured before the Evidence Agent judged skills in batches (T-447), which cut the calls; the time hasn't been measured again in a saved run. The agents' value is in judging evidence, especially in French, and in explaining matches. Full numbers and limits: docs/evaluation.md."));
 }
 
-// 9. Cost and reliability
+// 9. Reading code: the independent check, with its limits
 {
-  const s = content("The price: time, and the model's availability");
+  const s = content("Reading code: a small, independent check");
   const stats = [
-    ["~4 min", "per profile with the agents (the rules: instant)"],
-    ["12 / 12", "jobs finished with 10 % of calls failing on purpose"],
-    ["11 / 12", "finished at 30 %; the lost run saved nothing, so the student kept the rules' profile"],
+    ["18 → 59", "of 68 skills the repositories demonstrate, recognised: before and after reading code"],
+    ["53 → 90 %", "of 98 expected skills found, before and after reading code"],
+    ["6", "skills called demonstrated without an expected answer that says so (0 without code)"],
   ];
   stats.forEach(([big, small], i) => {
     const x = 0.5 + i * 3.07;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 2.85, h: 2.1, fill: { color: HEX.lt2 },
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.2, w: 2.85, h: 1.7, fill: { color: HEX.lt2 },
       line: { color: HEX.lt2 }, rectRadius: 0.08, objectName: `stat ${i + 1} card` });
     s.addText([
-      { text: big, options: { fontSize: 40, bold: true, color: HEX.accent1, breakLine: true } },
-      { text: small, options: { fontSize: 14, color: HEX.dk1 } },
-    ], { x: x + 0.2, y: 1.55, w: 2.45, h: 1.85, valign: "top", isTextBox: true, margin: 0,
-      paraSpaceAfter: 6, objectName: `stat ${i + 1} text` });
+      { text: big, options: { fontSize: 30, bold: true, color: HEX.accent1, breakLine: true } },
+      { text: small, options: { fontSize: 13, color: HEX.dk1 } },
+    ], { x: x + 0.15, y: 1.3, w: 2.55, h: 1.5, valign: "top", isTextBox: true, margin: 0,
+      paraSpaceAfter: 4, objectName: `stat ${i + 1} text` });
   });
-  s.addText("Free-tier limits meant part of the agents' calls were answered by a smaller local model.", {
-    x: 0.5, y: 3.75, w: 9, h: 0.5, fontSize: 13, italic: true, color: "525A65", isTextBox: true,
-    objectName: "cost caveat" });
-  s.addNotes(notesFor("___", "Be honest about the cost. Failures were injected on purpose (M9.3). The rules are the safe fallback, so a student never loses their profile."));
+  s.addText([
+    { text: "12 made-up students. Their author hadn't seen the code finder, but is the same kind of AI that wrote the system.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Code shows that a project uses a skill, not that the student understands it. Much code is now written with AI.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "A teammate whose commits aren't linked to a GitHub account is invisible: such a repository looks like the student's own.", options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: "Public repositories only, and at most 12 files of each.", options: { bullet: { indent: 15 } } },
+  ], { x: 0.5, y: 3.05, w: 8.7, h: 2.15, fontSize: 13, color: HEX.dk1, paraSpaceAfter: 5, valign: "top",
+    isTextBox: true, objectName: "code reading limits" });
+  s.addNotes(notesFor("___", "From backend/eval/results/code-reading-heldout-rules.md and code-reading-heldout-agents.md: the first and only independent run. The rules and the agents both recognise 59 of 68 and find 90 %, so the agents are not better at this; their gain is on CV sentences. Of the 6, three contradict an expected answer (such as an untouched starter chart) and three have none. None of the 31 skills that must not be found was found; without code there is nothing for the agents to judge, so 'before' is the rules' result. This shows that the system follows our own evidence rules on twelve examples, not how often it is right about real students. We have a check sheet for real people (python -m eval.people); no results from it yet. Details: docs/evaluation.md."));
 }
 
 // 10. Competitors
@@ -273,10 +273,10 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
   card(s, { x: 0.5, y: 1.45, w: 2.85, h: 2.8, bodySize: 15, fill: HEX.lt2, name: "difference 1",
     head: "Evidence for every skill", body: "LinkedIn and Emploitic take skills as typed; Jobscan and Teal count keywords." });
   card(s, { x: 3.575, y: 1.45, w: 2.85, h: 2.8, bodySize: 15, fill: HEX.lt2, name: "difference 2",
-    head: "Checks the evidence itself", body: "Reads the student's code, opens the certificate's issuer page, reads the portfolio. HackerRank tests one skill at a time." });
+    head: "Checks the evidence itself", body: "Reads up to 12 code files a public repository and checks who has commits in them; opens certificate links on Credly, Coursera and Udemy. HackerRank tests one skill at a time." });
   card(s, { x: 6.65, y: 1.45, w: 2.85, h: 2.8, bodySize: 15, fill: HEX.lt2, name: "difference 3",
-    head: "Explained to the student, free", body: "In English, French or Arabic, for local internships. Eightfold explains to employers only; LinkedIn's match level needs Premium." });
-  s.addNotes(notesFor("___", "From docs/research/competitors.md. Careful wording: others explain a little and HackerRank verifies test results. Our claim: evidence for every skill, checked where it can be, explained to the student."));
+    head: "Explained to the student, free", body: "In English, French or Arabic. Eightfold explains to employers only; LinkedIn's match level needs Premium." });
+  s.addNotes(notesFor("___", "From docs/research/competitors.md. Careful wording: others explain a little and HackerRank verifies test results. Our claim: evidence for every skill, checked where it can be, explained to the student. We reviewed six tools, not the whole market."));
 }
 
 // 11. Business model
@@ -290,7 +290,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
     ["Student: uploaded documents", "5", "50"],
     ["Employer: active postings", "2", "25"],
     ["Employer: contact requests per week", "10", "100"],
-    ["Universities (pilots)", "No limits", "–"],
+    ["Universities (during pilots)", "No limits", "–"],
   ];
   s.addTable(rows, {
     x: 0.5, y: 1.3, w: 5.6, colW: [3.2, 1.2, 1.2], fontSize: 13, color: HEX.dk1,
@@ -301,7 +301,7 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
     { text: "Never limited:", options: { bold: true, color: HEX.dk2, breakLine: true } },
     { text: "the rules' profile, matching, the report, self-tests.", options: { breakLine: true } },
     { text: " ", options: { fontSize: 8, breakLine: true } },
-    { text: "Paying today:", options: { bold: true, color: HEX.dk2, breakLine: true } },
+    { text: "How to get Premium:", options: { bold: true, color: HEX.dk2, breakLine: true } },
     { text: "activation codes (a partner buys a batch); Chargily cards once there's a registered company.", options: {} },
   ], { x: 6.5, y: 1.3, w: 3.0, h: 3.6, fontSize: 14, color: HEX.dk1, valign: "top",
     isTextBox: true, margin: 0, objectName: "business notes" });
@@ -311,12 +311,12 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
 // 12. Limits and next steps
 {
   const s = content("What we haven't proven yet");
-  card(s, { x: 0.5, y: 1.45, w: 4.4, h: 2.3, bodySize: 15, fill: HEX.lt2, name: "limitations",
+  card(s, { x: 0.5, y: 1.3, w: 4.4, h: 3.5, bodySize: 14, fill: HEX.lt2, name: "limitations",
     head: "Limitations",
-    body: "Small, made-up test data; one author wrote rules, prompts and labels. Explanations judged by hand only. Self-tests are practice: a chatbot could answer them. No real users yet." });
-  card(s, { x: 5.1, y: 1.45, w: 4.4, h: 2.3, bodySize: 15, fill: "E4EEF7", name: "next steps",
+    body: "No real users yet. All 33 internship postings are made up. Small, made-up test data: the same AI wrote the rules, prompts and labels. Code in a project doesn't prove the student understands it. A CV sentence still counts as evidence, so we say when nothing else backs a match. Explanations judged by hand only. Self-tests are practice: a chatbot could answer them." });
+  card(s, { x: 5.1, y: 1.3, w: 4.4, h: 3.5, bodySize: 14, fill: "E4EEF7", name: "next steps",
     head: "Next steps",
-    body: "Pilots with students, a recruiter and a university. A second person labelling the test set. Card payments with a registered company. A live job feed instead of curated internships." });
+    body: "Real people checking their own results, including \"could you explain this skill?\". Pilots with students, a recruiter and a university. Real postings instead of made-up ones. A second person labelling the test set. Other fields, such as mathematics and biology, each checked against its own kind of work. Card payments with a registered company." });
   s.addNotes(notesFor("___", "Say the limits before the jury does. Details: docs/evaluation.md section 7 and docs/final-report-draft.md section 5."));
 }
 
@@ -324,8 +324,8 @@ function card(slide, { x, y, w, h, fill, head, body, headColor, name, bodySize =
 {
   const s = pres.addSlide({ masterName: "DARK_TITLE" });
   s.addText("Questions", { placeholder: "title" });
-  s.addText("SkillGraph: evidence for every skill", { placeholder: "body" });
-  s.addNotes(notesFor("everyone", "Likely questions: how is it different from LinkedIn (slide 10); can a student cheat (self-tests are practice, only a person confirms 'assessed'); what does it cost to run (free-tier models, rules as fallback); privacy (employers see no names without consent)."));
+  s.addText("SkillGraph checks your CV against your code", { placeholder: "body" });
+  s.addNotes(notesFor("everyone", "Likely questions: how is it different from LinkedIn (slide 10); can a student cheat (self-tests are practice, only a person confirms 'assessed'; code can be written by an AI or a teammate without a linked account, slide 9); what does it cost to run (free-tier models, rules as fallback); privacy (employers see no names without consent; short code excerpts go to the AI model when the agents run)."));
 }
 
 (async () => {

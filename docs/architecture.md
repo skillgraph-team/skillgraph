@@ -25,8 +25,8 @@ One rule holds it together: **only `app/services` writes to the database, and ag
 | `frontend/src` | React screens, one page per route. All text from `locales/{en,fr,ar}.json`; Arabic is right-to-left (CSS logical properties only). Styles from `styles/tokens.css` and `styles/components.css` (D-039). | `App.tsx`, `pages/` |
 | `backend/app/api` | FastAPI routes: login, input checks, who may see what, and turning domain errors into HTTP errors. Returns codes and data, never sentences (the frontend translates). | `app/main.py` |
 | `backend/app/services` | One module per job: build a profile, match, report, sharing, contact requests… The only layer that saves anything. | `build_profile_workflow.py` |
-| `backend/app/skills` | The **rules**: the skill list (taxonomy) with names and aliases in English and French, finders that spot skills in a CV, repos and postings, the status rules, and rule-based matching and gaps. | `taxonomy.py`, `status_rules.py` |
-| `backend/app/ingestion` | Turns a PDF CV into text and reads public GitHub repositories. | `cv_text.py`, `github_repos.py` |
+| `backend/app/skills` | The **rules**: the skill list (taxonomy) with names and aliases in English and French, finders that spot skills in a CV, repos (their code included) and postings, the status rules, the comparison of the CV with the code, and rule-based matching and gaps. | `taxonomy.py`, `status_rules.py`, `code_finder.py`, `code_check.py` |
+| `backend/app/ingestion` | Turns a CV (PDF or Word) into text and reads public GitHub repositories: languages, README, dependency files, and up to 12 code files each, with whether the person has commits in them (D-048). | `cv_text.py`, `github_repos.py`, `code_files.py` |
 | `backend/app/agents` | The multi-agent system: the runtime (`runtime/`) and the agents. See [agents.md](agents.md). | `runtime/orchestrator.py` |
 | `backend/app/llm` | The only door to a language model: providers (Gemini, Ollama) in a fallback list, answer checking with one repair, and cassettes (recorded answers) for tests. | `client.py` |
 | `backend/app/db` | SQLAlchemy models and Alembic migrations, PostgreSQL. | [design/schema.md](design/schema.md) |
@@ -35,7 +35,7 @@ One rule holds it together: **only `app/services` writes to the database, and ag
 
 ## What happens when a student uses it
 
-1. **Upload a CV / link GitHub.** `app/ingestion` reads the text and repositories; the **rules** find skills at once and save a first profile. Every skill points to its evidence (a quote, a repository file, a project), with a status: *claimed*, *demonstrated*, *assessed* or *unverified* ([design/evidence-model.md](design/evidence-model.md)). No skill without a source.
+1. **Upload a CV / link GitHub.** `app/ingestion` reads the text and repositories. On **Build my profile**, the **rules** find skills and save a first profile, in seconds. Every skill points to its evidence (a quote, a repository file, a project), with a status: *claimed*, *demonstrated*, *assessed* or *unverified* ([design/evidence-model.md](design/evidence-model.md)). No skill without a source. The Skills page compares the CV with the code (evidence model section 11).
 2. **Rebuild with the AI agents** (`POST /runs {"workflow": "build_profile"}`) starts a **background run** (`services/background_runs.py`, one at a time per user). The Profile Agent finds skills the rules missed; the Evidence Agent judges each piece of evidence. When it ends well, the agents' profile replaces the rules' one; if it fails, nothing is saved and the rules' profile stays.
 3. **Find internships** (`workflow: find_internships`): the rules rank all postings, the agents read the best ones, match, and suggest next steps for the gaps. **Ask the AI agents** on one match (`POST /matches/{id}/agent-run`) does the same for a single posting.
 4. **Every run is logged** step by step (`agent_messages`), and the run page shows it: which agent did what, retries, tokens, and why it ended.

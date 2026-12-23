@@ -1,6 +1,6 @@
 # Evaluation: how well SkillGraph's agents work
 
-_M9.4. Written 2026-12-13 from the runs in `backend/eval/results/runs/` (M9.2) and the failure-recovery runs (M9.3). Every number below comes from `backend/eval/results/final.md` or `recovery.md`, unless it says otherwise._
+_M9.4. Written 2026-12-13 from the runs in `backend/eval/results/runs/` (M9.2) and the failure-recovery runs (M9.3). Every number below comes from `backend/eval/results/final.md` or `recovery.md`, unless it says otherwise. Section 6b (reading code) was added on 2026-12-23 (M18.7)._
 
 ## The short answer
 
@@ -13,13 +13,15 @@ SkillGraph does its analysis with a **multi-agent system**: an orchestrator hand
 
 Section 6 says where the agents paid off and where they didn't; section 7 lists the limits (please read it before quoting a number).
 
+**Read these numbers with three things in mind.** The students and the 33 postings are made up. The 17 profiles contain no code files: sections 2 to 6 measure reading CVs and repository facts, and section 6b measures reading code. And the agents' time and number of calls were measured before the Evidence Agent judged skills in batches (T-447): a check on 2026-12-22 counted 72 AI calls to build the 17 profiles, against 306–340 in the runs below; it isn't in the saved results.
+
 ## 1. How we measured
 
 ### The test data
 
 - **17 made-up student profiles** (`backend/eval/data/profiles/`): 11 with English CVs and 6 with French CVs. They differ in level (second-year student to recent graduate), field (backend, data science, mobile, DevOps, security, embedded, games…) and evidence: 4 have only a CV, 10 also have some GitHub, 3 have a rich GitHub.
 - **243 labelled skills**: for each profile, each skill it really has, with the correct status and confidence, and a one-line reason. These are the "correct answers" for skill finding.
-- **33 internship postings** (`backend/eval/data/opportunities/postings.json`), and **57 labelled profile × posting pairs** (relevant or not, with a reason): 3 or 4 per profile.
+- **33 made-up internship postings** (`backend/eval/data/opportunities/postings.json`), and **57 labelled profile × posting pairs** (relevant or not, with a reason): 3 or 4 per profile.
 - **CVs are English or French only.** Arabic is an interface language (D-030), so every "by language" table has English and French rows.
 
 ### The two jobs
@@ -118,7 +120,7 @@ The matching job alone, per posting matched: **3 agent steps, 4 AI calls, 13,745
 
 **What it means:**
 
-- **The cost is time.** Each agent step waits for the one before it, so a profile takes about 4 minutes for both jobs. That's fine for a background analysis the student comes back to (which is how the app runs it: the rules build the profile as soon as the CV is uploaded, and the agents' run replaces it when it finishes), but not for an instant answer.
+- **The cost is time.** Each agent step waits for the one before it, so a profile takes about 4 minutes for both jobs. That's fine for a background analysis the student comes back to (which is how the app runs it: the rules build the profile in seconds, and the agents' run replaces it when it finishes), but not for an instant answer.
 - **Each agent gets only what it needs**, so no single call carries everything; on a paid model the token count, not the number of calls, sets the price.
 - **Failure rate 5 %:** about 1 agent step in 20 still failed after its retries. The rules filled in each one, and no job was lost (completion 100 %).
 - **Money: $0 for every run** (free tiers and a local model, D-034).
@@ -144,7 +146,7 @@ xychart-beta
 **What it means:**
 
 - **Retries absorb most failures.** At 10 %, retries and repairs turned 11 % failed calls into only 1 point more failed steps, and every job finished. The price is more calls: 40 a profile instead of 29.
-- **At 30 %, one job was lost.** p14 has 7 skills, so its evidence is judged in a single Evidence Agent batch, and that batch failed all its attempts. A failed batch normally falls back to the rules for its skills, but when *every* batch fails the agents have judged nothing, so the run ends `failed` and **saves nothing** (by design, `build_profile_workflow.py` step 4): in the app, the student keeps the rules' profile from the upload and can run the analysis again. Every other failed step was filled in by the rules (a failed Profile Agent step keeps the rules' findings for that source), so those jobs finished.
+- **At 30 %, one job was lost.** p14 has 7 skills, so its evidence is judged in a single Evidence Agent batch, and that batch failed all its attempts. A failed batch normally falls back to the rules for its skills, but when *every* batch fails the agents have judged nothing, so the run ends `failed` and **saves nothing** (by design, `build_profile_workflow.py` step 4): in the app, the student keeps the profile they had and can run the analysis again. Every other failed step was filled in by the rules (a failed Profile Agent step keeps the rules' findings for that source), so those jobs finished.
 - **The F1 drop is that one lost job.** At 30 %, p14 scored 0 (7 skills missed); the other 5 profiles found every labelled skill, and their F1 alone is 94 %, the same as without failures.
 - **Matching held up:** precision@1 100 % in both fault runs. Don't read that as "failures help": see the next point.
 - **Read the rows with care (T-418).** The normal runs had 45–75 % of calls answered by the local model; the fault runs were almost all Gemini (10 %: 19 of 213 calls local; 30 %: none). So the fault runs' quality and speed partly reflect the better, faster model, and *seconds a profile* isn't comparable across rows (left out of the table; it's in `recovery.md`). And each failure rate is **one run**, so a single unlucky step moves a row.
@@ -161,7 +163,7 @@ xychart-beta
 
 - **Skill finding.** The rules already find 96 % of skills; the agents find a few extra that the labels don't have, for an F1 2 points lower.
 - **Matching accuracy.** On ranking, the agents were about as good as the rules (precision@1 96 % against 94 %, precision@2 84 % against 88 %).
-- **Speed.** About 4 minutes a profile. The app softens this: the rules' profile is there from the upload, and the agents run in the background.
+- **Speed.** About 4 minutes a profile. The app softens this: the rules' profile takes seconds, and the agents run in the background.
 - **Sensitivity to the model.** Many calls means hitting free-tier limits sooner and depending more on the fallback model, which is where most of the agents' matching misses came from.
 - **A profile whose every Evidence batch fails loses the run.** A small profile has a single batch, so at high failure rates one unlucky batch ends the analysis with nothing new saved (the rules' profile stays).
 
@@ -171,15 +173,81 @@ xychart-beta
 
 A separate small check (`python -m eval.new_sources`, results `eval/results/new-sources-*.{json,md}`) runs certificates (checked, mismatched and unchecked links), a French portfolio site and a LinkedIn export through the rules and the agents (Gemini 3.5 Flash-Lite, 22 calls, 106 s). Three made-up profiles, 15 expected skills: **both found all 15, none of the forbidden ones, and both gave the checked AWS certificate claimed · high and the mismatched one unverified · low** (D-043). Where they differ is judgement: on the portfolio, the agents called React and MongoDB *demonstrated* ("une application web en React qui affiche…") where the rules said *unverified*; on the LinkedIn export, the agents called the Excel certification *claimed* where the rules said *unverified*. Too small to rank anything; it shows the new sources work end to end in both.
 
+## 6b. Reading code (M18.6)
+
+Since M18, SkillGraph reads up to 12 code files a repository and finds the skills used in them (D-048). This separate check asks one thing: does it judge code the way the evidence model says?
+
+**The data:** 10 made-up students whose repositories contain code (`backend/eval/data/code_repos/`), with 89 expected skills, 54 of them demonstrated by the repositories. The traps include an import that is never used, a skill named only in a comment, an untouched starter project, a teammate's file and a fork. There is no CV: only the repositories are checked.
+
+```
+cd backend
+uv run python -m eval.code_reading --system rules
+LLM_MODE=live uv run python -m eval.code_reading --system agents --only gemini --pace 5
+```
+
+**Results on the first set** (2026-12-23, `backend/eval/results/code-reading-rules.md` and `code-reading-agents.md`; the agents ran on Gemini 3.5 Flash-Lite only, 22 calls, 143 s):
+
+| | Without code | With code: rules | With code: agents |
+|---|---|---|---|
+| Expected skills found (recall) | 72 % | 93 % | 93 % |
+| Demonstrated skills recognised as demonstrated | 13 of 54 | 49 of 54 | 49 of 54 |
+| Judged right (supports or weak), of the labelled skills found | 69 % | 98 % | 96 % |
+| Called demonstrated when they shouldn't be | 0 | 1 | 2 |
+| Skills found that must not be (forbidden) | 0 | 0 | 0 |
+
+- "Without code" is what SkillGraph could say before M18: language shares, packages and READMEs. It's the rules' result, because nothing is left for the agents to judge.
+- One agent case (c04) was run again because the model's provider was down.
+- The wrong *demonstrated*: Angular from an untouched starter project (rules and agents), and Django (agents). Missed: Kafka, Redis, SQL, EC2, S3 and SQL Server.
+- **The agents did no better than the rules here.** One run, ten students: too small to rank them.
+
+### The independent set: the numbers to quote
+
+The mistakes above were then used to improve the finder, so it needed new repositories for a fair check. Another AI agent, which hadn't seen the finder, its rules or its results, wrote 12 other made-up students and their expected answers (`backend/eval/data/code_repos_heldout/`): 98 expected skills, 68 of them demonstrated, and 31 that must not be found. The answers were committed before the first run (`--held-out`, 2026-12-23, `code-reading-heldout-rules.md` and `-agents.md`; the agents made 23 calls in 136 s on Gemini 3.5 Flash-Lite).
+
+| | Without code | With code: rules | With code: agents |
+|---|---|---|---|
+| Expected skills found (recall) | 53 % | **90 %** | **90 %** |
+| Demonstrated skills recognised as demonstrated | 18 of 68 | **59 of 68** | **59 of 68** |
+| Judged right (supports or weak), of the labelled skills found | 72 % | 97 % | 97 % |
+| Called demonstrated without a label that says so | 0 | 6 | 6 |
+| Skills found that must not be (forbidden) | 0 of 31 | 0 of 31 | 0 of 31 |
+
+- **Of the 6, three contradict a label.** Both: JUnit from a generated example test, and Kubernetes from an untouched Helm chart. The rules also accepted a Terraform file that is all comments; the agents refused it, but accepted an untouched Symfony project that the rules refused. The other three (SQL, TypeScript, Node.js) have no label; the author had listed closely related cases as unsettled.
+- **The agents did as well as the rules, not better.** Over both sets they judged 4 of 189 skills differently. Their gain is on CV sentences (section 2), not on code.
+- **This was the only independent run.** The finder has been corrected on these repositories since, so a later score on them says little.
+
+**What these numbers don't say:**
+
+- The same kind of AI wrote the system, these repositories and their expected answers. They show that the system follows its own rules on 22 small examples, not how often it is right about real students.
+- Code shows that a project uses a skill, **not that the student understands it**. Much code is now written with AI.
+- A teammate whose commits aren't linked to a GitHub account is invisible, so such a repository looks like the student's own. No case here measures that.
+- Only public repositories are read, and at most 12 files of each. How well those files are chosen isn't measured: the files are given.
+
+### Checking with real people
+
+```
+cd backend
+uv run python -m eval.people make --id a1 --cv <file> --github <username>
+uv run python -m eval.people score
+```
+
+- `make` reads a consenting person's CV and public repositories, runs the rules, and writes a private sheet with one row per skill. The person says whether each skill is right, whether they could explain it to an interviewer, and which skills are missing. The sheet stays in `backend/eval/data/private/`, which git ignores (D-013); `--id` is a code that doesn't say who it is.
+- `score` adds up the filled-in sheets and writes totals only to `backend/eval/results/people.md`: how many skills are right, partly right or wrong for each status, how many were missed, and **how many skills shown in people's code they couldn't explain**.
+
+No results yet.
+
 ## 7. Limitations: read before quoting a number
 
 1. **One author wrote the rules, the prompts and the labels.** Claude Code wrote the rules, the agents' prompts and the correct answers (D-036), from the same evidence model. The labels therefore share that author's reading, which favours the rules; their high skill-finding score (96 %) partly reflects this. There was no second labeller and no agreement rate.
-2. **Small, made-up data.** 17 profiles, 243 skills, 57 labelled pairs, 3–4 postings per profile. One profile is 6 points of precision@1. Real CVs are messier.
+2. **Small, made-up data.** Students and postings are made up. 17 profiles, 243 skills, 57 labelled pairs, 3–4 postings per profile. One profile is 6 points of precision@1. Real CVs are messier.
 3. **Mixed models.** The agents' runs fell back from Gemini to a smaller local model when the free quota ran out (46–76 % of calls in the normal runs, almost none in the fault runs). D-034 meant eval runs to use one model; the quota made that impractical, so the results mix the design with the model.
 4. **One run per failure rate** in section 5, on 6 profiles.
 5. **Matching starts from the rules' profile** (D-038). The numbers don't show how mistakes in the agents' own profile would carry into their matches in the app.
 6. **Coarse ranking numbers.** Ranking 3–4 postings per profile only tells you so much; precision@3 is the same for any run that finishes, so it isn't reported.
 7. **Not measured here:** the quality of the written explanations and next steps (judged by hand in M7.4 and M8, not scored), Arabic CVs (none, D-030), and paid models (the code is model-agnostic; only free ones were run).
+
+8. **"Demonstrated" mostly means a CV sentence here.** 94 of the 115 *demonstrated* labels rest on CV sentences only (D-048): the status scores measure how well a sentence is read, not whether it is true.
+9. **Reading code has its own limits:** section 6b.
 
 ## 8. Where the raw results are
 
@@ -189,5 +257,6 @@ A separate small check (`python -m eval.new_sources`, results `eval/results/new-
 | `backend/eval/results/runs/multi-1-faults<rate>-subset.*` | The failure-recovery runs (section 5) |
 | `backend/eval/results/final.md` | The summary over all runs (sections 2–4); it also has rows for a single-agent version that was removed (D-041), not discussed here |
 | `backend/eval/results/recovery.md` | The failure-recovery table (section 5) |
+| `backend/eval/results/code-reading-*.md` | Reading code (section 6b) |
 | `backend/eval/results/matching-*.md` | Earlier matching check on all 57 labelled pairs (M7.3/M7.5, local model only) |
 | `backend/eval/scoring.py`, `jobs.py`, `ranking.py`, `recovery.py` | How every number is computed |

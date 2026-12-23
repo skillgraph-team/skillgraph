@@ -3,7 +3,7 @@
 Plain-language meanings of the terms used in this repo. Add a term whenever someone has to ask what it means.
 
 ## Working on the project
-- **Milestone**: a stage of the project with a demo at the end (M0–M10).
+- **Milestone**: a stage of the project with a demo at the end (M0–M18).
 - **Slice**: one small piece of work: one issue, one branch, one pull request. Named like `M3.5`.
 - **Board**: the GitHub Project showing every slice and its status (Todo, In Progress, Done).
 - **Branch**: a separate line of changes, so your work doesn't affect `main` until it's reviewed.
@@ -18,12 +18,19 @@ Plain-language meanings of the terms used in this repo. Add a term whenever some
 ## SkillGraph ideas
 - **Evidence**: something that supports a skill: a CV mention, a project description, a repo's languages or code, a certificate, an assessment. Every skill must point to its evidence.
 - **Source**: where evidence came from (an uploaded CV, a GitHub account).
-- **Status**: how well a skill is supported. *Claimed*: the person says so. *Demonstrated*: supported by work they did. *Assessed*: proven by an assessment. *Unverified*: not enough evidence. Exact rules: `docs/design/evidence-model.md`.
+- **Status**: how well a skill is supported. *Claimed*: the person says so. *Demonstrated*: supported by work, shown in code or described in the CV. *Assessed*: confirmed by a person from a verified organization (D-040). *Unverified*: not enough evidence. Exact rules: `docs/design/evidence-model.md`.
 - **Confidence**: how sure we are about a skill's status, on the scale defined in the evidence model.
+- **Code evidence** (`repo_code`): the lines of a repository's code where a skill is used, with a link to them. It shows that the project uses the skill, not that the person understands it (D-048).
+- **Authored**: whether the person has commits in a code file. `true`: they have, or they're the repo's only contributor. `false`: only others have. Unknown: GitHub links no commit to any account.
+- **Team repo**: a repository the student adds by its name (`owner/repo`) because someone else owns it. Only the files they have commits in can support a skill; its language shares can't.
+- **Code check** (`code_check`): how the CV and the code compare for one skill: backed by the code, only mentioned in the repos, only on the CV, only in the code, or not something code can show. Never a status or a score.
+- **"Based on your CV only"**: the label on a match when nothing but the CV supports the required skills it matches.
+- **AI credit**: the AI tools named in the student's own commit messages (such as a `Co-Authored-By` line). Shown as information; it never changes a skill.
 - **Taxonomy**: our list of skills, with their other names and which skill belongs under which.
 - **Alias**: another name for the same skill ("Postgres" for PostgreSQL).
-- **Ground truth / labels**: the correct answers for the test profiles, written by Claude Code from the evidence model (D-036). Systems are scored against them.
-- **System A / B / C**: the three versions we compare. A: fixed rules, no AI. B: one AI agent. C: several specialized agents with an orchestrator.
+- **Ground truth / labels**: the correct answers for the test profiles, written by Claude Code from the evidence model (D-036). The rules and the agents are scored against them.
+- **System A / B / C**: names in older results. A: the fixed rules, no AI. C: the several agents with an orchestrator, which SkillGraph uses. B, a single agent, was removed (D-041).
+- **Held-out set**: test examples written by someone who hasn't seen the code being tested, and run once.
 
 ## AI and agents
 - **LLM**: large language model, the AI that reads and writes text.
@@ -63,7 +70,7 @@ Plain-language meanings of the terms used in this repo. Add a term whenever some
 - **Term list**: the agreed translation of each SkillGraph concept in all three languages (`docs/design/localization.md`).
 
 ## Beyond the MVP
-- **Assessment**: a test a student takes to prove a skill: a timed quiz or a practical task. Passing is the only way to reach the `assessed` status.
+- **Assessment**: a timed quiz or a practical task. Taken alone it's practice (a **self-test**): a pass makes a skill at least `claimed`. Only a person from a verified organization can confirm a skill as `assessed` (D-040).
 - **Practical task**: a small programming exercise with automated tests; the student's solution passes when all tests pass.
 - **Sandbox**: an isolated place to run code someone else wrote, so it can't reach our secrets, our database or other users.
 - **Template repository**: a GitHub repo students copy to start a practical task; GitHub Actions can run its tests on GitHub's machines.
