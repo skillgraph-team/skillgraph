@@ -274,9 +274,18 @@ Eighteen simulated students whose real skills were fixed **before** their CV was
 - **The status alone doesn't catch a false claim.** A CV sentence describing concrete work is enough for *demonstrated*, by the evidence rules. The agents read such sentences better than the rules, so they also believe well-written false ones more often. Their lead in section 2 is about reading what a CV says, not about whether it is true.
 - **Nobody could tell an invented project from a private one** with only a CV and repositories. 33 of the 38 real but private skills are *demonstrated* too, on the same kind of evidence.
 - **Missed:** of the 35 real skills not recognised in code, 13 (rules) are broad skills that aren't checked against code; the others weren't found or weren't recognised in the file.
-- **Fixed because of this test:** a language that only teammates wrote no longer counts for the student, and a short configuration file now goes to the agent instead of counting as clear use. With the rules, 6 of 72 false claims are now confirmed by code instead of 8, and still 93 of 128 real skills. The agents haven't been run again on all 18 students since (the free quota ran out), and the exaggerated configuration files may still get through.
-- **What the student now reads (D-050, M18.11):** "Described by you" instead of "Demonstrated" when nothing but the student's own words (the CV, their website or what they typed in the app) supports a skill. Recruiters read "Described by the candidate", for students who agreed to share that. The status, and so the numbers above, don't change.
-- **Limits:** one run; AI authors of the same family as the one that wrote SkillGraph; the files are given, so choosing files on GitHub isn't tested. Any score after a fix made because of this test is no longer independent: **64 of 72 is the number to quote.**
+- **Fixed because of this test:** a language that only teammates wrote no longer counts for the student, and a short configuration file now goes to the agent instead of counting as clear use. Run again after the fixes (2026-12-24), the rules and the agents both confirm 6 false claims by code instead of 8, and still 93 of 128 real skills. The 6 left are exaggerations; the short configuration files (Docker, Kubernetes, Ansible) still get through, with the agents too.
+- **The fixes didn't make the agents more suspicious of a CV:** 71 of 72 false claims have the status *demonstrated* after them, against 69 before. The difference is within what one more run can change.
+- **What the student now reads (D-050, M18.11):** "Described by you" instead of "Demonstrated" when nothing but the student's own words (the CV, their website or what they typed in the app) supports a skill. Recruiters read "Described by the candidate", for students who agreed to share that. The status, and so the numbers above, don't change. In the agents' second run, the screens would show:
+
+  | Second run, status *demonstrated* | "Demonstrated" | "Described by you" |
+  |---|---|---|
+  | False claims (71) | 6 | 65 |
+  | Real skills that are in their code (104) | 93 | 11 |
+  | Real skills whose code is private (34) | 0 | 34 |
+
+  The label doesn't say who is lying: real private work reads the same as an invention.
+- **Limits:** one run before the fixes and one after; AI authors of the same family as the one that wrote SkillGraph; the files are given, so choosing files on GitHub isn't tested. Any score after a fix made because of this test is no longer independent: **64 of 72 is the number to quote.**
 
 ## 7. Limitations: read before quoting a number
 
@@ -346,7 +355,8 @@ The scores of section 2 (one saved run each, only skills both systems found) wit
 | `backend/eval/results/final.md` | The summary over all runs (sections 2–4); it also has rows for a single-agent version that was removed (D-041), not discussed here |
 | `backend/eval/results/recovery.md` | The failure-recovery table (section 5) |
 | `backend/eval/results/code-reading-*.md` | Reading code (section 6b) |
-| `backend/eval/results/students-*.md` / `.json` | The simulated students, first run (section 6c) |
+| `backend/eval/results/students-rules.*`, `students-agents.*` | The simulated students, first run (section 6c) |
+| `backend/eval/results/students-agents-after-fixes.*` | The same students after the fixes: no longer an independent test |
 | `backend/eval/results/relabelling.json` | Every second label beside the key (section 7) |
 | `backend/eval/results/matching-*.md` | Earlier matching check on all 57 labelled pairs (M7.3/M7.5, local model only) |
 | `backend/eval/scoring.py`, `jobs.py`, `ranking.py`, `recovery.py` | How every number is computed |
