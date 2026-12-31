@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.agents.profile import load_catalogue
 from app.db.models import Skill, SkillAlias, SkillRelation
 from app.skills.index import load_index
 from app.skills.taxonomy import SkillInUseError, load_taxonomy, read_taxonomy
@@ -61,6 +62,16 @@ def test_a_skill_still_used_by_a_profile_is_not_removed(db_session: Session) -> 
         load_taxonomy(db_session)
     assert error.value.skill_ids == ["old-skill"]
     assert db_session.get(Skill, "old-skill") is not None
+
+
+def test_a_retired_skill_stays_where_it_is_used_but_is_not_recognised(db_session: Session) -> None:
+    """Otherwise the live site, which loads the list on every start, wouldn't start (M22.2)."""
+    retired = make_skill(db_session, id="nmap", name_en="Nmap")
+    make_user_skill(db_session, make_user(db_session), retired)
+    load_taxonomy(db_session)
+    assert db_session.get(Skill, "nmap") is not None
+    assert load_index(db_session).resolve("Nmap") is None
+    assert "nmap" not in load_catalogue(db_session).skills
 
 
 def test_the_index_can_be_built_from_the_database(db_session: Session) -> None:

@@ -110,15 +110,10 @@ def test_ordinary_words_and_names_are_not_skills(index: SkillIndex, sentence: st
     [
         ("Built with Vite", "vite.js"),
         ("Course project: compiler construction", "compilers"),
-        ("Text classification of reviews", "text-classification"),
-        ("Programmation dynamique et théorie des graphes", "dynamic-programming"),
-        ("Programmation dynamique et théorie des graphes", "graph-algorithms"),
         ("Deployed on DynamoDB", "dynamodb"),
         ("Services over gRPC and RabbitMQ", "rabbitmq"),
-        ("Trained a CNN and an LSTM", "convolutional-neural-networks"),
         ("Fine-tuning with QLoRA", "fine-tuning"),
         ("Tests d'intégration avec Testcontainers", "integration-testing"),
-        ("Rendering with OpenGL and GLSL", "opengl"),
         ("Automated in Maven", "apache-maven"),
         ("Firmware sous FreeRTOS sur STM32", "rtos"),
         ("Participated in CTF events", "capture-the-flag"),
@@ -132,3 +127,32 @@ def test_products_are_not_filed_under_a_competitor(index: SkillIndex) -> None:
     """Knowing Zabbix is not evidence of Nagios: an unlisted product gives nothing."""
     for product in ("Zabbix", "CouchDB", "SolidWorks", "New Relic", "Stata", "Asana"):
         assert index.resolve(product) is None, product
+
+
+def test_every_added_skill_is_one_companies_ask_for() -> None:
+    """M22.2: at least 3 different mentions in the job ads counted, or on O*NET's in-demand
+    list. A new skill needs a row in demand.csv."""
+    demand = {r["skill_id"]: r for r in read("demand.csv")}
+    skills = [r["id"] for r in read("skills.csv")]
+    first_added = skills.index("haskell")  # the first 245 are the original list (M4.1)
+    assert first_added == 245
+    assert set(skills[first_added:]) == set(demand)
+    weak = [i for i, r in demand.items() if int(r["job_ads"]) < 3 and r["in_demand_list"] != "yes"]
+    assert weak == []
+
+
+def test_a_retired_skill_is_off_the_list(index: SkillIndex) -> None:
+    ids = {r["id"] for r in read("skills.csv")}
+    assert [r for r in read("retired_skills.csv") if r["skill_id"] in ids] == []
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Interview: a chat, no LeetCode",
+        "Candidate Data Privacy Notice",
+        "Work with a product manager",
+    ],
+)
+def test_ads_do_not_ask_for_these(index: SkillIndex, sentence: str) -> None:
+    assert found(sentence, index) == set()

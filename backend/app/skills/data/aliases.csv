@@ -349,11 +349,6 @@ sens de la communication,communication
 esprit d'analyse,critical-thinking
 cisco ios,cisco
 fsharp,f#
-common lisp,lisp
-swi-prolog,prolog
-julia programming,julia-language
-programmation julia,julia-language
-apache groovy,groovy
 objective c,objective-c
 objc,objective-c
 vb.net,visual-basic
@@ -362,29 +357,10 @@ ziglang,zig
 wasm,webassembly
 xslt,xml
 xpath,xml
-overleaf,latex
 regular expression,regular-expressions
 regex,regular-expressions
 regexp,regular-expressions
 expressions rationnelles,regular-expressions
-algorithm analysis,algorithm-design
-graph theory,graph-algorithms
-théorie des graphes,graph-algorithms
-big o notation,computational-complexity
-complexity theory,computational-complexity
-théorie de la complexité,computational-complexity
-leetcode,competitive-programming
-codeforces,competitive-programming
-hackerrank,competitive-programming
-icpc,competitive-programming
-sorting algorithms,sorting-and-searching
-search algorithms,sorting-and-searching
-algorithmes de tri,sorting-and-searching
-algorithmes de recherche,sorting-and-searching
-automata theory,theory-of-computation
-formal languages,theory-of-computation
-théorie des automates,theory-of-computation
-théorie des langages,theory-of-computation
 compilateur,compilers
 compiler design,compilers
 compilation theory,compilers
@@ -392,13 +368,6 @@ théorie de la compilation,compilers
 lexical analysis,parsing
 analyse lexicale,parsing
 antlr,parsing
-computer organization,computer-architecture
-processor design,computer-architecture
-architecture des processeurs,computer-architecture
-logic design,digital-logic
-digital electronics,digital-logic
-électronique numérique,digital-logic
-circuits logiques,digital-logic
 multithreading,concurrency
 multi-threading,concurrency
 concurrent programming,concurrency
@@ -406,14 +375,8 @@ multithread,concurrency
 async programming,asynchronous-programming
 async/await,asynchronous-programming
 asyncio,asynchronous-programming
-parallel programming,parallel-computing
-programmation parallèle,parallel-computing
-parallélisme,parallel-computing
 hpc,high-performance-computing
 calcul intensif,high-performance-computing
-message passing interface,mpi
-open mpi,mpi
-openmpi,mpi
 distributed computing,distributed-systems
 distributed system,distributed-systems
 systèmes répartis,distributed-systems
@@ -426,8 +389,6 @@ kernel development,linux-kernel
 device drivers,linux-kernel
 kernel modules,linux-kernel
 développement noyau,linux-kernel
-network programming,socket-programming
-programmation réseau,socket-programming
 garbage collection,memory-management
 gestion mémoire,memory-management
 ghidra,reverse-engineering
@@ -437,9 +398,6 @@ formal verification,formal-methods
 vérification formelle,formal-methods
 model checking,formal-methods
 tla+,formal-methods
-discrete math,discrete-mathematics
-combinatorics,discrete-mathematics
-combinatoire,discrete-mathematics
 numerical analysis,numerical-methods
 analyse numérique,numerical-methods
 scientific computing,numerical-methods
@@ -453,15 +411,7 @@ graphics programming,computer-graphics
 3d rendering,computer-graphics
 rendu 3d,computer-graphics
 ray tracing,computer-graphics
-glsl,opengl
-direct3d,directx
-hlsl,directx
 threejs,three.js
-hci,human-computer-interaction
-ihm,human-computer-interaction
-interface homme-machine,human-computer-interaction
-search engines,information-retrieval
-moteurs de recherche,information-retrieval
 full-text search,information-retrieval
 recherche plein texte,information-retrieval
 qiskit,quantum-computing
@@ -503,33 +453,15 @@ théorie du contrôle,control-systems
 systèmes asservis,control-systems
 vitejs,vite.js
 vite,vite.js
-babel.js,babel
-astro framework,astro-framework
-framework astro,astro-framework
-remix run,remix-framework
-gatsbyjs,gatsby
-gatsby.js,gatsby
 solid.js,solidjs
-emberjs,ember.js
 alpinejs,alpine.js
 d3js,d3.js
 d3,d3.js
-chartjs,chart.js
-mui,material-ui
-pwa,progressive-web-apps
-progressive web app,progressive-web-apps
-service workers,progressive-web-apps
-single page application,single-page-applications
-spa development,single-page-applications
-application monopage,single-page-applications
 ssr,server-side-rendering
 static site generation,server-side-rendering
 core web vitals,web-performance
 web performance optimization,web-performance
 lighthouse audits,web-performance
-browserstack,cross-browser-testing
-browser compatibility,cross-browser-testing
-compatibilité navigateurs,cross-browser-testing
 i18n,internationalization
 l10n,internationalization
 adobe commerce,magento
@@ -551,25 +483,17 @@ j2ee,jakarta-ee
 javaee,jakarta-ee
 maven,apache-maven
 tomcat,apache-tomcat
-entity framework core,entity-framework
-ef core,entity-framework
-windows presentation foundation,wpf
-net maui,dotnet-maui
 pyqt,qt-framework
 pyside,qt-framework
 qt creator,qt-framework
 qt,qt-framework
 protocol buffers,grpc
 protobuf,grpc
-soap api,soap-web-services
-wsdl,soap-web-services
 swagger,openapi
 swagger ui,openapi
 api gateway,api-gateway
 kong gateway,api-gateway
 webhook,webhooks
-jwt,json-web-tokens
-json web token,json-web-tokens
 celery worker,celery-queue
 celery workers,celery-queue
 celery,celery-queue
@@ -608,9 +532,6 @@ performance tuning,code-optimization
 performance optimization,code-optimization
 code profiling,code-optimization
 optimisation des performances,code-optimization
-legacy code,legacy-modernization
-code legacy,legacy-modernization
-code migration,legacy-modernization
 requirements analysis,requirements-engineering
 requirements gathering,requirements-engineering
 user stories,requirements-engineering
@@ -627,7 +548,6 @@ contributions open source,open-source-contribution
 mob programming,pair-programming
 gitflow,git-workflows
 git flow,git-workflows
-pull requests,git-workflows
 trunk-based development,git-workflows
 branching strategies,git-workflows
 svn,apache-subversion
@@ -636,11 +556,7 @@ aws dynamodb,dynamodb
 aws rds,amazon-rds
 amazon aurora,amazon-rds
 aws aurora,amazon-rds
-cosmos db,cosmos-db
-cosmosdb,cosmos-db
 db2,ibm-db2
-room database,android-room
-room persistence,android-room
 vector database,vector-databases
 pinecone,vector-databases
 faiss,vector-databases
@@ -671,17 +587,9 @@ liquibase,database-migrations
 data migration,database-migrations
 migration de données,database-migrations
 ms access,microsoft-access
-ionic,ionic-framework
-kmp,kotlin-multiplatform
-kotlin multiplatform mobile,kotlin-multiplatform
 expo go,expo-framework
 expo sdk,expo-framework
 react native expo,expo-framework
-google play store,app-publishing
-google play console,app-publishing
-app store connect,app-publishing
-godot engine,godot
-gdscript,godot
 vr,virtual-reality
 ar/vr,virtual-reality
 augmented reality,virtual-reality
@@ -695,9 +603,6 @@ webxr,virtual-reality
 3d modelling,blender-3d
 modélisation 3d,blender-3d
 blender,blender-3d
-physics engine,game-physics
-moteur physique,game-physics
-collision detection,game-physics
 wireframes,wireframing
 wireframe,wireframing
 prototypage,wireframing
@@ -708,7 +613,6 @@ tests d'utilisabilité,user-research
 design system,design-systems
 material design,design-systems
 cloudflare workers,cloudflare
-digital ocean,digitalocean
 oracle cloud infrastructure,oracle-cloud
 azure pipelines,azure-devops
 team foundation server,azure-devops
@@ -725,7 +629,6 @@ sécurité cloud,cloud-security
 cloud-native,cloud-architecture
 cloud native,cloud-architecture
 twelve-factor app,cloud-architecture
-swarm mode,docker-swarm
 red hat openshift,openshift
 argocd,argo-cd
 gitops,argo-cd
@@ -733,7 +636,6 @@ fluxcd,argo-cd
 istio,service-mesh
 linkerd,service-mesh
 circle ci,circleci
-sonarcloud,sonarqube
 artifactory,artifact-repositories
 nexus repository,artifact-repositories
 sonatype nexus,artifact-repositories
@@ -743,7 +645,6 @@ puppet labs,puppet-configuration
 puppet,puppet-configuration
 chef cookbooks,chef-infra
 progress chef,chef-infra
-hashicorp vagrant,vagrant
 secrets management,hashicorp-vault
 gestion des secrets,hashicorp-vault
 sre,site-reliability-engineering
@@ -794,17 +695,11 @@ bluetooth low energy,wireless-networks
 zigbee,wireless-networks
 lorawan,wireless-networks
 réseau sans fil,wireless-networks
-5g,telecommunications
 voip,telecommunications
 lte networks,telecommunications
 sdn,software-defined-networking
 sd-wan,software-defined-networking
 openflow,software-defined-networking
-sql injection,web-security
-xss,web-security
-cross-site scripting,web-security
-csrf,web-security
-sécurité des applications web,web-security
 appsec,application-security
 secure coding,application-security
 développement sécurisé,application-security
@@ -813,21 +708,15 @@ forensics,digital-forensics
 computer forensics,digital-forensics
 autopsy forensics,digital-forensics
 forensique,digital-forensics
-yara rules,malware-analysis
 soc analyst,incident-response
 analyste soc,incident-response
 security operations,incident-response
 security operations center,incident-response
-ids/ips,intrusion-detection
-suricata,intrusion-detection
-snort ids,intrusion-detection
-détection d'intrusions,intrusion-detection
 vulnerability management,vulnerability-assessment
 vulnerability scanning,vulnerability-assessment
 nessus,vulnerability-assessment
 openvas,vulnerability-assessment
 gestion des vulnérabilités,vulnerability-assessment
-metasploit framework,metasploit
 burpsuite,burp-suite
 ctf,capture-the-flag
 hack the box,capture-the-flag
@@ -839,10 +728,8 @@ iso/iec 27001,security-compliance
 nist framework,security-compliance
 pci dss,security-compliance
 soc 2,security-compliance
-gdpr,data-privacy
-rgpd,data-privacy
-data protection,data-privacy
-protection des données personnelles,data-privacy
+gdpr,gdpr-compliance
+rgpd,gdpr-compliance
 smart contract,smart-contracts
 ethereum,smart-contracts
 hardhat ethereum,smart-contracts
@@ -882,8 +769,6 @@ data cleansing,data-cleaning
 data preparation,data-cleaning
 prétraitement des données,data-cleaning
 préparation des données,data-cleaning
-exploratory analysis,exploratory-data-analysis
-analyse exploratoire,exploratory-data-analysis
 statistical modelling,statistical-modeling
 regression analysis,statistical-modeling
 linear regression,statistical-modeling
@@ -896,16 +781,10 @@ ab testing,hypothesis-testing
 tests a/b,hypothesis-testing
 statistical testing,hypothesis-testing
 anova,hypothesis-testing
-bayesian inference,bayesian-statistics
-inférence bayésienne,bayesian-statistics
-bayesian modeling,bayesian-statistics
-markov chain monte carlo,bayesian-statistics
 sas programming,sas-software
 sas studio,sas-software
 sas enterprise guide,sas-software
 ibm spss,spss
-qlikview,qlik
-qlik sense,qlik
 arcgis,gis
 qgis,gis
 geographic information systems,gis
@@ -917,11 +796,6 @@ decision trees,supervised-learning
 support vector machines,supervised-learning
 arbres de décision,supervised-learning
 forêts aléatoires,supervised-learning
-k-means,unsupervised-learning
-dimensionality reduction,unsupervised-learning
-principal component analysis,unsupervised-learning
-clustering algorithms,unsupervised-learning
-réduction de dimension,unsupervised-learning
 feature selection,feature-engineering
 feature extraction,feature-engineering
 sélection de variables,feature-engineering
@@ -930,8 +804,6 @@ hyperparameter tuning,model-evaluation
 validation croisée,model-evaluation
 model validation,model-evaluation
 optuna,model-evaluation
-lightgbm,gradient-boosting
-catboost,gradient-boosting
 recommendation systems,recommender-systems
 recommendation system,recommender-systems
 recommendation engine,recommender-systems
@@ -940,19 +812,6 @@ système de recommandation,recommender-systems
 outlier detection,anomaly-detection
 fraud detection,anomaly-detection
 détection de fraude,anomaly-detection
-cnn,convolutional-neural-networks
-cnns,convolutional-neural-networks
-convolutional neural network,convolutional-neural-networks
-resnet,convolutional-neural-networks
-rnn,recurrent-neural-networks
-rnns,recurrent-neural-networks
-lstm,recurrent-neural-networks
-recurrent neural network,recurrent-neural-networks
-bert model,transformer-models
-attention mechanism,transformer-models
-vision transformer,transformer-models
-transformer architecture,transformer-models
-transformer model,transformer-models
 generative adversarial networks,generative-models
 gans,generative-models
 diffusion models,generative-models
@@ -986,19 +845,12 @@ speech-to-text,speech-recognition
 text-to-speech,speech-recognition
 speech processing,speech-recognition
 synthèse vocale,speech-recognition
-analyse des sentiments,text-classification
-natural language toolkit,nltk
 yolo,object-detection-segmentation
 yolov5,object-detection-segmentation
 yolov8,object-detection-segmentation
 image segmentation,object-detection-segmentation
 segmentation d'images,object-detection-segmentation
 object tracking,object-detection-segmentation
-image recognition,image-classification
-reconnaissance d'images,image-classification
-facial recognition,image-classification
-face recognition,image-classification
-reconnaissance faciale,image-classification
 optical character recognition,ocr
 tesseract ocr,ocr
 reconnaissance optique de caractères,ocr
@@ -1017,13 +869,6 @@ ai ethics,responsible-ai
 éthique de l'ia,responsible-ai
 ia explicable,responsible-ai
 xai,responsible-ai
-genetic algorithms,search-and-planning
-constraint programming,search-and-planning
-constraint satisfaction,search-and-planning
-expert systems,search-and-planning
-algorithmes génétiques,search-and-planning
-programmation par contraintes,search-and-planning
-systèmes experts,search-and-planning
 integration tests,integration-testing
 test d'intégration,integration-testing
 testcontainers,integration-testing
@@ -1052,15 +897,8 @@ tests de régression,manual-testing
 istqb,manual-testing
 rest assured,api-testing
 api tests,api-testing
-mockito,mocking
-test doubles,mocking
-mock objects,mocking
-mochajs,mocha-chai
-mocha/chai,mocha-chai
 eclipse,eclipse-ide
 microsoft visual studio,visual-studio
-jetbrains pycharm,pycharm
-neovim,vim
 github copilot,ai-coding-assistants
 claude code,ai-coding-assistants
 cursor ide,ai-coding-assistants
@@ -1091,16 +929,10 @@ automation anywhere,robotic-process-automation
 blue prism,robotic-process-automation
 computer-aided design,autocad
 conception assistée par ordinateur,autocad
-product owner,product-management
-product manager,product-management
 product roadmap,product-management
-chef de produit,product-management
-business analyst,business-analysis
 process modeling,business-analysis
 bpmn,business-analysis
 modélisation de processus,business-analysis
 compiler construction,compilers
-sentiment analysis,text-classification
-analyse de sentiments,text-classification
 object detection,object-detection-segmentation
 détection d'objets,object-detection-segmentation

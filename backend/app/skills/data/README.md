@@ -136,9 +136,18 @@ A new category also needs to be added to `CATEGORIES` in the test file.
 6. Run `cd backend && uv run pytest tests/skills`. It reports duplicates, bad ids, aliases
    pointing nowhere and loops.
 
-Keep the list between 500 and 700 skills (the test checks this; D-054). It covers what a
+Keep the list between 400 and 600 skills (the test checks this; D-054). It covers what a
 computer science student learns or an internship asks for, not every technology there is:
 the AI agents are sent the whole list with each CV and posting, so each skill costs a little.
+
+**Only add skills companies ask for** (Rasen, M22.2). Search current job ads: at least 3
+different ones must ask for it, and the count goes in **`demand.csv`**
+(`skill_id,job_ads,in_demand_list`; `yes` when it's on O*NET's in-demand list). Read the ads:
+"no LeetCode" and "Data Privacy Notice" are not requests.
+
+**To take a skill off the list**, delete its rows in the other files and add it to
+**`retired_skills.csv`**. Databases that have it keep it for existing profiles and postings, but
+it is no longer recognised. Without that row, loading stops when the skill is in use.
 
 **Before adding a name, ask what else it could mean** (`test_wide_skill_list.py`):
 - A person's name, a company form or a job title (`Julia`, `SAS`, `Chef`) goes in only inside a

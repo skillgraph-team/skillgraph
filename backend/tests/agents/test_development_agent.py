@@ -266,9 +266,9 @@ def test_the_rules_recommendations_cover_every_gap() -> None:
 
 def test_the_near_miss_pair_gets_a_next_step_for_every_required_gap() -> None:
     gaps = rules_gaps("p08", "o11").gaps()
-    ctx = context(gaps=gaps)  # the first MAX_GAPS: accessibility (nice to have) is the sixth
-    assert [g["skill_id"] for g in ctx["gaps"]] == ["ios", "swiftui", "xcode", "swift",
-                                                    "unit-testing"]  # type: ignore[union-attr,index]  # fmt: skip
+    ctx = context(gaps=gaps)
+    assert [g["skill_id"] for g in ctx["gaps"]] == ["ios", "swiftui", "swift", "unit-testing",
+                                                    "accessibility"]  # type: ignore[union-attr,index]  # fmt: skip
     script = [answer([rec("swiftui", offered(ctx, "swiftui")[:2]),
                       rec("swift", offered(ctx, "swift")[:1])])]  # fmt: skip
     result, _ = run(script, ctx=ctx)

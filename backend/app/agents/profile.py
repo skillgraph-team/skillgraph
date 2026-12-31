@@ -47,7 +47,7 @@ from app.agents.runtime.refs import SkillRef
 from app.db.models import Skill, SkillAlias
 from app.llm.client import LLMClient
 from app.skills.normalize import normalize
-from app.skills.taxonomy import Taxonomy
+from app.skills.taxonomy import Taxonomy, retired_ids
 
 PROMPT_FILE = (
     Path(__file__).resolve().parents[3] / "docs" / "design" / "prompts" / "profile_agent.prompt.txt"
@@ -127,12 +127,14 @@ def catalogue_from_taxonomy(taxonomy: Taxonomy) -> SkillCatalogue:
 
 def load_catalogue(session: Session) -> SkillCatalogue:
     """From the database (the skill list loaded with `python -m app.skills.taxonomy`)."""
+    retired = retired_ids()
     aliases: dict[str, list[str]] = {}
     for alias in session.scalars(select(SkillAlias)):
         aliases.setdefault(alias.skill_id, []).append(alias.alias)
     return _catalogue(
         (s.id, s.name_en, s.name_fr, s.category, aliases.get(s.id, []))
         for s in session.scalars(select(Skill).order_by(Skill.id))
+        if s.id not in retired
     )
 
 

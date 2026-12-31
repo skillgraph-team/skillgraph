@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Skill, SkillAlias
 from app.skills.normalize import normalize
-from app.skills.taxonomy import DATA_DIR, AliasRow, SkillRow, read_taxonomy
+from app.skills.taxonomy import DATA_DIR, AliasRow, SkillRow, read_taxonomy, retired_ids
 
 # A plain string split into words is easier to read and edit than a long list.
 # Each entry is a key as `normalize` writes it; a test checks they all exist.
@@ -84,7 +84,9 @@ class SkillIndex:
 
 
 def load_index(session: Session) -> SkillIndex:
-    """The index of the skill list as loaded in the database (app/skills/taxonomy.py)."""
+    """The index of the skill list as loaded in the database (app/skills/taxonomy.py),
+    without the retired skills it may still hold."""
+    retired = retired_ids()
     skills = [
         SkillRow(
             id=skill.id,
@@ -94,6 +96,7 @@ def load_index(session: Session) -> SkillIndex:
             category=skill.category or "",
         )
         for skill in session.scalars(select(Skill))
+        if skill.id not in retired
     ]
     aliases = [
         AliasRow(alias=alias.alias, skill_id=alias.skill_id)

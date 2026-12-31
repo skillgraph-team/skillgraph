@@ -11,6 +11,10 @@ skills that left the CSV are deleted. A skill that left the CSV but is still on
 someone's profile or in a posting's requirements is not deleted: `SkillInUseError` is
 raised before anything changes (the database would refuse anyway, T-055).
 
+A skill taken off the list on purpose goes in `retired_skills.csv` (M22.2). A database that
+already has it keeps its row, so profiles, postings and saved matches still work, but nothing
+recognises it any more (`retired_ids`, used by the index and the agents' catalogue).
+
 Like the services, `load_taxonomy` flushes but never commits; the command commits.
 """
 
@@ -79,12 +83,18 @@ def read_taxonomy(data_dir: Path = DATA_DIR) -> Taxonomy:
     )
 
 
+def retired_ids(data_dir: Path = DATA_DIR) -> frozenset[str]:
+    """Skills taken off the list on purpose: kept where stored, never recognised again."""
+    with (data_dir / "retired_skills.csv").open(encoding="utf-8", newline="") as f:
+        return frozenset(row["skill_id"] for row in csv.DictReader(f))
+
+
 def load_taxonomy(session: Session, data: Taxonomy | None = None) -> LoadCounts:
     data = data or read_taxonomy()
     wanted = {row.id: row for row in data.skills}
     existing = {skill.id: skill for skill in session.scalars(select(Skill))}
 
-    removed = sorted(set(existing) - set(wanted))
+    removed = sorted(set(existing) - set(wanted) - retired_ids())
     used_by_profiles = session.scalars(
         select(UserSkill.skill_id).where(UserSkill.skill_id.in_(removed))
     )
