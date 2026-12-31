@@ -9,7 +9,7 @@ One call per source, a recommendation from the LLM spike (`docs/spikes/llm.md`):
 
 ## Input (the task's context)
 - `source`: `{"kind": "cv" | "manual_project" | "portfolio", "text": "..."}` (a LinkedIn export is sent as `cv`; a portfolio is its pages' headings and text, M12.9)
-- `skill_list`: one line per skill, `"<id>: <English name>"` (all of `backend/app/skills/data/skills.csv`, about 245 lines, about 2,500 tokens). The ids become `known_refs`, so the loop rejects any other id (M5.2).
+- `skill_list`: one line per skill, `"<id>: <English name>"` (all of `backend/app/skills/data/skills.csv`, about 580 lines, about 6,700 tokens). The ids become `known_refs`, so the loop rejects any other id (M5.2).
 - The language (`en` or `fr`): the user's, the same as the text's. The answer has no prose; quotes stay as written.
 
 ## Answer (draft shape for M6.2)

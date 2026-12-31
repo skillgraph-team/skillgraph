@@ -271,6 +271,7 @@ def test_the_fake_github_account_gives_the_expected_evidence(index: SkillIndex) 
             ("repo_dependency", ["postgresql"]),
             ("repo_dependency", ["pytest"]),
             ("repo_dependency", ["react"]),
+            ("repo_dependency", ["vite.js"]),  # on the list since M22.1
             ("repo_readme", ["rest-api", "fastapi", "postgresql"]),
             ("repo_readme", ["pytest", "docker"]),
             ("repo_readme", ["fastapi", "postgresql"]),

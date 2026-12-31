@@ -32,6 +32,7 @@ AMBIGUOUS = frozenset(
     jest cypress postman playwright notebooks transformers snowflake looker sass tailwind
     bootstrap solidity assembly confluence embedded networking reseaux supervision
     collaboration
+    vite puppet electron eclipse blender celery hive maven notion
     """.split()  # noqa: SIM905
 ) | {"red hat"}  # keys with a space can't go in the split string above
 

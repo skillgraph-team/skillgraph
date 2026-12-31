@@ -244,3 +244,337 @@ english,English,Anglais,الإنجليزية,spoken_language
 french,French,Français,الفرنسية,spoken_language
 spanish,Spanish,Espagnol,الإسبانية,spoken_language
 german,German,Allemand,الألمانية,spoken_language
+haskell,Haskell,Haskell,Haskell,language
+elixir,Elixir,Elixir,Elixir,language
+erlang,Erlang,Erlang,Erlang,language
+clojure,Clojure,Clojure,Clojure,language
+ocaml,OCaml,OCaml,OCaml,language
+f#,F#,F#,F#,language
+lisp,Lisp,Lisp,Lisp,language
+prolog,Prolog,Prolog,Prolog,language
+julia-language,Julia language,Langage Julia,لغة Julia,language
+fortran,Fortran,Fortran,Fortran,language
+cobol,COBOL,COBOL,COBOL,language
+groovy,Groovy,Groovy,Groovy,language
+objective-c,Objective-C,Objective-C,Objective-C,language
+visual-basic,Visual Basic,Visual Basic,Visual Basic,language
+zig,Zig,Zig,Zig,language
+webassembly,WebAssembly,WebAssembly,WebAssembly,language
+xml,XML,XML,XML,language
+json,JSON,JSON,JSON,language
+yaml,YAML,YAML,YAML,language
+latex,LaTeX,LaTeX,LaTeX,tool
+markdown,Markdown,Markdown,Markdown,language
+regular-expressions,Regular Expressions,Expressions régulières,التعابير النمطية,practice
+systemverilog,SystemVerilog,SystemVerilog,SystemVerilog,language
+algorithm-design,Algorithm Design,Conception d'algorithmes,تصميم الخوارزميات,practice
+dynamic-programming,Dynamic Programming,Programmation dynamique,البرمجة الديناميكية,practice
+graph-algorithms,Graph Algorithms,Algorithmes de graphes,خوارزميات الرسوم البيانية,practice
+computational-complexity,Computational Complexity,Complexité algorithmique,التعقيد الحسابي,practice
+competitive-programming,Competitive Programming,Programmation compétitive,البرمجة التنافسية,practice
+sorting-and-searching,Sorting and Searching,Tri et recherche,الفرز والبحث,practice
+theory-of-computation,Theory of Computation,Théorie du calcul,نظرية الحوسبة,area
+compilers,Compilers,Compilateurs,المترجمات البرمجية,area
+llvm,LLVM,LLVM,LLVM,tool
+parsing,Parsing,Analyse syntaxique,التحليل النحوي,practice
+computer-architecture,Computer Architecture,Architecture des ordinateurs,معمارية الحاسوب,area
+digital-logic,Digital Logic,Logique numérique,المنطق الرقمي,practice
+concurrency,Concurrency,Programmation concurrente,البرمجة المتزامنة,practice
+asynchronous-programming,Asynchronous Programming,Programmation asynchrone,البرمجة غير المتزامنة,practice
+parallel-computing,Parallel Computing,Calcul parallèle,الحوسبة المتوازية,area
+high-performance-computing,High-Performance Computing,Calcul haute performance,الحوسبة عالية الأداء,area
+openmp,OpenMP,OpenMP,OpenMP,library
+mpi,MPI,MPI,MPI,library
+cuda,CUDA,CUDA,CUDA,library
+opencl,OpenCL,OpenCL,OpenCL,library
+distributed-systems,Distributed Systems,Systèmes distribués,الأنظمة الموزعة,area
+systems-programming,Systems Programming,Programmation système,برمجة الأنظمة,practice
+linux-kernel,Linux Kernel,Noyau Linux,نواة Linux,practice
+socket-programming,Socket Programming,Programmation socket,برمجة المقابس,practice
+memory-management,Memory Management,Gestion de la mémoire,إدارة الذاكرة,practice
+reverse-engineering,Reverse Engineering,Rétro-ingénierie,الهندسة العكسية,practice
+formal-methods,Formal Methods,Méthodes formelles,الأساليب الصورية,practice
+discrete-mathematics,Discrete Mathematics,Mathématiques discrètes,الرياضيات المتقطعة,area
+linear-algebra,Linear Algebra,Algèbre linéaire,الجبر الخطي,area
+numerical-methods,Numerical Methods,Méthodes numériques,الطرق العددية,practice
+operations-research,Operations Research,Recherche opérationnelle,بحوث العمليات,area
+computer-graphics,Computer Graphics,Informatique graphique,رسوميات الحاسوب,area
+opengl,OpenGL,OpenGL,OpenGL,library
+webgl,WebGL,WebGL,WebGL,library
+vulkan,Vulkan,Vulkan,Vulkan,library
+directx,DirectX,DirectX,DirectX,library
+three.js,Three.js,Three.js,Three.js,library
+human-computer-interaction,Human-Computer Interaction,Interaction homme-machine,التفاعل بين الإنسان والحاسوب,area
+information-retrieval,Information Retrieval,Recherche d'information,استرجاع المعلومات,area
+quantum-computing,Quantum Computing,Informatique quantique,الحوسبة الكمية,area
+bioinformatics,Bioinformatics,Bio-informatique,المعلوماتية الحيوية,area
+simulation-modeling,Simulation and Modelling,Simulation et modélisation,المحاكاة والنمذجة,practice
+robotics,Robotics,Robotique,الروبوتات,area
+ros,ROS,ROS,ROS,framework
+microcontrollers,Microcontrollers,Microcontrôleurs,المتحكمات الدقيقة,practice
+rtos,Real-Time Operating Systems,Systèmes d'exploitation temps réel,أنظمة التشغيل في الزمن الحقيقي,practice
+firmware-development,Firmware Development,Développement de micrologiciels,تطوير البرامج الثابتة,practice
+embedded-c,Embedded C,C embarqué,لغة C للأنظمة المدمجة,practice
+mqtt,MQTT,MQTT,MQTT,practice
+pcb-design,PCB Design,Conception de circuits imprimés,تصميم لوحات الدوائر المطبوعة,practice
+plc-programming,PLC Programming,Programmation d'automates,برمجة وحدات التحكم المنطقية,practice
+signal-processing,Signal Processing,Traitement du signal,معالجة الإشارات,practice
+control-systems,Control Systems,Systèmes de contrôle,أنظمة التحكم,practice
+webpack,webpack,webpack,webpack,tool
+vite.js,Vite.js,Vite.js,Vite.js,tool
+npm,npm,npm,npm,tool
+babel,Babel,Babel,Babel,tool
+eslint,ESLint,ESLint,ESLint,tool
+astro-framework,Astro.js,Astro.js,Astro.js,framework
+remix-framework,Remix.run,Remix.run,Remix.run,framework
+gatsby,Gatsby,Gatsby,Gatsby,framework
+solidjs,SolidJS,SolidJS,SolidJS,framework
+ember.js,Ember.js,Ember.js,Ember.js,framework
+alpine.js,Alpine.js,Alpine.js,Alpine.js,framework
+htmx,htmx,htmx,htmx,library
+d3.js,D3.js,D3.js,D3.js,library
+chart.js,Chart.js,Chart.js,Chart.js,library
+material-ui,Material UI,Material UI,Material UI,library
+storybook,Storybook,Storybook,Storybook,tool
+rxjs,RxJS,RxJS,RxJS,library
+progressive-web-apps,Progressive Web Apps,Applications web progressives,تطبيقات الويب التقدمية,practice
+single-page-applications,Single-Page Applications,Applications monopages,تطبيقات الصفحة الواحدة,practice
+server-side-rendering,Server-Side Rendering,Rendu côté serveur,العرض من جانب الخادم,practice
+web-performance,Web Performance,Performance web,أداء الويب,practice
+cross-browser-testing,Cross-Browser Testing,Tests multi-navigateurs,الاختبار عبر المتصفحات,practice
+internationalization,Internationalization,Internationalisation,تدويل البرمجيات,practice
+drupal,Drupal,Drupal,Drupal,tool
+shopify,Shopify,Shopify,Shopify,tool
+magento,Magento,Magento,Magento,tool
+prestashop,PrestaShop,PrestaShop,PrestaShop,tool
+headless-cms,Headless CMS,CMS headless,أنظمة إدارة المحتوى بدون واجهة,practice
+woocommerce,WooCommerce,WooCommerce,WooCommerce,tool
+electron.js,Electron.js,Electron.js,Electron.js,framework
+deno,Deno,Deno,Deno,framework
+mvc-architecture,MVC Architecture,Architecture MVC,معمارية MVC,practice
+browser-extensions,Browser Extensions,Extensions de navigateur,إضافات المتصفح,practice
+spring-security,Spring Security,Spring Security,Spring Security,framework
+spring-cloud,Spring Cloud,Spring Cloud,Spring Cloud,framework
+jakarta-ee,Jakarta EE,Jakarta EE,Jakarta EE,framework
+quarkus,Quarkus,Quarkus,Quarkus,framework
+apache-maven,Apache Maven,Apache Maven,Apache Maven,tool
+gradle,Gradle,Gradle,Gradle,tool
+apache-tomcat,Apache Tomcat,Apache Tomcat,Apache Tomcat,devops
+javafx,JavaFX,JavaFX,JavaFX,framework
+entity-framework,Entity Framework,Entity Framework,Entity Framework,framework
+blazor,Blazor,Blazor,Blazor,framework
+wpf,WPF,WPF,WPF,framework
+dotnet-maui,.NET MAUI,.NET MAUI,.NET MAUI,framework
+qt-framework,Qt Framework,Framework Qt,إطار العمل Qt,framework
+cmake,CMake,CMake,CMake,tool
+grpc,gRPC,gRPC,gRPC,framework
+soap-web-services,SOAP Web Services,Services web SOAP,خدمات الويب SOAP,practice
+openapi,OpenAPI,OpenAPI,OpenAPI,tool
+api-gateway,API Gateways,Passerelles d'API,بوابات واجهات البرمجة,practice
+webhooks,Webhooks,Webhooks,Webhooks,practice
+json-web-tokens,JSON Web Tokens,JSON Web Tokens,JSON Web Tokens,practice
+celery-queue,Celery task queue,File de tâches Celery,طابور المهام Celery,library
+message-queues,Message Queues,Files de messages,طوابير الرسائل,practice
+rabbitmq,RabbitMQ,RabbitMQ,RabbitMQ,tool
+caching,Caching,Mise en cache,التخزين المؤقت,practice
+load-balancing,Load Balancing,Répartition de charge,موازنة الأحمال,practice
+event-driven-architecture,Event-Driven Architecture,Architecture orientée événements,المعمارية المعتمدة على الأحداث,practice
+domain-driven-design,Domain-Driven Design,Conception pilotée par le domaine,التصميم الموجه بالمجال,practice
+clean-architecture,Clean Architecture,Architecture propre,المعمارية النظيفة,practice
+service-oriented-architecture,Service-Oriented Architecture,Architecture orientée services,المعمارية الموجهة بالخدمات,practice
+scalability,Scalability,Scalabilité,قابلية التوسع,practice
+clean-code,Clean Code,Code propre,الكود النظيف,practice
+refactoring,Refactoring,Refactorisation,إعادة هيكلة الكود,practice
+code-optimization,Code Optimization,Optimisation de code,تحسين أداء الكود,practice
+legacy-modernization,Legacy Modernization,Modernisation d'applications,تحديث الأنظمة القديمة,practice
+requirements-engineering,Requirements Engineering,Ingénierie des exigences,هندسة المتطلبات,practice
+software-development-lifecycle,Software Development Life Cycle,Cycle de vie du développement logiciel,دورة حياة تطوير البرمجيات,practice
+open-source-contribution,Open-Source Contribution,Contribution open source,المساهمة في المصادر المفتوحة,practice
+pair-programming,Pair Programming,Programmation en binôme,البرمجة الثنائية,practice
+git-workflows,Git Workflows,Workflows Git,سير عمل Git,practice
+apache-subversion,Apache Subversion,Apache Subversion,Apache Subversion,tool
+dynamodb,Amazon DynamoDB,Amazon DynamoDB,Amazon DynamoDB,database
+amazon-rds,Amazon RDS,Amazon RDS,Amazon RDS,database
+cosmos-db,Azure Cosmos DB,Azure Cosmos DB,Azure Cosmos DB,database
+couchbase,Couchbase,Couchbase,Couchbase,database
+ibm-db2,IBM Db2,IBM Db2,IBM Db2,database
+influxdb,InfluxDB,InfluxDB,InfluxDB,database
+duckdb,DuckDB,DuckDB,DuckDB,database
+clickhouse,ClickHouse,ClickHouse,ClickHouse,database
+hbase,Apache HBase,Apache HBase,Apache HBase,database
+android-room,Room (Android),Room (Android),Room (Android),database
+vector-databases,Vector Databases,Bases de données vectorielles,قواعد البيانات المتجهية,database
+graph-databases,Graph Databases,Bases de données orientées graphe,قواعد البيانات البيانية,database
+database-administration,Database Administration,Administration de bases de données,إدارة قواعد البيانات,practice
+query-optimization,Query Optimization,Optimisation de requêtes,تحسين الاستعلامات,practice
+stored-procedures,Stored Procedures,Procédures stockées,الإجراءات المخزنة,practice
+database-migrations,Database Migrations,Migrations de bases de données,ترحيل قواعد البيانات,practice
+microsoft-access,Microsoft Access,Microsoft Access,Microsoft Access,database
+ionic-framework,Ionic Framework,Ionic Framework,Ionic Framework,framework
+kotlin-multiplatform,Kotlin Multiplatform,Kotlin Multiplatform,Kotlin Multiplatform,framework
+expo-framework,Expo (React Native),Expo (React Native),Expo (React Native),framework
+uikit,UIKit,UIKit,UIKit,framework
+xcode,Xcode,Xcode,Xcode,tool
+android-studio,Android Studio,Android Studio,Android Studio,tool
+app-publishing,App Store Publishing,Publication d'applications,نشر التطبيقات,practice
+godot,Godot,Godot,Godot,framework
+pygame,Pygame,Pygame,Pygame,library
+virtual-reality,Virtual and Augmented Reality,Réalité virtuelle et augmentée,الواقع الافتراضي والمعزز,area
+blender-3d,Blender 3D,Blender 3D,Blender 3D,tool
+game-physics,Game Physics,Physique des jeux,فيزياء الألعاب,practice
+illustrator,Adobe Illustrator,Adobe Illustrator,Adobe Illustrator,tool
+canva,Canva,Canva,Canva,tool
+wireframing,Wireframing and Prototyping,Wireframes et prototypage,النماذج الأولية للواجهات,practice
+user-research,User Research,Recherche utilisateur,أبحاث المستخدمين,practice
+design-systems,Design Systems,Design Systems,Design Systems,practice
+cloudflare,Cloudflare,Cloudflare,Cloudflare,cloud
+netlify,Netlify,Netlify,Netlify,cloud
+digitalocean,DigitalOcean,DigitalOcean,DigitalOcean,cloud
+openstack,OpenStack,OpenStack,OpenStack,cloud
+ibm-cloud,IBM Cloud,IBM Cloud,IBM Cloud,cloud
+oracle-cloud,Oracle Cloud,Oracle Cloud,Oracle Cloud,cloud
+azure-devops,Azure DevOps,Azure DevOps,Azure DevOps,devops
+azure-functions,Azure Functions,Azure Functions,Azure Functions,cloud
+cloudformation,AWS CloudFormation,AWS CloudFormation,AWS CloudFormation,devops
+amazon-ecs,Amazon ECS,Amazon ECS,Amazon ECS,cloud
+managed-kubernetes,Managed Kubernetes,Kubernetes managé,خدمات Kubernetes المُدارة,cloud
+cloudwatch,Amazon CloudWatch,Amazon CloudWatch,Amazon CloudWatch,cloud
+cloud-security,Cloud Security,Sécurité du cloud,أمن السحابة,practice
+cloud-architecture,Cloud Architecture,Architecture cloud,معمارية السحابة,practice
+podman,Podman,Podman,Podman,devops
+docker-swarm,Docker Swarm,Docker Swarm,Docker Swarm,devops
+openshift,OpenShift,OpenShift,OpenShift,devops
+argo-cd,Argo CD,Argo CD,Argo CD,devops
+service-mesh,Service Mesh,Maillage de services,شبكة الخدمات,devops
+circleci,CircleCI,CircleCI,CircleCI,devops
+travis-ci,Travis CI,Travis CI,Travis CI,devops
+sonarqube,SonarQube,SonarQube,SonarQube,devops
+artifact-repositories,Artifact Repositories,Dépôts d'artefacts,مستودعات الحزم,devops
+puppet-configuration,Puppet (configuration),Puppet (configuration),Puppet (configuration),devops
+chef-infra,Chef Infra,Chef Infra,Chef Infra,devops
+vagrant,Vagrant,Vagrant,Vagrant,devops
+hashicorp-vault,HashiCorp Vault,HashiCorp Vault,HashiCorp Vault,devops
+site-reliability-engineering,Site Reliability Engineering,Ingénierie de la fiabilité,هندسة موثوقية المواقع,practice
+devsecops,DevSecOps,DevSecOps,DevSecOps,practice
+elk-stack,Logstash and Kibana,Logstash et Kibana,Logstash و Kibana,devops
+datadog,Datadog,Datadog,Datadog,devops
+opentelemetry,OpenTelemetry,OpenTelemetry,OpenTelemetry,devops
+nagios,Nagios,Nagios,Nagios,devops
+virtualization,Virtualization,Virtualisation,المحاكاة الافتراضية,practice
+linux-administration,Linux Administration,Administration Linux,إدارة Linux,practice
+system-administration,System Administration,Administration système,إدارة الأنظمة,practice
+unix,Unix,Unix,Unix,tool
+command-line,Command Line,Ligne de commande,سطر الأوامر,practice
+backup-recovery,Backup and Disaster Recovery,Sauvegarde et reprise d'activité,النسخ الاحتياطي والتعافي من الكوارث,practice
+routing-switching,Routing and Switching,Routage et commutation,التوجيه والتبديل,practice
+dns,DNS,DNS,DNS,practice
+http-protocol,HTTP Protocol,Protocole HTTP,بروتوكول HTTP,practice
+wireless-networks,Wireless Networks,Réseaux sans fil,الشبكات اللاسلكية,practice
+telecommunications,Telecommunications,Télécommunications,الاتصالات,area
+software-defined-networking,Software-Defined Networking,Réseaux définis par logiciel,الشبكات المعرّفة بالبرمجيات,practice
+web-security,Web Security,Sécurité web,أمن الويب,practice
+application-security,Application Security,Sécurité applicative,أمن التطبيقات,practice
+digital-forensics,Digital Forensics,Investigation numérique,التحليل الجنائي الرقمي,practice
+malware-analysis,Malware Analysis,Analyse de logiciels malveillants,تحليل البرمجيات الخبيثة,practice
+incident-response,Incident Response,Réponse aux incidents,الاستجابة للحوادث,practice
+intrusion-detection,Intrusion Detection,Détection d'intrusion,كشف التسلل,practice
+vulnerability-assessment,Vulnerability Assessment,Analyse de vulnérabilités,تقييم الثغرات,practice
+kali-linux,Kali Linux,Kali Linux,Kali Linux,tool
+metasploit,Metasploit,Metasploit,Metasploit,tool
+burp-suite,Burp Suite,Burp Suite,Burp Suite,tool
+nmap,Nmap,Nmap,Nmap,tool
+capture-the-flag,Capture the Flag,Capture the Flag,Capture the Flag,practice
+security-compliance,Security Compliance,Conformité en sécurité,الامتثال الأمني,practice
+data-privacy,Data Privacy,Protection des données,خصوصية البيانات,practice
+smart-contracts,Smart Contracts,Contrats intelligents,العقود الذكية,practice
+databricks,Databricks,Databricks,Databricks,data
+redshift,Amazon Redshift,Amazon Redshift,Amazon Redshift,data
+apache-hive,Apache Hive,Apache Hive,Apache Hive,data
+apache-flink,Apache Flink,Apache Flink,Apache Flink,data
+apache-beam,Apache Beam,Apache Beam,Apache Beam,data
+stream-processing,Stream Processing,Traitement de flux,معالجة التدفقات,data
+trino-presto,Trino (Presto),Trino (Presto),Trino (Presto),data
+data-lakes,Data Lakes,Lacs de données,بحيرات البيانات,data
+workflow-orchestration,Workflow Orchestration,Orchestration de workflows,تنسيق سير العمل,data
+data-integration-tools,Data Integration Tools,Outils d'intégration de données,أدوات تكامل البيانات,data
+data-governance,Data Governance,Gouvernance des données,حوكمة البيانات,data
+data-cleaning,Data Cleaning,Nettoyage de données,تنظيف البيانات,data
+exploratory-data-analysis,Exploratory Data Analysis,Analyse exploratoire des données,التحليل الاستكشافي للبيانات,data
+statistical-modeling,Statistical Modeling,Modélisation statistique,النمذجة الإحصائية,data
+hypothesis-testing,Hypothesis Testing,Tests d'hypothèses,اختبار الفرضيات,data
+bayesian-statistics,Bayesian Statistics,Statistique bayésienne,الإحصاء البايزي,data
+polars,Polars,Polars,Polars,library
+dask,Dask,Dask,Dask,library
+streamlit,Streamlit,Streamlit,Streamlit,library
+gradio,Gradio,Gradio,Gradio,library
+ggplot2,ggplot2,ggplot2,ggplot2,library
+sas-software,SAS software,Logiciel SAS,برنامج SAS,data
+spss,SPSS,SPSS,SPSS,data
+qlik,Qlik,Qlik,Qlik,tool
+metabase,Metabase,Metabase,Metabase,tool
+google-analytics,Google Analytics,Google Analytics,Google Analytics,tool
+google-sheets,Google Sheets,Google Sheets,Google Sheets,tool
+gis,GIS,SIG,نظم المعلومات الجغرافية,data
+dax,DAX,DAX,DAX,language
+supervised-learning,Supervised Learning,Apprentissage supervisé,التعلم الخاضع للإشراف,ai
+unsupervised-learning,Unsupervised Learning,Apprentissage non supervisé,التعلم غير الخاضع للإشراف,ai
+feature-engineering,Feature Engineering,Ingénierie des variables,هندسة الخصائص,ai
+model-evaluation,Model Evaluation,Évaluation de modèles,تقييم النماذج,ai
+gradient-boosting,Gradient Boosting,Gradient Boosting,Gradient Boosting,ai
+recommender-systems,Recommender Systems,Systèmes de recommandation,أنظمة التوصية,ai
+anomaly-detection,Anomaly Detection,Détection d'anomalies,كشف الشذوذ,ai
+convolutional-neural-networks,Convolutional Neural Networks,Réseaux de neurones convolutifs,الشبكات العصبية الالتفافية,ai
+recurrent-neural-networks,Recurrent Neural Networks,Réseaux de neurones récurrents,الشبكات العصبية المتكررة,ai
+transformer-models,Transformer Models,Modèles Transformer,نماذج المحوّلات,ai
+generative-models,Generative Models,Modèles génératifs,النماذج التوليدية,ai
+transfer-learning,Transfer Learning,Apprentissage par transfert,نقل التعلم,ai
+fine-tuning,Fine-Tuning,Fine-Tuning,Fine-Tuning,ai
+ai-agents,AI Agents,Agents IA,وكلاء الذكاء الاصطناعي,ai
+llm-apis,LLM APIs,API de LLM,واجهات النماذج اللغوية,ai
+local-llms,Local LLMs,LLM locaux,تشغيل النماذج اللغوية محليًا,ai
+llamaindex,LlamaIndex,LlamaIndex,LlamaIndex,library
+chatbots,Chatbots,Agents conversationnels,روبوتات المحادثة,ai
+speech-recognition,Speech Recognition,Reconnaissance vocale,التعرف على الكلام,ai
+text-classification,Text Classification,Classification de texte,تصنيف النصوص,ai
+spacy,spaCy,spaCy,spaCy,library
+nltk,NLTK,NLTK,NLTK,library
+object-detection-segmentation,Object Detection and Segmentation,Détection et segmentation d'objets,كشف الأجسام وتجزئتها,ai
+image-classification,Image Classification,Classification d'images,تصنيف الصور,ai
+ocr,OCR,OCR,OCR,ai
+mlflow,MLflow,MLflow,MLflow,tool
+kubeflow,Kubeflow,Kubeflow,Kubeflow,tool
+experiment-tracking,Experiment Tracking,Suivi d'expériences,تتبع التجارب,ai
+model-deployment,Model Deployment,Déploiement de modèles,نشر النماذج,ai
+jax,JAX,JAX,JAX,library
+responsible-ai,Responsible AI,IA responsable,الذكاء الاصطناعي المسؤول,ai
+search-and-planning,AI Search and Planning,Recherche et planification en IA,البحث والتخطيط في الذكاء الاصطناعي,ai
+integration-testing,Integration Testing,Tests d'intégration,اختبار التكامل,practice
+end-to-end-testing,End-to-End Testing,Tests de bout en bout,الاختبار الشامل من البداية إلى النهاية,practice
+load-testing,Load Testing,Tests de charge,اختبار الأحمال,practice
+behavior-driven-development,Behavior-Driven Development,Développement piloté par le comportement,التطوير الموجه بالسلوك,practice
+manual-testing,Manual Testing,Tests manuels,الاختبار اليدوي,practice
+api-testing,API Testing,Tests d'API,اختبار واجهات البرمجة,practice
+mocking,Mocking,Objets simulés,المحاكاة في الاختبارات,practice
+mocha-chai,Mocha.js,Mocha.js,Mocha.js,tool
+vitest,Vitest,Vitest,Vitest,tool
+testng,TestNG,TestNG,TestNG,tool
+appium,Appium,Appium,Appium,tool
+robot-framework,Robot Framework,Robot Framework,Robot Framework,tool
+eclipse-ide,Eclipse IDE,Eclipse IDE,Eclipse IDE,tool
+visual-studio,Visual Studio,Visual Studio,Visual Studio,tool
+pycharm,PyCharm,PyCharm,PyCharm,tool
+vim,Vim,Vim,Vim,tool
+ai-coding-assistants,AI Coding Assistants,Assistants de programmation IA,مساعدو البرمجة بالذكاء الاصطناعي,tool
+trello,Trello,Trello,Trello,tool
+notion-app,Notion (workspace),Notion (espace de travail),Notion (مساحة العمل),tool
+microsoft-project,Microsoft Project,Microsoft Project,Microsoft Project,tool
+sharepoint,SharePoint,SharePoint,SharePoint,tool
+power-platform,Microsoft Power Platform,Microsoft Power Platform,Microsoft Power Platform,tool
+servicenow,ServiceNow,ServiceNow,ServiceNow,tool
+itil,ITIL,ITIL,ITIL,practice
+erp-systems,ERP Systems,Systèmes ERP,أنظمة تخطيط موارد المؤسسة,tool
+abap,ABAP,ABAP,ABAP,language
+robotic-process-automation,Robotic Process Automation,Automatisation des processus,أتمتة العمليات الروبوتية,practice
+autocad,AutoCAD,AutoCAD,AutoCAD,tool
+product-management,Product Management,Gestion de produit,إدارة المنتجات,practice
+business-analysis,Business Analysis,Analyse métier,تحليل الأعمال,practice

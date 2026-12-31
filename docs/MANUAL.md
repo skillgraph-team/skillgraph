@@ -32,7 +32,7 @@ on every slice, so they're not listed here.
 
 These are files to look at, not code to run. Open the CSVs in a spreadsheet app.
 
-- [ ] **Skill list coverage** (`backend/app/skills/data/skills.csv`, 245 skills). Skim for
+- [ ] **Skill list coverage** (`backend/app/skills/data/skills.csv`, 579 skills). Skim for
       software-engineering skills students commonly list that are missing, or entries
       that don't belong. (T-126)
 - [ ] **Short, ambiguous aliases** (`aliases.csv`): `go`, `r`, `c`, `ui`, `ai`, `ts`, `os`.
@@ -164,7 +164,7 @@ Do this pass once in English, then repeat the starred (★) steps in **Français
 ## 4b. Skills, rule-based (M4)
 
 **Skill list and CV finder (M4.2)**
-- [ ] `cd backend && uv run python -m app.skills.taxonomy` prints `skills: 245, aliases: 348, parent links: 258, removed: 0`. Running it again prints the same.
+- [ ] `cd backend && uv run python -m app.skills.taxonomy` prints `skills: 579, aliases: 1105, parent links: 687, removed: 0`. Running it again prints the same.
 - [ ] `uv run python -m app.skills.check_cv_finder tests/fixtures/cv/cv_en.pdf python,docker,kubernetes` prints `expected 3, found 2, missed 1, wrong 6` and `missed: kubernetes`.
 - [ ] Try it on a made-up CV of your own (never a real person's). List the skills you'd expect, and note what's missed or wrong. Misses usually mean a missing alias or heading, which is worth adding.
 

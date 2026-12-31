@@ -54,7 +54,7 @@ def test_files_have_the_expected_columns() -> None:
 
 
 def test_skill_count_is_in_the_planned_range() -> None:
-    assert 150 <= len(read("skills.csv")) <= 300
+    assert 500 <= len(read("skills.csv")) <= 700
 
 
 def test_skill_ids_are_valid_and_unique() -> None:

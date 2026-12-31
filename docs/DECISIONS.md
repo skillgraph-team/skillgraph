@@ -442,11 +442,21 @@ Two kinds of entry:
 - **Where:** [next-commit.md](design/next-commit.md), `backend/app/skills/next_commit.py`, `GET /next-commit`.
 
 ### D-053 · Likeliest roles: a list written by hand, compared with the matching rules
-- **Status:** Open: built this way by Claude Code on 2026-12-31 after Rasen asked for the section; Rasen decides when reviewing M21.1. Statuses, scores and matching don't change; no migration.
+- **Status:** Decided (Rasen, 2026-12-31: "the skills are right"). Built by Claude Code after Rasen asked for the section. Statuses, scores and matching don't change; no migration.
 - **Proposal:** 19 entry-level roles with their skills in two CSV files, scored by `match_posting` exactly like an internship. A role whose core skill the profile lacks isn't listed. Worked out when read, stored nowhere. Categories in words, no percentage (match-explanations.md).
 - **Other option:** *work out the roles from the postings*: follows the market, but the 33 curated postings are too few (one or two per role), and the skills would change with every import.
 - **Limits:** the skill lists are a judgement, not data from employers; a role says nothing about the level or the studies asked for.
 - **Where:** `backend/app/skills/data/roles.csv`, `role_skills.csv`, `backend/app/skills/roles.py`, `GET /roles`.
+
+### D-054 · A wider skill list, still written by hand
+- **Status:** Rasen asked for many more computer science skills on 2026-12-31. The source and the size were chosen by Claude Code; Rasen may overturn them. Replaces the limit of 300 skills (M4.1). Statuses, scores and ids don't change; no migration.
+- **Choice:** 579 skills instead of 245, written by hand, with a limit of 700. The names of in-demand tools were checked against O*NET's list of 180 "hot technologies" (US Department of Labor, CC BY 4.0). Office, medical and accounting products on it were left out.
+- **Rejected:** *importing ESCO* (EU, free with a credit): general skills with few tools, its download asks for an email address, and thousands of entries would each need checked names and learning links. *Lightcast Open Skills*: its pages disagree on commercial use. *Computer Science Ontology* (CC BY 4.0): research topics, not job skills.
+- **Why by hand:** a name is only useful if it can't mean something else. "SAS" is also a French company form, "Chef" a job title, "Julia" a first name.
+- **Cost:** the agents that read CVs and postings are sent the whole list: about 6,700 tokens per call instead of 2,500 (estimated from the text's length). The local model then needs its 16k window instead of 8k, chosen automatically, so it runs slower. Live agents were not rerun.
+- **Limits:** the French and Arabic names need a fluent reader. The hand labels predate the new skills, so the evaluation counts a correct new skill as wrong.
+- **Measured with the rules, same day, before and after:** skills on the 17 test CVs: recall 95 % both times, precision 95 % to 82 %; the extra finds were read and are in the CVs. Matching: no unsuitable pair called strong; suitable pairs called strong 39 % to 35 % (one pair, whose posting now lists more nice-to-have skills); unsuitable pairs called partial 7 to 5. The saved files in `backend/eval/results/` are older than several rule changes and were left as they are.
+- **Where:** `backend/app/skills/data/`, rules for new names in its `README.md`, `backend/tests/skills/test_wide_skill_list.py`.
 
 ### D-051 · The student's own words count alike, and recruiters see it
 - **Status:** Decided (Rasen, 2026-12-23). Extends D-050 and the sharing contract (D-025). Statuses, scores, ranking and `code_check` don't change; no migration.

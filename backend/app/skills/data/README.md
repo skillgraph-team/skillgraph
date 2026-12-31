@@ -136,5 +136,13 @@ A new category also needs to be added to `CATEGORIES` in the test file.
 6. Run `cd backend && uv run pytest tests/skills`. It reports duplicates, bad ids, aliases
    pointing nowhere and loops.
 
-Keep the list between 150 and 300 skills (the test checks this). It's meant to cover
-what student internships ask for, not every technology there is.
+Keep the list between 500 and 700 skills (the test checks this; D-054). It covers what a
+computer science student learns or an internship asks for, not every technology there is:
+the AI agents are sent the whole list with each CV and posting, so each skill costs a little.
+
+**Before adding a name, ask what else it could mean** (`test_wide_skill_list.py`):
+- A person's name, a company form or a job title (`Julia`, `SAS`, `Chef`) goes in only inside a
+  longer name (`Julia language`, `SAS software`, `Chef Infra`).
+- An ordinary word (`vite`, `eclipse`) also goes in `AMBIGUOUS` (`app/skills/index.py`).
+- A product is never an alias of a competitor: Zabbix isn't evidence of Nagios.
+- The longest name wins, so `kafka streams` as an alias of stream processing would hide Kafka.

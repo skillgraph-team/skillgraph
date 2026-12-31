@@ -46,15 +46,23 @@ def ids(items: list[Any]) -> list[str]:
 def test_near_miss_lists_the_ios_skills_as_gaps_required_first() -> None:
     analysis = rules_gaps("p08", "o11")
 
-    assert ids(analysis.missing) == ["ios", "swiftui", "unit-testing", "accessibility"]
+    # The posting has "- Xcode." as a requirement; the skill is on the list since M22.1.
+    assert ids(analysis.missing) == ["ios", "swiftui", "xcode", "unit-testing", "accessibility"]
     assert ids(analysis.weak) == ["swift"]
     swift = analysis.weak[0]
     assert (swift.status, swift.confidence) == ("unverified", "low")
     assert swift.evidence_id is not None  # the 0.6 % of Swift it rests on
     assert "git" in ids(analysis.satisfied)
     # required gaps (missing, then weak) before nice-to-have ones
-    assert ids(analysis.gaps()) == ["ios", "swiftui", "swift", "unit-testing", "accessibility"]
-    assert [g.priority for g in analysis.gaps()] == [1, 2, 3, 4, 5]
+    assert ids(analysis.gaps()) == [
+        "ios",
+        "swiftui",
+        "xcode",
+        "swift",
+        "unit-testing",
+        "accessibility",
+    ]
+    assert [g.priority for g in analysis.gaps()] == [1, 2, 3, 4, 5, 6]
     assert analysis.missing[0].raw_text == "Swift and SwiftUI, with at least one iOS app you built."
 
 

@@ -583,3 +583,671 @@ tableau,Tableau: Get started tutorial,https://help.tableau.com/current/guides/ge
 salesforce,Trailhead: Developer Beginner trail,https://trailhead.salesforce.com/content/learn/trails/force_com_dev_beginner,course,yes,en
 french,Bonjour de France : cours et exercices,https://www.bonjourdefrance.com/,course,yes,fr
 french,Le Point du FLE,https://www.lepointdufle.net/,course,yes,fr
+haskell,Haskell: Documentation,https://www.haskell.org/documentation/,docs,yes,en
+haskell,Exercism: Haskell,https://exercism.org/tracks/haskell,course,yes,en
+elixir,Elixir: Getting Started,https://elixir.hexdocs.pm/introduction.html,docs,yes,en
+elixir,Exercism: Elixir,https://exercism.org/tracks/elixir,course,yes,en
+erlang,Learn You Some Erlang,https://learnyousomeerlang.com/,tutorial,yes,en
+erlang,Exercism: Erlang,https://exercism.org/tracks/erlang,course,yes,en
+clojure,Clojure: Getting Started,https://clojure.org/guides/getting_started,docs,yes,en
+clojure,Exercism: Clojure,https://exercism.org/tracks/clojure,course,yes,en
+ocaml,OCaml: Learn,https://ocaml.org/docs,docs,yes,en
+ocaml,Exercism: OCaml,https://exercism.org/tracks/ocaml,course,yes,en
+f#,F# Documentation,https://learn.microsoft.com/en-us/dotnet/fsharp/,docs,yes,en
+f#,Exercism: F#,https://exercism.org/tracks/fsharp,course,yes,en
+lisp,Common Lisp: Documentation,https://lisp-lang.org/learn/getting-started/,tutorial,yes,en
+lisp,Exercism: Lisp,https://exercism.org/tracks/common-lisp,course,yes,en
+prolog,SWI-Prolog Manual,https://www.swi-prolog.org/pldoc/doc_for?object=manual,docs,yes,en
+prolog,Exercism: Prolog,https://exercism.org/tracks/prolog,course,yes,en
+julia-language,Julia Documentation,https://docs.julialang.org/en/v1/,docs,yes,en
+julia-language,Exercism: Julia,https://exercism.org/tracks/julia,course,yes,en
+fortran,Fortran: Learn,https://fortran-lang.org/learn/,tutorial,yes,en
+fortran,Exercism: Fortran,https://exercism.org/tracks/fortran,course,yes,en
+cobol,Open Mainframe Project: COBOL Course,https://github.com/openmainframeproject/cobol-programming-course,course,yes,en
+cobol,Exercism: COBOL,https://exercism.org/tracks/cobol,course,yes,en
+groovy,Groovy Documentation,https://groovy-lang.org/documentation.html,docs,yes,en
+groovy,Exercism: Groovy,https://exercism.org/tracks/groovy,course,yes,en
+objective-c,Programming with Objective-C,https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html,docs,yes,en
+objective-c,Exercism: Objective-C,https://exercism.org/tracks/objective-c,course,yes,en
+visual-basic,Visual Basic Documentation,https://learn.microsoft.com/en-us/dotnet/visual-basic/,docs,yes,en
+visual-basic,Exercism: Visual Basic,https://exercism.org/tracks/vbnet,course,yes,en
+zig,Zig: Learn,https://ziglang.org/learn/,docs,yes,en
+zig,Exercism: Zig,https://exercism.org/tracks/zig,course,yes,en
+webassembly,MDN: WebAssembly,https://developer.mozilla.org/en-US/docs/WebAssembly,docs,yes,en
+webassembly,WebAssembly: Developer's Guide,https://webassembly.org/getting-started/developers-guide/,docs,yes,en
+xml,MDN: XML,https://developer.mozilla.org/en-US/docs/Web/XML,docs,yes,en
+xml,MDN: XML Introduction,https://developer.mozilla.org/en-US/docs/Web/XML/Guides/XML_introduction,tutorial,yes,en
+json,MDN: Working with JSON,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON,tutorial,yes,en
+json,JSON,https://www.json.org/json-en.html,docs,yes,en
+yaml,YAML,https://yaml.org/,docs,yes,en
+yaml,Learn YAML in Y Minutes,https://learnxinyminutes.com/yaml/,tutorial,yes,en
+latex,Overleaf: Learn LaTeX,https://www.overleaf.com/learn,tutorial,yes,en
+latex,Learn LaTeX,https://www.learnlatex.org/,tutorial,yes,en
+markdown,Markdown Guide,https://www.markdownguide.org/,tutorial,yes,en
+markdown,GitHub: Basic writing and formatting syntax,https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax,docs,yes,en
+regular-expressions,RegexOne,https://regexone.com/,tutorial,yes,en
+regular-expressions,MDN: Regular expressions,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions,docs,yes,en
+systemverilog,HDLBits,https://hdlbits.01xz.net/wiki/Main_Page,tutorial,yes,en
+systemverilog,Verification Guide: SystemVerilog,https://verificationguide.com/systemverilog/systemverilog-tutorial/,tutorial,yes,en
+algorithm-design,MIT OpenCourseWare: Introduction to Algorithms (6.006),https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,course,yes,en
+algorithm-design,Algorithms for Competitive Programming,https://cp-algorithms.com/,tutorial,yes,en
+dynamic-programming,Algorithms for Competitive Programming,https://cp-algorithms.com/,tutorial,yes,en
+dynamic-programming,MIT OpenCourseWare: Introduction to Algorithms (6.006),https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,course,yes,en
+graph-algorithms,Algorithms for Competitive Programming,https://cp-algorithms.com/,tutorial,yes,en
+graph-algorithms,MIT OpenCourseWare: Introduction to Algorithms (6.006),https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,course,yes,en
+computational-complexity,MIT OpenCourseWare: Introduction to Algorithms (6.006),https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,course,yes,en
+computational-complexity,MIT OpenCourseWare: Mathematics for Computer Science,https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/,course,yes,en
+competitive-programming,Algorithms for Competitive Programming,https://cp-algorithms.com/,tutorial,yes,en
+competitive-programming,Codeforces: Problemset,https://codeforces.com/problemset,project_idea,yes,en
+sorting-and-searching,Algorithms for Competitive Programming,https://cp-algorithms.com/,tutorial,yes,en
+sorting-and-searching,MIT OpenCourseWare: Introduction to Algorithms (6.006),https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,course,yes,en
+theory-of-computation,MIT OpenCourseWare: Theory of Computation (18.404J),https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/,course,yes,en
+theory-of-computation,MIT OpenCourseWare: Mathematics for Computer Science,https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/,course,yes,en
+compilers,Crafting Interpreters,https://craftinginterpreters.com/,tutorial,yes,en
+compilers,LLVM: Kaleidoscope Tutorial,https://llvm.org/docs/tutorial/,tutorial,yes,en
+llvm,LLVM Documentation,https://llvm.org/docs/,docs,yes,en
+llvm,LLVM: Kaleidoscope Tutorial,https://llvm.org/docs/tutorial/,tutorial,yes,en
+parsing,Crafting Interpreters,https://craftinginterpreters.com/,tutorial,yes,en
+parsing,ANTLR,https://www.antlr.org/,docs,yes,en
+computer-architecture,From Nand to Tetris,https://www.nand2tetris.org/,course,yes,en
+computer-architecture,MIT OpenCourseWare: Computation Structures (6.004),https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/,course,yes,en
+digital-logic,From Nand to Tetris,https://www.nand2tetris.org/,course,yes,en
+digital-logic,HDLBits,https://hdlbits.01xz.net/wiki/Main_Page,tutorial,yes,en
+concurrency,Operating Systems: Three Easy Pieces,https://pages.cs.wisc.edu/~remzi/OSTEP/,course,yes,en
+concurrency,Oracle: Concurrency (The Java Tutorials),https://docs.oracle.com/javase/tutorial/essential/concurrency/,tutorial,yes,en
+asynchronous-programming,MDN: Asynchronous JavaScript,https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS,tutorial,yes,en
+asynchronous-programming,Python: asyncio,https://docs.python.org/3/library/asyncio.html,docs,yes,en
+parallel-computing,LLNL: Introduction to Parallel Computing,https://hpc.llnl.gov/documentation/tutorials/introduction-parallel-computing-tutorial,tutorial,yes,en
+parallel-computing,Programming Parallel Computers,https://ppc.cs.aalto.fi/,course,yes,en
+high-performance-computing,LLNL: HPC Tutorials,https://hpc.llnl.gov/documentation/tutorials,tutorial,yes,en
+high-performance-computing,Programming Parallel Computers,https://ppc.cs.aalto.fi/,course,yes,en
+openmp,LLNL: OpenMP Tutorial,https://hpc-tutorials.llnl.gov/openmp/,tutorial,yes,en
+openmp,OpenMP: Resources,https://www.openmp.org/resources/,docs,yes,en
+mpi,LLNL: MPI Tutorial,https://hpc-tutorials.llnl.gov/mpi/,tutorial,yes,en
+mpi,MPI Tutorial,https://mpitutorial.com/tutorials/,tutorial,yes,en
+cuda,NVIDIA: CUDA Documentation,https://docs.nvidia.com/cuda/,docs,yes,en
+cuda,NVIDIA: CUDA Zone,https://developer.nvidia.com/cuda-zone,docs,yes,en
+opencl,Khronos: OpenCL,https://www.khronos.org/opencl/,docs,yes,en
+opencl,Khronos: OpenCL Guide,https://github.com/KhronosGroup/OpenCL-Guide,tutorial,yes,en
+distributed-systems,MIT 6.5840: Distributed Systems,https://pdos.csail.mit.edu/6.824/,course,yes,en
+distributed-systems,roadmap.sh: System Design,https://roadmap.sh/system-design,tutorial,yes,en
+systems-programming,Operating Systems: Three Easy Pieces,https://pages.cs.wisc.edu/~remzi/OSTEP/,course,yes,en
+systems-programming,Beej's Guides,https://beej.us/guide/,tutorial,yes,en
+linux-kernel,The Linux Kernel Documentation,https://docs.kernel.org/,docs,yes,en
+linux-kernel,The Linux Kernel Module Programming Guide,https://sysprog21.github.io/lkmpg/,tutorial,yes,en
+socket-programming,Beej's Guide to Network Programming,https://beej.us/guide/bgnet/,tutorial,yes,en
+socket-programming,Python: Socket Programming HOWTO,https://docs.python.org/3/howto/sockets.html,tutorial,yes,en
+memory-management,Operating Systems: Three Easy Pieces,https://pages.cs.wisc.edu/~remzi/OSTEP/,course,yes,en
+memory-management,MDN: Memory management,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management,docs,yes,en
+reverse-engineering,Ghidra,https://github.com/NationalSecurityAgency/ghidra,docs,yes,en
+reverse-engineering,TryHackMe,https://tryhackme.com/,course,yes,en
+formal-methods,Learn TLA+,https://learntla.com/,tutorial,yes,en
+formal-methods,Software Foundations,https://softwarefoundations.cis.upenn.edu/,course,yes,en
+discrete-mathematics,MIT OpenCourseWare: Mathematics for Computer Science,https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/,course,yes,en
+discrete-mathematics,Discrete Mathematics: An Open Introduction,https://discrete.openmathbooks.org/dmoi3.html,course,yes,en
+linear-algebra,MIT OpenCourseWare: Linear Algebra (18.06),https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/,course,yes,en
+linear-algebra,3Blue1Brown: Linear Algebra,https://www.3blue1brown.com/?topic=linear-algebra,course,yes,en
+numerical-methods,Python Numerical Methods,https://pythonnumericalmethods.studentorg.berkeley.edu/notebooks/Index.html,course,yes,en
+numerical-methods,Scientific Python Lectures,https://lectures.scientific-python.org/,tutorial,yes,en
+operations-research,Google OR-Tools: Guides,https://developers.google.com/optimization,docs,yes,en
+operations-research,MIT OpenCourseWare: Optimization Methods,https://ocw.mit.edu/courses/15-093j-optimization-methods-fall-2009/,course,yes,en
+computer-graphics,Learn OpenGL,https://learnopengl.com/,tutorial,yes,en
+computer-graphics,Scratchapixel,https://www.scratchapixel.com/,course,yes,en
+opengl,Learn OpenGL,https://learnopengl.com/,tutorial,yes,en
+opengl,OpenGL: Documentation,https://www.opengl.org/Documentation/Documentation.html,docs,yes,en
+webgl,WebGL Fundamentals,https://webglfundamentals.org/,tutorial,yes,en
+webgl,MDN: WebGL,https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API,docs,yes,en
+vulkan,Vulkan Tutorial,https://vulkan-tutorial.com/,tutorial,yes,en
+vulkan,Vulkan Documentation,https://docs.vulkan.org/,docs,yes,en
+directx,DirectX Graphics and Gaming,https://learn.microsoft.com/en-us/windows/win32/directx,docs,yes,en
+directx,roadmap.sh: Game Developer,https://roadmap.sh/game-developer,tutorial,yes,en
+three.js,three.js Manual,https://threejs.org/manual/,tutorial,yes,en
+three.js,three.js Documentation,https://threejs.org/docs/,docs,yes,en
+human-computer-interaction,Interaction Design Foundation: Human-Computer Interaction,https://ixdf.org/literature/topics/human-computer-interaction,tutorial,yes,en
+human-computer-interaction,roadmap.sh: UX Design,https://roadmap.sh/ux-design,tutorial,yes,en
+information-retrieval,roadmap.sh: Elasticsearch,https://roadmap.sh/elasticsearch,tutorial,yes,en
+information-retrieval,Elasticsearch: Full-text search,https://www.elastic.co/docs/solutions/search/full-text,docs,yes,en
+quantum-computing,IBM Quantum Learning,https://quantum.cloud.ibm.com/learning/en,course,yes,en
+quantum-computing,Quantum Country,https://quantum.country/,tutorial,yes,en
+bioinformatics,Rosalind,https://rosalind.info/problems/locations/,project_idea,yes,en
+bioinformatics,Biopython Tutorial,https://biopython.org/docs/latest/Tutorial/index.html,tutorial,yes,en
+simulation-modeling,SimPy Documentation,https://simpy.readthedocs.io/en/latest/,docs,yes,en
+simulation-modeling,Scientific Python Lectures,https://lectures.scientific-python.org/,tutorial,yes,en
+robotics,ROS 2 Documentation: Tutorials,https://docs.ros.org/en/humble/Tutorials.html,tutorial,yes,en
+robotics,Modern Robotics,https://hades.mech.northwestern.edu/index.php/Modern_Robotics,course,yes,en
+ros,ROS 2 Documentation: Tutorials,https://docs.ros.org/en/humble/Tutorials.html,tutorial,yes,en
+ros,ROS: Getting Started,https://www.ros.org/blog/getting-started/,docs,yes,en
+microcontrollers,ESP-IDF Programming Guide,https://docs.espressif.com/projects/esp-idf/en/latest/esp32/,docs,yes,en
+microcontrollers,Arduino: Learn,https://docs.arduino.cc/learn/,tutorial,yes,en
+rtos,FreeRTOS Documentation,https://www.freertos.org/Documentation/00-Overview,docs,yes,en
+rtos,Zephyr Project Documentation,https://docs.zephyrproject.org/latest/,docs,yes,en
+firmware-development,Bootlin: Training materials,https://bootlin.com/docs/,course,yes,en
+firmware-development,ESP-IDF Programming Guide,https://docs.espressif.com/projects/esp-idf/en/latest/esp32/,docs,yes,en
+embedded-c,Bootlin: Training materials,https://bootlin.com/docs/,course,yes,en
+embedded-c,Arduino: Language Reference,https://docs.arduino.cc/language-reference/,docs,yes,en
+mqtt,MQTT: Getting Started,https://mqtt.org/getting-started/,docs,yes,en
+mqtt,Eclipse Mosquitto Documentation,https://mosquitto.org/documentation/,docs,yes,en
+pcb-design,KiCad: Getting Started,https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html,tutorial,yes,en
+pcb-design,KiCad Documentation,https://docs.kicad.org/,docs,yes,en
+plc-programming,PLC Academy: Ladder Logic Tutorial,https://www.plcacademy.com/ladder-logic-tutorial/,tutorial,yes,en
+plc-programming,The PLC Handbook: SolisPLC,https://www.solisplc.com/tutorials,tutorial,yes,en
+signal-processing,The Scientist and Engineer's Guide to DSP,https://www.dspguide.com/,course,yes,en
+signal-processing,Think DSP,https://greenteapress.com/wp/think-dsp/,course,yes,en
+control-systems,MIT OpenCourseWare: Signals and Systems,https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/,course,yes,en
+control-systems,MIT OpenCourseWare: Feedback Control Systems,https://ocw.mit.edu/courses/16-30-feedback-control-systems-fall-2010/,course,yes,en
+webpack,webpack: Getting Started,https://webpack.js.org/guides/getting-started/,tutorial,yes,en
+webpack,roadmap.sh: Frontend,https://roadmap.sh/frontend,tutorial,yes,en
+vite.js,Vite: Getting Started,https://vite.dev/guide/,docs,yes,en
+vite.js,roadmap.sh: Frontend,https://roadmap.sh/frontend,tutorial,yes,en
+npm,npm Docs,https://docs.npmjs.com/,docs,yes,en
+npm,roadmap.sh: Node.js,https://roadmap.sh/nodejs,tutorial,yes,en
+babel,Babel: Usage Guide,https://babeljs.io/docs/usage,docs,yes,en
+babel,roadmap.sh: JavaScript,https://roadmap.sh/javascript,tutorial,yes,en
+eslint,ESLint: Getting Started,https://eslint.org/docs/latest/use/getting-started,docs,yes,en
+eslint,Prettier Documentation,https://prettier.io/docs/,docs,yes,en
+astro-framework,Astro: Tutorial,https://docs.astro.build/en/tutorial/0-introduction/,tutorial,yes,en
+astro-framework,Astro Documentation,https://docs.astro.build/en/getting-started/,docs,yes,en
+remix-framework,React Router Documentation,https://reactrouter.com/home,docs,yes,en
+remix-framework,Remix Documentation,https://v2.remix.run/docs/,docs,yes,en
+gatsby,Gatsby: Tutorial,https://www.gatsbyjs.com/docs/tutorial/,tutorial,yes,en
+gatsby,roadmap.sh: React,https://roadmap.sh/react,tutorial,yes,en
+solidjs,SolidJS Documentation,https://docs.solidjs.com/,docs,yes,en
+solidjs,SolidJS: Tutorial,https://docs.solidjs.com/tutorial/,tutorial,yes,en
+ember.js,Ember.js: Tutorial,https://guides.emberjs.com/release/tutorial/part-1/,tutorial,yes,en
+ember.js,roadmap.sh: Frontend,https://roadmap.sh/frontend,tutorial,yes,en
+alpine.js,Alpine.js: Start Here,https://alpinejs.dev/start-here,tutorial,yes,en
+alpine.js,roadmap.sh: Frontend,https://roadmap.sh/frontend,tutorial,yes,en
+htmx,htmx Documentation,https://htmx.org/docs/,docs,yes,en
+htmx,Hypermedia Systems,https://hypermedia.systems/,course,yes,en
+d3.js,D3: Getting started,https://d3js.org/getting-started,docs,yes,en
+d3.js,Observable: Learn D3,https://observablehq.com/@d3/learn-d3,tutorial,yes,en
+chart.js,Chart.js: Getting Started,https://www.chartjs.org/docs/latest/getting-started/,docs,yes,en
+chart.js,Chart.js: Step-by-step guide,https://www.chartjs.org/docs/latest/getting-started/usage.html,tutorial,yes,en
+material-ui,Material UI: Getting started,https://mui.com/material-ui/getting-started/,docs,yes,en
+material-ui,roadmap.sh: React,https://roadmap.sh/react,tutorial,yes,en
+storybook,Storybook: Tutorials,https://storybook.js.org/tutorials/,tutorial,yes,en
+storybook,Storybook Documentation,https://storybook.js.org/docs,docs,yes,en
+rxjs,RxJS: Overview,https://rxjs.dev/guide/overview,docs,yes,en
+rxjs,Learn RxJS,https://www.learnrxjs.io/,tutorial,yes,en
+progressive-web-apps,web.dev: Learn PWA,https://web.dev/learn/pwa,course,yes,en
+progressive-web-apps,MDN: Progressive web apps,https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps,docs,yes,en
+single-page-applications,MDN: Client-side frameworks,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries,tutorial,yes,en
+single-page-applications,roadmap.sh: Frontend,https://roadmap.sh/frontend,tutorial,yes,en
+server-side-rendering,web.dev: Rendering on the Web,https://web.dev/articles/rendering-on-the-web,tutorial,yes,en
+server-side-rendering,Next.js: Learn,https://nextjs.org/learn,course,yes,en
+web-performance,web.dev: Learn Performance,https://web.dev/learn/performance,course,yes,en
+web-performance,MDN: Web performance,https://developer.mozilla.org/en-US/docs/Web/Performance,docs,yes,en
+cross-browser-testing,MDN: Cross browser testing,https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing,tutorial,yes,en
+cross-browser-testing,web.dev: Learn,https://web.dev/learn,course,yes,en
+internationalization,MDN: Localization,https://developer.mozilla.org/en-US/docs/Glossary/Localization,docs,yes,en
+internationalization,MDN: Intl,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl,docs,yes,en
+drupal,Drupal: User Guide,https://www.drupal.org/docs/user_guide/en/index.html,docs,yes,en
+drupal,Drupal Documentation,https://www.drupal.org/documentation,docs,yes,en
+shopify,Shopify: Developer Documentation,https://shopify.dev/docs,docs,yes,en
+shopify,Shopify: Build a theme,https://shopify.dev/docs/storefronts/themes,docs,yes,en
+magento,Adobe Commerce: Developer Documentation,https://developer.adobe.com/commerce/docs/,docs,yes,en
+magento,Adobe Commerce: PHP Development,https://developer.adobe.com/commerce/php/development/,docs,yes,en
+prestashop,PrestaShop: Developer Documentation,https://devdocs.prestashop-project.org/,docs,yes,en
+prestashop,PrestaShop: Modules,https://devdocs.prestashop-project.org/9/modules/,tutorial,yes,en
+headless-cms,Strapi: Quick Start,https://docs.strapi.io/cms/quick-start,tutorial,yes,en
+headless-cms,Contentful: Developer documentation,https://www.contentful.com/developers/docs/,docs,yes,en
+woocommerce,WooCommerce: Documentation,https://woocommerce.com/documentation/woocommerce/,docs,yes,en
+woocommerce,WooCommerce: Developer Documentation,https://developer.woocommerce.com/docs/,docs,yes,en
+electron.js,Electron: Tutorial,https://www.electronjs.org/docs/latest/tutorial/tutorial-prerequisites,tutorial,yes,en
+electron.js,Electron Documentation,https://www.electronjs.org/docs/latest/,docs,yes,en
+deno,Deno Documentation,https://docs.deno.com/,docs,yes,en
+deno,Deno: Examples,https://docs.deno.com/examples/,tutorial,yes,en
+mvc-architecture,MDN: MVC,https://developer.mozilla.org/en-US/docs/Glossary/MVC,docs,yes,en
+mvc-architecture,Refactoring.Guru: Design Patterns,https://refactoring.guru/design-patterns,tutorial,yes,en
+browser-extensions,Chrome: Extensions Get Started,https://developer.chrome.com/docs/extensions/get-started,tutorial,yes,en
+browser-extensions,MDN: Browser extensions,https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions,docs,yes,en
+spring-security,Spring Security Reference,https://docs.spring.io/spring-security/reference/index.html,docs,yes,en
+spring-security,Spring: Securing a Web Application,https://spring.io/guides/gs/securing-web,tutorial,yes,en
+spring-cloud,Spring Cloud,https://spring.io/projects/spring-cloud,docs,yes,en
+spring-cloud,Microservices.io: Patterns,https://microservices.io/patterns/,tutorial,yes,en
+jakarta-ee,Jakarta EE Tutorial,https://jakarta.ee/learn/docs/jakartaee-tutorial/current/index.html,tutorial,yes,en
+jakarta-ee,roadmap.sh: Java,https://roadmap.sh/java,tutorial,yes,en
+quarkus,Quarkus: Get Started,https://quarkus.io/get-started/,tutorial,yes,en
+quarkus,Quarkus: Guides,https://quarkus.io/guides/,docs,yes,en
+apache-maven,Maven in 5 Minutes,https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html,tutorial,yes,en
+apache-maven,Maven: Getting Started Guide,https://maven.apache.org/guides/getting-started/,docs,yes,en
+gradle,Gradle: User Manual,https://docs.gradle.org/current/userguide/userguide.html,docs,yes,en
+gradle,Gradle: Getting Started,https://docs.gradle.org/current/userguide/getting_started_eng.html,tutorial,yes,en
+apache-tomcat,Apache Tomcat Documentation,https://tomcat.apache.org/tomcat-11.0-doc/index.html,docs,yes,en
+apache-tomcat,roadmap.sh: Java,https://roadmap.sh/java,tutorial,yes,en
+javafx,JavaFX: Getting Started,https://openjfx.io/openjfx-docs/,docs,yes,en
+javafx,Oracle: Creating a GUI With Swing,https://docs.oracle.com/javase/tutorial/uiswing/,tutorial,yes,en
+entity-framework,Entity Framework Documentation,https://learn.microsoft.com/en-us/ef/,docs,yes,en
+entity-framework,roadmap.sh: ASP.NET Core,https://roadmap.sh/aspnet-core,tutorial,yes,en
+blazor,ASP.NET Core Blazor,https://learn.microsoft.com/en-us/aspnet/core/blazor/,docs,yes,en
+blazor,roadmap.sh: ASP.NET Core,https://roadmap.sh/aspnet-core,tutorial,yes,en
+wpf,WPF Documentation,https://learn.microsoft.com/en-us/dotnet/desktop/wpf/,docs,yes,en
+wpf,Windows Forms Documentation,https://learn.microsoft.com/en-us/dotnet/desktop/winforms/,docs,yes,en
+dotnet-maui,.NET MAUI Documentation,https://learn.microsoft.com/en-us/dotnet/maui/,docs,yes,en
+dotnet-maui,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+qt-framework,Qt Documentation,https://doc.qt.io/,docs,yes,en
+qt-framework,roadmap.sh: C++,https://roadmap.sh/cpp,tutorial,yes,en
+cmake,CMake Tutorial,https://cmake.org/cmake/help/latest/guide/tutorial/index.html,tutorial,yes,en
+cmake,roadmap.sh: C++,https://roadmap.sh/cpp,tutorial,yes,en
+grpc,gRPC: Introduction,https://grpc.io/docs/what-is-grpc/introduction/,docs,yes,en
+grpc,Protocol Buffers: Tutorials,https://protobuf.dev/getting-started/,tutorial,yes,en
+soap-web-services,SoapUI: SOAP and WSDL,https://www.soapui.org/docs/soap-and-wsdl/,tutorial,yes,en
+soap-web-services,roadmap.sh: API Design,https://roadmap.sh/api-design,tutorial,yes,en
+openapi,OpenAPI: Getting Started,https://learn.openapis.org/,tutorial,yes,en
+openapi,Swagger: Documentation,https://swagger.io/docs/,docs,yes,en
+api-gateway,Microservices.io: API gateway,https://microservices.io/patterns/apigateway.html,tutorial,yes,en
+api-gateway,Kong Gateway Documentation,https://developer.konghq.com/gateway/,docs,yes,en
+webhooks,GitHub: Webhooks,https://docs.github.com/en/webhooks,docs,yes,en
+webhooks,roadmap.sh: API Design,https://roadmap.sh/api-design,tutorial,yes,en
+json-web-tokens,JWT: Introduction,https://www.jwt.io/introduction,tutorial,yes,en
+json-web-tokens,OWASP: JWT Cheat Sheet,https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html,docs,yes,en
+celery-queue,Celery: First Steps,https://docs.celeryq.dev/en/stable/getting-started/first-steps-with-celery.html,tutorial,yes,en
+celery-queue,Celery Documentation,https://docs.celeryq.dev/en/stable/,docs,yes,en
+message-queues,RabbitMQ: Tutorials,https://www.rabbitmq.com/tutorials,tutorial,yes,en
+message-queues,AWS: What is a message queue?,https://aws.amazon.com/message-queue/,docs,yes,en
+rabbitmq,RabbitMQ: Tutorials,https://www.rabbitmq.com/tutorials,tutorial,yes,en
+rabbitmq,RabbitMQ Documentation,https://www.rabbitmq.com/docs,docs,yes,en
+caching,AWS: Caching Overview,https://aws.amazon.com/caching/,docs,yes,en
+caching,roadmap.sh: System Design,https://roadmap.sh/system-design,tutorial,yes,en
+load-balancing,Cloudflare: What is load balancing?,https://www.cloudflare.com/learning/performance/what-is-load-balancing/,tutorial,yes,en
+load-balancing,roadmap.sh: System Design,https://roadmap.sh/system-design,tutorial,yes,en
+event-driven-architecture,Microservices.io: Patterns,https://microservices.io/patterns/,tutorial,yes,en
+event-driven-architecture,"Martin Fowler: What do you mean by ""Event-Driven""?",https://martinfowler.com/articles/201701-event-driven.html,tutorial,yes,en
+domain-driven-design,Martin Fowler: Domain Driven Design,https://martinfowler.com/bliki/DomainDrivenDesign.html,tutorial,yes,en
+domain-driven-design,Microsoft: DDD-oriented microservice,https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/ddd-oriented-microservice,docs,yes,en
+clean-architecture,The Clean Code Blog: The Clean Architecture,https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html,tutorial,yes,en
+clean-architecture,Martin Fowler: Software Architecture Guide,https://martinfowler.com/architecture/,tutorial,yes,en
+service-oriented-architecture,AWS: What is SOA?,https://aws.amazon.com/what-is/service-oriented-architecture/,docs,yes,en
+service-oriented-architecture,Microservices.io: Patterns,https://microservices.io/patterns/,tutorial,yes,en
+scalability,roadmap.sh: System Design,https://roadmap.sh/system-design,tutorial,yes,en
+scalability,System Design Primer,https://github.com/donnemartin/system-design-primer,course,yes,en
+clean-code,Google Style Guides,https://google.github.io/styleguide/,docs,yes,en
+clean-code,Refactoring.Guru: Design Patterns,https://refactoring.guru/design-patterns,tutorial,yes,en
+refactoring,Refactoring.Guru: Refactoring,https://refactoring.guru/refactoring,tutorial,yes,en
+refactoring,Refactoring Catalog,https://refactoring.com/catalog/,docs,yes,en
+code-optimization,Python: The Python Profilers,https://docs.python.org/3/library/profile.html,docs,yes,en
+code-optimization,MIT OpenCourseWare: Introduction to Algorithms (6.006),https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,course,yes,en
+legacy-modernization,Martin Fowler: Strangler Fig,https://martinfowler.com/bliki/StranglerFigApplication.html,tutorial,yes,en
+legacy-modernization,Martin Fowler: Software Architecture Guide,https://martinfowler.com/architecture/,tutorial,yes,en
+requirements-engineering,Atlassian: User stories,https://www.atlassian.com/agile/project-management/user-stories,tutorial,yes,en
+requirements-engineering,Atlassian: Product requirements,https://www.atlassian.com/agile/product-management/requirements,tutorial,yes,en
+software-development-lifecycle,AWS: What is SDLC?,https://aws.amazon.com/what-is/sdlc/,docs,yes,en
+software-development-lifecycle,Atlassian: Software development,https://www.atlassian.com/agile/software-development,tutorial,yes,en
+open-source-contribution,Open Source Guides,https://opensource.guide/,tutorial,yes,en
+open-source-contribution,First Contributions,https://github.com/firstcontributions/first-contributions,project_idea,yes,en
+pair-programming,Martin Fowler: On Pair Programming,https://martinfowler.com/articles/on-pair-programming.html,tutorial,yes,en
+pair-programming,Atlassian: Agile software development,https://www.atlassian.com/agile/software-development,tutorial,yes,en
+git-workflows,Atlassian: Comparing Workflows,https://www.atlassian.com/git/tutorials/comparing-workflows,tutorial,yes,en
+git-workflows,GitHub flow,https://docs.github.com/en/get-started/using-github/github-flow,docs,yes,en
+apache-subversion,Version Control with Subversion,https://svnbook.red-bean.com/,docs,yes,en
+apache-subversion,Apache Subversion: Quick Start,https://subversion.apache.org/quick-start,tutorial,yes,en
+dynamodb,DynamoDB: Developer Guide,https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html,docs,yes,en
+dynamodb,AWS Skill Builder,https://skillbuilder.aws/,course,yes,en
+amazon-rds,Amazon RDS: User Guide,https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html,docs,yes,en
+amazon-rds,AWS Skill Builder,https://skillbuilder.aws/,course,yes,en
+cosmos-db,Azure Cosmos DB Documentation,https://learn.microsoft.com/en-us/azure/cosmos-db/,docs,yes,en
+cosmos-db,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+couchbase,Couchbase Documentation,https://docs.couchbase.com/home/index.html,docs,yes,en
+couchbase,Apache CouchDB Documentation,https://docs.couchdb.org/en/stable/,docs,yes,en
+ibm-db2,IBM Db2 Documentation,https://www.ibm.com/docs/en/db2,docs,yes,en
+ibm-db2,roadmap.sh: SQL,https://roadmap.sh/sql,tutorial,yes,en
+influxdb,InfluxDB Documentation,https://docs.influxdata.com/,docs,yes,en
+influxdb,InfluxDB: Get started,https://docs.influxdata.com/influxdb/v2/get-started/,tutorial,yes,en
+duckdb,DuckDB Documentation,https://duckdb.org/docs/stable/,docs,yes,en
+duckdb,DuckDB: SQL Introduction,https://duckdb.org/docs/stable/sql/introduction,tutorial,yes,en
+clickhouse,ClickHouse Documentation,https://clickhouse.com/docs,docs,yes,en
+clickhouse,ClickHouse: Advanced Tutorial,https://clickhouse.com/docs/tutorial,tutorial,yes,en
+hbase,Apache HBase Reference Guide,https://hbase.apache.org/book.html,docs,yes,en
+hbase,roadmap.sh: Data Engineer,https://roadmap.sh/data-engineer,tutorial,yes,en
+android-room,Android: Save data with Room,https://developer.android.com/training/data-storage/room,tutorial,yes,en
+android-room,roadmap.sh: Android,https://roadmap.sh/android,tutorial,yes,en
+vector-databases,Pinecone: What is a Vector Database?,https://www.pinecone.io/learn/vector-database/,tutorial,yes,en
+vector-databases,Faiss Documentation,https://faiss.ai/,docs,yes,en
+graph-databases,Neo4j GraphAcademy,https://graphacademy.neo4j.com/,course,yes,en
+graph-databases,Neo4j: What is a graph database?,https://neo4j.com/docs/getting-started/graph-database/,docs,yes,en
+database-administration,roadmap.sh: PostgreSQL,https://roadmap.sh/postgresql-dba,tutorial,yes,en
+database-administration,PostgreSQL: Server Administration,https://www.postgresql.org/docs/current/admin.html,docs,yes,en
+query-optimization,"Use The Index, Luke",https://use-the-index-luke.com/,course,yes,en
+query-optimization,PostgreSQL: Performance Tips,https://www.postgresql.org/docs/current/performance-tips.html,docs,yes,en
+stored-procedures,PostgreSQL: PL/pgSQL,https://www.postgresql.org/docs/current/plpgsql.html,docs,yes,en
+stored-procedures,roadmap.sh: SQL,https://roadmap.sh/sql,tutorial,yes,en
+database-migrations,Alembic: Tutorial,https://alembic.sqlalchemy.org/en/latest/tutorial.html,tutorial,yes,en
+database-migrations,Martin Fowler: Evolutionary Database Design,https://martinfowler.com/articles/evodb.html,tutorial,yes,en
+microsoft-access,Microsoft Support: Access,https://support.microsoft.com/en-us/access,docs,yes,en
+microsoft-access,LearnFree: Access Foundations,https://www.learnfree.org/series/access-foundations,course,yes,en
+ionic-framework,Ionic Documentation,https://ionicframework.com/docs,docs,yes,en
+ionic-framework,Ionic: Build Your First App,https://ionicframework.com/docs/angular/your-first-app,tutorial,yes,en
+kotlin-multiplatform,Kotlin Multiplatform,https://kotlinlang.org/docs/multiplatform.html,docs,yes,en
+kotlin-multiplatform,Kotlin Multiplatform: Get started,https://kotlinlang.org/docs/multiplatform/get-started.html,tutorial,yes,en
+expo-framework,Expo: Tutorial,https://docs.expo.dev/tutorial/introduction/,tutorial,yes,en
+expo-framework,Expo Documentation,https://docs.expo.dev/,docs,yes,en
+uikit,Apple: UIKit,https://developer.apple.com/documentation/uikit,docs,yes,en
+uikit,Apple: Develop in Swift Tutorials,https://developer.apple.com/tutorials/develop-in-swift,tutorial,yes,en
+xcode,Apple: Xcode Documentation,https://developer.apple.com/documentation/xcode,docs,yes,en
+xcode,Apple: Develop in Swift Tutorials,https://developer.apple.com/tutorials/develop-in-swift,tutorial,yes,en
+android-studio,Android Studio: Meet Android Studio,https://developer.android.com/studio/intro,docs,yes,en
+android-studio,roadmap.sh: Android,https://roadmap.sh/android,tutorial,yes,en
+app-publishing,Google Play Console: Help,https://support.google.com/googleplay/android-developer/,docs,yes,en
+app-publishing,Apple: Submitting,https://developer.apple.com/app-store/submitting/,docs,yes,en
+godot,Godot: Step by step,https://docs.godotengine.org/en/stable/getting_started/step_by_step/index.html,tutorial,yes,en
+godot,Godot Documentation,https://docs.godotengine.org/en/stable/,docs,yes,en
+pygame,Pygame Documentation,https://www.pygame.org/docs/,docs,yes,en
+pygame,Real Python: PyGame Primer,https://realpython.com/pygame-a-primer/,tutorial,yes,en
+virtual-reality,Unity Learn: VR Development,https://learn.unity.com/pathway/vr-development,course,yes,en
+virtual-reality,MDN: WebXR,https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API,docs,yes,en
+blender-3d,Blender Manual,https://docs.blender.org/manual/en/latest/,docs,yes,en
+blender-3d,Blender Manual: Getting Started,https://docs.blender.org/manual/en/latest/getting_started/index.html,tutorial,yes,en
+game-physics,The Nature of Code,https://natureofcode.com/,course,yes,en
+game-physics,roadmap.sh: Game Developer,https://roadmap.sh/game-developer,tutorial,yes,en
+illustrator,Adobe Learn: Illustrator,https://www.adobe.com/learn/illustrator,tutorial,yes,en
+illustrator,roadmap.sh: UX Design,https://roadmap.sh/ux-design,tutorial,yes,en
+canva,Canva Design School,https://www.canva.com/design-school/,course,yes,en
+canva,Canva Help Center,https://www.canva.com/help/,docs,yes,en
+wireframing,Figma: What is wireframing?,https://www.figma.com/resource-library/what-is-wireframing/,tutorial,yes,en
+wireframing,roadmap.sh: UX Design,https://roadmap.sh/ux-design,tutorial,yes,en
+user-research,Nielsen Norman Group: UX Research Cheat Sheet,https://www.nngroup.com/articles/ux-research-cheat-sheet/,tutorial,yes,en
+user-research,roadmap.sh: UX Design,https://roadmap.sh/ux-design,tutorial,yes,en
+design-systems,Material Design,https://m3.material.io/,docs,yes,en
+design-systems,Figma: Design Systems 101,https://www.figma.com/blog/design-systems-101-what-is-a-design-system/,tutorial,yes,en
+cloudflare,Cloudflare Docs,https://developers.cloudflare.com/,docs,yes,en
+cloudflare,Cloudflare Learning Center,https://www.cloudflare.com/learning/,tutorial,yes,en
+netlify,Netlify Docs,https://docs.netlify.com/,docs,yes,en
+netlify,Netlify: Get started,https://docs.netlify.com/start/get-started-guide/,tutorial,yes,en
+digitalocean,DigitalOcean: Community Tutorials,https://www.digitalocean.com/community/tutorials,tutorial,yes,en
+digitalocean,DigitalOcean Documentation,https://docs.digitalocean.com/,docs,yes,en
+openstack,OpenStack Documentation,https://docs.openstack.org/,docs,yes,en
+openstack,OpenStack: Installation Guide,https://docs.openstack.org/install-guide/,tutorial,yes,en
+ibm-cloud,IBM Cloud Docs,https://cloud.ibm.com/docs,docs,yes,en
+ibm-cloud,IBM SkillsBuild,https://skillsbuild.org/,course,yes,en
+oracle-cloud,Oracle Cloud Infrastructure Documentation,https://docs.oracle.com/en-us/iaas/Content/home.htm,docs,yes,en
+oracle-cloud,Oracle MyLearn,https://mylearn.oracle.com/,course,yes,en
+azure-devops,Azure DevOps Documentation,https://learn.microsoft.com/en-us/azure/devops/,docs,yes,en
+azure-devops,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+azure-functions,Azure Functions Documentation,https://learn.microsoft.com/en-us/azure/azure-functions/,docs,yes,en
+azure-functions,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+cloudformation,AWS CloudFormation: User Guide,https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html,docs,yes,en
+cloudformation,roadmap.sh: AWS,https://roadmap.sh/aws,tutorial,yes,en
+amazon-ecs,Amazon ECS: Developer Guide,https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html,docs,yes,en
+amazon-ecs,roadmap.sh: AWS,https://roadmap.sh/aws,tutorial,yes,en
+managed-kubernetes,Amazon EKS: User Guide,https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html,docs,yes,en
+managed-kubernetes,Google Kubernetes Engine Documentation,https://docs.cloud.google.com/kubernetes-engine/docs,docs,yes,en
+cloudwatch,Amazon CloudWatch: User Guide,https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html,docs,yes,en
+cloudwatch,AWS Skill Builder,https://skillbuilder.aws/,course,yes,en
+cloud-security,AWS: Security Documentation,https://docs.aws.amazon.com/security/,docs,yes,en
+cloud-security,roadmap.sh: Cyber Security,https://roadmap.sh/cyber-security,tutorial,yes,en
+cloud-architecture,AWS Well-Architected Framework,https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html,docs,yes,en
+cloud-architecture,The Twelve-Factor App,https://12factor.net/,tutorial,yes,en
+podman,Podman Documentation,https://docs.podman.io/en/latest/,docs,yes,en
+podman,Podman: Get Started,https://podman.io/get-started,tutorial,yes,en
+docker-swarm,Docker: Swarm mode,https://docs.docker.com/engine/swarm/,docs,yes,en
+docker-swarm,Docker: Swarm tutorial,https://docs.docker.com/engine/swarm/swarm-tutorial/,tutorial,yes,en
+openshift,OKD Documentation (open-source OpenShift),https://docs.okd.io/latest/welcome/index.html,docs,yes,en
+openshift,roadmap.sh: Kubernetes,https://roadmap.sh/kubernetes,tutorial,yes,en
+argo-cd,Argo CD: Getting Started,https://argo-cd.readthedocs.io/en/stable/getting_started/,tutorial,yes,en
+argo-cd,Argo CD Documentation,https://argo-cd.readthedocs.io/en/stable/,docs,yes,en
+service-mesh,Istio: Getting Started,https://istio.io/latest/docs/setup/getting-started/,tutorial,yes,en
+service-mesh,Istio: What is Istio?,https://istio.io/latest/docs/overview/what-is-istio/,docs,yes,en
+circleci,CircleCI Documentation,https://circleci.com/docs/,docs,yes,en
+circleci,CircleCI: Quickstart,https://circleci.com/docs/guides/getting-started/getting-started/,tutorial,yes,en
+travis-ci,Travis CI: Onboarding,https://docs.travis-ci.com/user/onboarding/,tutorial,yes,en
+travis-ci,Travis CI Documentation,https://docs.travis-ci.com/,docs,yes,en
+sonarqube,SonarQube Documentation,https://docs.sonarsource.com/sonarqube-server/,docs,yes,en
+sonarqube,OWASP: Source Code Analysis Tools,https://community.owasp.org/Source_Code_Analysis_Tools,docs,yes,en
+artifact-repositories,Sonatype Nexus Repository Documentation,https://help.sonatype.com/en/sonatype-nexus-repository.html,docs,yes,en
+artifact-repositories,roadmap.sh: DevOps,https://roadmap.sh/devops,tutorial,yes,en
+puppet-configuration,Puppet Documentation,https://help.puppet.com/,docs,yes,en
+puppet-configuration,roadmap.sh: DevOps,https://roadmap.sh/devops,tutorial,yes,en
+chef-infra,Chef Infra Documentation,https://docs.chef.io/,docs,yes,en
+chef-infra,roadmap.sh: DevOps,https://roadmap.sh/devops,tutorial,yes,en
+vagrant,Vagrant: Get Started,https://developer.hashicorp.com/vagrant/tutorials/get-started,tutorial,yes,en
+vagrant,Vagrant Documentation,https://developer.hashicorp.com/vagrant/docs,docs,yes,en
+hashicorp-vault,Vault: Tutorials,https://developer.hashicorp.com/vault/tutorials,tutorial,yes,en
+hashicorp-vault,Vault Documentation,https://developer.hashicorp.com/vault/docs,docs,yes,en
+site-reliability-engineering,Google SRE Books,https://sre.google/books/,docs,yes,en
+site-reliability-engineering,School of SRE,https://linkedin.github.io/school-of-sre/,course,yes,en
+devsecops,OWASP: DevSecOps Guideline,https://owasp.org/projects/devsecops-guideline,docs,yes,en
+devsecops,roadmap.sh: DevSecOps,https://roadmap.sh/devsecops,tutorial,yes,en
+elk-stack,Kibana Guide,https://www.elastic.co/docs/products/kibana,docs,yes,en
+elk-stack,Logstash Reference,https://www.elastic.co/docs/products/logstash,docs,yes,en
+datadog,Datadog Docs,https://docs.datadoghq.com/,docs,yes,en
+datadog,Datadog Learning Center,https://learn.datadoghq.com/,course,yes,en
+opentelemetry,OpenTelemetry: What is OpenTelemetry?,https://opentelemetry.io/docs/what-is-opentelemetry/,docs,yes,en
+opentelemetry,OpenTelemetry: Getting Started,https://opentelemetry.io/docs/getting-started/,tutorial,yes,en
+nagios,Zabbix Documentation,https://www.zabbix.com/documentation/current/en/manual,docs,yes,en
+nagios,Nagios: Library,https://library.nagios.com/,docs,yes,en
+virtualization,QEMU Documentation,https://www.qemu.org/docs/master/,docs,yes,en
+virtualization,Red Hat: Understanding virtualization,https://www.redhat.com/en/topics/virtualization,tutorial,yes,en
+linux-administration,roadmap.sh: Linux,https://roadmap.sh/linux,tutorial,yes,en
+linux-administration,Linux Journey,https://labex.io/linuxjourney,course,yes,en
+system-administration,roadmap.sh: Linux,https://roadmap.sh/linux,tutorial,yes,en
+system-administration,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+unix,The Open Group: Single UNIX Specification,https://pubs.opengroup.org/onlinepubs/9799919799/,docs,yes,en
+unix,MIT: The Missing Semester of Your CS Education,https://missing.csail.mit.edu/,course,yes,en
+command-line,MIT: The Missing Semester of Your CS Education,https://missing.csail.mit.edu/,course,yes,en
+command-line,Ubuntu: The Linux command line for beginners,https://ubuntu.com/tutorials/command-line-for-beginners,tutorial,yes,en
+backup-recovery,AWS: What is Disaster Recovery?,https://aws.amazon.com/what-is/disaster-recovery/,docs,yes,en
+backup-recovery,Google SRE Books,https://sre.google/books/,docs,yes,en
+routing-switching,Cisco Networking Academy,https://www.netacad.com/,course,yes,en
+routing-switching,Practical Networking,https://www.practicalnetworking.net/,tutorial,yes,en
+dns,Cloudflare: What is DNS?,https://www.cloudflare.com/learning/dns/what-is-dns/,tutorial,yes,en
+dns,How DNS works,https://dnsimple.com/comics/how-dns-works/,tutorial,yes,en
+http-protocol,MDN: HTTP,https://developer.mozilla.org/en-US/docs/Web/HTTP,docs,yes,en
+http-protocol,MDN: Overview of HTTP,https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview,tutorial,yes,en
+wireless-networks,Cisco Networking Academy,https://www.netacad.com/,course,yes,en
+wireless-networks,The Things Network: LoRaWAN,https://www.thethingsnetwork.org/docs/lorawan/,docs,yes,en
+telecommunications,3GPP: Introducing 3GPP,https://www.3gpp.org/about-us/introducing-3gpp,docs,yes,en
+telecommunications,Cisco Networking Academy,https://www.netacad.com/,course,yes,en
+software-defined-networking,Mininet: Walkthrough,https://mininet.org/walkthrough/,tutorial,yes,en
+software-defined-networking,Cloudflare: What is SDN?,https://www.cloudflare.com/learning/network-layer/what-is-sdn/,tutorial,yes,en
+web-security,PortSwigger: Web Security Academy,https://portswigger.net/web-security,course,yes,en
+web-security,MDN: Web security,https://developer.mozilla.org/en-US/docs/Web/Security,docs,yes,en
+application-security,OWASP Cheat Sheet Series,https://cheatsheetseries.owasp.org/,docs,yes,en
+application-security,PortSwigger: Web Security Academy,https://portswigger.net/web-security,course,yes,en
+digital-forensics,TryHackMe,https://tryhackme.com/,course,yes,en
+digital-forensics,Volatility 3 Documentation,https://volatility3.readthedocs.io/en/latest/,docs,yes,en
+malware-analysis,TryHackMe,https://tryhackme.com/,course,yes,en
+malware-analysis,YARA Documentation,https://yara.readthedocs.io/en/stable/,docs,yes,en
+incident-response,NIST SP 800-61: Incident Response,https://csrc.nist.gov/pubs/sp/800/61/r3/final,docs,yes,en
+incident-response,TryHackMe,https://tryhackme.com/,course,yes,en
+intrusion-detection,Suricata User Guide,https://docs.suricata.io/en/latest/,docs,yes,en
+intrusion-detection,Snort: Documents,https://www.snort.org/documents,docs,yes,en
+vulnerability-assessment,OWASP: Vulnerability Scanning Tools,https://community.owasp.org/Vulnerability_Scanning_Tools,docs,yes,en
+vulnerability-assessment,roadmap.sh: Cyber Security,https://roadmap.sh/cyber-security,tutorial,yes,en
+kali-linux,Kali Linux Documentation,https://www.kali.org/docs/,docs,yes,en
+kali-linux,TryHackMe,https://tryhackme.com/,course,yes,en
+metasploit,Metasploit Documentation,https://docs.metasploit.com/,docs,yes,en
+metasploit,Metasploit Unleashed,https://www.offsec.com/metasploit-unleashed/,course,yes,en
+burp-suite,Burp Suite Documentation,https://portswigger.net/burp/documentation,docs,yes,en
+burp-suite,PortSwigger: Web Security Academy,https://portswigger.net/web-security,course,yes,en
+nmap,Nmap Reference Guide,https://nmap.org/book/man.html,docs,yes,en
+nmap,TryHackMe,https://tryhackme.com/,course,yes,en
+capture-the-flag,TryHackMe,https://tryhackme.com/,course,yes,en
+capture-the-flag,OverTheWire: Wargames,https://overthewire.org/wargames/,project_idea,yes,en
+security-compliance,NIST Cybersecurity Framework,https://www.nist.gov/cyberframework,docs,yes,en
+security-compliance,CS50's Introduction to Cybersecurity,https://cs50.harvard.edu/cybersecurity/,course,yes,en
+data-privacy,GDPR.eu,https://gdpr.eu/,docs,yes,en
+data-privacy,"CNIL : RGPD, de quoi parle-t-on ?",https://www.cnil.fr/fr/rgpd-de-quoi-parle-t-on,docs,yes,fr
+smart-contracts,Ethereum: Smart contracts,https://ethereum.org/en/developers/docs/smart-contracts/,docs,yes,en
+smart-contracts,CryptoZombies,https://cryptozombies.io/,course,yes,en
+databricks,Databricks Documentation,https://docs.databricks.com/aws/en/,docs,yes,en
+databricks,Data Engineering Zoomcamp,https://github.com/DataTalksClub/data-engineering-zoomcamp,course,yes,en
+redshift,Amazon Redshift: Developer Guide,https://docs.aws.amazon.com/redshift/latest/dg/welcome.html,docs,yes,en
+redshift,AWS Skill Builder,https://skillbuilder.aws/,course,yes,en
+apache-hive,Apache Hive,https://hive.apache.org/,docs,yes,en
+apache-hive,roadmap.sh: Data Engineer,https://roadmap.sh/data-engineer,tutorial,yes,en
+apache-flink,Apache Flink: Documentation,https://nightlies.apache.org/flink/flink-docs-stable/,docs,yes,en
+apache-flink,roadmap.sh: Data Engineer,https://roadmap.sh/data-engineer,tutorial,yes,en
+apache-beam,Apache Beam: Get Started,https://beam.apache.org/get-started/,tutorial,yes,en
+apache-beam,Tour of Beam,https://tour.beam.apache.org/,course,yes,en
+stream-processing,Confluent: Kafka Streams 101,https://developer.confluent.io/courses/kafka-streams/get-started/,course,yes,en
+stream-processing,Data Engineering Zoomcamp,https://github.com/DataTalksClub/data-engineering-zoomcamp,course,yes,en
+trino-presto,Trino Documentation,https://trino.io/docs/current/,docs,yes,en
+trino-presto,roadmap.sh: Data Engineer,https://roadmap.sh/data-engineer,tutorial,yes,en
+data-lakes,Delta Lake Documentation,https://docs.delta.io/,docs,yes,en
+data-lakes,AWS: What is a data lake?,https://aws.amazon.com/what-is/data-lake/,docs,yes,en
+workflow-orchestration,Dagster Documentation,https://dagster.io/docs,docs,yes,en
+workflow-orchestration,Prefect: Quickstart,https://www.prefect.io/docs/v3/get-started/quickstart,tutorial,yes,en
+data-integration-tools,Airbyte Documentation,https://docs.airbyte.com/,docs,yes,en
+data-integration-tools,SQL Server Integration Services,https://learn.microsoft.com/en-us/sql/integration-services/sql-server-integration-services,docs,yes,en
+data-governance,Google Cloud: What is data governance?,https://cloud.google.com/learn/what-is-data-governance,tutorial,yes,en
+data-governance,roadmap.sh: Data Engineer,https://roadmap.sh/data-engineer,tutorial,yes,en
+data-cleaning,Kaggle Learn: Data Cleaning,https://www.kaggle.com/learn/data-cleaning,course,yes,en
+data-cleaning,pandas: Working with missing data,https://pandas.pydata.org/docs/user_guide/missing_data.html,docs,yes,en
+exploratory-data-analysis,Kaggle Learn: Data Visualization,https://www.kaggle.com/learn/data-visualization,course,yes,en
+exploratory-data-analysis,roadmap.sh: Data Analyst,https://roadmap.sh/data-analyst,tutorial,yes,en
+statistical-modeling,OpenIntro Statistics,https://www.openintro.org/book/os/,course,yes,en
+statistical-modeling,statsmodels: Getting started,https://www.statsmodels.org/stable/gettingstarted.html,tutorial,yes,en
+hypothesis-testing,OpenIntro Statistics,https://www.openintro.org/book/os/,course,yes,en
+hypothesis-testing,scipy.stats: Statistical functions,https://docs.scipy.org/doc/scipy/reference/stats.html,docs,yes,en
+bayesian-statistics,Think Bayes,https://allendowney.github.io/ThinkBayes2/,course,yes,en
+bayesian-statistics,PyMC: Learn,https://www.pymc.io/welcome.html,docs,yes,en
+polars,Polars: User Guide,https://docs.polars.io/,docs,yes,en
+polars,Polars: Getting started,https://docs.polars.io/user-guide/getting-started/,tutorial,yes,en
+dask,Dask Documentation,https://docs.dask.org/en/stable/,docs,yes,en
+dask,Dask: Tutorial,https://tutorial.dask.org/,tutorial,yes,en
+streamlit,Streamlit: Get started,https://docs.streamlit.io/get-started,tutorial,yes,en
+streamlit,Streamlit Documentation,https://docs.streamlit.io/,docs,yes,en
+gradio,Gradio: Quickstart,https://www.gradio.app/guides/quickstart,tutorial,yes,en
+gradio,Gradio Documentation,https://www.gradio.app/docs,docs,yes,en
+ggplot2,R for Data Science,https://r4ds.hadley.nz/,course,yes,en
+ggplot2,ggplot2,https://ggplot2.tidyverse.org/,docs,yes,en
+sas-software,SAS: Documentation,https://support.sas.com/en/documentation.html,docs,yes,en
+sas-software,SAS: Free training,https://www.sas.com/en_us/training/offers/free-training.html,course,yes,en
+spss,IBM SPSS Statistics Documentation,https://www.ibm.com/docs/en/spss-statistics,docs,yes,en
+spss,OpenIntro Statistics,https://www.openintro.org/book/os/,course,yes,en
+qlik,Qlik Help,https://help.qlik.com/,docs,yes,en
+qlik,roadmap.sh: Data Analyst,https://roadmap.sh/data-analyst,tutorial,yes,en
+metabase,Metabase: Learn,https://www.metabase.com/learn/,tutorial,yes,en
+metabase,Apache Superset Documentation,https://superset.apache.org/,docs,yes,en
+google-analytics,Google Analytics: Documentation,https://developers.google.com/analytics,docs,yes,en
+google-analytics,Google Skillshop,https://skillshop.withgoogle.com/,course,yes,en
+google-sheets,Google Workspace Learning Center: Sheets,https://support.google.com/a/users/answer/9282959,docs,yes,en
+google-sheets,LearnFree: Google Sheets,https://www.learnfree.org/series/google-sheets,course,yes,en
+gis,QGIS: Training Manual,https://docs.qgis.org/latest/en/docs/training_manual/index.html,tutorial,yes,en
+gis,Kaggle Learn: Geospatial Analysis,https://www.kaggle.com/learn/geospatial-analysis,course,yes,en
+dax,DAX Reference,https://learn.microsoft.com/en-us/dax/,docs,yes,en
+dax,Power Query Documentation,https://learn.microsoft.com/en-us/power-query/,docs,yes,en
+supervised-learning,Google Machine Learning Crash Course,https://developers.google.com/machine-learning/crash-course,course,yes,en
+supervised-learning,scikit-learn: User guide,https://scikit-learn.org/stable/user_guide.html,docs,yes,en
+unsupervised-learning,scikit-learn: Clustering,https://scikit-learn.org/stable/modules/clustering.html,docs,yes,en
+unsupervised-learning,Google: Clustering,https://developers.google.com/machine-learning/clustering,course,yes,en
+feature-engineering,Kaggle Learn: Feature Engineering,https://www.kaggle.com/learn/feature-engineering,course,yes,en
+feature-engineering,scikit-learn: Feature selection,https://scikit-learn.org/stable/modules/feature_selection.html,docs,yes,en
+model-evaluation,scikit-learn: Model selection and evaluation,https://scikit-learn.org/stable/model_selection.html,docs,yes,en
+model-evaluation,Google Machine Learning Crash Course,https://developers.google.com/machine-learning/crash-course,course,yes,en
+gradient-boosting,LightGBM Documentation,https://lightgbm.readthedocs.io/en/stable/,docs,yes,en
+gradient-boosting,Google: Decision Forests,https://developers.google.com/machine-learning/decision-forests,course,yes,en
+recommender-systems,Google: Recommendation Systems,https://developers.google.com/machine-learning/recommendation,course,yes,en
+recommender-systems,Dive into Deep Learning,https://d2l.ai/,course,yes,en
+anomaly-detection,scikit-learn: Novelty and Outlier Detection,https://scikit-learn.org/stable/modules/outlier_detection.html,docs,yes,en
+anomaly-detection,Google Machine Learning Crash Course,https://developers.google.com/machine-learning/crash-course,course,yes,en
+convolutional-neural-networks,CS231n: Deep Learning for Computer Vision,https://cs231n.github.io/,course,yes,en
+convolutional-neural-networks,Dive into Deep Learning,https://d2l.ai/,course,yes,en
+recurrent-neural-networks,Dive into Deep Learning,https://d2l.ai/,course,yes,en
+recurrent-neural-networks,TensorFlow: Recurrent Neural Networks,https://www.tensorflow.org/guide/keras/working_with_rnns,tutorial,yes,en
+transformer-models,Hugging Face: LLM Course,https://huggingface.co/learn/llm-course/chapter1/1,course,yes,en
+transformer-models,The Illustrated Transformer,https://jalammar.github.io/illustrated-transformer/,tutorial,yes,en
+generative-models,Hugging Face: Diffusion Models Course,https://huggingface.co/learn/diffusion-course/unit0/1,course,yes,en
+generative-models,Dive into Deep Learning,https://d2l.ai/,course,yes,en
+transfer-learning,TensorFlow: Transfer learning,https://www.tensorflow.org/tutorials/images/transfer_learning,tutorial,yes,en
+transfer-learning,PyTorch: Transfer Learning,https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html,tutorial,yes,en
+fine-tuning,Hugging Face: Fine-tuning,https://huggingface.co/docs/transformers/training,tutorial,yes,en
+fine-tuning,Hugging Face: PEFT,https://huggingface.co/docs/peft/index,docs,yes,en
+ai-agents,Hugging Face: AI Agents Course,https://huggingface.co/learn/agents-course/unit0/introduction,course,yes,en
+ai-agents,roadmap.sh: AI Agents,https://roadmap.sh/ai-agents,tutorial,yes,en
+llm-apis,OpenAI: Developer quickstart,https://developers.openai.com/api/docs/quickstart,tutorial,yes,en
+llm-apis,roadmap.sh: AI Engineer,https://roadmap.sh/ai-engineer,tutorial,yes,en
+local-llms,Ollama Documentation,https://docs.ollama.com/,docs,yes,en
+local-llms,vLLM Documentation,https://docs.vllm.ai/en/latest/,docs,yes,en
+llamaindex,LlamaIndex Documentation,https://developers.llamaindex.ai/python/framework/,docs,yes,en
+llamaindex,roadmap.sh: AI Engineer,https://roadmap.sh/ai-engineer,tutorial,yes,en
+chatbots,Rasa Documentation,https://rasa.com/docs/,docs,yes,en
+chatbots,roadmap.sh: AI Engineer,https://roadmap.sh/ai-engineer,tutorial,yes,en
+speech-recognition,Hugging Face: Audio Course,https://huggingface.co/learn/audio-course/chapter0/introduction,course,yes,en
+speech-recognition,Hugging Face: Automatic speech recognition,https://huggingface.co/docs/transformers/tasks/asr,tutorial,yes,en
+text-classification,Hugging Face: Text classification,https://huggingface.co/docs/transformers/tasks/sequence_classification,tutorial,yes,en
+text-classification,NLTK Book,https://www.nltk.org/book/,course,yes,en
+spacy,spaCy 101,https://spacy.io/usage/spacy-101,tutorial,yes,en
+spacy,Advanced NLP with spaCy,https://course.spacy.io/en/,course,yes,en
+nltk,NLTK Book,https://www.nltk.org/book/,course,yes,en
+nltk,NLTK Documentation,https://www.nltk.org/,docs,yes,en
+object-detection-segmentation,Ultralytics YOLO Docs,https://docs.ultralytics.com/,docs,yes,en
+object-detection-segmentation,Hugging Face: Computer Vision Course,https://huggingface.co/learn/computer-vision-course/unit0/welcome/welcome,course,yes,en
+image-classification,TensorFlow: Image classification,https://www.tensorflow.org/tutorials/images/classification,tutorial,yes,en
+image-classification,CS231n: Deep Learning for Computer Vision,https://cs231n.github.io/,course,yes,en
+ocr,Tesseract OCR Documentation,https://tesseract-ocr.github.io/,docs,yes,en
+ocr,PaddleOCR,https://github.com/PaddlePaddle/PaddleOCR,docs,yes,en
+mlflow,MLflow: Getting Started,https://mlflow.org/docs/latest/ml/getting-started/,tutorial,yes,en
+mlflow,MLOps Zoomcamp,https://github.com/DataTalksClub/mlops-zoomcamp,course,yes,en
+kubeflow,Kubeflow Documentation,https://www.kubeflow.org/docs/,docs,yes,en
+kubeflow,roadmap.sh: MLOps,https://roadmap.sh/mlops,tutorial,yes,en
+experiment-tracking,MLflow: Experiment Tracking,https://mlflow.org/docs/latest/ml/tracking/,docs,yes,en
+experiment-tracking,TensorBoard: Get started,https://www.tensorflow.org/tensorboard/get_started,tutorial,yes,en
+model-deployment,MLOps Zoomcamp,https://github.com/DataTalksClub/mlops-zoomcamp,course,yes,en
+model-deployment,Amazon SageMaker: Developer Guide,https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html,docs,yes,en
+jax,JAX: Quickstart,https://docs.jax.dev/en/latest/notebooks/thinking_in_jax.html,tutorial,yes,en
+jax,JAX Documentation,https://docs.jax.dev/en/latest/,docs,yes,en
+responsible-ai,Interpretable Machine Learning,https://christophm.github.io/interpretable-ml-book/,course,yes,en
+responsible-ai,Google: AI Principles,https://ai.google/principles/,docs,yes,en
+search-and-planning,CS50's Introduction to Artificial Intelligence with Python,https://cs50.harvard.edu/ai/,course,yes,en
+search-and-planning,Google OR-Tools: Constraint optimization,https://developers.google.com/optimization/cp,docs,yes,en
+integration-testing,Martin Fowler: Integration Test,https://martinfowler.com/bliki/IntegrationTest.html,tutorial,yes,en
+integration-testing,roadmap.sh: QA,https://roadmap.sh/qa,tutorial,yes,en
+end-to-end-testing,Playwright: Writing tests,https://playwright.dev/docs/writing-tests,tutorial,yes,en
+end-to-end-testing,roadmap.sh: QA,https://roadmap.sh/qa,tutorial,yes,en
+load-testing,Grafana k6 Documentation,https://grafana.com/docs/k6/latest/,docs,yes,en
+load-testing,Apache JMeter: User's Manual,https://jmeter.apache.org/usermanual/index.html,docs,yes,en
+behavior-driven-development,Cucumber Documentation,https://cucumber.io/docs/,docs,yes,en
+behavior-driven-development,Cucumber: BDD,https://cucumber.io/docs/bdd/,tutorial,yes,en
+manual-testing,ISTQB: Foundation Level,https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/,docs,yes,en
+manual-testing,roadmap.sh: QA,https://roadmap.sh/qa,tutorial,yes,en
+api-testing,Postman: Learning Center,https://learning.postman.com/,tutorial,yes,en
+api-testing,roadmap.sh: QA,https://roadmap.sh/qa,tutorial,yes,en
+mocking,Martin Fowler: Mocks Aren't Stubs,https://martinfowler.com/articles/mocksArentStubs.html,tutorial,yes,en
+mocking,Python: unittest.mock,https://docs.python.org/3/library/unittest.mock.html,docs,yes,en
+mocha-chai,Mocha,https://mochajs.org/,docs,yes,en
+mocha-chai,Chai: Guide,https://www.chaijs.com/guide/,docs,yes,en
+vitest,Vitest: Getting Started,https://vitest.dev/guide/,docs,yes,en
+vitest,roadmap.sh: JavaScript,https://roadmap.sh/javascript,tutorial,yes,en
+testng,TestNG Documentation,https://testng.org/,docs,yes,en
+testng,roadmap.sh: Java,https://roadmap.sh/java,tutorial,yes,en
+appium,Appium Documentation,https://appium.io/docs/en/latest/,docs,yes,en
+appium,Appium: Quickstart,https://appium.io/docs/en/latest/quickstart/,tutorial,yes,en
+robot-framework,Robot Framework: User Guide,https://robotframework.org/robotframework/latest/RobotFrameworkUserGuide.html,docs,yes,en
+robot-framework,Robot Framework,https://robotframework.org/,docs,yes,en
+eclipse-ide,Eclipse IDE Documentation,https://help.eclipse.org/latest/index.jsp,docs,yes,en
+eclipse-ide,Eclipse IDE: Getting Started,https://eclipseide.org/getting-started/,tutorial,yes,en
+visual-studio,Visual Studio Documentation,https://learn.microsoft.com/en-us/visualstudio/,docs,yes,en
+visual-studio,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+pycharm,PyCharm: Quick start guide,https://www.jetbrains.com/help/pycharm/quick-start-guide.html,docs,yes,en
+pycharm,roadmap.sh: Python,https://roadmap.sh/python,tutorial,yes,en
+vim,OpenVim: Interactive tutorial,https://openvim.com/,tutorial,yes,en
+vim,Vim Documentation,https://www.vim.org/docs.php,docs,yes,en
+ai-coding-assistants,GitHub Copilot Documentation,https://docs.github.com/en/copilot,docs,yes,en
+ai-coding-assistants,roadmap.sh: Claude Code,https://roadmap.sh/claude-code,tutorial,yes,en
+trello,Trello Guide,https://trello.com/guide,tutorial,yes,en
+trello,Asana Academy,https://academy.asana.com/,course,yes,en
+notion-app,Notion: Help Center,https://www.notion.com/help,docs,yes,en
+notion-app,Notion Academy,https://www.notion.com/help/notion-academy,course,yes,en
+microsoft-project,Microsoft Project Documentation,https://learn.microsoft.com/en-us/project/,docs,yes,en
+microsoft-project,Atlassian: Gantt charts,https://www.atlassian.com/agile/project-management/gantt-chart,tutorial,yes,en
+sharepoint,SharePoint Documentation,https://learn.microsoft.com/en-us/sharepoint/,docs,yes,en
+sharepoint,SharePoint: Development,https://learn.microsoft.com/en-us/sharepoint/dev/,docs,yes,en
+power-platform,Power Platform Documentation,https://learn.microsoft.com/en-us/power-platform/,docs,yes,en
+power-platform,Microsoft Learn: Training,https://learn.microsoft.com/en-us/training/,course,yes,en
+servicenow,ServiceNow: Developer Program,https://developer.servicenow.com/,docs,yes,en
+servicenow,ServiceNow: Documentation,https://www.servicenow.com/docs/,docs,yes,en
+itil,Atlassian: ITIL,https://www.atlassian.com/itsm/itil,tutorial,yes,en
+itil,Atlassian: ITSM,https://www.atlassian.com/itsm,tutorial,yes,en
+erp-systems,Odoo Documentation,https://www.odoo.com/documentation/18.0/,docs,yes,en
+erp-systems,Dynamics 365 Documentation,https://learn.microsoft.com/en-us/dynamics365/,docs,yes,en
+abap,SAP: ABAP Documentation,https://help.sap.com/docs/abap-cloud,docs,yes,en
+abap,SAP Learning,https://learning.sap.com/,course,yes,en
+robotic-process-automation,UiPath Academy,https://academy.uipath.com/,course,yes,en
+robotic-process-automation,UiPath Documentation,https://docs.uipath.com/,docs,yes,en
+autocad,MyCADsite: AutoCAD Tutorials,https://www.mycadsite.com/tutorials.html,tutorial,yes,en
+autocad,AutoCAD Help,https://help.autodesk.com/view/ACD/2026/ENU/,docs,yes,en
+product-management,roadmap.sh: Product Manager,https://roadmap.sh/product-manager,tutorial,yes,en
+product-management,Atlassian: Product management,https://www.atlassian.com/agile/product-management,tutorial,yes,en
+business-analysis,BPMN: Camunda Tutorial,https://camunda.com/bpmn/,tutorial,yes,en
+business-analysis,Atlassian: Product requirements,https://www.atlassian.com/agile/product-management/requirements,tutorial,yes,en
