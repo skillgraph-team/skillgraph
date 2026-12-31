@@ -1233,5 +1233,41 @@
     "next": "Next",
     "page": "Page {{page}} of {{pages}}",
     "status_note": "Updates don't record where the evidence came from, so \"demonstrated\" here can also mean a skill that only you describe."
+  },
+  "next_commit": {
+    "title": "Your next commit",
+    "loading": "Looking at your repositories…",
+    "change": {
+      "tests": "Add a few tests with {{skill}}",
+      "ci": "Add a GitHub Actions workflow that runs on every push",
+      "docker": "Add a Dockerfile",
+      "sql": "Store or read some data with SQL",
+      "rest_api": "Add a REST API route",
+      "typescript": "Move one file to TypeScript"
+    },
+    "counts": {
+      "tests": "What counts: at least two tests that check the result of code you wrote. An empty test file doesn't.",
+      "ci": "What counts: a workflow that does something real, such as running your tests or building the project.",
+      "docker": "What counts: a Dockerfile that installs the project and starts it, so that someone else can run it.",
+      "sql": "What counts: SQL queries you write yourself, for example one that saves data and one that reads it.",
+      "rest_api": "What counts: routes that do something in your project, such as reading or deleting one item. A “hello world” or a health check doesn't.",
+      "typescript": "What counts: a file with real code, with types for its data. A settings file doesn't."
+    },
+    "in_repo": "Repository:",
+    "helps": "It closes a gap in {{helps}} of your {{matches}} strong and partial matches.",
+    "required": "Matches that require it: {{count}}",
+    "after": "Once it's on GitHub, import your repositories again, then build your profile and match yourself again: the next suggestion appears here.",
+    "none": {
+      "no_repos": "Connect GitHub to get one small change for a repository you already have.",
+      "repos_not_read": "Build your profile first, so that SkillGraph reads your repositories.",
+      "no_matches": "Match yourself with the postings to see which small change helps the most.",
+      "no_good_matches": "You have no strong or partial match yet, so no single change stands out.",
+      "nothing": "No small change to your repositories closes a gap in your strong and partial matches right now."
+    },
+    "go": {
+      "sources": "Open your sources",
+      "skills": "Open your skills",
+      "matches": "Open your opportunities"
+    }
   }
 }

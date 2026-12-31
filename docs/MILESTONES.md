@@ -55,4 +55,5 @@ Each milestone and its slices are in `docs/milestones/M<n>.md` (the text that us
 - [M16 · Product: plans, skill graph and polish](milestones/M16.md) (8 slices)
 - [M17 · Skills beyond software (optional)](milestones/M17.md) (6 slices)
 - [M18 · The CV checked against the code](milestones/M18.md) (8 slices)
+- [M19 · Your next commit](milestones/M19.md) (3 slices)
 - [M20 · More to see in the graph](milestones/M20.md) (3 slices)

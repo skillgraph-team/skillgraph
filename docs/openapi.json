@@ -2834,6 +2834,32 @@
         }
       }
     },
+    "/next-commit": {
+      "get": {
+        "tags": [
+          "next-commit"
+        ],
+        "summary": "Read Next Commit",
+        "operationId": "read_next_commit_next_commit_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextCommitView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/notifications": {
       "get": {
         "tags": [
@@ -7761,6 +7787,25 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HelpedPosting": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "HelpedPosting"
+      },
       "HistoryPage": {
         "properties": {
           "items": {
@@ -8394,6 +8439,44 @@
           "role"
         ],
         "title": "MemberView"
+      },
+      "NextCommitView": {
+        "properties": {
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Suggestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_repos",
+                  "repos_not_read",
+                  "no_matches",
+                  "no_good_matches",
+                  "nothing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suggestion",
+          "reason"
+        ],
+        "title": "NextCommitView"
       },
       "NotificationList": {
         "properties": {
@@ -9739,6 +9822,30 @@
         ],
         "title": "RepoFacts",
         "description": "What the sources screen says about a repo. Never its files' text."
+      },
+      "RepoRef": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "name",
+          "url"
+        ],
+        "title": "RepoRef"
       },
       "ReportBody": {
         "properties": {
@@ -11161,6 +11268,50 @@
           "answers"
         ],
         "title": "SubmitIn"
+      },
+      "Suggestion": {
+        "properties": {
+          "change": {
+            "type": "string",
+            "title": "Change"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillName"
+          },
+          "repo": {
+            "$ref": "#/components/schemas/RepoRef"
+          },
+          "helps": {
+            "type": "integer",
+            "title": "Helps"
+          },
+          "required": {
+            "type": "integer",
+            "title": "Required"
+          },
+          "matches": {
+            "type": "integer",
+            "title": "Matches"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/HelpedPosting"
+            },
+            "type": "array",
+            "title": "Examples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "change",
+          "skill",
+          "repo",
+          "helps",
+          "required",
+          "matches",
+          "examples"
+        ],
+        "title": "Suggestion"
       },
       "TaskKey": {
         "properties": {

@@ -22,6 +22,7 @@ import type {
 import type { User } from "../api/auth";
 import type { MatchDetail, MatchSummary } from "../api/matches";
 import type { Entry, EntryKind } from "../api/profile";
+import type { NextCommit } from "../api/nextCommit";
 import type { ReportView } from "../api/report";
 import type { Run } from "../api/runs";
 import type { Skill, SkillRelations } from "../api/skills";
@@ -62,6 +63,8 @@ interface Account {
   matchesTo: MatchDetail[];
   /** What GET /report gives (null: 404, never run). Starting "find_internships" sets it. */
   report: ReportView | null;
+  /** What GET /next-commit gives (see `setNextCommit`). */
+  nextCommit: NextCommit;
 }
 
 /** The fields the endpoints read (each call sends only some of them). */
@@ -351,6 +354,7 @@ export function fakeBackend() {
       notifications: [],
       notificationPreferences: { match_alerts: true, weekly_digest: false },
       report: null,
+      nextCommit: { suggestion: null, reason: "no_repos" },
     });
     return user;
   }
@@ -527,6 +531,11 @@ export function fakeBackend() {
         };
       }
       return json({ id: started.id }, 202);
+    }
+
+    if (path === "/next-commit" && method === "GET") {
+      if (!loggedIn) return error(401, "not_authenticated");
+      return json(loggedIn.nextCommit);
     }
 
     if (path === "/report" && method === "GET") {
@@ -802,6 +811,11 @@ export function fakeBackend() {
     setOldGitHubConsent(email: string, username: string) {
       const account = accounts.get(email);
       if (account) Object.assign(account, { consentedAt: null, githubUsername: username });
+    },
+    /** What GET /next-commit gives this account from now on. */
+    setNextCommit(email: string, nextCommit: NextCommit) {
+      const account = accounts.get(email);
+      if (account) account.nextCommit = structuredClone(nextCommit);
     },
     /** What GET /report gives this account from now on (null: never run). */
     setReport(email: string, report: ReportView | null) {

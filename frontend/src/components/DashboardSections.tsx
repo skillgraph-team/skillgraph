@@ -1,5 +1,5 @@
 /**
- * The dashboard's three summary cards (M8.4, replacing M3.8's placeholders). Each loads
+ * The dashboard's four summary cards (M8.4, replacing M3.8's placeholders; M19.1). Each loads
  * its own data, so one failing doesn't hide the others:
  * - `SkillsCard`: how many skills (hidden and disputed left out) and the strongest few
  *   (GET /skills gives them strongest first), with a link to the skills.
@@ -7,6 +7,8 @@
  *   all of them.
  * - `NextStepsCard`: from the latest report (GET /report), the best match's first next
  *   steps; while it runs, that it's running; if never run, a link to start it.
+ * - `NextCommitCard` (GET /next-commit, M19.1): one small change to a repository the student
+ *   has and how many good matches it helps with; or why there is none, with a link.
  */
 import { type CSSProperties, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,9 +17,11 @@ import { Link } from "react-router";
 import { ApiError } from "../api/client";
 import { type ErrorKey, errorKey } from "../api/errors";
 import { listMatches, type MatchSummary } from "../api/matches";
+import { getNextCommit, type NextCommit, type NoSuggestion } from "../api/nextCommit";
 import { getReport, type ReportView } from "../api/report";
 import { listSkills, type Skill } from "../api/skills";
 import { useSkillNames } from "../i18n/skillNames";
+import { safeHttpUrl } from "../links/safeUrl";
 import { shownStatus } from "../skills/shownStatus";
 
 const TOP = 3;
@@ -187,6 +191,68 @@ export function NextStepsCard() {
         <p>
           <Link to="/report">{t("dashboard.gaps.open")}</Link>
         </p>
+      )}
+    </Card>
+  );
+}
+
+/** Where to go when there is nothing to suggest. */
+const NO_SUGGESTION_LINK: Record<NoSuggestion, "sources" | "skills" | "matches"> = {
+  no_repos: "sources",
+  repos_not_read: "skills",
+  no_matches: "matches",
+  no_good_matches: "matches",
+  nothing: "matches",
+};
+
+export function NextCommitCard() {
+  const { t } = useTranslation();
+  const { name } = useSkillNames();
+  const { data, failure } = useLoad<NextCommit>(getNextCommit);
+  const found = data && data !== "none" ? data.suggestion : null;
+  const reason = data && data !== "none" ? data.reason : null;
+  return (
+    <Card id="next-commit" title={t("next_commit.title")} failure={failure}>
+      {data === null && <p className="loading" role="status">{t("next_commit.loading")}</p>}
+      {reason && (
+        <>
+          <p>{t(`next_commit.none.${reason}`)}</p>
+          <p>
+            <Link to={`/${NO_SUGGESTION_LINK[reason]}`}>
+              {t(`next_commit.go.${NO_SUGGESTION_LINK[reason]}`)}
+            </Link>
+          </p>
+        </>
+      )}
+      {found && (
+        <>
+          <p>
+            <strong>
+              {t(`next_commit.change.${found.change}`, { skill: name(found.skill) })}
+            </strong>
+          </p>
+          <p>
+            {t("next_commit.in_repo")}{" "}
+            <a href={safeHttpUrl(found.repo.url)} target="_blank" rel="noreferrer">
+              <bdi>{found.repo.name}</bdi>
+            </a>
+          </p>
+          <p>{t("next_commit.helps", { helps: found.helps, matches: found.matches })}</p>
+          <ul className="entries">
+            {found.examples.map((posting) => (
+              <li key={posting.id} className="entry">
+                <Link to={`/matches/${encodeURIComponent(posting.id)}`}>
+                  <bdi>{posting.title}</bdi>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {found.required > 0 && (
+            <p className="hint">{t("next_commit.required", { count: found.required })}</p>
+          )}
+          <p className="hint">{t(`next_commit.counts.${found.change}`)}</p>
+          <p className="hint">{t("next_commit.after")}</p>
+        </>
       )}
     </Card>
   );

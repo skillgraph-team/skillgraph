@@ -1,0 +1,10 @@
+change,skill_id,languages,needs,already
+tests,pytest,Python,,pytest unit-testing
+tests,jest,JavaScript TypeScript,,jest unit-testing cypress playwright
+tests,junit,Java,,junit unit-testing
+ci,github-actions,Python JavaScript TypeScript Java Kotlin Go PHP Ruby C# Rust Dart Swift C++,,github-actions gitlab-ci jenkins ci-cd
+docker,docker,Python Go PHP Ruby,,docker
+docker,docker,JavaScript TypeScript Java Kotlin C#,node.js express nestjs next.js nuxt spring spring-boot asp.net,docker
+sql,sql,Python PHP JavaScript TypeScript Java,pandas flask fastapi express spring-boot node.js,sql postgresql mysql mariadb sqlite sql-server oracle-database mongodb
+rest_api,rest-api,Python PHP JavaScript TypeScript Java,flask fastapi express spring-boot laravel,rest-api
+typescript,typescript,JavaScript,react express node.js vue next.js,typescript

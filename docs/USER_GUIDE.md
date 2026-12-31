@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-31 (M20): each match has a map, and the skill graph can put you in the centre. Before that (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
+_Last updated: 2026-12-31 (M19, M20): the dashboard suggests your next commit, one small change to a repository you already have; each match has a map, and the skill graph can put you in the centre. Before that (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -70,11 +70,12 @@ After **5 wrong passwords in 15 minutes** for one email (or 30 failed logins fro
 
 ## 4. The dashboard
 
-After logging in you land on the **Dashboard** (also **Home** in the menu). It has four parts:
+After logging in you land on the **Dashboard** (also **Home** in the menu). Its main parts:
 
 - **Skills**: how many skills you have and the strongest few, with a link to **All skills**. Hidden skills and skills you said are wrong aren't counted. The bar and the line under it say how many are backed by your own work (demonstrated or assessed); skills that only you describe don't count there.
 - **Opportunities**: your three best matches with their category, with a link to all of them. With no matches yet, a link takes you to **Opportunities** to make them.
 - **Gaps and next steps**: from your latest report (section 11), the first next steps for your best match, and **Open the report**. Before your first report, it invites you to make one.
+- **Your next commit**: one small change to a repository you already have, such as adding tests or a Dockerfile, with how many of your strong and partial matches it closes a gap in, and what SkillGraph needs to see for it to count. Fixed rules choose it, without AI. After you make the change, import your repositories again (section 6), build your profile and match yourself again: the next suggestion appears. If there is nothing to suggest, the card says why.
 - **Recent activity**: the last five CVs and repositories you added, with a link to **All sources**. If you haven't added any yet, a link takes you to **Sources** (section 6).
 
 ## 5. Your profile

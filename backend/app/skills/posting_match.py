@@ -156,7 +156,7 @@ def _best_by_requirement(
         return STATUS_VALUE[skill.status] * CONFIDENCE_VALUE[skill.confidence]
 
     for skill in profile:
-        for covered in _self_and_ancestors(skill.skill_id, parents):
+        for covered in self_and_ancestors(skill.skill_id, parents):
             via = None if covered == skill.skill_id else skill.skill_id
             old = best.get(covered)
             # the skill itself wins a tie over a narrower one
@@ -169,7 +169,7 @@ def _best_by_requirement(
     return best
 
 
-def _self_and_ancestors(skill_id: str, parents: Mapping[str, set[str]]) -> set[str]:
+def self_and_ancestors(skill_id: str, parents: Mapping[str, set[str]]) -> set[str]:
     seen = {skill_id}
     todo = [skill_id]
     while todo:

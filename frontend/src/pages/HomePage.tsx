@@ -18,6 +18,7 @@ import { listSources, type SourceSummary } from "../api/sources";
 import { useAuth } from "../auth/context";
 import {
   MatchesCard,
+  NextCommitCard,
   NextStepsCard,
   SkillsCard,
 } from "../components/DashboardSections";
@@ -129,6 +130,7 @@ export function HomePage() {
         <SkillsCard />
         <MatchesCard />
         <NextStepsCard />
+        <NextCommitCard />
         <section className="card" aria-labelledby="dash-activity">
           <h2 id="dash-activity">{t("dashboard.activity.title")}</h2>
           <RecentActivity />

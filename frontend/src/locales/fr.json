@@ -1233,5 +1233,41 @@
     "next": "Suivant",
     "page": "Page {{page}} sur {{pages}}",
     "status_note": "Les mises à jour ne notent pas d'où venaient les preuves : « démontrée » peut donc aussi désigner ici une compétence décrite par vous seulement."
+  },
+  "next_commit": {
+    "title": "Votre prochain commit",
+    "loading": "Analyse de vos dépôts…",
+    "change": {
+      "tests": "Ajoutez quelques tests avec {{skill}}",
+      "ci": "Ajoutez un workflow GitHub Actions lancé à chaque push",
+      "docker": "Ajoutez un Dockerfile",
+      "sql": "Enregistrez ou lisez des données avec SQL",
+      "rest_api": "Ajoutez une route d'API REST",
+      "typescript": "Passez un fichier en TypeScript"
+    },
+    "counts": {
+      "tests": "Ce qui compte : au moins deux tests qui vérifient le résultat de votre code. Un fichier de test vide ne compte pas.",
+      "ci": "Ce qui compte : un workflow qui fait un vrai travail, comme lancer vos tests ou construire le projet.",
+      "docker": "Ce qui compte : un Dockerfile qui installe le projet et le démarre, pour que quelqu'un d'autre puisse le lancer.",
+      "sql": "Ce qui compte : des requêtes SQL que vous écrivez vous-même, par exemple une qui enregistre des données et une qui les lit.",
+      "rest_api": "Ce qui compte : des routes utiles à votre projet, comme lire ou supprimer un élément. Un « hello world » ou une route de vérification ne compte pas.",
+      "typescript": "Ce qui compte : un fichier avec du vrai code, dont les données sont typées. Un fichier de configuration ne compte pas."
+    },
+    "in_repo": "Dépôt :",
+    "helps": "Cela comble un écart dans {{helps}} de vos {{matches}} correspondances fortes et partielles.",
+    "required": "Correspondances qui l'exigent : {{count}}",
+    "after": "Une fois le changement sur GitHub, importez de nouveau vos dépôts, puis reconstruisez votre profil et relancez la comparaison : la prochaine suggestion apparaîtra ici.",
+    "none": {
+      "no_repos": "Connectez GitHub pour recevoir une petite modification à faire dans un de vos dépôts.",
+      "repos_not_read": "Construisez d'abord votre profil, pour que SkillGraph lise vos dépôts.",
+      "no_matches": "Comparez votre profil aux offres pour voir quelle petite modification aide le plus.",
+      "no_good_matches": "Vous n'avez pas encore de correspondance forte ou partielle : aucune modification ne se détache.",
+      "nothing": "Pour l'instant, aucune petite modification de vos dépôts ne comble un écart dans vos correspondances fortes et partielles."
+    },
+    "go": {
+      "sources": "Ouvrir vos sources",
+      "skills": "Ouvrir vos compétences",
+      "matches": "Ouvrir vos opportunités"
+    }
   }
 }

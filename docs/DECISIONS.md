@@ -434,6 +434,13 @@ Two kinds of entry:
   2. *(B) No stored history: compare "now" with "when each student linked"* using the dates already in the database. *For:* nothing new stored, unlinking stays instant everywhere. *Against:* not a real trend (profiles are rebuilt, statuses change without dates), weaker for the presentation.
 - **Recommendation:** A, with the consent text updated in all three languages.
 
+### D-052 · "Your next commit": one small change to a repository the student has
+- **Status:** Decided by Claude Code on 2026-12-31, after Rasen asked for the idea; Rasen may overturn it. Statuses, scores and matching don't change; no migration.
+- **Choice:** fixed rules pick one change from a short list and one repository it fits, and count the open strong and partial matches where it closes a gap. Worked out when read, stored nowhere.
+- **Weak matches don't count:** with them, a simulated machine-learning student was told that a CI workflow helps with DevOps internships they don't fit. The cost: 9 of the 18 simulated students get no suggestion.
+- **Rejected for now:** *the Development Agent writes the suggestion from the start*: more specific, but it costs a model call, can invent files, and nothing guarantees SkillGraph would recognise the result. Proposed as M19.3, on top of the rules.
+- **Where:** [next-commit.md](design/next-commit.md), `backend/app/skills/next_commit.py`, `GET /next-commit`.
+
 ### D-051 · The student's own words count alike, and recruiters see it
 - **Status:** Decided (Rasen, 2026-12-23). Extends D-050 and the sharing contract (D-025). Statuses, scores, ranking and `code_check` don't change; no migration.
 - **Decision:** a skill or a match that rests only on the CV or on what the student typed in the app (a project, an experience, a skill added by hand) reads "Described by you", and a recruiter reads "Described by the candidate", because nobody but the student says it.
