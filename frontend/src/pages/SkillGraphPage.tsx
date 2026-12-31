@@ -2,7 +2,8 @@
  * Skill graph screen (/skills/graph, logged-in users only; M16.4): the user's skills, the
  * skill-list groups they belong to (PostgreSQL → SQL → Databases) and the sources of their
  * evidence, drawn as a graph (components/SkillGraphView.tsx) or shown as a list
- * (components/SkillGraphList.tsx). Selecting a node shows its details beside the graph
+ * (components/SkillGraphList.tsx), or with the student in the centre
+ * (components/CentredGraphView.tsx, M20.2). Selecting a node shows its details beside the graph
  * (components/SkillGraphDetails.tsx), where a skill can also be corrected as on /skills.
  *
  * Loads GET /skills, GET /skills/relations and GET /sources together. Hidden skills are
@@ -15,6 +16,7 @@ import { Link } from "react-router";
 import { type ErrorKey, errorKey } from "../api/errors";
 import { getSkillRelations, listSkills, type Skill, type SkillRelations } from "../api/skills";
 import { listSources, type SourceSummary } from "../api/sources";
+import { CentredGraphView } from "../components/CentredGraphView";
 import { SkillGraphDetails } from "../components/SkillGraphDetails";
 import { SkillGraphList } from "../components/SkillGraphList";
 import { SkillGraphView } from "../components/SkillGraphView";
@@ -33,7 +35,7 @@ export function SkillGraphPage() {
   const { name } = useSkillNames();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failure, setFailure] = useState<ErrorKey | null>(null);
-  const [view, setView] = useState<"graph" | "list">("graph");
+  const [view, setView] = useState<"graph" | "centred" | "list">("graph");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const direction = i18n.dir() === "rtl" ? "rtl" : "ltr";
 
@@ -73,6 +75,7 @@ export function SkillGraphPage() {
       : t(`sources.kind.${item.source.kind}`);
   }
 
+  const Drawing = view === "centred" ? CentredGraphView : SkillGraphView;
   const empty = graph !== null && !graph.items.some((item) => item.kind === "skill");
 
   return (
@@ -95,15 +98,18 @@ export function SkillGraphPage() {
             <button type="button" aria-pressed={view === "graph"} onClick={() => setView("graph")}>
               {t("skill_graph.view_graph")}
             </button>
+            <button type="button" aria-pressed={view === "centred"} onClick={() => setView("centred")}>
+              {t("skill_graph.view_centred")}
+            </button>
             <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
               {t("skill_graph.view_list")}
             </button>
           </div>
-          {view === "graph" ? (
+          {view !== "list" ? (
             <>
-              <p className="hint">{t("skill_graph.legend")}</p>
+              <p className="hint">{t(view === "graph" ? "skill_graph.legend" : "skill_graph.legend_centred")}</p>
               <div className="skill-graph-layout">
-                <SkillGraphView
+                <Drawing
                   graph={graph}
                   direction={direction}
                   labelOf={labelOf}

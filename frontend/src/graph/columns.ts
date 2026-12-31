@@ -17,14 +17,15 @@ export interface Placed extends Size {
   y: number;
 }
 
-/** Top-left corner and size of every box, by id. */
+/** Top-left corner and size of every box, by id; `gap` is the space between columns. */
 export function layoutColumns(
   sizes: Map<string, Size>,
   links: GraphLink[],
   direction: "ltr" | "rtl",
+  gap = 90,
 ): Map<string, Placed> {
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: direction === "rtl" ? "RL" : "LR", nodesep: 16, ranksep: 90 });
+  g.setGraph({ rankdir: direction === "rtl" ? "RL" : "LR", nodesep: 16, ranksep: gap });
   g.setDefaultEdgeLabel(() => ({}));
   // A copy per box: dagre writes the position into the object it is given.
   for (const [id, size] of sizes) g.setNode(id, { ...size });

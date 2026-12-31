@@ -26,7 +26,9 @@ export interface MatchMapData {
 }
 
 export const POSTING = "posting";
-const SIZE = { width: 200, height: 48 };
+const SIZE = { width: 215, height: 48 };
+/** Close columns: the page is narrow, and a wider map would shrink the text. */
+const GAP = 45;
 
 export function buildMatchMap(skills: MatchedSkill[], sources: SourceSummary[]): MatchMapData {
   const rank = (s: MatchedSkill) =>
@@ -59,5 +61,5 @@ export function layoutMatchMap(
   map: MatchMapData,
   direction: "ltr" | "rtl",
 ): Map<string, Placed> {
-  return layoutColumns(new Map(map.items.map((i) => [i.id, SIZE])), map.links, direction);
+  return layoutColumns(new Map(map.items.map((i) => [i.id, SIZE])), map.links, direction, GAP);
 }

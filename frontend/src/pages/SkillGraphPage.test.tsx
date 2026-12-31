@@ -146,6 +146,19 @@ describe("SkillGraphPage", () => {
     expect(within(panel).getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("puts the student in the centre, with the same details and highlights (M20.2)", async () => {
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: T.view_centred }));
+    expect(await node(new RegExp(`^${T.you}`))).toBeTruthy();
+    expect((await node(/^PostgreSQL/)).textContent).toContain(en.skills.status.demonstrated);
+
+    fireEvent.click(await node(/^PostgreSQL/));
+    const panel = screen.getByRole("complementary");
+    expect(within(panel).getByText("Part of: SQL and Databases")).toBeTruthy();
+    expect((await node(/^library-api/)).className).not.toContain("graph-node-dim");
+    expect((await node(/^Python/)).className).toContain("graph-node-dim");
+  });
+
   it("says the same in the list view", async () => {
     open();
     fireEvent.click(await screen.findByRole("button", { name: T.view_list }));

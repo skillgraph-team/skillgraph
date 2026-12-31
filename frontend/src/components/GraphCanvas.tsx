@@ -1,16 +1,20 @@
 /**
  * The canvas every graph is drawn on (M16.4, shared since M20.1), with React Flow
- * (@xyflow/react): the skill graph (SkillGraphView.tsx) and the match map (MatchMap.tsx).
+ * (@xyflow/react): the skill graph (SkillGraphView.tsx, CentredGraphView.tsx) and the match map (MatchMap.tsx).
  * The caller gives the boxes, already placed, and the links between them.
  *
  * - Each box is a real <button>: Tab reaches it, Enter or Space selects it (`onSelect`).
  *   React Flow's own node focus, dragging, selection and connecting are off: the graphs
  *   are for reading.
+ * - A tooltip gives the whole name and second line, which can be cut off in the box.
  * - While a box is selected, what it isn't connected to is dimmed (graph/links.ts).
  * - The canvas keeps left-to-right coordinates (`dir="ltr"`); the caller mirrors the
  *   layout instead, and each box's text follows the interface direction.
  * - `embedded`: the graph is one part of a longer page, so the mouse wheel scrolls the
  *   page instead of zooming, and the canvas is less tall.
+ * - `centred`: the links are straight and run between the middles of the boxes, behind
+ *   them, for a graph drawn around its centre; the second line is only in the
+ *   tooltip and for screen readers.
  * - React Flow's built-in labels (zoom buttons, etc.) are replaced with translations.
  */
 import "@xyflow/react/dist/base.css";
@@ -44,6 +48,7 @@ interface BoxData extends Record<string, unknown> {
   box: CanvasBox;
   selected: boolean;
   dim: boolean;
+  centred: boolean;
   direction: "ltr" | "rtl";
   onSelect: (id: string) => void;
 }
@@ -62,10 +67,11 @@ function BoxView({ data }: NodeProps<BoxNode>) {
         className={`graph-node ${box.className}${data.dim ? " graph-node-dim" : ""}`}
         dir={direction}
         aria-pressed={data.selected}
+        title={box.detail ? `${box.label}: ${box.detail}` : undefined}
         onClick={() => data.onSelect(box.id)}
       >
-        <span className="graph-node-label">{box.label}</span>
-        {box.detail && <span className="graph-node-detail">{box.detail}</span>}
+        <span className="graph-node-label" dir="auto">{box.label}</span>
+        {box.detail && <span className={data.centred ? "visually-hidden" : "graph-node-detail"}>{box.detail}</span>}
       </button>
       <Handle type="source" position={end} isConnectable={false} />
     </>
@@ -85,6 +91,7 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string) => void;
   embedded?: boolean;
+  centred?: boolean;
 }
 
 export function GraphCanvas({
@@ -96,6 +103,7 @@ export function GraphCanvas({
   selectedId,
   onSelect,
   embedded = false,
+  centred = false,
 }: Props) {
   const { t } = useTranslation();
   const lit = useMemo(
@@ -116,6 +124,7 @@ export function GraphCanvas({
         box,
         selected: box.id === selectedId,
         dim: lit !== null && !lit.has(box.id),
+        centred,
         direction,
         onSelect,
       },
@@ -128,6 +137,7 @@ export function GraphCanvas({
     }
     return {
       id: `${link.from}>${link.to}`,
+      type: centred ? "straight" : "default",
       source: link.from,
       target: link.to,
       className: classes.join(" "),
@@ -137,7 +147,11 @@ export function GraphCanvas({
   const hint = t("skill_graph.select_hint");
   return (
     <div
-      className={embedded ? "skill-graph skill-graph-embedded" : "skill-graph"}
+      className={[
+        "skill-graph",
+        embedded && "skill-graph-embedded",
+        centred && "skill-graph-centred",
+      ].filter(Boolean).join(" ")}
       dir="ltr"
       role="group"
       aria-label={label}

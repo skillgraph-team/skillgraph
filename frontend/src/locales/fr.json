@@ -824,7 +824,10 @@
       "zoom_out": "Zoom arrière",
       "fit_view": "Afficher tout le graphe",
       "link": "Lien"
-    }
+    },
+    "you": "Vous",
+    "view_centred": "Vous au centre",
+    "legend_centred": "Plus une compétence est proche de vous, mieux elle est appuyée : d'abord évaluée ou démontrée, puis décrite par vous seulement ou déclarée, puis non vérifiée. Vos sources sont tout autour. Sélectionnez une compétence pour mettre en évidence l'origine de ses preuves."
   },
   "employer": {
     "title": "Vos organisations",

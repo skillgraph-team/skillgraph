@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-23 (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
+_Last updated: 2026-12-31 (M20): each match has a map, and the skill graph can put you in the centre. Before that (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -218,6 +218,8 @@ The skill graph shows your skills as a picture: what they belong to, and where t
 - **Colour** shows a skill's status (the same colours as on the skills screen; a dotted edge means that only you describe the skill); **size** shows its confidence: the bigger, the more confident. Hidden skills aren't shown.
 - **Select** a skill, group or source (click it, or reach it with Tab and press Enter) to see its details beside the graph: for a skill, the groups it belongs to and its full evidence card, where you can correct it as usual; for a group, your skills in it; for a source, the skills it supports.
 - Use the **+** and **−** buttons, or the mouse wheel, to zoom; drag the background to move around; the square button shows the whole graph again.
+- **You in the centre** puts you in the middle with your skills around you. The closer a skill is, the better it is supported: assessed and demonstrated skills first, then those only you describe or claim, then unverified ones. Your sources are around the outside.
+- Selecting something also lights up what it is connected to, and dims the rest: select a skill to see which sources stand behind it.
 - **List** shows the same information as text, skill by skill (useful with a screen reader, or on a small screen). **Graph** goes back to the picture.
 
 ## 9. Following an AI analysis step by step
@@ -239,6 +241,7 @@ Open **Opportunities** in the menu.
 - **Based only on what you describe** next to a match means that only your CV, your website or what you typed in SkillGraph supports the required skills you have for it: no code, uploaded certificate or self-test. It doesn't change the category. Opening the match says what you can do about it.
 - Hidden skills, and skills you said are wrong, aren't used. A skill can still be covered by a narrower one you have: a Django project covers a posting asking for Python.
 - Click an internship to open its match:
+  - **The match as a map**: your sources, the skills the posting asks for, and the posting, joined by lines. A dashed box is a skill missing from your profile. Select a box to light up what it is connected to, and select it again to stop. The lists below say the same in words;
   - every skill the posting asks for, in four groups: **Matched**, **Covered by an alternative** (the posting accepts another skill you have, as in "Symfony, or Laravel"), **To strengthen** (you have it, but the evidence is weak) and **Missing**. Required skills come first; nice-to-have ones say so;
   - for each skill you have, the evidence it rests on, quoted exactly as written; for each missing one, **The posting asks for:** and the posting's own words;
   - **Why**: for the fixed rules, how many required and nice-to-have skills you have, which are missing, and the studies or experience the posting asks for;

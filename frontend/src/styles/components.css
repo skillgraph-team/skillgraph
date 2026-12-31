@@ -560,7 +560,10 @@ label.required::after {
   outline-offset: 2px;
 }
 
+/* `dir="auto"`: a long Latin name in Arabic is cut at its end, not its beginning. */
 .graph-node-label {
+  text-align: -webkit-match-parent; /* Chrome and Safari */
+  text-align: match-parent;
   font-weight: var(--weight-bold);
   white-space: nowrap;
   overflow: hidden;
@@ -660,6 +663,32 @@ label.required::after {
 
 .skill-graph .graph-edge-gap .react-flow__edge-path {
   stroke-dasharray: 6 4;
+}
+
+/* Said by screen readers, not drawn. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Around the centre (M20.2): the links meet in the middle of each box, behind it. */
+.skill-graph-centred .react-flow__handle {
+  inset: 50% auto auto 50%;
+  visibility: hidden;
+}
+
+.skill-graph-centred .graph-node-label {
+  text-align: center;
+  font-size: var(--text-lg);
+}
+
+.graph-node-you {
+  border-radius: var(--radius-pill);
+  text-align: center;
 }
 
 /* One part of a longer page: less tall. */

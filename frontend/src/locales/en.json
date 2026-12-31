@@ -824,7 +824,10 @@
       "zoom_out": "Zoom out",
       "fit_view": "Show the whole graph",
       "link": "Link"
-    }
+    },
+    "you": "You",
+    "view_centred": "You in the centre",
+    "legend_centred": "The closer a skill is to you, the better it's supported: assessed and demonstrated first, then what only you describe or claim, then unverified. Your sources are around the outside. Select a skill to light up where its evidence comes from."
   },
   "employer": {
     "title": "Your organizations",
