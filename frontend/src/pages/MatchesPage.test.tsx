@@ -395,7 +395,8 @@ describe("one match", () => {
     expect(document.documentElement.dir).toBe("rtl");
     expect(screen.getByText(ar.matches.category.strong)).toBeTruthy();
     expect(screen.getByRole("heading", { name: `${ar.matches.group.matched} (2)` })).toBeTruthy();
-    expect(screen.getByText("إس كيو إل")).toBeTruthy();
+    // In the list: the map above it says the name too, once the sources have loaded.
+    expect(section(`${ar.matches.group.matched} (2)`).getByText("إس كيو إل")).toBeTruthy();
     expect(screen.getByText("Compétences : PostgreSQL").getAttribute("lang")).toBe("fr");
     expect(screen.getByText("Built a REST API in Python.").getAttribute("dir")).toBe("auto");
   });
