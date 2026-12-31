@@ -57,3 +57,4 @@ Each milestone and its slices are in `docs/milestones/M<n>.md` (the text that us
 - [M18 · The CV checked against the code](milestones/M18.md) (8 slices)
 - [M19 · Your next commit](milestones/M19.md) (3 slices)
 - [M20 · More to see in the graph](milestones/M20.md) (3 slices)
+- [M21 · Roles you fit](milestones/M21.md) (1 slice)

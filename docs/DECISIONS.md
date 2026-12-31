@@ -441,6 +441,13 @@ Two kinds of entry:
 - **Rejected for now:** *the Development Agent writes the suggestion from the start*: more specific, but it costs a model call, can invent files, and nothing guarantees SkillGraph would recognise the result. Proposed as M19.3, on top of the rules.
 - **Where:** [next-commit.md](design/next-commit.md), `backend/app/skills/next_commit.py`, `GET /next-commit`.
 
+### D-053 · Likeliest roles: a list written by hand, compared with the matching rules
+- **Status:** Open: built this way by Claude Code on 2026-12-31 after Rasen asked for the section; Rasen decides when reviewing M21.1. Statuses, scores and matching don't change; no migration.
+- **Proposal:** 19 entry-level roles with their skills in two CSV files, scored by `match_posting` exactly like an internship. A role whose core skill the profile lacks isn't listed. Worked out when read, stored nowhere. Categories in words, no percentage (match-explanations.md).
+- **Other option:** *work out the roles from the postings*: follows the market, but the 33 curated postings are too few (one or two per role), and the skills would change with every import.
+- **Limits:** the skill lists are a judgement, not data from employers; a role says nothing about the level or the studies asked for.
+- **Where:** `backend/app/skills/data/roles.csv`, `role_skills.csv`, `backend/app/skills/roles.py`, `GET /roles`.
+
 ### D-051 · The student's own words count alike, and recruiters see it
 - **Status:** Decided (Rasen, 2026-12-23). Extends D-050 and the sharing contract (D-025). Statuses, scores, ranking and `code_check` don't change; no migration.
 - **Decision:** a skill or a match that rests only on the CV or on what the student typed in the app (a project, an experience, a skill added by hand) reads "Described by you", and a recruiter reads "Described by the candidate", because nobody but the student says it.

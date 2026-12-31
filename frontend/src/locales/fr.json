@@ -1269,5 +1269,15 @@
       "skills": "Ouvrir vos compétences",
       "matches": "Ouvrir vos opportunités"
     }
+  },
+  "roles": {
+    "title": "Métiers qui vous correspondent",
+    "intro": "Les types de postes débutants dont vos compétences sont les plus proches, à partir d'une liste de métiers courants. C'est une piste à explorer, pas un verdict.",
+    "loading": "Chargement des métiers qui vous correspondent…",
+    "empty": "Aucun métier à proposer pour l'instant.",
+    "build": "Construisez d'abord votre profil",
+    "internships": "Vos stages de ce type :",
+    "all": "Afficher les {{total}} métiers",
+    "fewer": "Afficher moins de métiers"
   }
 }

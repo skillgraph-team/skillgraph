@@ -48,6 +48,7 @@ from app.api import (
     projects,
     report,
     resync,
+    roles,
     runs,
     sharing,
     skills,
@@ -112,6 +113,7 @@ app.include_router(runs.router)
 app.include_router(opportunities.router)
 app.include_router(matches.router)
 app.include_router(next_commit.router)
+app.include_router(roles.router)
 app.include_router(notifications.router)
 app.include_router(report.router)
 app.include_router(assessments.router)

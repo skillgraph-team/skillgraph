@@ -21,6 +21,7 @@ import type {
 } from "../api/assessments";
 import type { User } from "../api/auth";
 import type { MatchDetail, MatchSummary } from "../api/matches";
+import type { RoleFit } from "../api/roles";
 import type { Entry, EntryKind } from "../api/profile";
 import type { NextCommit } from "../api/nextCommit";
 import type { ReportView } from "../api/report";
@@ -59,6 +60,7 @@ interface Account {
   notifications: NotificationItem[];
   notificationPreferences: { match_alerts: boolean; weekly_digest: boolean };
   matches: MatchDetail[];
+  roles: RoleFit[];
   /** What POST /matches (the rules) gives this account. */
   matchesTo: MatchDetail[];
   /** What GET /report gives (null: 404, never run). Starting "find_internships" sets it. */
@@ -347,6 +349,7 @@ export function fakeBackend() {
       nextRun: null,
       skills: [],
       matches: [],
+      roles: [],
       matchesTo: [],
       buildsTo: [],
       relations: { groups: [], relations: [] },
@@ -475,6 +478,9 @@ export function fakeBackend() {
       return error(404, "not_found");
     }
 
+    if (path === "/roles") {
+      return loggedIn ? json(loggedIn.roles) : error(401, "not_authenticated");
+    }
     if (path === "/matches" || path.startsWith("/matches/")) {
       if (!loggedIn) return error(401, "not_authenticated");
       if (path === "/matches" && method === "GET")
@@ -794,6 +800,11 @@ export function fakeBackend() {
     setRelations(email: string, relations: SkillRelations) {
       const account = accounts.get(email);
       if (account) account.relations = structuredClone(relations);
+    },
+    /** Gives the account these roles (GET /roles, M21.1). */
+    setRoles(email: string, roles: RoleFit[]) {
+      const account = accounts.get(email);
+      if (account) account.roles = structuredClone(roles);
     },
     /** Gives the account these matches now (`matches`) or after POST /matches (`matchesTo`). */
     setMatches(

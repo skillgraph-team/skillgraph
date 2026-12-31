@@ -1269,5 +1269,15 @@
       "skills": "Open your skills",
       "matches": "Open your opportunities"
     }
+  },
+  "roles": {
+    "title": "Roles you fit",
+    "intro": "The kinds of entry-level job your skills are closest to, from a list of typical roles. It's a direction to explore, not a verdict.",
+    "loading": "Loading the roles you fit…",
+    "empty": "No role to suggest yet.",
+    "build": "Build your profile first",
+    "internships": "Your internships of this kind:",
+    "all": "Show all {{total}} roles",
+    "fewer": "Show fewer roles"
   }
 }

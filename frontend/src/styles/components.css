@@ -510,6 +510,17 @@ label.required::after {
   }
 }
 
+/* A role the user may fit (M21.1): one line under the other. */
+.entry.role-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.role-card ul {
+  margin-block: 0;
+}
+
 /* The skill graph (M16.4): skills coloured by status like the badges, bigger when the
    confidence is higher (sizes are set by the layout); groups and sources plain. */
 .skill-graph {

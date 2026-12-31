@@ -2,7 +2,7 @@
 
 How to use SkillGraph, written for the people using it: students, recent graduates, and anyone trying the demo. It describes only what works today. Features still being built are listed at the end.
 
-_Last updated: 2026-12-31 (M19, M20): the dashboard suggests your next commit, one small change to a repository you already have; each match has a map, and the skill graph can put you in the centre. Before that (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
+_Last updated: 2026-12-31 (M19, M20, M21): the Opportunities page lists the roles you fit; the dashboard suggests your next commit, one small change to a repository you already have; each match has a map, and the skill graph can put you in the centre. Before that (M18): SkillGraph reads code files from GitHub and compares your CV with your code; team repositories; skills and matches that rest only on what you describe have their own label, and employers see it if you agree._
 
 > **For contributors:** update this guide in the same commit as any slice that changes what a user sees or does (CLAUDE.md, "Finishing"). See "Keeping this guide up to date" at the end.
 
@@ -237,6 +237,7 @@ When SkillGraph's AI agents analyse something for you, each analysis is a **run*
 
 Open **Opportunities** in the menu.
 
+- **Roles you fit** lists the kinds of entry-level job your skills are closest to (backend developer, data analyst…), best first. Each says how well it fits in words, the skills you have, the required ones to work on, and your internships of that kind once you've been matched. **Show all roles** shows the rest. The roles and their skills are a short list written by SkillGraph's team, so take them as a direction to explore. A role only appears when you have its main skill.
 - **Match me with the postings** compares your profile with every internship in SkillGraph, using the fixed rules. (The 33 internships that come with SkillGraph are made up, written to look like typical ones.) It takes a moment. Press it again after your skills change.
 - Each internship shows its category: **Strong match**, **Partial match** or **Weak match** (never a percentage: the category helps you decide, it doesn't decide for you). Then **Required skills covered: 4 of 5** (or that the posting doesn't say which skills are required: then it's never a strong match), the skills **You have**, and the ones **To work on**. The strongest matches come first.
 - **Based only on what you describe** next to a match means that only your CV, your website or what you typed in SkillGraph supports the required skills you have for it: no code, uploaded certificate or self-test. It doesn't change the category. Opening the match says what you can do about it.

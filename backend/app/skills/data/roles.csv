@@ -1,0 +1,20 @@
+id,name_en,name_fr,name_ar
+backend-developer,Backend developer,Développeur back-end,مطور الواجهات الخلفية
+frontend-developer,Frontend developer,Développeur front-end,مطور الواجهات الأمامية
+full-stack-developer,Full-stack developer,Développeur full-stack,مطور الويب المتكامل
+mobile-developer,Mobile developer,Développeur mobile,مطور تطبيقات الهاتف
+software-developer,Software developer,Développeur logiciel,مطور البرمجيات
+data-analyst,Data analyst,Analyste de données,محلل البيانات
+data-scientist,Data scientist,Data scientist,عالم البيانات
+data-engineer,Data engineer,Ingénieur données,مهندس البيانات
+machine-learning-engineer,Machine learning engineer,Ingénieur en apprentissage automatique,مهندس تعلم الآلة
+ai-application-developer,AI application developer,Développeur d'applications IA,مطور تطبيقات الذكاء الاصطناعي
+devops-engineer,DevOps engineer,Ingénieur DevOps,مهندس DevOps
+cloud-engineer,Cloud engineer,Ingénieur cloud,مهندس الحوسبة السحابية
+security-analyst,Security analyst,Analyste en cybersécurité,محلل الأمن السيبراني
+penetration-tester,Penetration tester,Pentesteur,مختبر الاختراق
+qa-engineer,QA engineer,Ingénieur QA,مهندس ضمان الجودة
+embedded-developer,Embedded software developer,Développeur logiciel embarqué,مطور البرمجيات المدمجة
+game-developer,Game developer,Développeur de jeux vidéo,مطور الألعاب
+systems-technician,Systems and network technician,Technicien systèmes et réseaux,فني الأنظمة والشبكات
+ui-ux-designer,UI/UX designer,Designer UI/UX,مصمم واجهات وتجربة المستخدم

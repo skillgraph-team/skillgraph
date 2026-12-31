@@ -55,6 +55,14 @@ them. The others are read straight from here. The checks are in
 - **Open every new link in a browser before adding it.** Prefer a stable address
   (`/stable/`, `/latest/`, no `?view=` version) over one that redirects to a version.
 
+**`roles.csv`**: `id,name_en,name_fr,name_ar` and **`role_skills.csv`**: `role_id,skill_id,importance` (M21.1)
+- The entry-level roles a profile is compared with, and the skills each asks for
+  (`required` or `nice_to_have`), read straight from here by `app/skills/roles.py`.
+- Ask for the broad skill when any tool will do (`databases`, not `postgresql`): a narrower
+  skill covers it through `relations.csv`. Name a tool only when the role needs that one.
+- A role's **first** skill is its core: a profile without it isn't shown the role.
+- 3 or 4 required skills per role, what a junior posting would really insist on.
+
 **`packages.csv`**: `package,skill_id` (M4.3)
 - Package names from dependency files (`requirements.txt`, `pyproject.toml`,
   `package.json`, `pom.xml`) that are **not** already a skill's name or alias:

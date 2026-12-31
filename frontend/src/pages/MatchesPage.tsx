@@ -6,7 +6,8 @@
  * and opens the detail (/matches/:opportunityId). "Match me with the postings" matches
  * the user against every posting with the fixed rules (POST /matches). A link opens the
  * search (/opportunities/search, M13.7). A label says when a match rests only on what
- * the student describes (`self_described_only`, M18.5).
+ * the student describes (`self_described_only`, M18.5). Above the postings, the roles the
+ * user most likely fits (components/LikelyRoles.tsx, M21.1).
  *
  * The headline is written in the language of its run, so it gets `lang` and `dir="auto"`.
  */
@@ -16,6 +17,7 @@ import { Link } from "react-router";
 
 import { type ErrorKey, errorKey } from "../api/errors";
 import { listMatches, type MatchSummary, matchWithRules } from "../api/matches";
+import { LikelyRoles } from "../components/LikelyRoles";
 import { RequiredSkills } from "../components/RequiredSkills";
 import { useSkillList } from "../i18n/skillNames";
 
@@ -101,6 +103,7 @@ export function MatchesPage() {
           {t(failure)}
         </p>
       )}
+      <LikelyRoles refresh={matches} />
       {!matches && !failure && <p className="loading" role="status">{t("matches.loading")}</p>}
       {matches && matches.length === 0 && <p className="empty-state">{t("matches.empty")}</p>}
       {matches && matches.length > 0 && (
