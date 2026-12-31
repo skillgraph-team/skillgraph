@@ -702,6 +702,15 @@ label.required::after {
   text-align: center;
 }
 
+/* The dashboard's small picture of the graph (M20.3): no buttons, it only shows. */
+.graph-preview .skill-graph {
+  block-size: 18rem;
+}
+
+.graph-preview .react-flow__controls {
+  display: none;
+}
+
 /* One part of a longer page: less tall. */
 .skill-graph-embedded {
   block-size: 26rem;

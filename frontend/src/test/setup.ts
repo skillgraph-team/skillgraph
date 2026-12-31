@@ -14,3 +14,10 @@ afterEach(async () => {
   await i18n.changeLanguage("en");
   localStorage.clear();
 });
+
+// jsdom has no ResizeObserver, which React Flow (every graph, also the dashboard's) needs.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

@@ -219,6 +219,7 @@ The skill graph shows your skills as a picture: what they belong to, and where t
 - **Colour** shows a skill's status (the same colours as on the skills screen; a dotted edge means that only you describe the skill); **size** shows its confidence: the bigger, the more confident. Hidden skills aren't shown.
 - **Select** a skill, group or source (click it, or reach it with Tab and press Enter) to see its details beside the graph: for a skill, the groups it belongs to and its full evidence card, where you can correct it as usual; for a group, your skills in it; for a source, the skills it supports.
 - Use the **+** and **−** buttons, or the mouse wheel, to zoom; drag the background to move around; the square button shows the whole graph again.
+- The dashboard shows a small picture of your strongest skills in this graph; **Explore your graph** opens the full one.
 - **You in the centre** puts you in the middle with your skills around you. The closer a skill is, the better it is supported: assessed and demonstrated skills first, then those only you describe or claim, then unverified ones. Your sources are around the outside.
 - Selecting something also lights up what it is connected to, and dims the rest: select a skill to see which sources stand behind it.
 - **List** shows the same information as text, skill by skill (useful with a screen reader, or on a small screen). **Graph** goes back to the picture.

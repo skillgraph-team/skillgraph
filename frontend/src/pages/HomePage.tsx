@@ -4,6 +4,7 @@
  * Four sections, in a grid that becomes one column on a narrow screen:
  * - Skills, Opportunities, Gaps and next steps: summaries of the skills, the best matches
  *   and the latest report's next steps (components/DashboardSections.tsx, M8.4);
+ * - Your skill graph: a small picture of it (components/GraphPreview.tsx, M20.3);
  * - Recent activity: the latest sources added (`GET /sources`), or a prompt to add a CV
  *   or GitHub when there are none yet;
  * - Recent profile updates (M12.8): the latest skill changes and why, linking to /history.
@@ -23,6 +24,7 @@ import {
   SkillsCard,
 } from "../components/DashboardSections";
 import { EmailNotice } from "../components/EmailNotice";
+import { GraphPreview } from "../components/GraphPreview";
 import { ProfileChanges } from "../components/ProfileChanges";
 import { formatDate } from "../i18n/format";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "../i18n/languages";
@@ -128,6 +130,7 @@ export function HomePage() {
       </p>
       <div className="dashboard-grid">
         <SkillsCard />
+        <GraphPreview />
         <MatchesCard />
         <NextStepsCard />
         <NextCommitCard />

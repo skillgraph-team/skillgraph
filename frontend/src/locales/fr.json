@@ -541,7 +541,11 @@
       "start": "Ajouter un CV ou GitHub",
       "all": "Toutes les sources"
     },
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "graph": {
+      "title": "Votre graphe de compétences",
+      "open": "Explorer votre graphe"
+    }
   },
   "matches": {
     "title": "Opportunités",

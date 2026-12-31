@@ -541,7 +541,11 @@
       "start": "Add a CV or GitHub",
       "all": "All sources"
     },
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "graph": {
+      "title": "Your skill graph",
+      "open": "Explore your graph"
+    }
   },
   "matches": {
     "title": "Opportunities",
