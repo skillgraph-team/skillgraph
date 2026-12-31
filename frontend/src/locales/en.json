@@ -598,7 +598,13 @@
     },
     "closed": "Closed: this posting no longer takes applications.",
     "self_described_only": "Based only on what you describe",
-    "self_described_only_why": "The required skills you have for this posting rest only on your CV, your website or what you typed here. A repository whose code uses them can support them. Be ready to explain them in an interview."
+    "self_described_only_why": "The required skills you have for this posting rest only on your CV, your website or what you typed here. A repository whose code uses them can support them. Be ready to explain them in an interview.",
+    "map": {
+      "title": "The match as a map",
+      "label": "Map of this match",
+      "legend": "Your sources lead to the skills this posting asks for. A dashed box is a skill missing from your profile. Select a box to light up what it's connected to.",
+      "posting": "This posting"
+    }
   },
   "report": {
     "title": "Report",

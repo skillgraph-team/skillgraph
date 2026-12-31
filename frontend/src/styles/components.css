@@ -618,6 +618,55 @@ label.required::after {
   border-width: 2px;
 }
 
+/* The boxes of the match map (M20.1): a skill by its match group, and the posting. */
+.graph-node-matched,
+.graph-node-covered_by_alternative {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+}
+
+.graph-node-to_strengthen {
+  background: var(--status-claimed-soft);
+  border-color: var(--status-claimed);
+}
+
+.graph-node-missing {
+  border: 2px dashed var(--color-danger);
+}
+
+.graph-node-posting {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.graph-node-posting .graph-node-detail {
+  color: var(--color-on-primary);
+}
+
+/* A box is selected: what it isn't connected to steps back, its own links stand out. */
+.graph-node-dim {
+  opacity: 0.4;
+}
+
+.skill-graph .graph-edge-dim {
+  opacity: 0.2;
+}
+
+.skill-graph .graph-edge-lit .react-flow__edge-path {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.skill-graph .graph-edge-gap .react-flow__edge-path {
+  stroke-dasharray: 6 4;
+}
+
+/* One part of a longer page: less tall. */
+.skill-graph-embedded {
+  block-size: 26rem;
+}
+
 /* A stacked horizontal bar chart (M15.5): thin bars, a 2px surface gap between segments,
    4px rounded data ends, the value in text ink at the end, a recessive track. */
 .bar-chart {

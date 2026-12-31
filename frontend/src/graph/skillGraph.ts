@@ -10,35 +10,23 @@
  * - `source`: a CV, repository, project or certificate cited by a shown skill's evidence.
  * Links go source → skill (evidence) and skill or group → its parent group.
  *
- * `layoutGraph` places the nodes with dagre in columns: sources, then skills, then
- * groups, left to right, or right to left for Arabic (`rankdir` RL). Node sizes are set
- * here because dagre needs numbers: skills grow with their confidence.
+ * `layoutGraph` places the nodes in columns (columns.ts): sources, then skills, then
+ * groups, mirrored for Arabic. Node sizes are set here because the layout needs numbers:
+ * skills grow with their confidence.
  */
-import dagre from "@dagrejs/dagre";
-
 import type { Confidence, GroupNode, Skill, SkillRelations } from "../api/skills";
 import type { SourceSummary } from "../api/sources";
+import { layoutColumns, type Placed } from "./columns";
+import type { GraphLink } from "./links";
 
 export type GraphItem =
   | { id: string; kind: "skill"; skill: Skill }
   | { id: string; kind: "group"; group: GroupNode }
   | { id: string; kind: "source"; source: SourceSummary };
 
-export interface GraphLink {
-  from: string;
-  to: string;
-}
-
 export interface SkillGraph {
   items: GraphItem[];
   links: GraphLink[];
-}
-
-export interface Placed {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 
 export const SKILL_SIZE: Record<Confidence, { width: number; height: number }> = {
@@ -101,19 +89,8 @@ export function layoutGraph(
   graph: SkillGraph,
   direction: "ltr" | "rtl",
 ): Map<string, Placed> {
-  const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: direction === "rtl" ? "RL" : "LR", nodesep: 16, ranksep: 90 });
-  g.setDefaultEdgeLabel(() => ({}));
-  // A copy per node: dagre writes the position into the object it is given.
-  for (const item of graph.items) g.setNode(item.id, { ...sizeOf(item) });
-  for (const link of graph.links) g.setEdge(link.from, link.to);
-  dagre.layout(g);
-  const placed = new Map<string, Placed>();
-  for (const item of graph.items) {
-    const { x, y, width, height } = g.node(item.id);
-    placed.set(item.id, { x: x - width / 2, y: y - height / 2, width, height });
-  }
-  return placed;
+  const sizes = new Map(graph.items.map((item) => [item.id, sizeOf(item)]));
+  return layoutColumns(sizes, graph.links, direction);
 }
 
 /** Every item the given one leads to, following links (`up`) or against them. */

@@ -109,7 +109,7 @@ export function SkillGraphPage() {
                   labelOf={labelOf}
                   detailOf={detailOf}
                   selectedId={selectedId}
-                  onSelect={(item) => setSelectedId(item.id)}
+                  onSelect={setSelectedId}
                 />
                 <SkillGraphDetails graph={graph} item={selected} onChanged={replace} />
               </div>

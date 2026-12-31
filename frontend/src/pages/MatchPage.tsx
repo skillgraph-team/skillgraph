@@ -8,6 +8,7 @@
  * - The explanation: the agents' sentences (headline, explanation, next step), written
  *   in the language of their run; or, for the fixed rules, their explanation codes
  *   translated here (`matches.explanation.<code>`, T-263).
+ * - The match as a map: sources → skills → the posting (components/MatchMap.tsx, M20.1).
  * - Every skill the posting asks for, in four groups (matched, covered by an
  *   alternative, to strengthen, missing), required before nice to have. Each matched or
  *   weak skill shows the evidence it rests on; each missing one, the posting's words.
@@ -24,23 +25,17 @@ import { Link, useNavigate, useParams } from "react-router";
 import { type ErrorKey, errorKey } from "../api/errors";
 import {
   getMatch,
-  type Group,
   type MatchDetail,
   type MatchedSkill,
   matchWithAgents,
   type RulesExplanationItem,
 } from "../api/matches";
+import { MatchMap } from "../components/MatchMap";
 import { RequiredSkills } from "../components/RequiredSkills";
+import { GROUPS } from "../graph/matchMap";
 import { useSkillNames } from "../i18n/skillNames";
 import en from "../locales/en.json";
 import { safeHttpUrl } from "../links/safeUrl";
-
-const GROUPS: Group[] = [
-  "matched",
-  "covered_by_alternative",
-  "to_strengthen",
-  "missing",
-];
 
 type EvidenceTypeKey = keyof typeof en.evidence.type;
 type ExplanationKey = keyof typeof en.matches.explanation;
@@ -261,6 +256,8 @@ export function MatchPage() {
               <p>{t(`matches.level.${match.level_fits}`)}</p>
             ) : null}
           </section>
+
+          <MatchMap match={match} />
 
           {GROUPS.map((group) => {
             const items = match.skills

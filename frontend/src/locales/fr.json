@@ -598,7 +598,13 @@
     },
     "closed": "Clôturée : cette offre n'accepte plus de candidatures.",
     "self_described_only": "D'après ce que vous décrivez seulement",
-    "self_described_only_why": "Les compétences requises que vous avez pour cette offre ne reposent que sur votre CV, votre site ou ce que vous avez saisi ici. Un dépôt dont le code les utilise peut les appuyer. Préparez-vous à les expliquer en entretien."
+    "self_described_only_why": "Les compétences requises que vous avez pour cette offre ne reposent que sur votre CV, votre site ou ce que vous avez saisi ici. Un dépôt dont le code les utilise peut les appuyer. Préparez-vous à les expliquer en entretien.",
+    "map": {
+      "title": "La correspondance en carte",
+      "label": "Carte de cette correspondance",
+      "legend": "Vos sources mènent aux compétences demandées par l'offre. Un cadre en tirets est une compétence absente de votre profil. Sélectionnez un cadre pour mettre en évidence ce qui y est relié.",
+      "posting": "Cette offre"
+    }
   },
   "report": {
     "title": "Rapport",

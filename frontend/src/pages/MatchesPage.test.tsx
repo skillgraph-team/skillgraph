@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import type { MatchDetail, MatchedSkill } from "../api/matches";
 import type { Run } from "../api/runs";
+import type { SourceSummary } from "../api/sources";
 import { i18n } from "../i18n";
 import ar from "../locales/ar.json";
 import en from "../locales/en.json";
@@ -19,6 +20,13 @@ import { fakeBackend } from "../test/fakeBackend";
 
 const EMAIL = "me@example.com";
 const T = en.matches;
+
+// Set once for the file: jsdom has none, and React Flow (the map) needs one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 afterEach(async () => {
   vi.unstubAllGlobals();
@@ -295,6 +303,51 @@ describe("one match", () => {
     expect(await screen.findByText(T.self_described_only)).toBeTruthy();
     expect(screen.getByText(T.self_described_only_why, { exact: false })).toBeTruthy();
     expect(screen.getByText(T.category.strong)).toBeTruthy(); // the category stays
+  });
+
+  describe("the map (M20.1)", () => {
+    const CV: SourceSummary = {
+      id: "s1",
+      kind: "cv",
+      title: "my-cv.pdf",
+      language: "en",
+      url: null,
+      created_at: "2026-12-01T10:00:00Z",
+    };
+
+    async function box(name: RegExp, label = T.map.label) {
+      const canvas = await screen.findByRole("group", { name: label });
+      return within(canvas).findByRole("button", { name, hidden: true });
+    }
+
+    it("shows the posting, its skills with their group in words, and their sources", async () => {
+      open("/matches/o1", [BACKEND]).addSource(EMAIL, CV);
+      expect((await box(/^Python/)).textContent).toContain(T.group.matched);
+      const docker = await box(/^Docker/);
+      expect(docker.textContent).toContain(T.group.missing);
+      expect(docker.textContent).toContain(T.nice_to_have);
+      expect(docker.className).toContain("graph-node-missing");
+      expect(await box(/^Backend Developer Intern/)).toBeTruthy();
+      expect(await box(/^my-cv.pdf/)).toBeTruthy();
+    });
+
+    it("lights up what a selected box is connected to, and stops when pressed again", async () => {
+      open("/matches/o1", [BACKEND]).addSource(EMAIL, CV);
+      fireEvent.click(await box(/^Python/));
+      expect((await box(/^Python/)).getAttribute("aria-pressed")).toBe("true");
+      expect((await box(/^my-cv.pdf/)).className).not.toContain("graph-node-dim");
+      expect((await box(/^Git/)).className).toContain("graph-node-dim");
+
+      fireEvent.click(await box(/^Python/));
+      expect((await box(/^Git/)).className).not.toContain("graph-node-dim");
+    });
+
+    it("is translated and right to left in Arabic", async () => {
+      open("/matches/o1", [BACKEND], "ar").addSource(EMAIL, CV);
+      const python = await box(/^Python/, ar.matches.map.label);
+      expect(python.getAttribute("dir")).toBe("rtl");
+      expect(python.textContent).toContain(ar.matches.group.matched);
+    });
   });
 
   it("asks the AI agents and opens their run", async () => {
