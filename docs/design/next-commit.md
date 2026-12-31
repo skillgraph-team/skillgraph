@@ -31,7 +31,7 @@ After the student commits, refreshes GitHub and rebuilds the profile, the finder
 ## 4. Limits to state openly
 
 - "Helps with" means one gap fewer, not a better category or an interview.
-- With few good matches there is often nothing to suggest: 9 of the 18 simulated students get a suggestion with the 33 made-up postings.
+- With few good matches there is often nothing to suggest: 8 of the 18 simulated students get a suggestion with the 33 made-up postings.
 - The count is only as current as the student's last matching.
 - The import reads at most 12 code files a repository, so a change can exist without SkillGraph having seen it.
 - Code shows that a project uses a skill, not that the student understands it (D-048).

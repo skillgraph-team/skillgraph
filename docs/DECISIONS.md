@@ -437,7 +437,7 @@ Two kinds of entry:
 ### D-052 · "Your next commit": one small change to a repository the student has
 - **Status:** Decided by Claude Code on 2026-12-31, after Rasen asked for the idea; Rasen may overturn it. Statuses, scores and matching don't change; no migration.
 - **Choice:** fixed rules pick one change from a short list and one repository it fits, and count the open strong and partial matches where it closes a gap. Worked out when read, stored nowhere.
-- **Weak matches don't count:** with them, a simulated machine-learning student was told that a CI workflow helps with DevOps internships they don't fit. The cost: 9 of the 18 simulated students get no suggestion.
+- **Weak matches don't count:** with them, a simulated machine-learning student was told that a CI workflow helps with DevOps internships they don't fit. The cost: 10 of the 18 simulated students get no suggestion.
 - **Rejected for now:** *the Development Agent writes the suggestion from the start*: more specific, but it costs a model call, can invent files, and nothing guarantees SkillGraph would recognise the result. Proposed as M19.3, on top of the rules.
 - **Where:** [next-commit.md](design/next-commit.md), `backend/app/skills/next_commit.py`, `GET /next-commit`.
 
